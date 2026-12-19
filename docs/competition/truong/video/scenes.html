@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sân khấu video</title>
+<!--
+  Sân khấu 1920×1080. Mỗi cảnh là một <section id="..."> trùng id trong timeline.json (c01…c12, theo STORYBOARD.md).
+  Mọi chuyển động nằm trên MỘT GSAP timeline đã pause; frame = hàm thuần của t:
+    window.__seek(giây)   window.__duration   window.__ready
+  Không CSS transition/animation, không setTimeout.
+  Xem thử trong trình duyệt: scenes.html#play (chạy) hoặc scenes.html#t=3.2 (đứng ở giây 3,2).
+  Trước khi mở phải có build/data.js:  python -X utf8 timeline.py
+  Bố cục: lề 96px; đáy 130px dành cho phụ đề; từ c04 có dải đầu khung (logo trường, tên cuộc thi) cao 128px.
+-->
+<style>
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;src:url("../assets/fonts/BeVietnamPro-Regular.ttf")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:500;src:url("../assets/fonts/BeVietnamPro-Medium.ttf")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;src:url("../assets/fonts/BeVietnamPro-SemiBold.ttf")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;src:url("../assets/fonts/BeVietnamPro-Bold.ttf")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:800;src:url("../assets/fonts/BeVietnamPro-ExtraBold.ttf")}
+@font-face{font-family:"Source Serif 4";font-weight:200 900;src:url("../assets/fonts/SourceSerif4-VF.ttf")}
+@font-face{font-family:"Source Serif 4";font-weight:200 900;font-style:italic;src:url("../assets/fonts/SourceSerif4-Italic-VF.ttf")}
+
+:root{
+  --ink-900:#0E1A2B; --ink:#14273F; --navy:#1F3A5F;
+  --paper:#FBF8F3; --card:#FFFFFF; --rule:#E4DED3;
+  --stop:#C4561D; --stop-on-light:#843410; --stop-on-dark:#F2A65A;
+  --safe:#1E7B53; --danger:#DC2626; --danger-text:#991B1B; --muted:#5B6676; --muted-on-dark:#A9B6C8;
+  --sans:"Be Vietnam Pro",sans-serif; --serif:"Source Serif 4",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+body{font-family:var(--sans);font-size:28px;line-height:1.35;color:var(--ink);text-rendering:geometricPrecision;font-kerning:normal}
+.scene{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.scene.black{background:#000;color:var(--paper)}
+.scene.ink{background:var(--ink-900);color:var(--paper)}
+.scene.paper{background:var(--paper);color:var(--ink)}
+.fill{position:absolute;inset:0}
+h2,h3{font-family:var(--serif);font-optical-sizing:auto;font-weight:600}
+.kicker{position:absolute;left:96px;top:168px;display:flex;align-items:center;gap:18px;font-weight:600;font-size:26px;color:var(--stop-on-light)}
+.kicker i{display:block;width:56px;height:3px;background:currentColor}
+.ink .kicker{color:var(--stop-on-dark);top:96px}
+.title{position:absolute;left:96px;top:208px;max-width:1640px;font-size:58px;line-height:1.14;letter-spacing:-.008em;text-wrap:balance}
+.fine{font-size:21px;line-height:1.4;color:var(--muted)}
+svg.ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ul{position:absolute;left:-4px;bottom:-6px;width:calc(100% + 8px);height:22px;overflow:visible}
+.ul path{fill:none;stroke:var(--danger);stroke-width:8;stroke-linecap:round}
+/* Logo = biểu tượng khiên tách đôi + chữ đã vẽ sẵn (brand-mark.svg, brand-wordmark.svg), xếp đúng tỷ lệ của brand-lockup.svg. Không gõ tên bằng font. */
+.lockup{--h:64px;display:flex;justify-content:center;align-items:center;height:var(--h)}
+.lockup .mark{flex:none;width:var(--h);height:var(--h)}
+.lockup .word{flex:none;width:calc(var(--h)*236/64);height:var(--h);margin-left:calc(var(--h)*14/64)}
+.lockup svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* ---------- Dải đầu khung (từ c04) + phụ đề: nằm trên mọi cảnh ---------- */
+#band{position:absolute;inset:0}
+#band .tdtu{position:absolute;left:96px;top:26px;height:84px}
+#band .comp{position:absolute;right:96px;top:32px;width:660px;text-align:right;font-size:21px;line-height:1.3;color:var(--ink)}
+#band .comp b{display:block;font-weight:600}
+#band .comp span{display:block;margin-top:4px;font-size:18px;color:var(--muted)}
+#band .hr{position:absolute;left:96px;right:96px;top:128px;height:2px;background:var(--rule)}
+#band .corner{position:absolute;left:96px;bottom:52px;display:flex;align-items:center;gap:12px;font-size:21px;color:var(--muted)}
+#band .corner img{display:block;height:30px;margin-right:4px}
+#subs{position:absolute;left:0;right:0;bottom:44px;text-align:center;visibility:hidden}
+#subs span{display:inline-block;max-width:1280px;padding:8px 28px 11px;border-radius:8px;font-weight:500;font-size:34px;line-height:1.32}
+#subs.dark span{color:var(--paper);background:rgba(6,12,22,.72)}
+#subs.light span{color:var(--ink);background:rgba(251,248,243,.93);box-shadow:0 0 0 1.5px var(--rule)}
+
+.bgimg{position:absolute;inset:0;overflow:hidden}
+.bgimg img{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#bandDark{position:absolute;inset:0;visibility:hidden}
+#bandDark .tdtu{position:absolute;left:96px;top:22px;height:92px}
+#bandDark .comp{position:absolute;right:96px;top:32px;width:660px;text-align:right;font-size:21px;line-height:1.3;color:var(--paper)}
+#bandDark .comp b{display:block;font-weight:600}
+#bandDark .comp span{display:block;margin-top:4px;font-size:18px;color:var(--muted-on-dark)}
+#bandDark .hr{position:absolute;left:96px;right:96px;top:128px;height:2px;background:rgba(251,248,243,.22)}
+
+/* ---------- c01 Cuộc gọi ---------- */
+#c01 .call{position:absolute;left:0;right:0;top:120px;text-align:center}
+#c01 .ring{position:relative;width:124px;height:124px;margin:0 auto 22px;border-radius:50%;border:2px solid rgba(251,248,243,.55);display:grid;place-items:center}
+#c01 .ring svg{width:52px;height:52px}
+#c01 .pulse{position:absolute;inset:-2px;border-radius:50%;border:2px solid rgba(251,248,243,.6);opacity:0}
+#c01 .who{font-family:var(--serif);font-weight:600;font-size:54px;line-height:1.1}
+#c01 .state{position:relative;height:40px;margin-top:8px;font-size:28px;color:var(--muted-on-dark)}
+#c01 .state span{position:absolute;left:0;right:0}
+#c01 .state b{font-weight:500;font-variant-numeric:tabular-nums}
+#c01 .quote p{position:absolute;left:160px;right:160px;top:470px;text-align:center;font-family:var(--serif);font-weight:600;font-size:84px;line-height:1.16;letter-spacing:-.01em;text-wrap:balance}
+#c01 .foot{position:absolute;left:0;right:0;bottom:64px;text-align:center;font-size:24px;color:#8793A6}
+
+/* ---------- c02 Thực trạng: ảnh chụp tiêu đề bài báo thật (../assets/news), giữ nguyên ảnh ---------- */
+.shot{position:absolute;background:#fff;box-shadow:0 30px 70px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35)}
+.shot .img{position:relative}
+.shot img{display:block;width:100%}
+.shot .mark{position:absolute;left:0;top:0;width:100%;height:100%}
+.shot .mark path{fill:none;stroke:var(--danger);stroke-linecap:round}
+.shot footer{padding:9px 20px 11px;border-top:2px solid var(--rule);background:var(--paper);font-size:22px;line-height:1.3;color:var(--muted)}
+.shot footer b{font-weight:600;color:var(--ink)}
+.shot .dim{position:absolute;inset:0;background:var(--ink-900);opacity:0}
+#c02 .hero{position:absolute;inset:0}
+#c02 .scrim{position:absolute;inset:0;background:var(--ink-900);opacity:0}
+#c02 .total{position:absolute;left:0;right:0;top:508px;text-align:center}
+#c02 .num{display:inline-flex;align-items:baseline;gap:26px;font-family:var(--serif);font-weight:700;white-space:nowrap}
+#c02 .approx{font-size:150px;font-weight:400;color:var(--muted-on-dark)}
+#c02 .digits{position:relative;font-size:236px;line-height:1.08;letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums}
+#c02 .digits .ul{bottom:8px;height:28px}
+#c02 .digits .ul path{stroke-width:10}
+#c02 .unit{font-size:76px;font-weight:600}
+#c02 .src{margin-top:34px;font-size:28px;color:var(--muted-on-dark)}
+#c02 .src b{font-weight:600;color:var(--paper)}
+
+/* ---------- Đường thời gian thao túng (c03 nền tối, c09 nền sáng) ---------- */
+.tline{position:absolute;left:200px;width:1520px;height:0}
+.tline .base{position:absolute;left:0;right:0;top:-1.5px;height:3px;background:currentColor;opacity:.4}
+.tline .zone{position:absolute;left:4%;right:4%;top:-36px;height:72px;border-radius:36px;background:rgba(242,166,90,.2)}
+.paper .tline .zone{background:rgba(196,86,29,.15)}
+.tline .node{position:absolute;top:0}
+.tline .node i{position:absolute;left:-10px;top:-10px;width:20px;height:20px;border-radius:50%;border:3px solid currentColor;background:var(--ink-900)}
+.paper .tline .node i{background:var(--paper)}
+.tline .node span{position:absolute;top:50px;left:0;white-space:nowrap;font-weight:600;font-size:30px}
+.tline .dot{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 9px rgba(251,248,243,.2)}
+#c03 .tline{top:440px}
+#c03 .zlabel{position:absolute;left:0;right:0;top:330px;text-align:center;font-weight:500;font-size:30px;color:var(--stop-on-dark)}
+#c03 .alone{position:absolute;left:0;right:0;top:600px;text-align:center;font-family:var(--serif);font-style:italic;font-weight:600;font-size:170px;line-height:1.1;letter-spacing:-.01em}
+
+/* ---------- c04 Đội ---------- */
+#c04 .title{top:160px;font-size:66px}
+#c04 .aff{position:absolute;left:96px;top:246px;font-size:28px;color:var(--muted)}
+#c04 .team{position:absolute;left:96px;right:96px;top:308px;display:grid;grid-template-columns:repeat(3,1fr);gap:64px}
+#c04 .m .rule{display:block;height:2px;background:var(--rule)}
+#c04 .ava{width:256px;height:320px;margin-top:26px;border-radius:12px;background:var(--navy);color:var(--paper);display:grid;place-items:center;overflow:hidden;font-family:var(--serif);font-weight:600;font-size:84px;letter-spacing:.01em}
+#c04 .ava img{display:block;width:100%;height:100%;object-fit:cover}
+#c04 .tag{height:28px;margin-top:20px;font-weight:600;font-size:21px;color:var(--stop-on-light)}
+#c04 h3{margin-top:2px;font-size:48px;line-height:1.15}
+#c04 .role{margin-top:8px;font-size:27px;color:var(--muted)}
+
+/* ---------- c05 Ra mắt ---------- */
+#c05 .lockup{position:absolute;left:0;right:0;top:318px;--h:200px}
+#c05 .descriptor{position:absolute;left:0;right:0;top:620px;text-align:center;font-family:var(--serif);font-weight:500;font-size:60px}
+
+/* ---------- c06 Lính gác + Vòng tin cậy · c07 Hỏi nhanh: ảnh điện thoại từ web demo ---------- */
+.ph{position:absolute;top:150px;width:384px;height:780px}
+.ph img{position:absolute;inset:0;width:100%;height:100%}
+#c06 .ph.L{left:468px}
+#c06 .ph.R{left:1068px}
+#c06 .link{position:absolute;left:860px;top:420px;width:200px;height:60px;overflow:visible}
+#c06 .link path{fill:none;stroke:var(--stop);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#c06 .linklab{position:absolute;left:860px;top:376px;width:200px;text-align:center;font-weight:600;font-size:20px;color:var(--stop-on-light)}
+.lab{position:absolute;top:330px;width:340px}
+.lab b{display:block;font-family:var(--serif);font-weight:600;font-size:40px;line-height:1;color:var(--stop)}
+.lab h3{margin-top:10px;font-size:50px;line-height:1.1}
+.lab p{margin-top:14px;font-size:27px;line-height:1.35;color:var(--muted)}
+#c06 .l1{left:96px}
+#c06 .l2{left:1488px}
+#c06 .fine{position:absolute;left:96px;top:852px;width:340px}
+#c07 .phwrap{position:absolute;left:150px;top:0;width:384px;height:1080px}
+#c07 .ph{left:0}
+#c07 .kicker{left:640px}
+#c07 .title{left:640px;max-width:1150px;font-size:52px}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:6px 18px 7px 14px;border:2px solid #F1B5B5;border-radius:10px;background:#FEF2F2;color:var(--danger-text);font-weight:600;font-size:27px}
+.chip svg{width:30px;height:30px}
+#c07 .pasted{position:absolute;left:640px;top:384px;width:1130px;padding-left:34px;border-left:4px solid var(--rule);font-family:var(--serif);font-style:italic;font-weight:500;font-size:46px;line-height:1.32}
+#c07 .pasted cite{display:block;margin-top:20px;font-family:var(--sans);font-style:normal;font-weight:400;font-size:23px;color:var(--muted)}
+#c07 .chip{position:absolute;left:640px;top:372px}
+#c07 .signs{position:absolute;left:640px;right:96px;top:446px}
+#c07 .sign{display:flex;gap:26px;align-items:baseline;padding:16px 0;border-top:2px solid var(--rule)}
+#c07 .sign b{flex:none;width:36px;font-family:var(--serif);font-weight:600;font-size:44px;line-height:1;color:var(--stop)}
+#c07 .sign span{font-size:32px;line-height:1.3}
+#c07 .todo{position:absolute;left:640px;right:96px;top:724px;padding-top:20px;border-top:2px solid var(--ink);font-size:29px;line-height:1.36}
+#c07 .todo b{font-weight:600;color:var(--safe)}
+#c07 .who{position:absolute;left:640px;top:880px;font-size:23px;color:var(--muted)}
+
+/* ---------- c08 Công nghệ ---------- */
+#c08 .col{position:absolute;left:96px;top:150px;width:730px;height:766px}
+#c08 .col img{position:absolute;left:0;top:0;width:100%}
+#c08 .hum{position:absolute;border:3px solid var(--stop);border-radius:10px;background:rgba(196,86,29,.07)}
+#c08 .kicker{left:900px}
+#c08 .title{left:900px;max-width:900px}
+#c08 .no{position:absolute;left:900px;display:flex;align-items:center;gap:16px;font-weight:600;font-size:34px}
+#c08 .no svg{width:38px;height:38px;color:var(--danger-text)}
+#c08 .up{position:absolute;left:900px;right:96px;top:566px;padding-top:26px;border-top:2px solid var(--rule);font-size:33px;line-height:1.36}
+#c08 .up b{font-weight:700;color:var(--stop-on-light)}
+#c08 .tech{position:absolute;left:900px;right:96px;top:840px;padding-top:20px;border-top:2px solid var(--rule);font-weight:500;font-size:25px;color:var(--muted)}
+
+/* ---------- c09 Khác biệt ---------- */
+#c09 .title{top:170px;font-size:54px}
+#c09 .tline{top:590px}
+#c09 .tag{position:absolute;top:372px;width:440px;height:218px}
+#c09 .tag b{display:block;font-weight:600;font-size:31px}
+#c09 .tag span{display:block;margin-top:4px;font-size:26px;color:var(--muted)}
+#c09 .tag i{position:absolute;top:100px;bottom:14px;width:2px;background:var(--muted)}
+#c09 .tag.app{left:200px}
+#c09 .tag.app i{left:0}
+#c09 .tag.bank{right:200px;text-align:right}
+#c09 .tag.bank i{right:0}
+#c09 .here{position:absolute;left:0;right:0;top:438px;--h:84px}
+#c09 .kin{position:absolute;left:0;right:0;top:720px;text-align:center;font-family:var(--serif);font-weight:500;font-size:40px}
+#c09 .kin b{font-weight:600;color:var(--stop-on-light)}
+
+/* ---------- c10 Đã làm tới đâu ---------- */
+#c10 .title{top:176px;font-size:64px}
+#c10 .facts{position:absolute;left:96px;right:96px;top:350px;display:grid;grid-template-columns:repeat(3,1fr);gap:64px}
+#c10 .fact .rule{display:block;height:2px;background:var(--ink)}
+#c10 .n{margin-top:26px;font-family:var(--serif);font-weight:700;font-size:124px;line-height:1.05;letter-spacing:-.015em;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+#c10 .n small{margin-left:14px;font-size:56px;font-weight:600;letter-spacing:0}
+#c10 .cap{margin-top:20px;font-size:32px;line-height:1.34}
+#c10 .flag{margin-top:14px;font-weight:600;font-size:25px;color:var(--stop-on-light)}
+#c10 .open{position:absolute;left:96px;right:96px;top:826px;padding-top:22px;border-top:2px solid var(--rule);font-size:26px;color:var(--muted)}
+#c10 .open b{font-weight:600;color:var(--ink)}
+
+/* ---------- c11 Mô hình ---------- */
+#c11 .rows{position:absolute;left:96px;right:96px;top:372px}
+#c11 .row{position:relative;height:146px;border-top:2px solid var(--rule)}
+#c11 .row b{position:absolute;left:0;top:30px;font-weight:600;font-size:38px}
+#c11 .row span{position:absolute;left:0;top:86px;font-size:26px;color:var(--muted)}
+#c11 .row strong{position:absolute;right:0;top:26px;font-family:var(--serif);font-weight:700;font-size:84px;line-height:1.05;font-variant-numeric:lining-nums}
+#c11 .row strong small{margin-left:10px;font-size:40px;font-weight:600}
+#c11 .row strong.txt{top:44px;font-size:48px;font-weight:600}
+#c11 .fine{position:absolute;left:96px;top:824px;padding-top:0;font-size:23px}
+
+/* ---------- c12 Thông điệp + bảng ghi nguồn ---------- */
+#c12 .msg{position:absolute;left:210px;right:210px;top:330px;text-align:center;font-family:var(--serif);font-weight:600;font-size:92px;line-height:1.14;letter-spacing:-.01em;text-wrap:balance}
+#c12 .msg .hl{position:relative;white-space:nowrap}
+#c12 .msg .ul path{stroke:var(--stop)}
+#c12 .lockup{position:absolute;left:0;right:0;top:206px;--h:150px}
+#c12 .tagline{position:absolute;left:0;right:0;top:416px;text-align:center;font-family:var(--serif);font-weight:600;font-size:66px;white-space:nowrap}
+#c12 .tagline span{display:inline-block;margin:0 .16em}
+#c12 .teamline{position:absolute;left:0;right:0;top:528px;text-align:center;font-size:26px;color:var(--muted)}
+#c12 .credits{position:absolute;left:96px;right:96px;top:630px;padding-top:20px;border-top:2px solid var(--rule);display:grid;grid-template-columns:230px 1fr;column-gap:20px;row-gap:9px;font-size:23px;line-height:1.38}
+#c12 .credits dt{font-weight:600;color:var(--muted)}
+#c12.ink .msg .ul path{stroke:var(--stop-on-dark)}
+#c12.ink .teamline,#c12.ink .credits dt{color:var(--muted-on-dark)}
+#c12.ink .credits{left:72px;right:72px;top:778px;padding:18px 24px 20px;border-top:0;border-radius:6px;background:rgba(10,19,32,.9);grid-template-columns:150px 1fr;row-gap:7px;font-size:21.5px;line-height:1.36}
+</style>
+</head>
+<body>
+
+<!-- c01 · Cuộc gọi -->
+<section id="c01" class="scene black"><div class="fill in">
+  <div class="call">
+    <div class="ring"><i class="pulse"></i><i class="pulse"></i>
+      <svg class="ic" viewBox="0 0 24 24"><path d="M6 3.5h3l1.6 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4.2 1.6v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4 5.7a2 2 0 0 1 2-2.2z"/></svg></div>
+    <p class="who">Số lạ</p>
+    <p class="state"><span class="s1">đang gọi đến…</span><span class="s2">Đang nghe · <b>00:00</b></span></p>
+  </div>
+  <div class="quote"></div>
+  <p class="foot">Tái hiện thủ đoạn giả danh cơ quan chức năng · giọng tổng hợp bằng AI</p>
+</div></section>
+
+<!-- c02 · Thực trạng -->
+<section id="c02" class="scene ink"><div class="fill in">
+  <div class="fill pile"></div>
+  <div class="scrim"></div>
+  <div class="hero"></div>
+  <div class="total">
+    <div class="num"><span class="approx">≈</span><span class="digits"><span class="v">0</span><svg class="ul" viewBox="0 0 600 28" preserveAspectRatio="none"><path d="M5 17 C 130 5, 380 25, 595 9"/></svg></span><span class="unit">tỷ đồng</span></div>
+    <p class="src"><b>24.295 vụ lừa đảo trực tuyến</b> · 2020–2025 · Nguồn: Bộ Công an (báo Người Lao Động, 29/12/2025)</p>
+  </div>
+</div></section>
+
+<!-- c03 · Insight (giữ nguyên dưới lớp giấy quét của c04) -->
+<section id="c03" class="scene ink" data-keep><div class="fill in">
+  <div class="kicker"><i></i><span>Điểm chung</span></div>
+  <p class="zlabel">khoảng thời gian bị thao túng</p>
+  <div class="tline"></div>
+  <p class="alone">một mình.</p>
+</div></section>
+
+<!-- c04 · Đội -->
+<section id="c04" class="scene paper"><div class="fill in">
+  <h2 class="title">Đội <span data-brand="team"></span></h2>
+  <p class="aff"><span data-brand="faculty"></span> · <span data-brand="school"></span></p>
+  <div class="team"></div>
+</div></section>
+
+<!-- c05 · Ra mắt -->
+<section id="c05" class="scene paper"><div class="fill in">
+  <div class="lockup" data-lockup></div>
+  <p class="descriptor" data-brand="descriptor"></p>
+</div></section>
+
+<!-- c06 · Lính gác + Vòng tin cậy -->
+<section id="c06" class="scene paper"><div class="fill in">
+  <div class="fill duo">
+    <div class="ph L"><img src="shots/a1-L.png" alt=""><img src="shots/a2-L.png" alt=""><img src="shots/a3-L.png" alt=""><img src="shots/a7-L.png" alt=""></div>
+    <p class="linklab">cảnh báo qua Zalo</p>
+    <svg class="link" viewBox="0 0 200 60"><path d="M6 30 H 190"/><path d="M172 14 L 192 30 L 172 46"/></svg>
+    <div class="ph R"><img src="shots/a4-R.png" alt=""><img src="shots/a5-R.png" alt=""><img src="shots/a7-R.png" alt=""></div>
+  </div>
+  <div class="lab l1"><b>①</b><h3>Lính gác</h3><p>Luật chạy trên máy,<br>không cần mạng</p></div>
+  <div class="lab l2"><b>②</b><h3>Vòng tin cậy</h3><p>Người thân<br>quyết định</p></div>
+  <p class="fine">Giao diện mô phỏng của nhóm. Kênh Zalo đang chạy bản giả lập.</p>
+</div></section>
+
+<!-- c07 · Hỏi nhanh -->
+<section id="c07" class="scene paper"><div class="fill in">
+  <div class="phwrap"><div class="ph"><img src="shots/b0-L.png" alt=""><img src="shots/b1-L.png" alt=""><img src="shots/b4-L.png" alt=""></div></div>
+  <div class="kicker"><i></i><span>Hỏi nhanh</span></div>
+  <h2 class="title">Dán tin nhắn, đường link hay lời nhờ chuyển tiền. AI trả lời trong vài giây.</h2>
+  <blockquote class="pasted">“Tuyển cộng tác viên chốt đơn tại nhà, 300k/ngày, không cần kinh nghiệm. Đặt cọc 500k giữ chỗ, hoàn lại sau 3 ngày làm. Chỉ còn 5 suất, nhắn ngay!”<cite>Tin trong một nhóm chat việc làm thêm (tình huống mô phỏng)</cite></blockquote>
+  <div class="chip"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg>Nguy cơ cao</div>
+  <div class="signs">
+    <div class="sign"><b>1</b><span>Đòi đặt cọc 500k trước khi nhận việc.</span></div>
+    <div class="sign"><b>2</b><span>Thu nhập 300k/ngày cho việc không cần kinh nghiệm là cao bất thường.</span></div>
+    <div class="sign"><b>3</b><span>Hối thúc: “chỉ còn 5 suất, nhắn ngay”.</span></div>
+  </div>
+  <p class="todo"><b>Nên làm:</b> chưa chuyển khoản, chưa gửi ảnh căn cước; hỏi thêm một người bạn tin.</p>
+  <p class="who">Sinh viên · Người đi làm · Người bán hàng online · Người cao tuổi &nbsp;—&nbsp; giao diện mô phỏng của nhóm</p>
+</div></section>
+
+<!-- c08 · Công nghệ -->
+<section id="c08" class="scene paper"><div class="fill in">
+  <div class="col"><img src="shots/a3-M.png" alt=""><img src="shots/a4-M.png" alt=""><img src="shots/a5-M.png" alt=""><img src="shots/a7-M.png" alt=""><img src="shots/a8-M.png" alt=""><img src="shots/a9-M.png" alt=""><i class="hum"></i></div>
+  <div class="kicker"><i></i><span>Công nghệ</span></div>
+  <h2 class="title">Năm tác tử AI phối hợp, con người quyết định.</h2>
+  <p class="no" style="top:396px"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>Không ghi âm cuộc gọi</p>
+  <p class="no" style="top:466px"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>Không đọc tin nhắn</p>
+  <p class="up">AI chỉ được <b>nâng</b> mức cảnh báo, không bao giờ hạ dưới mức của luật trên máy.</p>
+  <p class="tech">LangGraph · MCP · Android Kotlin · FastAPI + PostgreSQL</p>
+</div></section>
+
+<!-- c09 · Khác biệt -->
+<section id="c09" class="scene paper"><div class="fill in">
+  <h2 class="title"><span data-brand="name"></span> đứng giữa cuộc gọi và lệnh chuyển tiền.</h2>
+  <div class="tag app"><b>Ứng dụng tra cứu</b><span>phải tự nhớ đi tra</span><i></i></div>
+  <div class="tag bank"><b>Cảnh báo của ngân hàng</b><span>chỉ ở bước chuyển tiền</span><i></i></div>
+  <div class="tline"></div>
+  <div class="lockup here" data-lockup></div>
+  <p class="kin">Một nhịp dừng, và một ý kiến thứ hai: <b>AI + người thân tin cậy</b>.</p>
+</div></section>
+
+<!-- c10 · Đã làm tới đâu -->
+<section id="c10" class="scene paper"><div class="fill in">
+  <h2 class="title">Đây không chỉ là ý tưởng.</h2>
+  <div class="facts">
+    <div class="fact"><i class="rule"></i><p class="n">Dưới 2<small>giây</small></p><p class="cap">để hiện màn dừng</p><p class="flag">Đo trên máy ảo Android</p></div>
+    <div class="fact"><i class="rule"></i><p class="n">Hơn <span class="v">0</span></p><p class="cap">đầu việc kỹ thuật đã hoàn thành</p></div>
+    <div class="fact"><i class="rule"></i><p class="n"><span class="v">0</span></p><p class="cap">kịch bản lừa đảo tiếng Việt để kiểm thử</p><p class="flag">Chế độ mô phỏng</p></div>
+  </div>
+  <p class="open"><b>Mã nguồn công khai trên GitHub</b> · chưa đo trên máy thật</p>
+</div></section>
+
+<!-- c11 · Mô hình -->
+<section id="c11" class="scene paper"><div class="fill in">
+  <div class="kicker"><i></i><span>Mô hình doanh thu</span></div>
+  <h2 class="title">Miễn phí cho cá nhân. Gia đình và đối tác trả phí.</h2>
+  <div class="rows">
+    <div class="row"><b>Cá nhân</b><span>miễn phí</span><strong>0 đ</strong></div>
+    <div class="row"><b>Gia đình</b><span>cả nhà trong một Vòng tin cậy</span><strong>49.000 đ<small>/tháng</small></strong></div>
+    <div class="row"><b>Đối tác</b><span>hướng tới: ngân hàng, nhà mạng, trường học</span><strong class="txt">theo người dùng hoạt động</strong></div>
+  </div>
+  <p class="fine">Mức giá dự kiến, chưa khảo sát. Chưa có đối tác ký kết.</p>
+</div></section>
+
+<!-- c12 · Thông điệp + bảng ghi nguồn -->
+<section id="c12" class="scene paper"><div class="fill in">
+  <p class="msg"></p>
+  <div class="lockup" data-lockup></div>
+  <p class="tagline"></p>
+  <p class="teamline">Đội <span data-brand="team"></span> · <span data-brand="faculty"></span> · <span data-brand="school"></span></p>
+  <dl class="credits"></dl>
+</div></section>
+
+<div id="band">
+  <img class="tdtu" src="build/tdtu-on-paper.png" alt="">
+  <div class="comp"><b data-brand="competition_vi"></b><span data-brand="competition_en"></span></div>
+  <i class="hr"></i>
+  <div class="corner"><img src="../assets/logos/brand-lockup.svg" alt=""><span>Đội <span data-brand="team"></span></span></div>
+</div>
+<div id="bandDark">
+  <img class="tdtu" src="../assets/logos/tdtu-seal-534.png" alt="">
+  <div class="comp"><b data-brand="competition_vi"></b><span data-brand="competition_en"></span></div>
+  <i class="hr"></i>
+</div>
+<div id="subs"><span></span></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="build/data.js"></script>
+<script>
+"use strict";
+const D = window.DATA, T = D.timeline, B = D.brand;
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const fmt = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");   // 8000 -> "8.000"
+const UL = '<svg class="ul" viewBox="0 0 300 22" preserveAspectRatio="none"><path d="M4 13 C 70 4, 190 19, 296 8"/></svg>';
+
+// Bài báo thật ở c02: ảnh chụp tiêu đề trong ../assets/news (tên báo, ngày đọc từ news.json qua data.js); bảng nguồn ở c12
+// đọc lại đúng mảng này. cue/d = lời đọc làm mốc + độ lệch (s); x, y, w, rot = vị trí thẻ; ul = [x0, x1, y] là nét gạch
+// chân đỏ chú giải, tính bằng pixel trên ảnh gốc, nằm DƯỚI dòng chữ (không che chữ, không sửa ảnh); số thứ tư (nếu có) là độ dày nét.
+const NEWS = [
+  { n: 20, at: 0.25,                  x: 130, y: 104, w: 1100, rot: -2.2, ul: [578, 1338, 418, 6] },   // "…cả đời dành dụm biến mất."
+  { n: 14, cue: "Chuyện này", d: -0.12, x: 800, y: 330, w: 1000, rot: 1.8, ul: [386, 1128, 468] },
+  { n: 35, cue: "cụ ông", d: -0.12,     x: 150, y: 470, w: 1000, rot: 1.4, ul: [694, 1332, 421] },
+  { n: 22, cue: "sinh viên", d: -0.12,  x: 830, y: 100, w: 1000, rot: -1.6, ul: [66, 1276, 418, 6] },
+  { n: 1, cue: "người mẹ", d: -0.12,    x: 420, y: 300, w: 1000, rot: 1.0, ul: [1032, 1465, 374], note: "bài tâm sự độc giả" },
+  { n: 33, cue: "Năm năm", d: -0.95,    x: 760, y: 540, w: 1000, rot: -1.8, ul: [375, 746, 376] },
+  { n: 27, cue: "Năm năm", d: 0.25,     x: 340, y: 250, w: 1240, rot: 0.5, ul: [881, 1347, 323], hero: true },   // bài nguồn của con số 40.000 tỉ
+];
+function shotHTML(k) {
+  const m = D.news[k.n], [iw, ih] = m.size, [x0, x1, y, sw = iw / 230] = k.ul;
+  const bow = k.ul[3] ? 1 : 5;   // tiêu đề dòng sít nhau (có ghi độ dày) thì nét gần như thẳng để không chạm dòng dưới
+  return `<article class="shot" style="left:${k.x}px;top:${k.y}px;width:${k.w}px"><div class="img"><img src="${m.src}" alt="">` +
+    `<svg class="mark" viewBox="0 0 ${iw} ${ih}" preserveAspectRatio="none"><path d="M${x0} ${y + bow * 0.4} Q ${(x0 + x1) / 2} ${y - bow}, ${x1} ${y + bow * 0.2}" stroke-width="${sw.toFixed(1)}"/></svg></div>` +
+    `<footer><b>${m.paper}</b> · ${m.date}${k.note ? ` · ${k.note}` : ""}</footer><i class="dim"></i></article>`;
+}
+const MUSIC = { "stay-the-course": "Stay the Course", "lightless-dawn": "Lightless Dawn", "inspired": "Inspired", "almost-new": "Almost New" };
+
+// ---- Ảnh nền thật (timeline.json -> bg, đã nướng sẵn lớp mực trong timeline.py). c12 có ảnh thì thành cảnh nền tối. ----
+const BG = D.bg || {};
+if (BG.c12) {
+  const c12 = document.getElementById("c12");
+  c12.classList.replace("paper", "ink");
+  for (const x of c12.querySelectorAll("[data-lockup]")) x.dataset.lockup = "-on-dark";
+}
+for (const [id, b] of Object.entries(BG)) {      // khóa không trùng id cảnh (vd. c02b) do chính cảnh đó tự dùng
+  const el = document.getElementById(id);
+  if (el) el.insertAdjacentHTML("afterbegin", `<div class="bgimg"><div class="fill zoom"><img src="${b.src}" alt=""></div></div>`);
+}
+
+// ---- Nạp dữ liệu dùng chung (tên dự án, cuộc thi, logo) — không hardcode ----
+$$("[data-brand]").forEach(el => { el.textContent = B[el.dataset.brand]; });
+$$("[data-lockup]").forEach(el => {   // data-lockup="-on-dark" cho nền tối
+  el.innerHTML = `<div class="mark">${D.svg["brand-mark" + el.dataset.lockup]}</div><div class="word">${D.svg["brand-wordmark" + el.dataset.lockup]}</div>`;
+});
+
+// Tất định: KHÔNG dùng will-change / force3D — lớp compositor giữ ảnh raster cũ nên frame phụ thuộc lịch sử seek
+// (render.py --selfcheck bắt được). Không có lớp thì chữ thẳng trục bị bắt dính pixel theo chiều dọc, trôi chậm sẽ
+// giật từng pixel; thêm rotation SUBPX (0,03°, lệch < 1px trên cả khung) để chữ trượt mượt theo cả hai chiều.
+gsap.config({ force3D: false });
+gsap.defaults({ ease: "power3.out", duration: 0.6 });
+const SUBPX = 0.03, WIPE = 0.65;
+
+let NOW = 0;                    // giây hiện tại (để các hàm afterSeek tính)
+const afterSeek = [];           // hàm thuần chạy lại sau mỗi lần seek (vd. chữ số đang đếm)
+function countUp(tl, el, to, at, duration) {
+  const o = { v: 0 };
+  tl.to(o, { v: to, duration, ease: "power2.out" }, at);
+  afterSeek.push(() => { el.textContent = fmt(o.v); });
+}
+function draw(tl, path, at, duration = 0.6) {   // vẽ dần một nét. GSAP làm tròn dashoffset về số nguyên nên chuẩn hóa độ dài = 1000, không phải 1
+  path.setAttribute("pathLength", "1000");
+  gsap.set(path, { strokeDasharray: "1000 1500", strokeDashoffset: 1001 });
+  tl.to(path, { strokeDashoffset: 0, duration, ease: "power3.inOut" }, at);
+}
+const norm = w => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+// Mốc (tính từ đầu cảnh) lúc giọng đọc tới cụm `phrase` (lần thứ nth). Không thấy: trả `fallback`, hoặc báo lỗi để
+// sửa lời thoại không làm hình lệch tiếng một cách âm thầm.
+function cue(vo, phrase, nth = 0, fallback) {
+  const want = phrase.split(/\s+/).map(norm), ws = vo.words.map(w => norm(w[1]));
+  for (let i = 0, n = 0; i + want.length <= ws.length; i++)
+    if (want.every((x, k) => ws[i + k] === x) && n++ === nth) return vo.at + vo.words[i][0];
+  if (fallback !== undefined) return fallback;
+  throw new Error(`Không thấy "${phrase}" (lần ${nth + 1}) trong lời ${vo.id}`);
+}
+function tline(root) {          // đường thời gian 4 mốc của một vụ lừa đảo
+  root.innerHTML = '<i class="base"></i><i class="zone"></i>' +
+    ["Cuộc gọi", "Giữ bí mật", "Hối thúc", "Chuyển tiền"].map((x, i) => `<div class="node" style="left:${i * 100 / 3}%"><i></i><span>${x}</span></div>`).join("") +
+    '<i class="dot"></i>';
+  gsap.set($$(".node span", root), { xPercent: -50 });
+  return { base: $(".base", root), zone: $(".zone", root), nodes: $$(".node", root), dot: $(".dot", root) };
+}
+function logoIn(tl, el, at) {   // hai nửa khiên trượt vào khép lại (khe giữa = dấu tạm dừng), rồi chữ lộ ra từ trái sang
+  const [left, right] = $$(".mark path", el), word = $(".word", el);
+  tl.from(left, { x: -26, autoAlpha: 0, duration: 0.75, ease: "expo.out" }, at)
+    .from(right, { x: 26, autoAlpha: 0, duration: 0.75, ease: "expo.out" }, at + 0.06)
+    .fromTo(word, { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: 0.85, ease: "expo.out" }, at + 0.5)
+    .from(word, { x: -30, duration: 0.85, ease: "expo.out" }, at + 0.5);
+}
+const up = (tl, els, at, vars = {}) => tl.from(els, { y: 24, autoAlpha: 0, ...vars }, at);
+
+// ---- Mỗi cảnh: (tl, s, el) -> thêm tween vào tl; thời gian tính từ đầu cảnh ----
+const SCENES = {
+  c01(tl, s, el) {
+    const vo = s.vo[0], ring = $(".ring", el), buzz = s.sfx[0].at;
+    $(".quote", el).innerHTML = vo.subs.map(x => `<p>“${x[1]}”</p>`).join("");
+    const lines = $$(".quote p", el), clock = $(".s2 b", el);
+    up(tl, $(".call", el), 0.1, { y: 16 });
+    tl.fromTo($$(".pulse", el), { scale: 1, opacity: 0.6 }, { scale: 2.1, opacity: 0, duration: 1.1, ease: "power1.out", repeat: 1, stagger: 0.4, immediateRender: false }, 0.15);
+    [0, 0.75].forEach(d => {    // rung 2 nhịp, khớp sfx vibrate (0,45 s rung, 0,3 s nghỉ)
+      tl.fromTo(ring, { x: -5 }, { x: 5, duration: 0.045, ease: "none", repeat: 9, yoyo: true, immediateRender: false }, buzz + d)
+        .to(ring, { x: 0, duration: 0.04, ease: "none" }, buzz + d + 0.45);
+    });
+    gsap.set($(".s2", el), { autoAlpha: 0 });
+    tl.to($(".s1", el), { autoAlpha: 0, duration: 0.2 }, vo.at - 0.3)
+      .to($(".s2", el), { autoAlpha: 1, duration: 0.2 }, vo.at - 0.15)
+      .to($(".call", el), { opacity: 0.6, duration: 0.5 }, vo.at);
+    afterSeek.push(() => { clock.textContent = "00:0" + Math.min(9, Math.max(0, Math.floor(NOW - s.start - vo.at))); });
+    lines.forEach((p, i) => {
+      tl.fromTo(p, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.5 }, vo.at + vo.subs[i][0] - 0.05);
+      if (i < lines.length - 1) tl.to(p, { autoAlpha: 0, y: -18, duration: 0.3, ease: "power2.in" }, vo.at + vo.subs[i + 1][0] - 0.38);
+    });
+    tl.from($(".foot", el), { autoAlpha: 0, duration: 0.8 }, 0.5);
+  },
+
+  c02(tl, s, el) {
+    const vo = s.vo[0], pile = $(".pile", el), hero = $(".hero", el), plan = [...NEWS.filter(k => !k.hero), NEWS.find(k => k.hero)];
+    pile.innerHTML = plan.slice(0, -1).map(shotHTML).join("");
+    hero.innerHTML = shotHTML(plan.at(-1));
+    const cards = [...$$(".shot", pile), $(".shot", hero)], top = cards.at(-1), at = plan.map(k => k.cue ? cue(vo, k.cue) + k.d : k.at);
+    tl.fromTo(pile, { scale: 1, rotation: SUBPX }, { scale: 1.045, rotation: SUBPX, duration: s.dur, ease: "none" }, 0);   // đẩy máy chậm kiểu phim tài liệu
+    cards.forEach((c, i) => {      // thẻ mới đập vào, lớn và ở trên cùng; các thẻ cũ lùi tối dần
+      const rot = plan[i].rot;
+      gsap.set(c, { rotation: rot });
+      tl.from(c, { scale: 1.18, y: -40, rotation: rot + (i % 2 ? 3 : -3), autoAlpha: 0, duration: 0.55, ease: "expo.out" }, at[i]);
+      draw(tl, $(".mark path", c), at[i] + 0.5, 0.5);
+      for (let j = i + 1; j < cards.length; j++) tl.to($(".dim", c), { opacity: Math.min(0.66, 0.34 * (j - i)), duration: 0.5 }, at[j]);
+    });
+    const tn = cue(vo, "gần bốn mươi") - 0.2;
+    if (BG.c02 && BG.c02b) {
+      $(".bgimg .zoom", el).insertAdjacentHTML("beforeend", `<img src="${BG.c02b.src}" alt="" style="opacity:0">`);
+      tl.to($$(".bgimg img", el)[1], { opacity: 1, duration: 1.6, ease: "power1.inOut" }, tn - 0.3);
+    }
+    tl.to($(".scrim", el), { opacity: BG.c02 ? 0.78 : 0.94, duration: 0.5 }, tn)
+      .to(cards.slice(0, -1).map(c => $(".dim", c)), { opacity: 0.93, duration: 0.5 }, tn)
+      .to(top, { y: -152, scale: 0.86, duration: 0.7, ease: "expo.inOut" }, tn - 0.15);   // bài nguồn lùi lên trên, con số hiện ngay bên dưới
+    up(tl, $(".total .num", el), tn + 0.1, { y: 44, duration: 0.7 });
+    countUp(tl, $(".total .v", el), 40000, tn + 0.1, 1.3);
+    draw(tl, $(".total .ul path", el), tn + 1.3, 0.6);
+    up(tl, $(".total .src", el), tn + 0.9, { y: 16 });
+  },
+
+  c03(tl, s, el) {
+    const vo = s.vo[0], L = tline($(".tline", el)), tAlone = cue(vo, "một mình");
+    tl.from($(".kicker i", el), { scaleX: 0, transformOrigin: "0 50%", duration: 0.8, ease: "expo.out" }, 0.1)
+      .from($(".kicker span", el), { x: -16, autoAlpha: 0 }, 0.2)
+      .from(L.base, { scaleX: 0, transformOrigin: "0 50%", duration: 1.1, ease: "expo.out" }, 0.2)
+      .from(L.nodes, { autoAlpha: 0, y: 14, duration: 0.5, stagger: 0.22 }, 0.35)
+      .from(L.zone, { scaleX: 0, transformOrigin: "0 50%", autoAlpha: 0, duration: 1.2, ease: "power3.inOut" }, 1.1)
+      .from($(".zlabel", el), { autoAlpha: 0, y: 12 }, 1.7)
+      .from(L.dot, { autoAlpha: 0, duration: 0.3 }, 0.5)
+      .fromTo(L.dot, { x: 0 }, { x: 1520, duration: tAlone - 0.4, ease: "power1.inOut" }, 0.6);   // chấm đơn độc đi tới "Chuyển tiền" đúng lúc đọc "một mình"
+    up(tl, $(".alone", el), tAlone - 0.1, { y: 30, duration: 0.8 });
+  },
+
+  c04(tl, s, el) {
+    const vo = s.vo[0], seen = {};
+    $(".team", el).innerHTML = B.members.map((m, i) => {
+      const [a, b] = m.role.split(" · ");
+      return `<div class="m"><i class="rule"></i><div class="ava">${D.photos[i] ? `<img src="${D.photos[i]}" alt="">` : m.initials}</div>` +
+        `<p class="tag">${b ? a : ""}</p><h3>${m.name}</h3><p class="role">${b || a}</p></div>`;
+    }).join("");
+    tl.fromTo(el, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: WIPE, ease: "expo.inOut" }, 0);   // giấy quét qua phần tối
+    up(tl, $(".title", el), 0.45, { y: 30, duration: 0.7 });
+    up(tl, $(".aff", el), cue(vo, "Khoa") - 0.15, { y: 18 });
+    $$(".m", el).forEach((c, i) => {    // mỗi người hiện đúng lúc đọc tên (từ đầu tiên của họ tên)
+      const first = B.members[i].name.split(" ")[0], t = cue(vo, first, (seen[first] = (seen[first] ?? -1) + 1)) - 0.2;
+      tl.from($(".rule", c), { scaleX: 0, transformOrigin: "0 50%", duration: 0.8, ease: "expo.out" }, t)
+        .from($(".ava", c), { y: 34, scale: 0.96, autoAlpha: 0, duration: 0.7, ease: "expo.out" }, t + 0.05);
+      up(tl, $$(".tag, h3, .role", c), t + 0.15, { y: 18, duration: 0.5, stagger: 0.08 });
+    });
+  },
+
+  c05(tl, s, el) {
+    const vo = s.vo[0], tn = cue(vo, B.name_spoken, 0, 1.0);   // lời đọc không đọc tên tiếng Anh
+    logoIn(tl, el, Math.max(0.1, tn - 0.9));
+    up(tl, $(".descriptor", el), cue(vo, "trợ lý", 0, tn + 0.6) - 0.05, { y: 22, duration: 0.7 });
+  },
+
+  c06(tl, s, el) {
+    const vo = s.vo[0], duo = $(".duo", el), L = $$(".ph.L img", el), R = $$(".ph.R img", el);
+    const tBank = cue(vo, "mà mở") - 0.1, tPause = cue(vo, "Lính gác") - 0.05, tWide = cue(vo, "Cùng lúc") - 0.2;
+    const tRule = cue(vo, "không cần", 0, tPause + 1.4) - 0.1, tAlert = cue(vo, "nhận cảnh báo") - 0.1, tCall = cue(vo, "để kịp") - 0.1;
+    gsap.set([...L.slice(1), ...R.slice(1)], { autoAlpha: 0 });
+    // Nửa đầu: máy của người được bảo vệ đứng giữa khung; nửa sau: lùi ra thấy máy người thân
+    tl.fromTo(duo, { x: 300, scale: 1, rotation: SUBPX }, { x: 300, scale: 1.03, rotation: SUBPX, duration: tWide, ease: "none" }, 0)
+      .to(duo, { x: 0, scale: 1, duration: 1.1, ease: "expo.inOut" }, tWide)
+      .from($(".ph.L", el), { y: 60, autoAlpha: 0, duration: 0.7, ease: "expo.out" }, 0.05)
+      .to(L[1], { autoAlpha: 1, duration: 0.35 }, tBank)
+      .to(L[2], { autoAlpha: 1, duration: 0.35 }, tPause)
+      .from($$(".l1 b, .l1 h3", el), { x: -24, autoAlpha: 0, stagger: 0.08 }, tPause + 0.15)   // tên lớp hiện khi màn dừng bật…
+      .from($(".l1 p", el), { y: 12, autoAlpha: 0 }, tRule)                                     // …cách hoạt động hiện đúng lúc đọc tới
+      .from($(".fine", el), { autoAlpha: 0, duration: 0.8 }, tRule + 0.4)
+      .from($(".ph.R", el), { x: 140, autoAlpha: 0, duration: 0.9, ease: "expo.out" }, tWide + 0.25);
+    $$(".link path", el).forEach((p, i) => draw(tl, p, tAlert - 0.35 + i * 0.3, 0.45));
+    tl.from($(".linklab", el), { autoAlpha: 0, y: 8 }, tAlert - 0.2)
+      .to(R[1], { autoAlpha: 1, duration: 0.35 }, tAlert)
+      .from($(".l2", el), { x: 24, autoAlpha: 0 }, tAlert + 0.25)
+      .to(R[2], { autoAlpha: 1, duration: 0.35 }, tCall + 0.15)
+      .to(L[3], { autoAlpha: 1, duration: 0.35 }, tCall + 0.45);
+  },
+
+  c07(tl, s, el) {
+    const vo = s.vo[0], P = $$(".ph img", el);
+    const tAsk = cue(vo, "Chỉ cần") - 0.1, tSign = tAsk + 0.95, tDo = cue(vo, "và việc", 0, tSign + 2) - 0.1;   // câu trả lời tới sau ~1 s, sớm hơn lời đọc để kịp đọc 3 dấu hiệu
+    gsap.set(P.slice(1), { autoAlpha: 0 });
+    tl.fromTo($(".ph", el), { scale: 1, rotation: SUBPX }, { scale: 1.03, rotation: SUBPX, duration: s.dur, ease: "none" }, 0)
+      .from($(".phwrap", el), { y: 60, autoAlpha: 0, duration: 0.7, ease: "expo.out" }, 0.05)
+      .from($(".kicker i", el), { scaleX: 0, transformOrigin: "0 50%", duration: 0.8, ease: "expo.out" }, 0.15)
+      .from($(".kicker span", el), { x: -16, autoAlpha: 0 }, 0.25);
+    up(tl, $(".title", el), 0.3);
+    up(tl, $(".pasted", el), 0.7, { y: 20 });
+    tl.to($(".pasted", el), { autoAlpha: 0, y: -16, duration: 0.3, ease: "power2.in" }, tSign - 0.3)
+      .to(P[1], { autoAlpha: 1, duration: 0.35 }, tAsk)
+      .to(P[2], { autoAlpha: 1, duration: 0.35 }, tSign)
+      .from($(".chip", el), { x: 20, autoAlpha: 0, duration: 0.45 }, tSign + 0.1)
+      .from($$(".sign", el), { x: 30, autoAlpha: 0, duration: 0.5, stagger: 0.42 }, tSign + 0.3);
+    up(tl, $(".todo", el), Math.min(tDo, tSign + 2.2), { y: 16 });
+    tl.from($(".who", el), { autoAlpha: 0, duration: 0.8 }, 0.9);
+  },
+
+  c08(tl, s, el) {
+    const vo = s.vo[0], M = $$(".col img", el), k = 730 / D.shots.a9.col[0], r = D.shots.a9.rows[5];
+    gsap.set($(".hum", el), { left: r[0] * k - 6, top: r[1] * k, width: r[2] * k + 12, height: r[3] * k });   // dòng "Con người quyết định"
+    gsap.set(M.slice(1), { autoAlpha: 0 });
+    tl.from($(".col", el), { y: 40, autoAlpha: 0, duration: 0.7, ease: "expo.out" }, 0.05)
+      .from($(".kicker i", el), { scaleX: 0, transformOrigin: "0 50%", duration: 0.8, ease: "expo.out" }, 0.15)
+      .from($(".kicker span", el), { x: -16, autoAlpha: 0 }, 0.25);
+    up(tl, $(".title", el), 0.3);
+    ["chấm rủi ro", "can thiệp", "xác minh", "lập hồ sơ", "huấn luyện"].forEach((n, i) => tl.to(M[i + 1], { autoAlpha: 1, duration: 0.3 }, cue(vo, n) - 0.1));
+    tl.from($$(".no", el), { x: 24, autoAlpha: 0, stagger: 0.3 }, cue(vo, "lập hồ sơ") - 0.1);
+    up(tl, $(".up", el), cue(vo, "AI chỉ được") - 0.1, { y: 18 });
+    tl.from($(".hum", el), { autoAlpha: 0, scale: 1.05, duration: 0.5, ease: "expo.out" }, cue(vo, "Quyết định") - 0.1)
+      .from($(".tech", el), { autoAlpha: 0, duration: 0.8 }, 1.2);
+  },
+
+  c09(tl, s, el) {
+    const vo = s.vo[0], L = tline($(".tline", el)), tApp = cue(vo, "Ứng dụng", 0, 1.2) - 0.1, tHere = cue(vo, B.name_spoken, 0, 2) - 0.15;
+    gsap.set(L.dot, { autoAlpha: 0 });
+    up(tl, $(".title", el), 0.15);
+    tl.from(L.base, { scaleX: 0, transformOrigin: "0 50%", duration: 1, ease: "expo.out" }, 0.2)
+      .from(L.nodes, { autoAlpha: 0, y: 14, duration: 0.5, stagger: 0.1 }, 0.3)
+      .from($(".tag.bank", el), { y: -18, autoAlpha: 0 }, 0.5)
+      .from($(".tag.app", el), { y: -18, autoAlpha: 0 }, tApp)
+      .from(L.zone, { scaleX: 0, autoAlpha: 0, duration: 0.9, ease: "expo.out" }, tHere);
+    up(tl, $(".here", el), tHere + 0.15, { y: 20 });
+    up(tl, $(".kin", el), cue(vo, "và đưa") - 0.1, { y: 16 });
+  },
+
+  c10(tl, s, el) {
+    const vo = s.vo[0], F = $$(".fact", el), at = [cue(vo, "máy ảo") - 0.5, cue(vo, "năm trăm") - 0.35, cue(vo, "một trăm mười") - 0.3];
+    up(tl, $(".title", el), 0.15);
+    F.forEach((c, i) => {
+      tl.from($(".rule", c), { scaleX: 0, transformOrigin: "0 50%", duration: 0.8, ease: "expo.out" }, at[i]);
+      up(tl, $$(".n, .cap, .flag", c), at[i] + 0.05, { y: 22, duration: 0.55, stagger: 0.1 });
+    });
+    countUp(tl, $(".v", F[1]), 500, at[1] + 0.05, 1.0);
+    countUp(tl, $(".v", F[2]), 110, at[2] + 0.05, 0.9);
+    tl.from($(".open", el), { autoAlpha: 0, duration: 0.8 }, at[2] + 0.8);
+  },
+
+  c11(tl, s, el) {
+    const vo = s.vo[0], at = [0.35, cue(vo, "Bốn mươi", 0, 2) - 0.15, cue(vo, "hướng tới", 0, 4.5) - 0.3];
+    tl.from($(".kicker i", el), { scaleX: 0, transformOrigin: "0 50%", duration: 0.8, ease: "expo.out" }, 0.1)
+      .from($(".kicker span", el), { x: -16, autoAlpha: 0 }, 0.2);
+    up(tl, $(".title", el), 0.2);
+    $$(".row", el).forEach((r, i) => up(tl, r, at[i], { y: 22 }));
+    tl.from($(".fine", el), { autoAlpha: 0, duration: 0.8 }, at[1] + 0.6);
+  },
+
+  c12(tl, s, el) {
+    const vo = s.vo[0], msg = $(".msg", el), part = B.tagline.match(/[^.!?]+[.!?]?/g).map(p => p.trim());
+    msg.innerHTML = B.message.replace(/(còn kịp)/, `<span class="hl">$1${UL}</span>`);
+    $(".tagline", el).innerHTML = part.map(p => `<span>${p}</span>`).join("");
+    const tTag = cue(vo, part[0].replace(/[.!?]/g, "")), used = [...new Set(T.music.map(m => MUSIC[m.file.replace(/^.*\/|\.mp3$/g, "")]))];
+    $(".credits", el).innerHTML = [
+      ["Báo chí", NEWS.map(k => `${D.news[k.n].paper} ${D.news[k.n].date}`).join(" · ")],
+      ["Số liệu", "Bộ Công an (báo Người Lao Động, 29/12/2025)"],
+      ["Nhạc", `${used.map(x => `“${x}”`).join(", ")} — Kevin MacLeod (incompetech.com) · CC BY 4.0, creativecommons.org/licenses/by/4.0 · có cắt, chỉnh âm lượng`],
+      ...(Object.keys(BG).length ? [["Ảnh", [...new Set(Object.values(BG).map(b => b.credit))].join(" · ")]] : []),
+      ["Giọng đọc", "tổng hợp bằng AI (Microsoft Edge TTS) &nbsp;·&nbsp; Hình ảnh sản phẩm: giao diện mô phỏng của nhóm"],
+    ].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
+    if (BG.c12) tl.from(el, { opacity: 0, duration: 0.6, ease: "power1.inOut" }, 0);   // từ nền giấy chuyển dần sang ảnh
+    up(tl, msg, BG.c12 ? 0.3 : 0.15, { y: 30, duration: 0.8 });
+    if ($(".ul path", msg)) draw(tl, $(".ul path", msg), cue(vo, "khoảnh khắc", 0, 1.8), 0.6);
+    tl.to(msg, { autoAlpha: 0, y: -30, duration: 0.4, ease: "power2.in" }, tTag - 0.75);
+    logoIn(tl, el, tTag - 0.6);
+    $$(".tagline span", el).forEach((p, i) => up(tl, p, Math.max(tTag + 0.15 * i, cue(vo, part[i].replace(/[.!?]/g, ""), 0, tTag + i) - 0.08), { y: 26 }));
+    const tEnd = vo.at + vo.dur;
+    tl.from($(".teamline", el), { autoAlpha: 0, duration: 0.6 }, tEnd - 0.5);
+    up(tl, $(".credits", el), tEnd - 0.3, { y: 16, duration: 0.5 });   // còn lại ≥ 2,5 s cho bảng ghi nguồn (tail của c12)
+  },
+};
+
+// ---- Dựng master timeline từ timeline.json ----
+const HOLD = 1.0;               // cảnh cũ còn nằm dưới cảnh mới thêm 1 s để cảnh mới quét/đè lên
+const master = gsap.timeline({ paused: true });
+const stage = T.scenes.map(s => {
+  const el = document.getElementById(s.id);
+  if (!el || !SCENES[s.id]) throw new Error("Thiếu <section> hoặc SCENES." + s.id);
+  return { s, el, dark: !el.classList.contains("paper") };
+});
+const SUBS = stage.flatMap(({ s, dark }) => s.nosub ? [] : s.vo.flatMap(v => v.subs.map((x, i) =>
+  ({ from: v.t + x[0] - 0.06, to: i + 1 < v.subs.length ? v.t + v.subs[i + 1][0] - 0.06 : v.t + v.dur + 0.15, text: x[1], dark }))
+  .filter((_, i) => s.nosub_from === undefined || i < s.nosub_from)));
+const band = $("#band"), bandDark = $("#bandDark"), corner = $("#band .corner"), subs = $("#subs"), subText = $("#subs span");
+const first = id => (stage.find(x => x.s.id === id) || { s: { start: Infinity } }).s.start;
+const tBand = first("c04"), tLast = first("c12"), wipe = gsap.parseEase("expo.inOut");
+
+function seek(t) {
+  NOW = t;
+  master.seek(t, true);
+  for (const { s, el } of stage) el.style.visibility = (t >= s.start && t < s.start + s.dur + HOLD) ? "visible" : "hidden";
+  // Dải đầu khung lộ ra cùng nhịp giấy quét của c04; góc dưới trái nhường chỗ cho bảng ghi nguồn ở c12
+  band.style.visibility = t >= tBand ? "visible" : "hidden";
+  band.style.clipPath = `inset(0% ${(100 * (1 - wipe(Math.min(1, Math.max(0, (t - tBand) / WIPE))))).toFixed(3)}% 0% 0%)`;
+  corner.style.visibility = t < tLast ? "visible" : "hidden";
+  if (BG.c12) {                 // c12 nền tối: dải sáng mờ đi, dải tối (logo trường trong vòng trắng, chữ sáng) hiện lên
+    const k = Math.min(1, Math.max(0, (t - tLast) / 0.6));
+    band.style.opacity = (1 - Math.min(1, k * 2)).toFixed(3);
+    bandDark.style.visibility = k > 0 ? "visible" : "hidden";
+    bandDark.style.opacity = Math.max(0, k * 2 - 1).toFixed(3);
+  }
+  const sub = SUBS.find(x => t >= x.from && t < x.to);
+  subs.style.visibility = sub ? "visible" : "hidden";
+  if (sub) { subText.textContent = sub.text; subs.className = sub.dark ? "dark" : "light"; subs.style.opacity = Math.min(1, (t - sub.from) / 0.1).toFixed(3); }
+  for (const f of afterSeek) f();
+}
+
+Promise.all([...document.fonts].map(f => f.load()))
+  .then(() => Promise.all([...document.images].map(i => i.decode())))
+  .then(() => {
+    stage.forEach(({ s, el }, i) => {          // dựng sau khi font đã nạp để số đo bố cục đúng
+      const tl = gsap.timeline();
+      SCENES[s.id](tl, s, el);
+      if (BG[s.id]) tl.fromTo($(".bgimg .zoom", el), { scale: BG[s.id].scale[0], rotation: SUBPX }, { scale: BG[s.id].scale[1], rotation: SUBPX, duration: s.dur + HOLD, ease: "none" }, 0);
+      if (i < stage.length - 1 && !("keep" in el.dataset)) tl.to($(".in", el), { autoAlpha: 0, duration: 0.3, ease: "power2.in" }, s.dur - 0.3);
+      master.add(tl, s.start);
+    });
+    window.__duration = T.duration;
+    window.__seek = seek;
+    seek(0);
+    window.__ready = true;
+    const h = location.hash;                   // chỉ để xem thử bằng mắt, render.py không dùng
+    if (h.startsWith("#t=")) seek(parseFloat(h.slice(3)));
+    if (h === "#play") gsap.ticker.add(() => seek((performance.now() / 1000) % T.duration));
+  })
+  .catch(e => { window.__error = String(e && e.stack || e); });
+</script>
+</body>
+</html>
