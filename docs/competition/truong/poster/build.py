@@ -46,6 +46,23 @@ def clean_khoa_logo() -> None:
     print(f"Đã làm sạch logo Khoa: {KHOA}")
 
 
+HERO_SRC = HERE.parent / "web-demo" / "assets" / "photos" / "hero-chu-xem-dien-thoai-pho-dem.jpg"
+HERO = HERE / "assets" / "hero-hoa-nen.png"
+
+
+def bake_hero() -> None:
+    """Hòa sẵn ảnh hero vào màu nền. Không dùng CSS mask: có trình đọc PDF bỏ qua mask, in ra viền cứng."""
+    import numpy as np
+    from PIL import Image
+
+    a = np.asarray(Image.open(HERO_SRC).convert("RGB")).astype(float)
+    h, w = a.shape[:2]
+    ramp = lambda n, lo, hi: ((np.arange(n) / n - lo) / (hi - lo)).clip(0, 1)
+    alpha = (ramp(w, 0.04, 0.52)[None, :] * ramp(h, 0.02, 0.18)[:, None])[..., None]
+    night = np.array([0x0E, 0x1A, 0x2B], float)
+    Image.fromarray((a * alpha + night * (1 - alpha)).round().astype(np.uint8)).save(HERO)
+
+
 CHECK_JS = r"""() => {
   const out = [], dpi = [], P = document.querySelector('.poster').getBoundingClientRect();
   document.querySelectorAll('.poster *').forEach((e) => {
@@ -77,6 +94,7 @@ def main() -> int:
     CROP.parent.mkdir(exist_ok=True)
     if not KHOA.exists() or KHOA.stat().st_mtime < KHOA_SRC.stat().st_mtime:
         clean_khoa_logo()
+    bake_hero()
     with sync_playwright() as p:
         browser = p.chromium.launch()
         def open_page(scale: float):

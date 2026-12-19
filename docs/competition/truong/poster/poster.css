@@ -35,9 +35,7 @@ b { font-weight: 600; }
 /* ---------- Hero ---------- */
 .hero { position: relative; height: 544px; background: var(--night); color: var(--paper); overflow: hidden; flex: none; }
 /* ảnh giữ nguyên tỷ lệ 3:2 (không cắt đầu), tan dần sang trái và lên trên vào nền mực */
-.hero .photo { position: absolute; right: 0; top: 18px; height: 478px; width: 717px;
-  -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 52%), linear-gradient(180deg, transparent 2%, #000 18%);
-  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.hero .photo { position: absolute; right: 0; top: 18px; height: 478px; width: 717px; } /* ảnh đã hòa sẵn vào nền, xem bake_hero() trong build.py */
 .hero .in { position: relative; padding: 26px var(--pad) 0; }
 .hero .lockup { height: 240px; display: block; margin-left: -34px; } /* bù lề trong của SVG (9/64 chiều cao) để thẳng hàng chữ */
 .hero h1 { font: 500 66px/1.1 var(--serif); letter-spacing: -.012em; margin: 2px 0 8px; white-space: nowrap; }
