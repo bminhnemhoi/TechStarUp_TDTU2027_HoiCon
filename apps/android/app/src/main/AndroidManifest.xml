@@ -115,6 +115,7 @@
         android:theme="@style/Theme.HoiCon">
         <activity
             android:name=".MainActivity"
+            android:theme="@style/Theme.HoiCon.Launch"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -143,6 +144,7 @@
             android:exported="false" />
 
         <!-- Task riêng (taskAffinity rỗng): nằm trên task của app ngân hàng, không chen vào task đó. -->
+        <activity android:name=".pause.AskChildActivity" android:exported="false" android:excludeFromRecents="true" />
         <activity
             android:name=".pause.SafePauseActivity"
             android:excludeFromRecents="true"

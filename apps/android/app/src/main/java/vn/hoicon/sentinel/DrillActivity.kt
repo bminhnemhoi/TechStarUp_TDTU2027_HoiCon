@@ -84,9 +84,9 @@ class DrillActivity : ComponentActivity() {
         finish()
     }
 
-    /** The AI disclosure first, then what is on screen: the same words as the screen (and the feedback, once it shows). */
+    /** Read the exercise and feedback directly. The AI label stays on screen. */
     private fun sentences(ui: DrillUi): List<String> = when (ui) {
-        DrillUi.Invite -> listOf(getString(R.string.drill_ai), getString(R.string.drill_invite_title), getString(R.string.drill_invite_body))
+        DrillUi.Invite -> listOf(getString(R.string.drill_invite_title), getString(R.string.drill_invite_body))
         is DrillUi.Step -> ui.feedback?.let { listOf(getString(if (it.correct) R.string.drill_right else R.string.drill_wrong), it.text) }
             ?: buildList {
                 add(getString(R.string.drill_caller_says))
@@ -96,7 +96,6 @@ class DrillActivity : ComponentActivity() {
                 ui.choices.forEachIndexed { i, c -> add(getString(R.string.drill_option, i + 1, c.labelVi)) }
             }
         is DrillUi.Debrief -> buildList {
-            add(getString(R.string.drill_ai))
             add(ui.evaluation.praiseVi)
             add(getString(R.string.drill_debrief_score, ui.evaluation.correctCount, ui.evaluation.total))
             add(getString(R.string.drill_debrief_flags))
@@ -105,7 +104,6 @@ class DrillActivity : ComponentActivity() {
             add(getString(R.string.drill_debrief_speech_end))
         }
         is DrillUi.Stopped -> listOf(
-            getString(R.string.drill_ai),
             getString(R.string.drill_stopped_title),
             // The same words as the screen: "no one is calling" must never be said over a real call.
             getString(

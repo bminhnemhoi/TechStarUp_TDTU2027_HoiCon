@@ -38,14 +38,17 @@ class HcCallScreeningService : CallScreeningService() {
         } else {
             -1
         }
+        val flagged = hashed != null && LocalLists.isFlagged(hashed.h1)
+        // Incoming caller ID can be spoofed. A callback never lowers an existing risk window.
         val next = CallSignal(
             phone = hashed,
             direction = direction,
-            trusted = hashed != null && LocalLists.isTrusted(hashed.h1),
-            flagged = hashed != null && LocalLists.isFlagged(hashed.h1),
+            trusted = trustedCallback(direction, flagged, hashed != null && LocalLists.isTrusted(hashed.h1)),
+            flagged = flagged,
             startedAtMs = now,
             endedAtMs = null,
         )
+        if (direction == CallDirection.INCOMING) Notifications.showCaller(this, flagged)
         // SEC-6: fold into the window that may already be open — a later call never lowers the risk.
         val stored = CallSignalStore.load(this)
         val open = stored?.toSignal(inCallNow = false)
@@ -66,3 +69,6 @@ class HcCallScreeningService : CallScreeningService() {
         }
     }
 }
+
+internal fun trustedCallback(direction: CallDirection, flagged: Boolean, selected: Boolean): Boolean =
+    direction == CallDirection.OUTGOING && !flagged && selected

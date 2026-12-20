@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -66,10 +67,32 @@ internal fun OnboardingScaffold(
     pinned: (@Composable ColumnScope.() -> Unit)? = null,
     /** Long consent texts: say "Còn nữa ở dưới ↓" while more is below (the fade alone looked like a cut-off screen). */
     scrollHint: Boolean = false,
+    sideActions: Boolean = false,
     actions: @Composable ColumnScope.() -> Unit,
     body: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        val screen = LocalWindowInfo.current.containerDpSize
+        // On a short, wide phone, stacked bottom actions can leave only a single line of content visible.
+        if (sideActions && pinned == null && screen.width >= 600.dp && screen.height < 500.dp) {
+            Row(
+                modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Gutter),
+                horizontalArrangement = Arrangement.spacedBy(Gutter),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    modifier = Modifier.weight(3f).verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    content = body,
+                )
+                Column(
+                    modifier = Modifier.weight(2f).verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    content = actions,
+                )
+            }
+            return@Surface
+        }
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             val scroll = rememberScrollState()
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {

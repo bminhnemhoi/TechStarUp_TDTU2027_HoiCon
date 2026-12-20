@@ -22,6 +22,7 @@ import vn.hoicon.sentinel.ui.LookupResultScreen
 import vn.hoicon.sentinel.ui.LookupScreen
 import vn.hoicon.sentinel.ui.QrScan
 import vn.hoicon.sentinel.ui.lookupSpeech
+import vn.hoicon.sentinel.ui.noticeText
 import vn.hoicon.sentinel.ui.theme.HoiConTheme
 
 /**
@@ -87,17 +88,17 @@ class LookupActivity : ComponentActivity() {
         model.backToInput()
     }
 
-    /** "Hỏi con": the same as on E6: tell the family, open the empty dialer. */
+    /** "Hỏi con": the same as on E6: tell the family and open the dialer. */
     private fun askChild() {
         val opened = SentinelServices.of(this).askChild(this)
         askChildMessage = if (opened) R.string.e6_ask_child_sent else R.string.e6_dialer_failed
     }
 
-    /** The AI disclosure first, then the verdict and what to do, exactly the words on the screen. */
+    /** Read the verdict and advice, or the reason a verdict was unavailable. */
     private fun sentences(outcome: LookupOutcome): List<String> {
-        val disclosure = (outcome as? LookupOutcome.Answer)?.answer?.disclaimer ?: getString(R.string.lookup_offline_ai)
-        val look = LookupLook.of(outcome) ?: return listOf(disclosure)
-        return lookupSpeech(disclosure, getString(look.title), getString(look.actionFor(outcome)))
+        if (outcome is LookupOutcome.Notice) return listOf(getString(noticeText(outcome.reason)))
+        val look = LookupLook.of(outcome) ?: return emptyList()
+        return lookupSpeech(getString(look.title), getString(look.actionFor(outcome)))
     }
 
     private fun speak(sentences: List<String>) = Speaker.speak(this, sentences)

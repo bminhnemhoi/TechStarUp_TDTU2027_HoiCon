@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.toArgb
 import vn.hoicon.sentinel.DrillActivity
 import vn.hoicon.sentinel.MainActivity
 import vn.hoicon.sentinel.R
+import vn.hoicon.sentinel.pause.AskChildActivity
 import vn.hoicon.sentinel.pause.PauseRequest
 import vn.hoicon.sentinel.pause.SafePauseActivity
 import vn.hoicon.sentinel.ui.theme.HoiConTokens
@@ -29,6 +30,8 @@ object Notifications {
     // Channel importance can't be raised after creation: the LOW channel of the first spike build is replaced.
     private const val OLD_CHANNEL_PROTECTING = "protecting"
     private const val CHANNEL_PROTECTING = "protecting_v2"
+    private const val CHANNEL_CALLER = "caller_warning"
+    private const val ID_CALLER = 5
     private const val CHANNEL_PAUSE = "safe_pause"
     private const val CHANNEL_DRILLS = "drills"
 
@@ -58,8 +61,40 @@ object Notifications {
             context.getString(R.string.channel_drills),
             NotificationManager.IMPORTANCE_DEFAULT,
         )
-        manager.createNotificationChannels(listOf(protecting, pause, drills))
+        val caller = NotificationChannel(
+            CHANNEL_CALLER, context.getString(R.string.channel_caller), NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            setSound(null, null)
+            enableVibration(false)
+        }
+        manager.createNotificationChannels(listOf(protecting, pause, drills, caller))
     }
+
+    /** A brief label for this incoming call only. A local bucket hit still needs exact verification. */
+    fun showCaller(context: Context, flagged: Boolean): Unit {
+        try {
+            ensureChannels(context)
+            val open = PendingIntent.getActivity(
+                context, ID_CALLER, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+            )
+            val label = Notification.Builder(context, CHANNEL_CALLER)
+                .setSmallIcon(R.drawable.ic_stat_shield)
+                .setContentTitle(context.getString(callerTitle(flagged)))
+                .setContentText(context.getString(R.string.caller_advice))
+                .setSubText(context.getString(R.string.notif_ai_subtext))
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(open)
+                .setTimeoutAfter(30_000L)
+                .setAutoCancel(true)
+                .build()
+            manager(context).notify(ID_CALLER, label)
+        } catch (_: SecurityException) {
+            HcSpikeLog.w("caller label unavailable")
+        }
+    }
+
+    internal fun callerTitle(flagged: Boolean): Int =
+        if (flagged) R.string.caller_flagged else R.string.caller_unknown
 
     /** Ongoing notification of the risk-window FGS: shown at once, not after the 10 s FGS delay. */
     fun protecting(context: Context): Notification {
@@ -98,11 +133,11 @@ object Notifications {
             SafePauseActivity.intent(context, request),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        // Spike: the action opens the dialer, like the E7 button. P2-06 replaces it with the "Hỏi con" flow.
+        // Resolve the current destination at tap time, never include a number in a pending intent.
         val callChild = PendingIntent.getActivity(
             context,
             2,
-            Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            Intent(context, AskChildActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = Notification.Builder(context, CHANNEL_PAUSE)

@@ -101,6 +101,23 @@ class PairingApiClient(
 ) : EventUploader {
     private val base = baseUrl.trimEnd('/')
 
+    /** Read only the paired family's plan. Offline or older servers must never imply a free plan. */
+    fun familyPlan(accessToken: String, familyId: String): String? {
+        val reply = try {
+            JsonHttp(base, timeoutMs).send("GET", "/v1/devices/me", accessToken, body = null, maxReply = 32_768)
+        } catch (_: IOException) {
+            return null
+        }
+        if (reply.status != 200) return null
+        val device = try {
+            JSONObject(reply.body).getJSONObject("device")
+        } catch (_: JSONException) {
+            return null
+        }
+        if (device.opt("family_id") != familyId) return null
+        return (device.opt("plan") as? String)?.takeIf { it.length in 1..16 && it.all { c -> c.isLetterOrDigit() || c in "_-" } }
+    }
+
     fun pair(code: String, appVersion: String, rulesVersion: String, deviceLabel: String?): PairResult {
         if (!CODE_FORMAT.matches(code)) return PairResult.InvalidCode
         val body = JSONObject()

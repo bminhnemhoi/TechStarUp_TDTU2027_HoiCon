@@ -1,11 +1,16 @@
 package vn.hoicon.sentinel.domain.lookup
 
 import java.net.IDN
+import java.net.URLDecoder
+
+enum class UrlHint(val wire: String) {
+    HOMEPAGE("homepage"), AUTHORITY("authority"), DOWNLOAD("download"), OTHER("other")
+}
 
 /**
  * Cuts a pasted or scanned link down to what the server needs before anything leaves the phone (Spec 026 FR-012):
  * `scheme://host[:port]/path`. User-info (`user:pass@`), the query string and the fragment are dropped here, because
- * they carry tokens and personal data and play no part in the verdict. The host is lower-cased and punycoded (IDNA), so
+ * they carry tokens and personal data. Only a coarse local hint survives. The host is lower-cased and punycoded (IDNA), so
  * a look-alike domain shows up as `xn--…`.
  *
  * Personal data that hides in a link never leaves the phone either (CLAUDE.md rule 1): a host holding a phone-number-sized
@@ -16,6 +21,26 @@ import java.net.IDN
  */
 object UrlSanitizer {
     private const val MAX_LENGTH = 2048
+    private val HOME = Regex("""(?i)^(?:https://)?[a-z0-9.-]+/?$""")
+    private val DOWNLOAD = Regex("""(?i)\.(?:apk|xapk|apks|exe|bat|scr)(?=$|[/?&;#=])""")
+
+    /** Compute before redaction. A link with removed data can never become a verified homepage. */
+    fun hint(raw: String): UrlHint {
+        val text = raw.trim().replace('\\', '/')
+        val rest = text.replaceFirst(WEB_SCHEME, "")
+        val query = rest.substringBefore('#').substringAfter('?', "")
+        val decoded = try {
+            URLDecoder.decode(query, "UTF-8")
+        } catch (_: IllegalArgumentException) {
+            query
+        }
+        return when {
+            DOWNLOAD.containsMatchIn(decoded) -> UrlHint.DOWNLOAD
+            '@' in rest.takeWhile { it !in "/?#" } -> UrlHint.AUTHORITY
+            raw.trim().all { it.code < 128 } && HOME.matches(raw.trim()) -> UrlHint.HOMEPAGE
+            else -> UrlHint.OTHER
+        }
+    }
     private val WEB_SCHEME = Regex("^(https?)://", RegexOption.IGNORE_CASE)
     // "javascript:", "file:", "tel:" …: a scheme-like prefix whose colon is not followed by a port number.
     private val OTHER_SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*:(?![0-9])")
@@ -24,7 +49,8 @@ object UrlSanitizer {
     private val HOST = Regex("^(?:[a-z0-9]([a-z0-9-]*[a-z0-9])?)(?:\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$|^\\[[0-9a-f:.]+]$")
 
     fun sanitize(raw: String): String? {
-        val text = raw.trim()
+        val text = raw.trim().replace('\\', '/')
+        if (text.length > MAX_LENGTH) return null
         if (text.isEmpty() || text.any { it.isWhitespace() || it.isISOControl() }) return null
         val web = WEB_SCHEME.find(text)
         val scheme = web?.groupValues?.get(1)?.lowercase() ?: run {

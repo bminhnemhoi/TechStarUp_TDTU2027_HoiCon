@@ -6,6 +6,7 @@ import androidx.core.content.edit
 import java.security.KeyStore
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import vn.hoicon.rules.PhoneHasher
 
 /** What `POST /v1/pair` returns (docs/schemas/pair_response.v1.json), minus the token type and expiry. */
 data class DeviceSession(
@@ -33,6 +34,7 @@ data class DeviceSession(
 class TokenStorage(private val prefs: SharedPreferences?) {
     /** @return false when the session could not be written (the caller must not treat the device as paired). */
     fun save(session: DeviceSession): Boolean = write {
+        remove(CALLBACK)
         putString(DEVICE_ID, session.deviceId)
         putString(FAMILY_ID, session.familyId)
         putString(MEMBER_ID, session.memberId)
@@ -40,7 +42,7 @@ class TokenStorage(private val prefs: SharedPreferences?) {
         putString(ACCESS_TOKEN, session.accessToken)
         putString(REFRESH_TOKEN, session.refreshToken)
         putBoolean(NEEDS_REPAIR, false)
-    }
+    }.also { if (it) callbackHash = null }
 
     /** The saved session, or null when the device was never paired (or any field is missing or unreadable). */
     fun load(): DeviceSession? = read {
@@ -56,6 +58,26 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     }
 
     fun hasValidToken(): Boolean = load() != null
+
+    // Only the encrypted, device-private session file holds the confirmed callback destination.
+    // No contact name, contact URI or phone number is put in the event queue or sent to the API.
+    internal fun callbackNumber(): String? = read {
+        getString(CALLBACK, null)?.let(PhoneHasher::toE164)
+    }
+
+    internal fun warmCallback(): Unit = synchronized(callbackLock) {
+        callbackHash = callbackNumber()?.let(PhoneHasher::h1)
+    }
+
+    internal fun setCallback(raw: String?): Boolean {
+        if (load() == null) return false
+        val normalized = if (raw == null) null else PhoneHasher.toE164(raw) ?: return false
+        return synchronized(callbackLock) {
+            write {
+                if (normalized == null) remove(CALLBACK) else putString(CALLBACK, normalized)
+            }.also { if (it) callbackHash = normalized?.let(PhoneHasher::h1) }
+        }
+    }
 
     /**
      * The server refused the device token (expired after 30 days, or the family revoked the device) and there is no
@@ -119,7 +141,10 @@ class TokenStorage(private val prefs: SharedPreferences?) {
         }
 
     fun clear() {
-        write { clear() }
+        synchronized(callbackLock) {
+            callbackHash = null
+            write { clear() }
+        }
     }
 
     private fun <T> read(block: SharedPreferences.() -> T?): T? = try {
@@ -135,7 +160,11 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     }
 
     companion object {
+        private val callbackLock = Any()
+        @Volatile private var callbackHash: String? = null
+        internal fun isCallback(h1: String): Boolean = callbackHash == h1
         private const val FILE = "hoicon_device"
+        private const val CALLBACK = "guardian_callback"
         private const val DEVICE_ID = "device_id"
         private const val FAMILY_ID = "family_id"
         private const val MEMBER_ID = "member_id"

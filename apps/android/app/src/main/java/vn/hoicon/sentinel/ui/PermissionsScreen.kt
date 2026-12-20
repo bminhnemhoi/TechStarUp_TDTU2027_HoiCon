@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -87,6 +88,7 @@ fun PermissionsScreen(
     deletePendingAt: String? = null,
     onDelete: (() -> Unit)? = null,
     onCancelDelete: () -> Unit = {},
+    privacyOnly: Boolean = false,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -97,31 +99,47 @@ fun PermissionsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                text = stringResource(R.string.settings_title),
-                style = MaterialTheme.typography.displaySmall,
+                text = stringResource(if (privacyOnly) R.string.settings_title else R.string.settings_permissions),
+                style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(text = stringResource(R.string.hello_ai_disclosure), style = MaterialTheme.typography.bodyLarge)
+            if (onBack != null) {
+                SecondaryButton(text = stringResource(R.string.e6_back), onClick = onBack)
+            }
             notice?.let { NoticePanel(text = it) }
             // A request waiting to be carried out is the first thing on this screen, with its way out right beside it.
             if (onDelete != null && deletePendingAt != null) {
                 NoticePanel(text = stringResource(R.string.delete_pending_panel, deletePendingAt))
                 SecondaryButton(text = stringResource(R.string.delete_cancel), onClick = onCancelDelete)
             }
-            Text(text = stringResource(R.string.perm_screen_intro), style = MaterialTheme.typography.bodyMedium)
-            for ((permission, row) in permissionRows()) {
+            var details by rememberSaveable { mutableStateOf(false) }
+            ListenButton(
+                text = stringResource(when {
+                    details -> R.string.hide_details
+                    privacyOnly -> R.string.settings_explain
+                    else -> R.string.perm_screen_intro
+                }),
+                onClick = { details = !details },
+            )
+            if (!privacyOnly) for ((permission, row) in permissionRows()) {
                 HorizontalDivider()
-                PermissionItem(row = row, isGranted = permission in granted, onOpen = { onOpen(permission) }, onSwitchOff = { onSwitchOff(permission) })
+                PermissionItem(
+                    row = row, isGranted = permission in granted, showDetails = details,
+                    onOpen = { onOpen(permission) }, onSwitchOff = { onSwitchOff(permission) },
+                )
             }
             if (switches.isNotEmpty()) {
                 HorizontalDivider()
-                Text(
+                if (!privacyOnly) Text(
                     text = stringResource(R.string.switch_section_title),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.semantics { heading() },
                 )
                 for ((purpose, isOn) in switches) {
-                    SwitchCard(purpose = purpose, isOn = isOn, onTurnOff = { onTurnOff(purpose) }, onTurnOn = { onTurnOn(purpose) })
+                    SwitchCard(
+                        purpose = purpose, isOn = isOn, showDetails = details,
+                        onTurnOff = { onTurnOff(purpose) }, onTurnOn = { onTurnOn(purpose) },
+                    )
                 }
             }
             if (onDelete != null && deletePendingAt == null) {
@@ -144,12 +162,14 @@ fun PermissionsScreen(
 
 /** One consent without a system permission: what it is for (the first paragraph of its own consent text), its state, one button. */
 @Composable
-private fun SwitchCard(purpose: String, isOn: Boolean, onTurnOff: () -> Unit, onTurnOn: () -> Unit) {
+private fun SwitchCard(purpose: String, isOn: Boolean, showDetails: Boolean, onTurnOff: () -> Unit, onTurnOn: () -> Unit): Unit {
     val parts = rememberConsentParts(purpose)
     val stateWords = stringResource(if (isOn) R.string.perm_state_on else R.string.perm_state_off)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(text = parts.title.trimEnd('.'), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-        parts.paragraphs.firstOrNull()?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
+        if (showDetails || !isOn) {
+            parts.paragraphs.firstOrNull()?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
+        }
         Text(
             text = stringResource(if (isOn) R.string.switch_status_on else R.string.switch_status_off),
             style = MaterialTheme.typography.bodyLarge,
@@ -169,7 +189,7 @@ private fun SwitchCard(purpose: String, isOn: Boolean, onTurnOff: () -> Unit, on
 }
 
 @Composable
-private fun PermissionItem(row: PermissionRow, isGranted: Boolean, onOpen: () -> Unit, onSwitchOff: () -> Unit) {
+private fun PermissionItem(row: PermissionRow, isGranted: Boolean, showDetails: Boolean, onOpen: () -> Unit, onSwitchOff: () -> Unit): Unit {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = row.title,
@@ -177,7 +197,7 @@ private fun PermissionItem(row: PermissionRow, isGranted: Boolean, onOpen: () ->
             modifier = Modifier.semantics { heading() },
         )
         val (lead, rest) = splitLead(row.why)
-        Text(text = lead, style = MaterialTheme.typography.bodyMedium)
+        if (showDetails || !isGranted) Text(text = lead, style = MaterialTheme.typography.bodyMedium)
         // Status is words with a symbol, same navy colour (brand green is only ~5:1 on white, below 7:1).
         val stateWords = stringResource(if (isGranted) R.string.perm_state_on else R.string.perm_state_off)
         Text(
@@ -218,7 +238,7 @@ private fun PermissionItem(row: PermissionRow, isGranted: Boolean, onOpen: () ->
                 Text(text = stringResource(R.string.perm_switch_off), style = MaterialTheme.typography.labelLarge)
             }
         }
-        if (rest.isNotEmpty()) Text(text = rest, style = MaterialTheme.typography.bodyMedium)
+        if ((showDetails || !isGranted) && rest.isNotEmpty()) Text(text = rest, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

@@ -189,7 +189,7 @@ private fun InviteBody(onListen: () -> Unit) {
     ListenControl(onListen)
     Text(stringResource(R.string.drill_ai), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = DrillFg)
     Text(stringResource(R.string.drill_invite_title), style = MaterialTheme.typography.headlineMedium, color = DrillFg, modifier = Modifier.semantics { heading() })
-    Text(stringResource(R.string.drill_invite_body), style = MaterialTheme.typography.bodyLarge, color = DrillFg)
+    Text(stringResource(R.string.drill_invite_short), style = MaterialTheme.typography.bodyLarge, color = DrillFg)
 }
 
 @Composable
@@ -254,9 +254,9 @@ private fun StoppedBody(ui: DrillUi.Stopped) {
     Text(
         stringResource(
             when (ui.reason) {
-                StopReason.UNAVAILABLE -> R.string.drill_expired_body
-                StopReason.CALL -> R.string.drill_call_body
-                StopReason.BY_PERSON -> R.string.drill_stopped_body
+                StopReason.UNAVAILABLE -> R.string.drill_expired_short
+                StopReason.CALL -> R.string.drill_call_short
+                StopReason.BY_PERSON -> R.string.drill_stopped_short
             },
         ),
         style = MaterialTheme.typography.bodyLarge,

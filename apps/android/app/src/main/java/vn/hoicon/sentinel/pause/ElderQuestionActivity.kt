@@ -28,7 +28,7 @@ class ElderQuestionActivity : ComponentActivity() {
 
         val incidentId = intent.getStringExtra(EXTRA_INCIDENT_ID) ?: ""
         val questionId = intent.getStringExtra(EXTRA_QUESTION_ID) ?: "q_asked_transfer"
-        val text = intent.getStringExtra(EXTRA_TEXT) ?: "Đây là trợ lý AI HỏiCon. Bác có đang được yêu cầu chuyển tiền không ạ?"
+        val text = intent.getStringExtra(EXTRA_TEXT) ?: "Người gọi có bảo bác chuyển tiền, hoặc đọc mã số gửi về điện thoại không ạ?"
         val isDrill = intent.getBooleanExtra(EXTRA_IS_DRILL, false)
 
         val question = ElderQuestion(
