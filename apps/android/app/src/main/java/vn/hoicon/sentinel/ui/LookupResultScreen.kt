@@ -74,6 +74,14 @@ internal enum class LookupLook(
     TRANSFER(RiskHighBg, RiskHighFg, RiskHighAccent, R.drawable.ic_risk_warning, R.string.lookup_icon_transfer, R.string.lookup_transfer_title, R.string.lookup_transfer_action),
     ;
 
+    @StringRes
+    fun actionFor(outcome: LookupOutcome): Int =
+        if (this == UNKNOWN && outcome is LookupOutcome.Answer && outcome.kind == LookupKind.URL) {
+            R.string.lookup_unknown_link_action
+        } else {
+            action
+        }
+
     companion object {
         fun of(outcome: LookupOutcome): LookupLook? = when (outcome) {
             is LookupOutcome.Answer -> when (outcome.answer.verdict) {
@@ -129,7 +137,7 @@ fun LookupResultScreen(
         // The answer to "Hỏi con" sits right under the card so it is seen without scrolling at 200% text.
         if (askChildMessage != null) NoticePanel(text = stringResource(askChildMessage))
         if (look != null) {
-            Text(text = stringResource(look.action), style = MaterialTheme.typography.bodyLarge)
+            Text(text = stringResource(look.actionFor(outcome)), style = MaterialTheme.typography.bodyLarge)
             ListenButton(text = stringResource(R.string.onboarding_listen_again), onClick = onListen)
         }
         if (disclaimerRest.isNotEmpty()) Text(text = disclaimerRest, style = MaterialTheme.typography.bodyMedium)
