@@ -177,11 +177,13 @@ private fun SwitchCard(purpose: String, isOn: Boolean, showDetails: Boolean, onT
             modifier = Modifier.clearAndSetSemantics { stateDescription = stateWords }, // the words, not the mark
         )
         val label = stringResource(if (isOn) R.string.switch_turn_off_for else R.string.switch_turn_on_for, stringResource(switchNoun(purpose)))
+        val press = rememberPressSource()
         OutlinedButton(
+            interactionSource = press,
             onClick = if (isOn) onTurnOff else onTurnOn,
             shape = RoundedCornerShape(32.dp),
             border = BorderStroke(2.dp, BrandNavy),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).semantics { contentDescription = label },
+            modifier = Modifier.pressMotion(press).fillMaxWidth().heightIn(min = 64.dp).semantics { contentDescription = label },
         ) {
             Text(text = stringResource(if (isOn) R.string.switch_turn_off else R.string.switch_turn_on), style = MaterialTheme.typography.labelLarge)
         }
@@ -211,11 +213,13 @@ private fun PermissionItem(row: PermissionRow, isGranted: Boolean, showDetails: 
         // paragraph so a reader at 200% reaches it before the three explanatory ones (reviewer, 22/10).
         if (!isGranted) {
             val a11yLabel = stringResource(R.string.perm_open_settings_for, row.title)
+            val press = rememberPressSource()
             OutlinedButton(
+                interactionSource = press,
                 onClick = onOpen,
                 shape = RoundedCornerShape(32.dp),
                 border = BorderStroke(2.dp, BrandNavy), // same navy edge as the other secondary buttons (reviewer: pale edge read as disabled)
-                modifier = Modifier
+                modifier = Modifier.pressMotion(press)
                     .fillMaxWidth()
                     .heightIn(min = 64.dp)
                     .semantics { contentDescription = a11yLabel },
@@ -226,11 +230,13 @@ private fun PermissionItem(row: PermissionRow, isGranted: Boolean, showDetails: 
         if (isGranted) {
             // Withdrawing consent is as easy as giving it: a quiet secondary button to the page that switches the item off.
             val offLabel = stringResource(R.string.perm_switch_off_for, row.title)
+            val press = rememberPressSource()
             OutlinedButton(
+                interactionSource = press,
                 onClick = onSwitchOff,
                 shape = RoundedCornerShape(32.dp),
                 border = BorderStroke(2.dp, BrandNavy),
-                modifier = Modifier
+                modifier = Modifier.pressMotion(press)
                     .fillMaxWidth()
                     .heightIn(min = 64.dp)
                     .semantics { contentDescription = offLabel },
@@ -258,10 +264,11 @@ fun PermissionStepScreen(
     val all = SensorPermission.entries
     var passed by rememberSaveable { mutableIntStateOf(0) }
     val index = (passed until all.size).firstOrNull { all[it] !in granted }
+    val stepModifier = modifier.screenMotion(index ?: all.size)
     if (index == null) {
         // Without the three sensing-chain permissions HỏiCon cannot protect: never say "ready" then (UX review).
         val missing = all.filter { ConsentLedger.purposeOf(it) != null && it !in granted }
-        OnboardingScaffold(modifier = modifier, scrollHint = true, actions = {
+        OnboardingScaffold(modifier = stepModifier, scrollHint = true, actions = {
             if (missing.isEmpty()) {
                 PrimaryButton(text = stringResource(R.string.perm_done_button), onClick = onFinish)
             } else {
@@ -293,7 +300,7 @@ fun PermissionStepScreen(
     val permission = all[index]
     val row = permissionRows().getValue(permission)
     OnboardingScaffold(
-        modifier = modifier,
+        modifier = stepModifier,
         actions = {
             PrimaryButton(text = stringResource(R.string.perm_step_enable), onClick = { onOpen(permission) })
             SecondaryButton(text = stringResource(R.string.perm_step_later), onClick = { passed = index + 1 })

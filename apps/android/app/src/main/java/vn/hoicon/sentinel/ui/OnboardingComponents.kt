@@ -148,11 +148,13 @@ internal fun OnboardingScaffold(
 /** The one main action of a screen: navy, 24sp bold label, >= 72dp tall. */
 @Composable
 internal fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val press = rememberPressSource()
     Button(
+        interactionSource = press,
         onClick = onClick,
         shape = RoundedCornerShape(HoiConTokens.Size.RadiusButtonDp.dp),
         colors = ButtonDefaults.buttonColors(containerColor = BrandNavy, contentColor = SurfaceWhite),
-        modifier = modifier.fillMaxWidth().heightIn(min = ButtonHeight),
+        modifier = modifier.pressMotion(press).fillMaxWidth().heightIn(min = ButtonHeight),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
@@ -160,11 +162,13 @@ internal fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier
 
 @Composable
 internal fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val press = rememberPressSource()
     OutlinedButton(
+        interactionSource = press,
         onClick = onClick,
         shape = RoundedCornerShape(HoiConTokens.Size.RadiusButtonDp.dp),
         border = BorderStroke(2.dp, BrandNavy),
-        modifier = modifier.fillMaxWidth().heightIn(min = TouchMin),
+        modifier = modifier.pressMotion(press).fillMaxWidth().heightIn(min = TouchMin),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge, color = BrandNavy, textAlign = TextAlign.Center)
     }
@@ -218,11 +222,13 @@ internal fun InfoCard(title: String, body: String, modifier: Modifier = Modifier
 /** "Nghe lại" as a small control inside the text (not in the action bar, which keeps its two main actions). */
 @Composable
 internal fun ListenButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val press = rememberPressSource()
     OutlinedButton(
+        interactionSource = press,
         onClick = onClick,
         shape = RoundedCornerShape(HoiConTokens.Size.RadiusButtonDp.dp),
         border = BorderStroke(2.dp, BrandNavy),
-        modifier = modifier.heightIn(min = TouchMin),
+        modifier = modifier.pressMotion(press).heightIn(min = TouchMin),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge, color = BrandNavy)
     }

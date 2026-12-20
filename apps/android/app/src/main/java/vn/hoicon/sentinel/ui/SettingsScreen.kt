@@ -35,7 +35,12 @@ internal fun HomeHeader(onSettings: () -> Unit, modifier: Modifier = Modifier): 
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(R.string.e6_ai), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-        TextButton(onClick = onSettings, modifier = Modifier.heightIn(min = 64.dp)) {
+        val press = rememberPressSource()
+        TextButton(
+            onClick = onSettings,
+            interactionSource = press,
+            modifier = Modifier.pressMotion(press).heightIn(min = 64.dp),
+        ) {
             Icon(painterResource(R.drawable.ic_settings), contentDescription = null, tint = BrandNavy, modifier = Modifier.size(28.dp))
             Text(
                 stringResource(R.string.settings_open),
@@ -109,7 +114,10 @@ internal fun SettingsScreen(
 @Composable
 private fun SettingsItem(label: String, detail: String? = null, onOpen: (() -> Unit)? = null): Unit {
     HorizontalDivider()
-    val action = if (onOpen != null) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier
+    val action = if (onOpen != null) {
+        val press = rememberPressSource()
+        Modifier.pressMotion(press).clickable(interactionSource = press, role = Role.Button, onClick = onOpen)
+    } else Modifier
     Row(
         modifier = Modifier.fillMaxWidth().then(action).heightIn(min = 72.dp).padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

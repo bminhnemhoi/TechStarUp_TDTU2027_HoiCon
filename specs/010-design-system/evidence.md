@@ -1,5 +1,12 @@
 # Bằng chứng nghiệm thu: Design system v1 — `tokens.json` sinh theme Compose + CSS
 
+## 21/12/2026 · P1-05 · Chuyển động Android
+
+- Trang mới trượt theo chiều điều hướng trong 250 ms. Chỉ trang mới nhận thao tác và đọc nội dung. Thay đổi dữ liệu trên cùng trang không làm chạy lại hiệu ứng. Màn cảnh báo và kết quả tra cứu hiện ngay.
+- Nút thu còn 97,5% khi nhấn và trở về kích thước ban đầu khi thả hoặc hủy trong 150 ms. Chỉ thay đổi phần vẽ. Vùng chạm, thao tác nhấn giữ và xử lý xác nhận giữ nguyên.
+- `InteractionMotionTest` kiểm tra hướng đi tới, quay lại, cập nhật cùng trang và trường hợp bỏ qua chuyển động.
+- Đã cài đè bản 0.3.0 trên máy thật Android 16 và đối chiếu SHA-256 của APK. Đã xem video im lặng ở kích thước chữ hiện tại qua các đường Trang chính → Cài đặt → Quyền trên điện thoại → Back → Về trang chính và Trang chính → Kiểm tra số, link, QR → Quay lại. Không thay đổi quyền, không gửi tra cứu hoặc thực hiện cuộc gọi.
+
 **Spec**: `specs/010-design-system/spec.md` · **Mã ROADMAP**: P1-05 · **Nhánh/PR**: feat/010-design-system · chưa commit/PR (Tiến merge vào `tien-collab-dev` sau) · **Ngày**: 15/10/2026
 
 > **Cập nhật 18/10/2026 (Làn A Android):** 2 mục **High** của E7 ở 200% trên màn nhỏ (xem "Còn tồn") đã được xử lý trên bản **Compose đang phát hành**

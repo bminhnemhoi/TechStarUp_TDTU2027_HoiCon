@@ -21,7 +21,7 @@ import vn.hoicon.sentinel.domain.drill.DrillUi
 import vn.hoicon.sentinel.domain.drill.StopReason
 import vn.hoicon.sentinel.pause.Speaker
 import vn.hoicon.sentinel.ui.DrillScreen
-import vn.hoicon.sentinel.ui.theme.HoiConTheme
+import vn.hoicon.sentinel.ui.MotionScreen
 
 /**
  * E11 "Luyện tập nhận biết lừa đảo" (Spec 028). Opened by tapping the invitation notification, never exported and never
@@ -36,8 +36,14 @@ class DrillActivity : ComponentActivity() {
         enableEdgeToEdge()
         watchRiskWindow()
         setContent {
-            HoiConTheme {
-                val ui = model.ui
+            val ui = model.ui
+            val depth = when (ui) {
+                DrillUi.Invite -> 0
+                is DrillUi.Step -> ui.index + 1
+                is DrillUi.Debrief -> Int.MAX_VALUE
+                is DrillUi.Stopped -> 0
+            }
+            MotionScreen(depth, enabled = ui !is DrillUi.Stopped && !model.realCallOn) {
                 // Back: on the invitation it is "Để lúc khác"; during the drill "Dừng luyện tập"; on the debrief "Xong".
                 when (ui) {
                     DrillUi.Invite -> BackHandler(onBack = ::decline)

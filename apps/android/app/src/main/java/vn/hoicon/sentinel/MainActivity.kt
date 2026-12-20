@@ -44,7 +44,7 @@ import vn.hoicon.sentinel.ui.switchNoun
 import vn.hoicon.sentinel.ui.ProtectionStatusScreen
 import vn.hoicon.sentinel.ui.ProtectionUiState
 import vn.hoicon.sentinel.ui.rememberLaunchMotion
-import vn.hoicon.sentinel.ui.theme.HoiConTheme
+import vn.hoicon.sentinel.ui.MotionScreen
 import vn.hoicon.sentinel.ui.theme.HoiConTokens
 import vn.hoicon.sentinel.work.HeartbeatScheduler
 import vn.hoicon.sentinel.work.OutboxScheduler
@@ -141,7 +141,13 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
-            HoiConTheme {
+            val depth = when {
+                deleteScreen || pendingSwitch != null -> 3
+                page == Page.HOME -> 0
+                page == Page.SETTINGS -> 1
+                else -> 2
+            }
+            MotionScreen(depth, enabled = !windowOpen && !needsRepair && !askChildSent) {
                 val entrance = if (enterHome) rememberLaunchMotion(canAnimateHome()) else null
                 LaunchedEffect(page == Page.HOME, needsRepair) {
                     if (page == Page.HOME || needsRepair) {

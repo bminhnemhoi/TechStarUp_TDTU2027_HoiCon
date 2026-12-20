@@ -23,7 +23,7 @@ import vn.hoicon.sentinel.ui.LookupScreen
 import vn.hoicon.sentinel.ui.QrScan
 import vn.hoicon.sentinel.ui.lookupSpeech
 import vn.hoicon.sentinel.ui.noticeText
-import vn.hoicon.sentinel.ui.theme.HoiConTheme
+import vn.hoicon.sentinel.ui.MotionScreen
 
 /**
  * E10 "Kiểm tra số hay đường link" (Spec 026). Opened from E6 only ([MainActivity] has already made sure the device is
@@ -40,7 +40,8 @@ class LookupActivity : ComponentActivity() {
         enableEdgeToEdge()
         model.incidentId = intent.getStringExtra(EXTRA_INCIDENT_ID)
         setContent {
-            HoiConTheme {
+            // A verdict may be a warning. Present it at full contrast on the first frame.
+            MotionScreen(model.step.ordinal, enabled = model.step != LookupStep.RESULT) {
                 when (model.step) {
                     LookupStep.CONSENT -> {
                         ReadAloud(LookupStep.CONSENT) { resources.getStringArray(R.array.lookups_consent_speech).toList() }

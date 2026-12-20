@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import vn.hoicon.sentinel.ui.theme.HoiConTokens
 
-private val EaseOut = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
+internal val EaseOut = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
 
 internal enum class LaunchPart(private val delayMs: Int) {
     HEADER(0), BADGE(50), LOOKUP(90), ASK(120);
