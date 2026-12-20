@@ -86,6 +86,9 @@ android {
         }
     }
 
+    // The demo and release variants share the notification fallback without full-screen intents.
+    sourceSets.getByName("demo").kotlin.srcDir("src/release/kotlin")
+
     buildFeatures {
         compose = true
         // BuildConfig.DEBUG gates spike diagnostics (HC_TIMING/HC_SPIKE logs, demo h1, UI A/B switch) out of release.

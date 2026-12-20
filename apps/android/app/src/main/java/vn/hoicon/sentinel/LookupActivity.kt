@@ -21,6 +21,7 @@ import vn.hoicon.sentinel.ui.LookupLook
 import vn.hoicon.sentinel.ui.LookupResultScreen
 import vn.hoicon.sentinel.ui.LookupScreen
 import vn.hoicon.sentinel.ui.QrScan
+import vn.hoicon.sentinel.ui.lookupSpeech
 import vn.hoicon.sentinel.ui.theme.HoiConTheme
 
 /**
@@ -96,7 +97,7 @@ class LookupActivity : ComponentActivity() {
     private fun sentences(outcome: LookupOutcome): List<String> {
         val disclosure = (outcome as? LookupOutcome.Answer)?.answer?.disclaimer ?: getString(R.string.lookup_offline_ai)
         val look = LookupLook.of(outcome) ?: return listOf(disclosure)
-        return listOf(disclosure, getString(look.title), getString(look.action))
+        return lookupSpeech(disclosure, getString(look.title), getString(look.actionFor(outcome)))
     }
 
     private fun speak(sentences: List<String>) = Speaker.speak(this, sentences)

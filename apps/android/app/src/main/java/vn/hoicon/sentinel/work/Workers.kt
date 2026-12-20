@@ -119,7 +119,7 @@ class HeartbeatWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 permissionState = SensorPermission.entries.associate { it.name.lowercase() to (it in granted) },
             )
             when (PairingApiClient(BuildConfig.API_BASE_URL).sendHeartbeat(session.accessToken, status)) {
-                HeartbeatResult.NetworkError, HeartbeatResult.ServerError -> Result.retry()
+                HeartbeatResult.NetworkError, HeartbeatResult.ServerError -> retryOrResumePeriodicSchedule()
                 HeartbeatResult.Unauthorized -> {
                     TokenStorage.create(applicationContext).needsRepair = true
                     Result.success()
@@ -135,9 +135,15 @@ class HeartbeatWorker(context: Context, params: WorkerParameters) : CoroutineWor
         }
     } catch (e: Exception) {
         if (e is kotlin.coroutines.cancellation.CancellationException) throw e
-        Result.retry()
+        retryOrResumePeriodicSchedule()
     }
+
+    private fun retryOrResumePeriodicSchedule(): Result =
+        if (shouldRetryHeartbeat(runAttemptCount)) Result.retry() else Result.success()
 }
+
+// After brief retries, resume the normal interval instead of carrying an ever-growing backoff through a long outage.
+internal fun shouldRetryHeartbeat(runAttemptCount: Int): Boolean = runAttemptCount < 3
 
 /**
  * Spec 028 FR-008: after a good heartbeat, ask whether the family scheduled a practice drill. Whatever happens here (no
@@ -172,9 +178,9 @@ object HeartbeatScheduler {
     fun schedule(context: Context) {
         val request = PeriodicWorkRequestBuilder<HeartbeatWorker>(15, TimeUnit.MINUTES)
             .setConstraints(needsNetwork)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 60, TimeUnit.SECONDS)
+            .setBackoffCriteria(BackoffPolicy.LINEAR, 60, TimeUnit.SECONDS)
             .build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, request)
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 }
 
