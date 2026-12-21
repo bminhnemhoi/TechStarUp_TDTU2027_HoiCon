@@ -165,6 +165,15 @@ class LookupApiClientTest {
     }
 
     @Test
+    fun theV1BackendStillSigningAsHoiConIsAccepted() {
+        // Until the SafePause backend ships, /v1/lookups and lookup_result.v1.json open with the old name.
+        val legacy = "Đây là trợ lý AI HỏiCon. Kết quả chỉ để tham khảo."
+        val answer = assertIs<LookupResult.Done>(serve(200, result(disclaimer = legacy)).lookupPhone("t", phone, LookupVia.TYPED))
+        stop()
+        assertEquals(legacy, answer.answer.disclaimer)
+    }
+
+    @Test
     fun noConnectionIsANetworkError() {
         val client = serve(200, result()); stop()
         assertIs<LookupResult.NetworkError>(client.lookupPhone("t", phone, LookupVia.TYPED))

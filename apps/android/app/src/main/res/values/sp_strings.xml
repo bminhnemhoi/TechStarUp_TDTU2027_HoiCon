@@ -47,6 +47,7 @@
     <string name="sp_disclosure_title">Trước khi bật bảo vệ</string>
     <string name="sp_disclosure_watch">Ứng dụng biết khi có số lạ gọi và khi ứng dụng ngân hàng mở.</string>
     <string name="sp_disclosure_send">Khi có dấu hiệu lừa đảo, người thân nhận một lời nhắn cố định.</string>
+    <string name="sp_disclosure_full">Đọc đầy đủ trước khi đồng ý</string>
     <string name="sp_disclosure_never">Không ghi âm, không đọc tin nhắn, danh bạ hay số dư.</string>
     <string name="sp_disclosure_accept">Đồng ý và tiếp tục</string>
     <string name="sp_disclosure_decline">Không đồng ý</string>

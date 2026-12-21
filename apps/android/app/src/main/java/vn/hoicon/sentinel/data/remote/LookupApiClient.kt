@@ -20,7 +20,7 @@ data class LookupReason(val code: String, val text: String)
 
 data class LookupSource(val name: String, val type: String, val listVersion: String?, val url: String?)
 
-/** `lookup_result.v1.json`. [disclaimer] always starts with "Đây là trợ lý AI SafePause." (checked on parse). */
+/** `lookup_result.v1.json`. [disclaimer] always starts with one of [LookupApiClient.AI_DISCLOSURES] (checked on parse). */
 data class LookupAnswer(
     val verificationId: String,
     val kind: LookupKind,
@@ -136,7 +136,7 @@ class LookupApiClient(baseUrl: String, timeoutMs: Int = TIMEOUT_MS) : LookupGate
         // A phone number is NEVER "safe" (Spec 026 FR-004): whatever the server says, the phone shows "no information".
         val verdict = if (kind == LookupKind.PHONE && parsedVerdict == LookupVerdict.SAFE) LookupVerdict.UNKNOWN else parsedVerdict
         val confidence = json.getDouble("confidence").takeIf { it in 0.0..1.0 } ?: return null
-        val disclaimer = json.getString("disclaimer").takeIf { it.startsWith(AI_DISCLOSURE) } ?: return null
+        val disclaimer = json.getString("disclaimer").takeIf { text -> AI_DISCLOSURES.any(text::startsWith) } ?: return null
         LookupAnswer(
             verificationId = json.getString("verification_id").also { UUID.fromString(it) },
             kind = kind,
@@ -165,6 +165,12 @@ class LookupApiClient(baseUrl: String, timeoutMs: Int = TIMEOUT_MS) : LookupGate
 
     companion object {
         const val AI_DISCLOSURE = "Đây là trợ lý AI SafePause."
+
+        /**
+         * Every AI sentence the server may open with. The v1 backend and `lookup_result.v1.json` still say "HỏiCon"
+         * until the SafePause backend replaces them; both are an AI disclosure (rule 6), so both are accepted.
+         */
+        val AI_DISCLOSURES = listOf(AI_DISCLOSURE, "Đây là trợ lý AI HỏiCon.")
         private const val TIMEOUT_MS = 10_000
         private const val MAX_REPLY = 64 * 1024
         private val LEVELS = setOf("low", "medium", "high", "critical")

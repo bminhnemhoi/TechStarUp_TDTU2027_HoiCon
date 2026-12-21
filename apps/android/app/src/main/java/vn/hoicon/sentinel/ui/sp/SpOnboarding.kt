@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -41,8 +42,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import vn.hoicon.sentinel.R
+import vn.hoicon.sentinel.data.consent.ConsentLedger
 import vn.hoicon.sentinel.pause.Speaker
 import vn.hoicon.sentinel.sensing.SensorPermission
+import vn.hoicon.sentinel.ui.rememberConsentParts
 
 /** Plays the screen's prepared sentences (recorded voice when bundled, the phone's Vietnamese voice otherwise). */
 @Composable
@@ -172,8 +175,30 @@ fun SpDisclosureScreen(onAccept: () -> Unit, onDecline: () -> Unit) {
         Fact(SpIcon.Incoming, stringResource(R.string.sp_disclosure_watch))
         Fact(SpIcon.Users, stringResource(R.string.sp_disclosure_send))
         Fact(SpIcon.Lock, stringResource(R.string.sp_disclosure_never))
+        // Agreeing records the SHA-256 of these two texts (ConsentSync): every line must be on screen, not only the facts above.
+        SpH3(stringResource(R.string.sp_disclosure_full))
+        SpConsentText(ConsentLedger.CORE_PROTECTION, showAi = false)
+        SpConsentText(ConsentLedger.GUARDIAN_ALERTS, showAi = false)
     }
 }
+
+/**
+ * The consent words of [purpose] exactly as the ledger hashes them (docs/legal/consent/<purpose>.vi.md, via
+ * consent_texts.xml): the title and every paragraph. [showAi] = false only where the screen already shows the same
+ * "Đây là trợ lý AI SafePause." line above.
+ */
+@Composable
+fun SpConsentText(purpose: String, showAi: Boolean = true) {
+    val parts = rememberConsentParts(purpose)
+    SpCard(color = Sp.Paper) {
+        if (showAi) parts.ai?.let { SpAiLine(it) }
+        Text(parts.title, style = SpType.Title, modifier = Modifier.semantics { heading() })
+        parts.paragraphs.forEach { SpBody(it) }
+    }
+}
+
+@Composable
+private fun SpH3(text: String) = Text(text, style = SpType.Title, modifier = Modifier.padding(top = 6.dp).semantics { heading() })
 
 @Composable
 fun SpDeclinedScreen(onReview: () -> Unit, onClose: () -> Unit) {
@@ -373,6 +398,8 @@ fun SpPermStepScreen(permission: SensorPermission, index: Int, total: Int, onOpe
             SpSettingsArt(stringResource(R.string.sp_perm_tag_settings), stringResource(c.page))
         }
         SpPurpose("${stringResource(R.string.sp_perm_used_for)} ${stringResource(c.forWhat)}")
+        // Granting this permission records its consent purpose (ConsentSync): show the very words that are hashed.
+        ConsentLedger.purposeOf(permission)?.let { SpConsentText(it) }
     }
 }
 
