@@ -529,7 +529,7 @@ html.big .navbar .h2{min-width:0;overflow-wrap:anywhere}
 <header class="board-head">
   <div>
     <h1>SafePause · Bản mẫu app Android v0.4</h1>
-    <p>Khổ 360dp, theo chức năng ở PR #26, #30, #31. Ở cỡ chữ 100% không màn nào phải cuộn. Bấm thử: nút Nghe ở mỗi màn (giọng Hoài My), các lựa chọn, nút "Giữ 3 giây". Chữ ≥ 20sp, nút 24sp đậm, vùng chạm ≥ 64dp, tương phản ≥ 7:1.</p>
+    <p>Khổ 360dp, theo chức năng ở PR #26, #30, #31. Ở cỡ chữ 100% không màn nào phải cuộn. Bấm thử: nút Nghe ở mỗi màn (giọng Phan Hưng), các lựa chọn, nút "Giữ 3 giây". Chữ ≥ 20sp, nút 24sp đậm, vùng chạm ≥ 64dp, tương phản ≥ 7:1.</p>
   </div>
   <div class="seg" role="group" aria-label="Cỡ chữ hệ thống">
     <button type="button" aria-pressed="true" data-size="1">Cỡ chữ 100%</button>
@@ -1246,7 +1246,7 @@ const tick=()=>{const p=Math.min((performance.now()-t0)/3000,1);fill.style.trans
 hold.addEventListener("pointerdown",e=>{hold.setPointerCapture(e.pointerId);txt.textContent="Giữ tiếp…";t0=performance.now();raf=requestAnimationFrame(tick)});
 ["pointerup","pointercancel"].forEach(ev=>hold.addEventListener(ev,()=>{if(performance.now()-t0<3000){cancelAnimationFrame(raf);fill.style.transform="scaleX(0)";txt.textContent=label;}}));
 // Nút Nghe: phát câu đọc soạn sẵn của màn, theo giọng đang chọn.
-const voice="hoaimy";let audio=null,playing=null;
+const voice="phanhung";let audio=null,playing=null;
 const stop=()=>{if(audio){audio.pause();audio=null}if(playing){playing.setAttribute("aria-pressed","false");playing=null}};
 document.querySelectorAll(".listen").forEach(b=>{b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{const was=playing===b;stop();if(was)return;const key=b.closest("[data-say]").dataset.say;audio=new Audio(`voice/${voice}/${key}.mp3`);playing=b;b.setAttribute("aria-pressed","true");audio.addEventListener("ended",stop);audio.play().catch(stop)})});
 </script>
