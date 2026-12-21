@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SpApiError, errorText, sp } from "@/lib/sp/api";
+import { autoAlert, sendAlert, type Sent } from "@/lib/sp/alerts";
 import type { Alert, AlertReply } from "@/lib/sp/app-types";
-import { maskText } from "@/lib/sp/device/mask";
 import { readStore, writeStore } from "@/lib/sp/device/store";
 import { PauseMark } from "../brand";
 import { Icon } from "../icons";
@@ -156,33 +156,44 @@ type AskFamilyProps = {
   isDrill?: boolean;
   /** Lượt kiểm mà lời nhờ này nói tới. */
   checkId?: string | null;
+  /** Mức can thiệp cho phép thì tự gửi ngay, một lần, không mở bảng chia sẻ (spec 062). Máy chủ kiểm lại sổ đồng ý. */
+  auto?: "risk" | "open";
+  /** Lời nhắn màn trước đã tự gửi: hiện luôn câu trả lời, không gửi lần hai. */
+  initial?: Sent | null;
 };
 
 /** Nút nhờ người thân: tạo link, mở bảng chia sẻ, rồi chờ trả lời ngay tại chỗ. Cần `SessionProvider` bọc ngoài. */
-export function AskFamily({ kind, message, isDrill = false, checkId }: AskFamilyProps) {
+export function AskFamily({ kind, message, isDrill = false, checkId, auto, initial = null }: AskFamilyProps) {
   const { me } = useSession();
   const { button } = ASK[kind];
   const says = isDrill ? `[DIỄN TẬP] Không có chuyện thật. ${ASK[kind].says}` : ASK[kind].says;
-  const [sent, setSent] = useState<{ id: string; url: string; pushed: number } | null>(null);
+  const [sent, setSent] = useState<Sent | null>(initial);
+  const [byItself, setByItself] = useState(initial !== null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<unknown>(null);
   const { alert } = useAlert(sent?.id ?? null);
+
+  const tried = useRef(initial !== null);
+  useEffect(() => {
+    if (!auto || isDrill || tried.current) return;
+    tried.current = true;
+    void autoAlert(auto, { kind, checkId, message }).then((made) => {
+      if (!made) return; // chưa bật, mất mạng hay quá lượt: nút tự bấm vẫn ở đó
+      writeStore("waiting", { id: made.id, url: made.url, at: Date.now() });
+      setByItself(true);
+      setSent(made);
+    });
+  }, [auto, isDrill, kind, checkId, message]);
 
   async function create() {
     setBusy(true);
     setProblem(null);
     try {
-      const made = await sp.post<{ id: string; share_url: string; delivered: { push: number } }>("/alerts", {
-        kind,
-        ...(checkId ? { check_id: checkId } : {}),
-        ...(message ? { message: maskText(message) } : {}),
-        ...(isDrill ? { is_drill: true } : {}),
-      });
-      const url = new URL(made.share_url, location.origin).href;
-      if (!isDrill) writeStore("waiting", { id: made.id, url, at: Date.now() });
-      setSent({ id: made.id, url, pushed: made.delivered.push });
+      const made = await sendAlert({ kind, checkId, message, isDrill });
+      if (!isDrill) writeStore("waiting", { id: made.id, url: made.url, at: Date.now() });
+      setSent(made);
       // Điện thoại: mở luôn bảng chia sẻ, bớt một lần bấm. Trình duyệt không cho thì vẫn còn nút bên dưới.
-      if (!isDrill && "share" in navigator && matchMedia("(pointer: coarse)").matches) navigator.share({ text: says, url }).catch(() => {});
+      if (!isDrill && "share" in navigator && matchMedia("(pointer: coarse)").matches) navigator.share({ text: says, url: made.url }).catch(() => {});
     } catch (error) {
       setProblem(error);
     } finally {
@@ -216,9 +227,15 @@ export function AskFamily({ kind, message, isDrill = false, checkId }: AskFamily
 
   return (
     <section aria-label={button} className={alert?.replies.length ? "grid gap-5" : "grid gap-5 rounded-sp-lg border-2 border-sp-ink p-5"}>
-      {sent.pushed > 0 && (
-        <p className="flex items-center gap-2 font-semibold">
-          <Icon name="bell" /> Đã báo cho {sent.pushed} người trong {me?.circle?.name ?? "vòng tin cậy"}.
+      {(byItself || sent.pushed > 0) && (
+        <p className="flex items-center gap-2 font-semibold" role={byItself ? "status" : undefined}>
+          <Icon name="bell" className="flex-none" />
+          <span>
+            {byItself ? "SafePause đã tự báo cho " : "Đã báo cho "}
+            {sent.pushed > 0 ? `${sent.pushed} người trong ` : ""}
+            {me?.circle?.name ?? "vòng tin cậy"}
+            {byItself ? " theo mức bạn chọn trong Cài đặt." : "."}
+          </span>
         </p>
       )}
       {/* Người cầm link (có thể là kẻ gian) trả lời trước thì bác vẫn phải gửi được link cho người nhà thật. */}

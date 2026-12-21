@@ -1,6 +1,8 @@
 // Những thứ CHỈ ở trên máy: người thân để gọi gấp, cỡ chữ, lựa chọn không dùng AI… Không có gì ở đây được gửi đi.
 export type Stored = {
   "signed-in": boolean;
+  /** Bản sao mức can thiệp của tài khoản (0–2), để /dung và /goi biết có tự báo người thân không mà không cần mạng. */
+  "alert-level": 0 | 1 | 2;
   "large-text": boolean;
   /** Kiểm bằng luật và dữ liệu, không hỏi trợ lý AI. */
   "no-ai": boolean;

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
+import { levelOf, type AlertLevel } from "@/lib/sp/alerts";
 import { errorText, sp, type Me } from "@/lib/sp/api";
 import { clearStore } from "@/lib/sp/device/store";
 import { Icon, type IconName } from "../icons";
@@ -115,6 +116,70 @@ function MeSwitch({ label, hint, on, change, confirmOff }: { label: string; hint
   );
 }
 
+// Mức can thiệp (spec 062). Mỗi mức là hai dòng trong sổ đồng ý: alert_risk, alert_open. Mặc định 0: im lặng không phải đồng ý.
+const LEVELS: { level: AlertLevel; title: string; text: string }[] = [
+  { level: 0, title: "Tôi tự quyết", text: "SafePause chỉ nhắc bạn. Muốn hỏi người thân thì bạn tự bấm nút." },
+  {
+    level: 1,
+    title: "Tự báo người thân khi có dấu hiệu lừa",
+    text: "Khi kết quả là rủi ro cao, hoặc bạn trả lời “Có” ở Khoảng dừng hay Trợ lý cuộc gọi, SafePause tự gửi lời nhắn đã che số cho vòng tin cậy.",
+  },
+  { level: 2, title: "Báo ngay khi tôi bấm nút dừng", text: "Như mức trên, và báo thêm mỗi lần bạn mở Khoảng dừng hay Trợ lý cuộc gọi, kể cả khi chưa trả lời gì." },
+];
+
+function AlertLevelChoice({ me }: { me: Me }) {
+  const { setMe } = useSession();
+  const name = useId();
+  const [pending, setPending] = useState<AlertLevel | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const current = pending ?? levelOf(me.consents);
+  const receivers = me.circle?.members.length ?? 0;
+
+  async function choose(level: AlertLevel) {
+    setPending(level);
+    setProblem(null);
+    try {
+      setMe(await sp.patch<Me>("/me", { consents: { alert_risk: level >= 1, alert_open: level >= 2 } }));
+    } catch (error) {
+      setProblem(errorText(error));
+    } finally {
+      setPending(null);
+    }
+  }
+
+  return (
+    <fieldset className="grid gap-5" disabled={pending !== null}>
+      <legend className="sr-only">Khi có dấu hiệu lừa đảo, SafePause làm gì</legend>
+      {LEVELS.map(({ level, title, text }) => (
+        <div key={level} className="sp-check">
+          <input type="radio" id={`${name}-${level}`} name={name} checked={current === level} onChange={() => void choose(level)} aria-describedby={`${name}-${level}-h`} />
+          <label htmlFor={`${name}-${level}`}>{title}</label>
+          <p className="sp-hint" id={`${name}-${level}-h`}>
+            {text}
+          </p>
+        </div>
+      ))}
+      {problem && (
+        <p className="sp-error" role="alert">
+          <Icon name="alert" size={18} />
+          {problem}
+        </p>
+      )}
+      <p className="text-sp-sm text-sp-mute">
+        Người thân chỉ thấy lời nhắn đã che số, không thấy lịch sử hay tin khác của bạn. Đổi lúc nào cũng được, mỗi lần đổi được ghi vào sổ đồng ý.
+      </p>
+      {current > 0 && receivers === 0 && (
+        <p className="rounded-sp bg-sp-sand p-4 text-sp-base">
+          Vòng tin cậy chưa có ai, nên chưa ai nhận được.{" "}
+          <Link className="sp-link" href="/app/vong-tin-cay">
+            Mời người thân
+          </Link>
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
 function Account({ me }: { me: Me }) {
   const { setMe } = useSession();
   const toast = useToast();
@@ -153,6 +218,10 @@ function Account({ me }: { me: Me }) {
           <MeSwitch label="Lưu lịch sử kiểm" hint="Giữ chữ đã che và kết luận để bạn xem lại. Tắt thì xóa luôn những lượt đã lưu." confirmOff="Tắt lịch sử sẽ xóa luôn những lượt kiểm đã lưu, không lấy lại được. Bạn vẫn muốn tắt?" on={me.save_history} change={(history) => ({ save_history: history, consents: { history } })} />
           <MeSwitch label="Gửi thông báo" hint="Báo khi người thân nhờ xem giúp hoặc trả lời. Bật trên từng máy ở mục Người thân." on={me.consents.push} change={(push) => ({ consents: { push } })} />
         </div>
+      </Group>
+
+      <Group id="bao-nguoi-than" title="Khi có dấu hiệu lừa đảo">
+        <AlertLevelChoice me={me} />
       </Group>
 
       <Group id="tai-khoan" title="Tài khoản">

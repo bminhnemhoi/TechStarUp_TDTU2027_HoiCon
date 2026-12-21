@@ -21,6 +21,12 @@ PUSH_BODY = {
     "pause": "{name} đang bị giục chuyển tiền. Gọi ngay nhé.",
     "help": "{name} đang cần người nhà giúp. Gọi ngay nhé.",
 }
+# Máy tự gửi theo mức can thiệp: người gửi không tự bấm, nên câu chữ nói điều SafePause thấy chứ không nói "nhờ bạn".
+PUSH_AUTO_BODY = {
+    "check": "SafePause thấy {name} vừa nhận một tin có dấu hiệu lừa đảo. Gọi hỏi thăm ngay nhé.",
+    "pause": "{name} vừa gặp dấu hiệu lừa đảo: bị giục chuyển tiền, đòi mã số hoặc dặn giữ kín. Gọi ngay nhé.",
+    "help": "{name} vừa bấm nút dừng của SafePause. Gọi hỏi thăm ngay nhé.",
+}
 LINK_REPLY_BODY = "Có người trả lời qua link. SafePause chưa xác minh đó là ai."
 
 
@@ -71,18 +77,22 @@ async def _recipients(circle_id: uuid.UUID) -> list[uuid.UUID]:
         return list(rows)
 
 
-async def alert_created(alert: SpAlert, sender: SpUser | None) -> int:
+async def alert_created(alert: SpAlert, sender: SpUser | None, *, auto: bool = False) -> int:
     """Báo vòng tin cậy ⇒ số thông báo đẩy gửi được."""
     if alert.circle_id is None or sender is None:
         return 0
     try:
         people = await _recipients(alert.circle_id)
         for user_id in people:
-            hub.publish(user_id, "alert", {"id": str(alert.id), "from_name": sender.display_name, "kind": alert.kind})
+            hub.publish(
+                user_id,
+                "alert",
+                {"id": str(alert.id), "from_name": sender.display_name, "kind": alert.kind, "auto": auto},
+            )
         return await push.send_to(
             people,
             title=PUSH_TITLE,
-            body=PUSH_BODY[alert.kind].format(name=sender.display_name),
+            body=(PUSH_AUTO_BODY if auto else PUSH_BODY)[alert.kind].format(name=sender.display_name),
             url=f"/app/vong-tin-cay?loi-nhan={alert.id}",
         )
     except Exception as exc:

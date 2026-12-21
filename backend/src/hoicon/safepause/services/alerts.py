@@ -24,8 +24,14 @@ DEFAULT_SUMMARY = {
 }
 
 
-def summarize(kind: str, check: SpCheck | None, message: str | None, *, is_drill: bool = False) -> str:
-    """Lời người gửi + điều SafePause thấy + chữ của tin (chỉ khi người gửi có lưu lịch sử). Mọi thứ đã che số."""
+AUTO_PREFIX = "SafePause tự gửi lời nhắn này theo mức báo người thân mà người gửi đã chọn."
+
+
+def summarize(
+    kind: str, check: SpCheck | None, message: str | None, *, is_drill: bool = False, auto: str | None = None
+) -> str:
+    """Lời người gửi + điều SafePause thấy + chữ của tin (chỉ khi người gửi có lưu lịch sử). Mọi thứ đã che số.
+    `auto`: máy tự gửi, nói rõ ở dòng đầu để người thân biết đây không phải người gửi tự viết."""
     parts = [mask_text(message)] if message else []
     if check is not None:
         points = [f"• {signal['text']}" for signal in check.signals[:3]]
@@ -33,6 +39,8 @@ def summarize(kind: str, check: SpCheck | None, message: str | None, *, is_drill
         if check.excerpt_masked:
             parts.append(f"Nội dung nhận được: “{check.excerpt_masked}”")
     parts = parts or [DEFAULT_SUMMARY[kind]]
+    if auto is not None:
+        parts = [AUTO_PREFIX, *parts]
     text = "\n\n".join([DRILL_PREFIX, *parts] if is_drill else parts)
     return text if len(text) <= SUMMARY_MAX else text[: SUMMARY_MAX - 1].rstrip() + "…"
 

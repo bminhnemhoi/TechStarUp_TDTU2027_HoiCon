@@ -22,7 +22,7 @@ from hoicon.safepause.schemas import (
     PublicReplyIn,
     SharedAlert,
 )
-from hoicon.safepause.services import alerts, checks, notify
+from hoicon.safepause.services import alerts, checks, consents, notify
 
 router = APIRouter(prefix="/v2", tags=["safepause: hỏi người thân"])
 
@@ -31,6 +31,7 @@ HOUR = 3600.0
 ALERTS_PER_SENDER, ALERTS_PER_IP = 20, 300
 SHARED_READS_PER_IP, SHARED_REPLIES_PER_IP = 1200, 60
 MAX_REPLIES = 20
+AUTO_PURPOSE = {"risk": "alert_risk", "open": "alert_open"}
 MAX_LINK_REPLIES = 3  # người cầm link không chiếm hết chỗ: thành viên vòng tin cậy luôn còn ≥ 17 chỗ
 
 
@@ -44,6 +45,15 @@ async def create_alert(body: AlertIn, request: Request, response: Response, acto
     )
     token, token_hash = deps.new_token()
     async with get_sessionmaker().begin() as session:
+        if (
+            body.auto is not None
+        ):  # máy tự gửi: chỉ khi sổ đồng ý đang bật đúng mục đích, đọc ở máy chủ chứ không tin máy
+            if actor.user is None or body.is_drill:
+                raise ApiError(
+                    422, "auto_not_allowed", "Lời nhắn tự động chỉ dành cho tài khoản, không dùng khi diễn tập."
+                )
+            if not (await consents.current(session, actor.user.id))[AUTO_PURPOSE[body.auto]]:
+                raise ApiError(403, "no_consent", "Bạn chưa bật tự báo người thân trong Cài đặt.")
         check = await checks.get_owned(session, actor, body.check_id) if body.check_id is not None else None
         circle_id = None
         if actor.user is not None and not body.is_drill:  # diễn tập không tới vòng tin cậy
@@ -54,7 +64,7 @@ async def create_alert(body: AlertIn, request: Request, response: Response, acto
             from_user=actor.user.id if actor.user is not None else None,
             from_device_hash=None if actor.user is not None else device_hash,
             kind=body.kind,
-            summary_masked=alerts.summarize(body.kind, check, body.message, is_drill=body.is_drill),
+            summary_masked=alerts.summarize(body.kind, check, body.message, is_drill=body.is_drill, auto=body.auto),
             level=check.level if check is not None else "unknown",
             category=check.category if check is not None else None,
             share_token_hash=token_hash,
@@ -62,7 +72,7 @@ async def create_alert(body: AlertIn, request: Request, response: Response, acto
             expires_at=datetime.now(UTC) + alerts.TTL,
         )
         session.add(alert)
-    delivered = await notify.alert_created(alert, actor.user)
+    delivered = await notify.alert_created(alert, actor.user, auto=body.auto is not None)
     if new_device is not None:
         deps.set_cookie(response, deps.DEVICE_COOKIE, new_device)
     return {

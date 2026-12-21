@@ -106,6 +106,8 @@ export function Answer({ state, notice, onAgain, onEdit, onRetry }: { state: Exc
             <AskFamily
               kind="check"
               checkId={result.id}
+              // Mức can thiệp ≥ 1: rủi ro cao trở lên thì tự báo, chỉ khi đã có kết quả cuối (đã lưu, có id).
+              auto={done && result.id && (result.level === "high" || result.level === "critical") ? "risk" : undefined}
               // Máy chủ chỉ giữ chữ của tin khi người gửi lưu lịch sử. Còn lại phải gửi kèm, nếu không người thân chẳng có gì để xem.
               message={result.id && me?.save_history ? undefined : `Nội dung nhận được: “${prepared.text.length > 520 ? `${prepared.text.slice(0, 520)}…` : prepared.text}”`}
             />

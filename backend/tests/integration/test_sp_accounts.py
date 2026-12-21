@@ -28,7 +28,13 @@ async def test_register_login_logout(sp: SpWorld) -> None:
     assert made.status_code == 201
     me = made.json()
     assert me["email"] == email.lower() and me["role"] == "user" and me["plan"] == "free"
-    assert me["consents"] == {"ai_processing": True, "history": True, "push": False}
+    assert me["consents"] == {  # tự báo người thân: tắt cho tới khi chính người dùng chọn (spec 062)
+        "ai_processing": True,
+        "history": True,
+        "push": False,
+        "alert_risk": False,
+        "alert_open": False,
+    }
     assert me["circle"]["members"] == [] and me["unread_alerts"] == 0
     cookie = made.headers["set-cookie"]
     assert "sp_session=" in cookie and "HttpOnly" in cookie and "SameSite=lax" in cookie and "Path=/" in cookie
