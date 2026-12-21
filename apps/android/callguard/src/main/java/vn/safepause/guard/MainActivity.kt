@@ -142,7 +142,8 @@ private fun Setup() {
                 val roles = activity.getSystemService(RoleManager::class.java)
                 roleLauncher.launch(roles.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
             }
-            Body(if (checks.model) "✓ Bộ nghe tiếng Việt đã sẵn sàng (chạy trên máy)." else "… Đang chuẩn bị bộ nghe tiếng Việt, lần đầu mất khoảng nửa phút.", size = 18)
+            Body(if (checks.model) "✓ Bộ nghe tiếng Việt đã sẵn sàng (chạy trên máy)." else "… Đang chuẩn bị bộ nghe tiếng Việt, mất vài giây.", size = 18)
+            Body("Bộ nghe dùng sherpa-onnx và mô hình Zipformer tiếng Việt (giấy phép Apache-2.0).", size = 18)
         }
 
         Account(store, refresh)
@@ -302,7 +303,7 @@ private fun Rehearsal(checks: Checks) {
         if (on && heard.isEmpty()) {
             Body(
                 when {
-                    sentences > 0 -> "Đang nghe… đã nghe rõ $sentences câu, chưa thấy câu nào giống lừa đảo."
+                    sentences > 0 -> "Đang nghe rõ lời nói… chưa thấy câu nào giống lừa đảo."
                     peak < Ears.SILENT_PEAK -> "Đang nghe… micro chưa nhận được tiếng."
                     else -> "Đang nghe… có tiếng, chưa rõ lời."
                 },

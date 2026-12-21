@@ -169,7 +169,7 @@ class GuardService : AccessibilityService() {
     private fun diagnose(run: CallRun) {
         if (run.shown != Level.NONE || run.minimized) return
         val status = when {
-            ears.sentences > 0 -> "Đã nghe rõ ${ears.sentences} câu. Chưa thấy dấu hiệu lừa đảo."
+            ears.sentences > 0 -> "Đang nghe rõ lời nói. Chưa thấy dấu hiệu lừa đảo."
             System.currentTimeMillis() - run.startedAt < 8_000 -> return
             ears.peak < Ears.SILENT_PEAK -> "Micro chưa nhận được tiếng nào: máy này có thể đang chặn thu âm trong cuộc gọi."
             else -> "Có tiếng nhưng chưa nghe rõ lời. Bác bật loa ngoài, để điện thoại gần."
@@ -181,11 +181,10 @@ class GuardService : AccessibilityService() {
 
     private fun onHits(hits: List<Hit>) {
         val run = call ?: return
-        // Cụm mới, hoặc cụm cũ nay bộ tự do cũng nghe được (chắc hơn) thì cập nhật.
-        val fresh = hits.filter { hit -> run.hits[hit.phrase].let { it == null || (hit.sure && !it.sure) }.also { if (it) run.hits[hit.phrase] = hit } }
+        val fresh = hits.filter { run.hits.putIfAbsent(it.phrase, it) == null }
         if (fresh.isEmpty()) return
         val level = Spotter.level(run.hits.values)
-        if (level == Level.NONE) return // chỉ bộ grammar nghe loáng thoáng: giữ lại, chưa làm phiền bác
+        if (level == Level.NONE) return
         val rose = level > run.shown
         if (rose) {
             run.shown = level
