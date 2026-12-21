@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>{{NAME}} – Nghiên cứu mở rộng và chiến lược sản phẩm</title>
+<!-- Nguồn duy nhất của tài liệu bổ sung. Dựng bằng: python -X utf8 build.py
+     Chữ trong hai cặp ngoặc nhọn lấy từ ../brand.json. Trích nguồn viết [a-còng + mã]; build.py đánh số theo thứ tự xuất hiện
+     và bỏ nguồn không được trích. Số liệu: chỉ lấy từ ../FACTS.md và ../research/R1–R3 (mức cao/A, hoặc trung bình/B kèm tên nguồn). -->
+<style>
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; src: url("../assets/fonts/BeVietnamPro-Regular.ttf"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; src: url("../assets/fonts/BeVietnamPro-SemiBold.ttf"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 700; src: url("../assets/fonts/BeVietnamPro-Bold.ttf"); }
+@font-face { font-family: "Source Serif 4"; font-weight: 200 900; src: url("../assets/fonts/SourceSerif4-VF.ttf"); }
+@font-face { font-family: "Source Serif 4"; font-weight: 200 900; font-style: italic; src: url("../assets/fonts/SourceSerif4-Italic-VF.ttf"); }
+
+:root { --ink: #14273F; --navy: #1F3A5F; --accent: #C4561D; --accent-ink: #843410; --muted: #5B6676; --rule: #E4DED3; --slate: #7F8A9B; }
+
+@page {
+  size: A4; margin: 13mm 17mm 16mm 17mm;
+  @bottom-left { content: "{{NAME}} · Nghiên cứu mở rộng và chiến lược sản phẩm"; font: 400 7.4pt "Be Vietnam Pro", sans-serif; color: #5B6676; }
+  @bottom-right { content: counter(page); font: 600 8.6pt "Be Vietnam Pro", sans-serif; color: #14273F; }
+}
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+
+html { font: 400 10.5pt/1.44 "Be Vietnam Pro", sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #fff; }
+p { margin: 0 0 2.2mm; }
+b, strong { font-weight: 600; }
+ul, ol { margin: 0 0 2.2mm; padding-left: 5mm; }
+li { margin-bottom: 0.8mm; }
+a { color: inherit; text-decoration: none; }
+
+/* Bìa */
+.cover { page: cover; height: 297mm; box-sizing: border-box; padding: 24mm 22mm 18mm; display: flex; flex-direction: column; break-after: page; }
+.cover .brand img { height: 15mm; width: auto; display: block; }
+.cover .brand small { font-size: 8.6pt; color: var(--muted); display: block; margin-top: 3.5mm; }
+.cover .title { margin-top: 58mm; }
+.cover .title::before { content: ""; display: block; width: 26mm; border-top: 2.2pt solid var(--accent); margin-bottom: 7mm; }
+.cover .kick { font: 600 10.5pt "Be Vietnam Pro", sans-serif; color: var(--accent-ink); margin: 0 0 3mm; }
+.cover h1 { font: 600 37pt/1.1 "Source Serif 4", serif; margin: 0 0 7mm; max-width: 150mm; letter-spacing: -0.3pt; }
+.cover .deck { font-size: 12.5pt; line-height: 1.5; max-width: 128mm; color: var(--navy); margin: 0; }
+.cover .about { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7mm; border-top: 0.9pt solid var(--ink); padding-top: 4mm; }
+.cover .about p { font-size: 8.3pt; line-height: 1.5; color: var(--muted); margin: 0; }
+.cover .about b { display: block; color: var(--ink); font-size: 8.6pt; margin-bottom: 1mm; }
+.cover .foot { margin-top: 8mm; display: flex; justify-content: space-between; align-items: baseline; font-size: 9.4pt; }
+.cover .foot b { font-weight: 600; }
+
+/* Mục */
+.sec { border-top: 1.1pt solid var(--ink); padding-top: 2.4mm; margin-top: 5.5mm; }
+.keep { break-inside: avoid; }
+p { orphans: 2; widows: 2; }
+.sec.np { break-before: page; margin-top: 0; }
+.eyebrow { font: 600 8.4pt "Be Vietnam Pro", sans-serif; color: var(--accent-ink); margin: 0 0 1.2mm; break-after: avoid; }
+h2 { font: 600 18pt/1.2 "Source Serif 4", serif; margin: 0 0 3mm; max-width: 166mm; letter-spacing: -0.15pt; break-after: avoid; }
+h3 { font: 600 10.4pt/1.35 "Be Vietnam Pro", sans-serif; margin: 3.4mm 0 1.4mm; break-after: avoid; }
+.lead { font-size: 11pt; color: var(--navy); }
+.small { font-size: 8.6pt; color: var(--muted); line-height: 1.45; }
+
+/* Bảng kẻ mảnh */
+table { width: 100%; border-collapse: collapse; font-size: 8pt; line-height: 1.35; margin: 2.2mm 0 1.4mm; }
+table.feat { font-size: 7.8pt; }
+caption { caption-side: top; text-align: left; font-weight: 600; font-size: 9pt; padding: 0 0 24mm; margin-bottom: -22.5mm; break-inside: avoid; break-after: avoid; }
+caption b, .ft b { color: var(--accent-ink); font-weight: 600; }
+th { font-weight: 600; font-size: 7.7pt; color: var(--muted); text-align: left; vertical-align: bottom; padding: 1.3mm 2.4mm 1.3mm 0; border-top: 0.9pt solid var(--ink); border-bottom: 0.5pt solid var(--ink); }
+td { vertical-align: top; padding: 1.1mm 2.4mm 1.1mm 0; border-bottom: 0.5pt solid var(--rule); overflow-wrap: break-word; }
+th:last-child, td:last-child { padding-right: 0; }
+tr { break-inside: avoid; }
+thead { break-after: avoid; }
+tbody tr:first-child { break-before: avoid; }
+td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.c, th.c { text-align: center; padding-right: 0; }
+td b.t { display: block; font-size: 8.6pt; }
+tr.us td { border-top: 0.9pt solid var(--accent); border-bottom: 0.9pt solid var(--accent); }
+tbody tr:last-child td { border-bottom: 0.9pt solid var(--ink); }
+tr.us:last-child td { border-bottom: 0.9pt solid var(--accent); }
+.st { display: block; color: var(--muted); margin-top: 0.8mm; }
+.k { font: 600 11.5pt/1 "Source Serif 4", serif; color: var(--accent-ink); }
+.note { font-size: 7.4pt; line-height: 1.38; color: var(--muted); margin: 0 0 2.4mm; }
+
+/* Chấm ma trận */
+.d { display: inline-block; width: 2.5mm; height: 2.5mm; border-radius: 50%; border: 0.7pt solid var(--ink); vertical-align: -0.3mm; box-sizing: border-box; }
+.d.f { background: var(--ink); }
+.d.h { background: linear-gradient(90deg, var(--ink) 50%, #fff 50%); }
+.d.o { border-color: #BFC5CE; }
+
+/* Hình */
+figure { margin: 3.2mm 0 2.6mm; break-inside: avoid; }
+.ft { font-weight: 600; font-size: 9pt; line-height: 1.4; margin: 0 0 1.8mm; }
+figure svg { display: block; width: 100%; height: auto; }
+svg text { font-family: "Be Vietnam Pro", sans-serif; fill: #14273F; }
+svg .m { fill: #5B6676; }
+svg .s { font-family: "Source Serif 4", serif; font-weight: 600; }
+
+/* Hộp "Ý nghĩa với sản phẩm" */
+.box { border-left: 2.2pt solid var(--accent); padding: 0.3mm 0 0.3mm 4.6mm; margin: 3.2mm 0 2.4mm; break-inside: avoid; }
+.box h4 { font: 600 9.2pt "Be Vietnam Pro", sans-serif; color: var(--accent-ink); margin: 0 0 1.2mm; }
+.box ul { margin: 0; padding-left: 4mm; }
+.box li { font-size: 9.4pt; line-height: 1.44; margin-bottom: 0.6mm; }
+.box li:last-child { margin-bottom: 0; }
+
+/* Tóm tắt */
+.find { display: grid; grid-template-columns: 8mm 1fr; column-gap: 1mm; row-gap: 1.7mm; margin: 2.4mm 0 3mm; }
+.find .k { font-size: 15pt; line-height: 1.1; }
+.find p { margin: 0; font-size: 9.3pt; line-height: 1.42; }
+
+/* Lộ trình */
+.lanes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5mm; }
+.lane { border-top: 2.6pt solid var(--accent); padding-top: 1.8mm; font-size: 8.3pt; line-height: 1.4; }
+.lane.p2 { border-top-color: var(--navy); }
+.lane.p3 { border-top: 0.9pt solid var(--navy); padding-top: 2.65mm; }
+.lane .when { font-size: 7.7pt; color: var(--muted); margin: 0; }
+.lane h4 { font: 600 12pt/1.25 "Source Serif 4", serif; margin: 0.4mm 0 0.3mm; }
+.lane .theme { font-weight: 600; margin: 0 0 1.6mm; }
+.lane ul { list-style: none; padding: 0; margin: 0 0 1.8mm; }
+.lane li { display: grid; grid-template-columns: 4.6mm 1fr; margin-bottom: 0.9mm; }
+.lane .gate { border-top: 0.5pt solid var(--rule); padding-top: 1.4mm; margin: 0; color: var(--muted); font-size: 7.8pt; }
+.lane .gate b { color: var(--ink); }
+
+/* Tên gọi */
+.rec { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; margin-top: 3mm; }
+.rec p, .rec li { font-size: 9.4pt; line-height: 1.46; }
+.rec ul { padding-left: 4mm; }
+.todo { list-style: none; padding-left: 0; }
+.todo li { display: grid; grid-template-columns: 5mm 1fr; }
+.todo li::before { content: ""; width: 2.6mm; height: 2.6mm; border: 0.7pt solid var(--ink); margin-top: 1mm; box-sizing: border-box; }
+.slogan { font: 600 13pt/1.3 "Source Serif 4", serif; color: var(--navy); margin: 1mm 0 2mm; }
+
+/* Business Model Canvas, phụ lục báo chí */
+.bmc { display: grid; grid-template-columns: repeat(10, 1fr); grid-template-areas: "kp kp ka ka vp vp cr cr cs cs" "kp kp kr kr vp vp ch ch cs cs" "co co co co co rs rs rs rs rs"; border-top: 0.9pt solid var(--ink); border-left: 0.5pt solid var(--rule); font-size: 7.5pt; line-height: 1.36; }
+.bmc > div { border-right: 0.5pt solid var(--rule); border-bottom: 0.5pt solid var(--rule); padding: 1.6mm 2mm; }
+.bmc b { display: block; font-size: 8.2pt; margin-bottom: 0.8mm; }
+.bmc i { display: block; font-style: normal; color: var(--muted); margin-bottom: 0.6mm; }
+.newsgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 6mm; margin: 2mm 0 3mm; }
+.newsgrid figure { margin: 0; }
+.newsgrid img { display: block; width: 100%; border: 0.5pt solid var(--rule); box-sizing: border-box; }
+.newsgrid .note { margin: 1mm 0 0; overflow-wrap: anywhere; }
+table.news { font-size: 7.4pt; }
+
+/* Tài liệu tham khảo */
+ol#refs { font-size: 6.9pt; line-height: 1.33; padding-left: 0; list-style: none; counter-reset: r; margin: 0; }
+ol#refs li { counter-increment: r; margin: 0 0 0.7mm; padding-left: 7.5mm; text-indent: -7.5mm; overflow-wrap: anywhere; break-inside: avoid; }
+ol#refs .u { word-break: break-all; }
+ol#refs li::before { content: "[" counter(r) "]"; display: inline-block; width: 7.5mm; text-indent: 0; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ================================ BÌA ================================ -->
+<section class="cover">
+  <div class="brand">
+    <img src="../assets/logos/brand-lockup.svg" alt="{{NAME}}">
+    <small>{{DESCRIPTOR}} · tên ở vòng cấp Khoa: {{FORMER}}</small>
+  </div>
+  <div class="title">
+    <p class="kick">Tài liệu bổ sung</p>
+    <h1>Nghiên cứu mở rộng và chiến lược sản phẩm</h1>
+    <p class="deck">Bằng chứng, kết luận và đề xuất cho bước mở rộng từ “người cao tuổi và con cháu” sang mọi lứa tuổi, mọi cửa ngõ lừa đảo.</p>
+  </div>
+  <div class="about">
+    <p><b>Tài liệu này là gì</b>Tài liệu nền đi kèm bản thuyết minh dự án. Thuyết minh trình bày đề án; tài liệu này trình bày phần đứng sau đề án: bằng chứng đã rà soát, kết luận rút ra và các đề xuất đã xếp ưu tiên.</p>
+    <p><b>Cách đọc số liệu</b>Mỗi số có nguồn đánh số ở cuối tài liệu. Số do doanh nghiệp tự công bố, khảo sát tự nguyện hoặc lấy qua nguồn thứ cấp luôn đi kèm tên nguồn. Số chưa kiểm chứng không có mặt. Ước tính và đánh giá của nhóm được ghi rõ là của nhóm.</p>
+    <p><b>Trạng thái sản phẩm</b>Bản chạy thử mới được đo trên máy ảo Android. Chưa có người dùng thật, đối tác, pháp nhân hay bản trên cửa hàng ứng dụng. Mọi đề xuất ở đây là kế hoạch, chưa phải kết quả.</p>
+  </div>
+  <div class="foot">
+    <span><b>Đội {{TEAM}}</b> · Khoa Công nghệ thông tin · Trường Đại học Tôn Đức Thắng</span>
+    <span>Tháng 11/2026</span>
+  </div>
+</section>
+
+<main>
+
+<!-- ================================ 1. TÓM TẮT ================================ -->
+<section class="sec np">
+  <div class="keep">
+  <p class="eyebrow">Mục 1 · Tóm tắt một trang</p>
+  <h2>Tám kết luận và ba quyết định đề xuất</h2>
+  <p class="lead" style="font-size:10.4pt">Tài liệu trả lời một câu hỏi: nếu mở rộng từ “ứng dụng chống lừa đảo cho người cao tuổi” thành “một nhịp dừng và một ý kiến thứ hai cho cả nhà”, bằng chứng nào ủng hộ, giới hạn ở đâu, nên làm gì trước.</p>
+  </div>
+
+  <div class="find">
+    <span class="k">1</span>
+    <p><b>Lừa đảo là vấn đề của mọi lứa tuổi, với hai hồ sơ rủi ro khác nhau.</b> Theo FTC (Mỹ, 2024), người 20–29 tuổi mất tiền trong 44% số báo cáo, người từ 80 tuổi là 21%; nhưng trung vị số tiền mất là 417 so với 1.650 USD [@ftc_age]. Việt Nam chưa có thống kê chính thức theo tuổi; các vụ việc cho thấy nạn nhân thật là cả gia đình (Mục 2).</p>
+    <span class="k">2</span>
+    <p><b>Số vụ đang giảm, thiệt hại vẫn ở mức nghìn tỷ đồng.</b> 9 tháng đầu 2026 có hơn 1.800 vụ, giảm 20% so với cùng kỳ [@tp1800; @plvn20]; năm 2025 thiệt hại hơn 8.000 tỷ đồng [@vov8000]. Lý do tồn tại của sản phẩm là khoảnh khắc chính chủ bị thao túng, không phải “lừa đảo bùng nổ”.</p>
+    <span class="k">3</span>
+    <p><b>Phần lõi đã xây chỉ tự bật ở một phần ba số thủ đoạn.</b> Chuỗi “đang nghe số lạ rồi mở ứng dụng ngân hàng” khớp 4 trong 12 thủ đoạn đã rà; 8 thủ đoạn còn lại diễn ra trong Zalo, Facebook, trang web, nơi ứng dụng không đọc nội dung (Mục 3). Muốn phục vụ mọi lứa tuổi, trọng tâm phải dịch sang Hỏi nhanh và Vòng tin cậy.</p>
+    <span class="k">4</span>
+    <p><b>“Nhịp dừng và ý kiến thứ hai” có cơ sở, nhưng bằng chứng không đều.</b> Mạnh nhất là can thiệp ngay tại thời điểm hành động [@akesson; @simo]. Yếu hơn là người liên hệ tin cậy (chưa có nghiên cứu đo hiệu quả) và diễn tập (kết quả trái chiều) [@burke; @ho2025]. Nhóm nói thẳng điều này ở Mục 4.</p>
+    <span class="k">5</span>
+    <p><b>Nước ngoài đã có sản phẩm kéo người nhà vào cuộc; tại Việt Nam nhóm chưa thấy.</b> Truecaller Family Protection (3/2026), Trend Micro Family Circle (5/2026) và Aura Trusted Family Access (9/2026) cho thấy hướng đi là đúng [@tc_truecaller; @trend_fc; @aura_tfa]. SafePause khác ở năm điểm: bám chuỗi hành vi, không nghe cuộc gọi, bản địa, vòng khép kín năm lớp, trung lập; mỗi điểm đều có điểm yếu thật (Mục 5).</p>
+    <span class="k">6</span>
+    <p><b>Thị trường đủ lớn; mức giá và kênh đối tác là hai điểm chưa được kiểm chứng.</b> Kịch bản cơ sở năm 2029 chỉ cần 0,34% trong khoảng 2,2 triệu hộ dùng Android ở TP.HCM trả phí (ước tính của nhóm). Gói năm 490.000 đồng đang cao hơn Truecaller Family [@truecaller_price]; kênh đối tác chiếm 64% doanh thu dự báo 2029 trong khi chưa có đối tác nào (Mục 9).</p>
+    <span class="k">7</span>
+    <p><b>AI trên máy làm được ba việc ngay; mô hình ngôn ngữ trên máy thì chưa nên hứa.</b> Đọc chữ trong ảnh, quét mã QR và che dữ liệu chạy được trên mọi máy Android 10 trở lên. Gemini Nano chỉ có trên một số máy đời mới và chưa thấy tiếng Việt trong danh sách ngôn ngữ đã kiểm định (theo tài liệu của Google) [@mlkit_ocr; @mlkit_genai]. Nhóm chưa đo chất lượng đọc chữ tiếng Việt (Mục 6).</p>
+    <span class="k">8</span>
+    <p><b>Đường đi kinh doanh là dùng nhóm dễ tới để tới nhóm đáng tiền.</b> Sinh viên TDTU là kênh phân phối, không phải người trả tiền; tiền nằm ở tổ chức. Năm 2029 hòa vốn ở khoảng 7,4 tỷ đồng doanh thu; nếu không có đối tác nào thì vẫn lỗ (ước tính của nhóm, Mục 10).</p>
+  </div>
+
+  <table>
+    <caption><b>Ba quyết định</b> đề xuất trưởng nhóm cân nhắc</caption>
+    <colgroup><col style="width:5%"><col style="width:47%"><col style="width:13%"><col style="width:35%"></colgroup>
+    <thead><tr><th></th><th>Quyết định đề xuất</th><th>Căn cứ</th><th>Việc phải xong trước khi chốt</th></tr></thead>
+    <tbody>
+    <tr><td class="k">1</td><td><b>Định vị lại.</b> Từ “ứng dụng chống lừa đảo cho người cao tuổi” thành “một nhịp dừng và một ý kiến thứ hai cho cả nhà”, dưới tên SafePause mà trưởng nhóm đã chốt ngày 20/11/2026.</td><td>Mục 2, 5, 11</td><td>Trước khi đăng ký chính thức: tra nhãn hiệu tại Cục Sở hữu trí tuệ, tên miền, Google Play, App Store.</td></tr>
+    <tr><td class="k">2</td><td><b>Chốt thứ tự làm.</b> Trước Chung kết 07/01/2027 chỉ làm tầng hai: Hỏi nhanh bằng ảnh chụp và mã QR, lối tắt, Giờ vàng hoàn chỉnh. Vòng tin cậy hai chiều và hai tác tử hậu trường để sang 2027; giữ nguyên danh sách “chủ động không làm”.</td><td>Mục 3, 6, 8</td><td>Chọn tối đa ba việc của tầng hai để cam kết; chạy bộ đánh giá với mô hình thật trước khi thêm tác tử.</td></tr>
+    <tr><td class="k">3</td><td><b>Có số đo thật trước khi hứa thêm.</b> Đo trên máy thật, khảo sát sơ cấp về hành vi và mức giá, bắt đầu thí điểm. Chưa đổi giá và dự báo tài chính khi chưa có số.</td><td>Mục 9, 12, 13</td><td>Bảng hỏi khảo sát; danh sách máy thật để đo; mẫu đồng ý cho người tham gia thí điểm.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================ 2. MỌI LỨA TUỔI ================================ -->
+<section class="sec np">
+  <div class="keep">
+  <p class="eyebrow">Mục 2 · Nạn nhân</p>
+  <h2>Lừa đảo là vấn đề của mọi lứa tuổi: người trẻ dính nhiều vụ nhỏ, người lớn tuổi ít vụ nhưng mất lớn</h2>
+  <p>Năm 2025, lừa đảo trực tuyến gây thiệt hại hơn 8.000 tỷ đồng (Bộ Công an) [@vov8000]; giai đoạn 2020–2025 ghi nhận 24.295 vụ, thiệt hại gần 40.000 tỷ đồng [@bca40000]. Số vụ đang giảm: 9 tháng đầu 2026 có hơn 1.800 vụ, giảm 20% so với cùng kỳ; tội phạm chuyển sang Zalo, Viber, mạng xã hội, ví điện tử [@tp1800; @plvn20].</p>
+  </div>
+  <p><b>Điều phải nói trước:</b> Việt Nam chưa có thống kê chính thức về nạn nhân theo tuổi hay nghề được công bố trong 2025–2026. Tài liệu này vì vậy không viết “nhóm nào bị lừa nhiều nhất”. Nhận định “hai hồ sơ rủi ro” được ghép từ ba loại bằng chứng: số quốc tế có phân theo tuổi, số nội bộ của một nền tảng trong nước, và các vụ việc báo chí ghi nhận.</p>
+
+  <figure>
+    <p class="ft"><b>Hình 1.</b> Ở Mỹ năm 2024, người trẻ mất tiền thường xuyên hơn, người cao tuổi mất nhiều hơn mỗi vụ</p>
+    <svg viewBox="0 0 680 118" role="img" aria-label="Hai biểu đồ thanh: tỷ lệ báo cáo có mất tiền và trung vị số tiền mất theo nhóm tuổi, Mỹ 2024">
+      <text x="0" y="11" font-size="11.5" font-weight="600">Tỷ lệ báo cáo lừa đảo có mất tiền</text>
+      <line x1="84" y1="22" x2="84" y2="112" stroke="#14273F" stroke-width="0.8"/>
+      <text x="0" y="41" font-size="11">20–29 tuổi</text><rect x="84" y="28" width="176" height="18" fill="#C4561D"/><text x="267" y="41" font-size="11.5" font-weight="600">44%</text>
+      <text x="0" y="71" font-size="11">70–79 tuổi</text><rect x="84" y="58" width="96" height="18" fill="#7F8A9B"/><text x="187" y="71" font-size="11.5">24%</text>
+      <text x="0" y="101" font-size="11">Từ 80 tuổi</text><rect x="84" y="88" width="84" height="18" fill="#7F8A9B"/><text x="175" y="101" font-size="11.5">21%</text>
+
+      <text x="360" y="11" font-size="11.5" font-weight="600">Trung vị số tiền mất mỗi báo cáo</text>
+      <line x1="444" y1="22" x2="444" y2="112" stroke="#14273F" stroke-width="0.8"/>
+      <text x="360" y="41" font-size="11">20–29 tuổi</text><rect x="444" y="28" width="42" height="18" fill="#7F8A9B"/><text x="493" y="41" font-size="11.5">417 USD</text>
+      <text x="360" y="71" font-size="11">70–79 tuổi</text><rect x="444" y="58" width="100" height="18" fill="#7F8A9B"/><text x="551" y="71" font-size="11.5">1.000 USD</text>
+      <text x="360" y="101" font-size="11">Từ 80 tuổi</text><rect x="444" y="88" width="165" height="18" fill="#C4561D"/><text x="616" y="101" font-size="11.5" font-weight="600">1.650 USD</text>
+    </svg>
+    <p class="note">Nguồn: FTC, Consumer Sentinel Network Data Book 2024; số theo nhóm tuổi lấy qua bản tóm tắt của KPMG [@ftc_age]. Đây là số của Mỹ, dùng để minh họa quy luật; Việt Nam chưa có thống kê tương ứng.</p>
+  </figure>
+
+  <p><b>Bằng chứng quốc tế.</b> Ở Singapore năm 2024, 70,9% nạn nhân lừa đảo dưới 50 tuổi (Cảnh sát Singapore) [@spf2024]. Một tổng quan học thuật năm 2014 kết luận không có bằng chứng thuyết phục rằng người cao tuổi bị lừa đảo tiêu dùng nhiều hơn một cách bất cân xứng [@ross2014]. Trong thực nghiệm của Kircanski và cộng sự, trạng thái cảm xúc bị kích thích cao làm tăng mức dễ bị lừa; hiệu ứng không khác nhau có ý nghĩa giữa nhóm 65–85 và 30–40 tuổi [@kircanski].</p>
+  <p><b>Bằng chứng Việt Nam.</b> Theo dữ liệu nội bộ của MoMo, 50% nạn nhân lừa đảo tài chính trên hệ thống MoMo năm 2025 là sinh viên dưới 22 tuổi; đây không phải số cả nước [@momo50]. Với “bắt cóc online”, có khoảng 50 vụ từ giữa 2024 đến 8/2025, 100% nạn nhân 18–22 tuổi, khoảng 90% là nữ (số sơ bộ của Bộ Công an) [@nd_batcoc]. Ở chiều ngược lại, 50% vụ có nạn nhân cao tuổi xuất phát từ nỗi sợ liên lụy con cháu (Công an TP.HCM) [@vnp_nct].</p>
+
+  <table>
+    <caption><b>Bảng 1.</b> Hai hồ sơ rủi ro qua các vụ việc báo chí ghi nhận (là vụ việc, không phải thống kê)</caption>
+    <colgroup><col style="width:17%"><col style="width:30%"><col style="width:38%"><col style="width:15%"></colgroup>
+    <thead><tr><th>Nhóm</th><th>Thường bị nhắm bằng</th><th>Mức tiền trong các vụ đã ghi nhận</th><th>Người chuyển tiền</th></tr></thead>
+    <tbody>
+    <tr><td><b>Sinh viên 18–22</b></td><td>Giả công an rồi “bắt cóc online”; giả người thân trên mạng xã hội</td><td>Một sinh viên thực tập mất hơn 16 triệu đồng [@tp_tre]. Gia đình bị đòi 100 triệu, 150 triệu, 1,2 tỷ đồng [@tp_batcoc; @laocai12]</td><td>Bản thân; cha mẹ</td></tr>
+    <tr><td><b>Người trẻ đi làm</b></td><td>Fanpage đặt phòng giả, đặt cọc; “làm nhiệm vụ” nhận hoa hồng</td><td>Hơn 4 triệu đồng (nhân viên văn phòng 29 tuổi đặt homestay) [@tp_tre]</td><td>Bản thân</td></tr>
+    <tr><td><b>Người có tiền nhàn rỗi</b></td><td>Đầu tư tiền ảo, vàng ảo, sàn giả</td><td>26,5 tỷ đồng của 4 bị hại ở Cần Thơ [@cantho]; hơn 100 tỷ đồng của hơn 3.000 người ở Thái Nguyên [@tn100]</td><td>Bản thân, nhiều lần</td></tr>
+    <tr><td><b>Người cao tuổi</b></td><td>Giả công an, viện kiểm sát, tòa án; có vụ đến tận nhà</td><td>Hơn 1,2 tỷ đồng của một cụ ông ở Hà Tĩnh, được bảo toàn nhờ công an ngăn kịp [@dbnd_hatinh]</td><td>Bản thân, bị dọa bằng con cháu</td></tr>
+    <tr><td><b>Phụ huynh</b></td><td>Là người trả tiền trong “bắt cóc online”; thư nhập học, học bổng giả</td><td>1,2 tỷ đồng bị đòi, công an chặn kịp [@laocai12]; có gia đình đã chuyển 3,45 tỷ đồng (theo báo Nhân Dân) [@nd_2410]</td><td>Cha mẹ</td></tr>
+    </tbody>
+  </table>
+
+  <p><b>Nạn nhân thật là cả gia đình.</b> Trong “bắt cóc online”, kẻ gian thao túng con để lấy tiền của cha mẹ; trong giả danh công an, kẻ gian dọa cha mẹ bằng nỗi sợ liên lụy con. Đường tấn công đi xuyên qua quan hệ gia đình, nên đường phòng vệ cũng nên đi qua đó (suy luận của nhóm từ Bảng 1).</p>
+
+  <div class="box">
+    <h4>Ý nghĩa với sản phẩm</h4>
+    <ul>
+      <li>Định vị “cho cả nhà”, không “cho người già”. Không viết “người già dễ bị lừa hơn”: bằng chứng không ủng hộ câu này.</li>
+      <li>Phân tầng theo hồ sơ rủi ro. Người trẻ cần Hỏi nhanh và Diễn tập; người lớn tuổi cần Lính gác và Vòng tin cậy. Vòng tin cậy phải hai chiều: cha mẹ bảo vệ con học xa cũng cần như con bảo vệ cha mẹ.</li>
+      <li>Người bán hàng online, người tìm việc, công nhân, người nội trợ: chưa tìm được số liệu. Ghi “chưa có số”, không suy ra.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================ 3. BẢN ĐỒ THỦ ĐOẠN ================================ -->
+<section class="sec">
+  <div class="keep">
+  <p class="eyebrow">Mục 3 · Thủ đoạn</p>
+  <h2>Mười hai thủ đoạn, mười hai khoảnh khắc còn can thiệp được; phần lõi hiện tại chỉ tự thấy bốn</h2>
+  <p>Bộ Công an cảnh báo 25 kịch bản thuộc 5 nhóm: mạo danh cơ quan; deepfake, giả giọng; đầu tư và “việc nhẹ lương cao”; mua bán, biên lai giả, đặt cọc; link giả, mã QR độc, ứng dụng chứa mã độc [@bca25]. Bảng 2 lấy 12 thủ đoạn có vụ việc hoặc cảnh báo đã kiểm chứng, tìm khoảnh khắc nạn nhân còn dừng lại được, rồi đối chiếu với năm lớp sản phẩm. Phần đối chiếu là suy luận của nhóm, chưa đo trên thiết bị.</p>
+  </div>
+
+  <table style="font-size:7.8pt">
+    <caption><b>Bảng 2.</b> Bản đồ thủ đoạn × khoảnh khắc can thiệp × lớp sản phẩm</caption>
+    <colgroup><col style="width:2.6%"><col style="width:28%"><col style="width:17%"><col style="width:19%"><col style="width:2.9%"><col style="width:2.9%"><col style="width:2.9%"><col style="width:2.9%"><col style="width:2.9%"><col style="width:18.9%"></colgroup>
+    <thead><tr><th></th><th>Thủ đoạn · vụ việc hoặc cảnh báo</th><th>Kênh · nhóm bị nhắm</th><th>Khoảnh khắc quyết định</th><th class="c">LG</th><th class="c">HN</th><th class="c">VT</th><th class="c">GV</th><th class="c">DT</th><th style="padding-left:2mm">Giới hạn thật của sản phẩm</th></tr></thead>
+    <tbody>
+    <tr><td>1</td><td><b>Giả danh công an, viện kiểm sát, tòa án.</b> Cụ ông sinh năm 1957 ở Hà Tĩnh bị dọa và bị dặn giấu mọi người; hơn 1,2 tỷ đồng được bảo toàn [@dbnd_hatinh]</td><td>Gọi thoại, rồi gọi video. Người cao tuổi, trung niên có sổ tiết kiệm</td><td>Khi bị dặn “giữ bí mật”; trước lúc ra ngân hàng rút sổ hoặc mở ứng dụng chuyển tiền</td>
+      <td class="c"><i class="d f"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d f"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d h"></i></td><td style="padding-left:2mm">Tiền đi bằng tiền mặt, vàng hoặc rút tại quầy thì không có bước mở ứng dụng</td></tr>
+    <tr><td>2</td><td><b>Đầu tư tiền ảo, vàng ảo, sàn giả.</b> Một đường dây đặt tại Campuchia: khoảng 2.600 tỷ đồng [@tp1800]</td><td>Mạng xã hội, hội thảo, ứng dụng và trang web giả sàn. Người có tiền nhàn rỗi</td><td>Lần nạp lớn đầu tiên sau khi “rút thử” thành công; lúc sàn đòi nộp thêm phí mới cho rút</td>
+      <td class="c"><i class="d o"></i></td><td class="c"><i class="d f"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d h"></i></td><td style="padding-left:2mm">Không có cuộc gọi làm tín hiệu; nạn nhân tự nguyện chuyển nhiều lần trong thời gian dài</td></tr>
+    <tr><td>3</td><td><b>“Việc nhẹ lương cao”, làm nhiệm vụ.</b> Một ổ nhóm đặt tại Lào: hơn 1.500 tỷ đồng [@lao1500]</td><td>Kết bạn Facebook, rồi sang trang web ảo. Người tìm việc, sinh viên</td><td>Khi nhiệm vụ đổi từ “được trả hoa hồng” sang “phải ứng tiền trước”</td>
+      <td class="c"><i class="d o"></i></td><td class="c"><i class="d f"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d h"></i></td><td style="padding-left:2mm">Như dòng 2; chưa có số liệu nạn nhân theo nghề</td></tr>
+    <tr><td>4</td><td><b>“Bắt cóc online”, kèm cớ học bổng, du học.</b> Nam sinh viên bị giữ, gia đình bị đòi 1,2 tỷ đồng, công an chặn kịp [@laocai12]</td><td>Gọi thoại giả công an, rồi giữ nạn nhân trên Zoom. Sinh viên 18–22; cha mẹ là người chuyển tiền</td><td>Lúc sinh viên bị bảo rời ký túc xá, cắt liên lạc; lúc cha mẹ được yêu cầu chuyển tiền “chứng minh tài chính”</td>
+      <td class="c"><i class="d h"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d f"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d h"></i></td><td style="padding-left:2mm">Kẻ gian cô lập nạn nhân trước khi có giao dịch nào; sản phẩm chưa có đường báo tới nhà trường</td></tr>
+    <tr><td>5</td><td><b>Deepfake, giả giọng, giả hình người thân.</b> Một sinh viên thực tập mất hơn 16 triệu đồng cho tài khoản giả chị ruột dù đã yêu cầu gọi video [@tp_tre]</td><td>Gọi video ngắn, mờ qua Zalo, Facebook. Mọi lứa tuổi</td><td>Trước khi chuyển tiền cho “người thân”: gọi lại số đã lưu, hỏi mật khẩu gia đình</td>
+      <td class="c"><i class="d o"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d f"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d h"></i></td><td style="padding-left:2mm">Ứng dụng không phát hiện deepfake và không hứa làm điều đó (Mục 8)</td></tr>
+    <tr><td>6</td><td><b>Chiếm hoặc giả tài khoản Zalo, Facebook để vay tiền.</b> Công an TP Hà Nội cảnh báo ngày 08/11/2026 [@cafef_zalo]</td><td>Tin nhắn từ tài khoản quen. Bạn bè, người thân của chủ tài khoản</td><td>Như dòng 5; thêm lúc bị đòi “khoản tiền xác thực” sau một biên lai giả</td>
+      <td class="c"><i class="d o"></i></td><td class="c"><i class="d f"></i></td><td class="c"><i class="d f"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d h"></i></td><td style="padding-left:2mm">Ứng dụng không đọc tin nhắn; chỉ giúp khi người dùng chủ động chia sẻ</td></tr>
+    <tr><td>7</td><td><b>Ứng dụng giả VNeID, VssID, thuế, điện lực.</b> Một người dân TP.HCM mất hơn 2,25 tỷ đồng sau khi cài ứng dụng giả theo người xưng nhân viên điện lực [@cafef_app]</td><td>Gọi thoại, rồi gửi link hoặc tệp cài đặt. Trung niên, cao tuổi; phụ huynh có con nhỏ</td><td>Lúc cài ứng dụng ngoài cửa hàng và bấm “cho phép” quyền điều khiển màn hình</td>
+      <td class="c"><i class="d h"></i></td><td class="c"><i class="d f"></i></td><td class="c"><i class="d f"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d h"></i></td><td style="padding-left:2mm">Cảnh báo cài ứng dụng ngoài cửa hàng chưa xây; khi mã độc đã chiếm quyền máy thì khoảng dừng hết tác dụng</td></tr>
+    <tr><td>8</td><td><b>Link, tin nhắn giả ngân hàng, “phạt nguội”.</b> Công an nhiều địa phương cảnh báo tháng 10/2026 [@cafef_app]</td><td>SMS, tin nhắn mạng xã hội. Mọi người có tài khoản ngân hàng</td><td>Trước khi nhập mật khẩu hoặc mã OTP vào trang lạ</td>
+      <td class="c"><i class="d o"></i></td><td class="c"><i class="d f"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d h"></i></td><td style="padding-left:2mm">Ứng dụng không đọc SMS; lá chắn chặn tên miền giả mới là lộ trình. Chưa tìm được vụ có số tiền năm 2026</td></tr>
+    <tr><td>9</td><td><b>Mã QR giả.</b> Có cảnh báo tháng 10/2026 [@cafef_app]; chưa có vụ có số tiền</td><td>Người giả nhân viên điện, nước đến nhà; mã QR bị dán đè. Chủ nhà, hộ kinh doanh</td><td>Trước khi quét mã do người lạ đưa</td>
+      <td class="c"><i class="d o"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d o"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d f"></i></td><td style="padding-left:2mm">Hỏi nhanh bằng mã QR chưa xây</td></tr>
+    <tr><td>10</td><td><b>Giả shipper, “hủy hội viên”, “hoàn tiền”.</b> Đứng thứ tư trong các thủ đoạn phổ biến nhất 2025 [@vnn3212]</td><td>Gọi thoại, rồi gửi link. Người mua hàng online</td><td>Lúc “shipper” hoặc “chăm sóc khách hàng” gửi link để hủy hay hoàn tiền</td>
+      <td class="c"><i class="d f"></i></td><td class="c"><i class="d f"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d h"></i></td><td style="padding-left:2mm">Shipper thật cũng gọi từ số lạ: đây là nơi dễ báo nhầm nhất, chưa đo</td></tr>
+    <tr><td>11</td><td><b>Biên lai giả, lừa đặt cọc, đặt phòng giả.</b> Đắk Lắk: một bị can chiếm hơn 393 triệu đồng bằng thủ đoạn đặt cọc [@cafef_hkd]</td><td>Chat mua bán, fanpage giả. Chủ shop, hộ kinh doanh; người trẻ đi làm</td><td>Trước khi giao hàng: xem số dư thật, không tin ảnh biên lai; khi bị bảo “chuyển lại vì ghi sai nội dung”</td>
+      <td class="c"><i class="d o"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d o"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d f"></i></td><td style="padding-left:2mm">Sản phẩm hướng tới người chuyển tiền, chưa hướng tới người nhận tiền; đây là nhóm xa phần lõi nhất</td></tr>
+    <tr><td>12</td><td><b>“Lấy lại tiền đã mất” (lừa lần hai).</b> Vụ vàng ảo ở Cần Thơ có khâu giả luật sư “hỗ trợ thu hồi tiền” [@cantho]; công an cảnh báo trang giả [@kenh14]</td><td>Trang giả, người giả danh luật sư. Người vừa bị lừa</td><td>Ngay sau lần bị lừa đầu, lúc đang tìm cách đòi tiền</td>
+      <td class="c"><i class="d o"></i></td><td class="c"><i class="d f"></i></td><td class="c"><i class="d h"></i></td><td class="c"><i class="d f"></i></td><td class="c"><i class="d h"></i></td><td style="padding-left:2mm">Chỉ giúp nếu nạn nhân đã vào luồng Giờ vàng; chỉ 32,12% nạn nhân trình báo [@vnn3212]</td></tr>
+    </tbody>
+  </table>
+  <p class="note">LG Lính gác · HN Hỏi nhanh · VT Vòng tin cậy · GV Giờ vàng · DT Diễn tập. &nbsp;<i class="d f"></i> điểm can thiệp chính theo thiết kế &nbsp;<i class="d h"></i> có giúp, nhưng một phần hoặc chỉ khi người dùng chủ động &nbsp;<i class="d o"></i> không có vai trò. Giờ vàng giảm thiệt hại sau khi tiền đã đi; Diễn tập là lớp phòng trước cho mọi thủ đoạn, đánh dấu chính ở dòng không còn lớp tự động nào. Thủ đoạn có mức tin cậy thấp trong báo cáo nền (lừa tình cảm, giả giáo viên báo con cấp cứu) không đưa vào bảng.</p>
+
+  <p><b>Đọc bảng theo cột.</b> Lính gác là điểm can thiệp chính ở 2 dòng và có giúp ở 2 dòng, đều là thủ đoạn bắt đầu bằng một cuộc gọi thoại; ở 8 dòng còn lại, lớp tự động không có vai trò. Hỏi nhanh có mặt ở cả 12 dòng nhưng luôn cần người dùng chủ động gửi: đây là lớp mở rộng quan trọng nhất và cũng khó tạo thói quen nhất. Vòng tin cậy là điểm can thiệp chính ở 5 dòng, đúng những thủ đoạn dựa vào việc cô lập nạn nhân hoặc giả làm người thân.</p>
+  <p><b>Hai giới hạn xuyên suốt.</b> Ứng dụng không đọc nội dung của ứng dụng khác; đây là lựa chọn có chủ đích (Mục 8). Và cơ quan chức năng ghi nhận tội phạm đang chuyển sang gọi qua Zalo, Viber [@tp1800], trong khi việc nhận biết các cuộc gọi này mới là một ý tưởng kỹ thuật chờ thử trên máy thật. Nhóm không khẳng định làm được.</p>
+
+  <div class="box">
+    <h4>Ý nghĩa với sản phẩm</h4>
+    <ul>
+      <li>Câu “bảo vệ trên mọi cửa ngõ” chỉ đúng nếu nói rõ: tự động ở cửa ngõ cuộc gọi, chủ động ở các cửa ngõ còn lại.</li>
+      <li>Ưu tiên trước Chung kết là mở cửa vào cho Hỏi nhanh (ảnh chụp, mã QR, lối tắt), không phải thêm cảm biến. Dòng 4 và dòng 7 chỉ ra hai việc của năm 2027: gói Trường học và cảnh báo cài ứng dụng ngoài cửa hàng.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================ 4. KHOA HỌC HÀNH VI ================================ -->
+<section class="sec">
+  <div class="keep">
+  <p class="eyebrow">Mục 4 · Khoa học hành vi và bằng chứng về can thiệp</p>
+  <h2>Khoảng dừng và ý kiến thứ hai có cơ sở; bằng chứng mạnh ở thời điểm hành động, yếu ở diễn tập</h2>
+  <p><b>Vì sao cần một nhịp dừng.</b> Trạng thái cảm xúc bị kích thích cao làm tăng mức dễ bị lừa; hiệu ứng không khác nhau có ý nghĩa giữa nhóm 65–85 và 30–40 tuổi [@kircanski]. Kẻ gian tạo ra đúng trạng thái đó bằng thẩm quyền và sự khẩn cấp: ở Mỹ năm 2024, thiệt hại do lừa đảo được báo cáo trên 12,5 tỷ USD; lừa đầu tư 5,7 tỷ USD, giả danh 2,95 tỷ USD [@ftc2024]. Mục tiêu của khoảng dừng vì vậy là hạ nhiệt cảm xúc, không phải thuyết phục bằng lý lẽ.</p>
+  </div>
+  <p><b>Vì sao cần một ý kiến thứ hai.</b> Cô lập xã hội gắn với việc mất tiền vì lừa đảo; biết trước thủ đoạn là yếu tố bảo vệ [@finra2019]. Cùng nghiên cứu đó (Exposed to Scams, 2019) ghi nhận 53% người tiếp xúc với lừa đảo trên mạng xã hội đã mất tiền, cao hơn điện thoại và thư điện tử. Kẻ gian dặn “giữ bí mật” chính là để tạo ra sự cô lập này.</p>
+
+  <figure>
+    <p class="ft"><b>Hình 2.</b> Hệ thống SIMO của Ngân hàng Nhà nước: khoảng một phần ba số lượt được cảnh báo đã dừng lại</p>
+    <svg viewBox="0 0 680 66" role="img" aria-label="Thanh so sánh: hơn 5,6 triệu lượt khách nhận cảnh báo, trong đó hơn 1,9 triệu lượt tạm dừng hoặc hủy giao dịch">
+      <text x="0" y="12" font-size="11.5" font-weight="600">Hơn 1,9 triệu lượt tạm dừng hoặc hủy giao dịch</text>
+      <rect x="0" y="20" width="440" height="20" fill="#D5DAE1"/>
+      <rect x="0" y="20" width="149" height="20" fill="#C4561D"/>
+      <text x="440" y="56" font-size="11.5" text-anchor="end">Hơn 5,6 triệu lượt khách nhận cảnh báo</text>
+      <text x="466" y="41" font-size="30" class="s">≈ ⅓</text>
+      <text x="536" y="27" font-size="10.5" class="m">số lượt được cảnh báo</text>
+      <text x="536" y="41" font-size="10.5" class="m">đã dừng lại</text>
+    </svg>
+    <p class="note">Nguồn: CafeF dẫn Thời báo Ngân hàng, số đến 28/9/2026 [@simo]. Tỷ lệ do nhóm tự tính. Số vận hành, không có nhóm đối chứng; không phải mọi giao dịch dừng lại đều là lừa đảo.</p>
+  </figure>
+
+  <table>
+    <caption><b>Bảng 3.</b> Can thiệp nào có số đo, can thiệp nào bằng chứng còn yếu</caption>
+    <colgroup><col style="width:17%"><col style="width:47%"><col style="width:14%"><col style="width:22%"></colgroup>
+    <thead><tr><th>Can thiệp</th><th>Bằng chứng tốt nhất hiện có</th><th>Loại bằng chứng</th><th>Điều chưa biết</th></tr></thead>
+    <tbody>
+    <tr><td><b>Thiết kế lại lời kêu gọi hành động trong luồng chuyển tiền</b></td><td>Giảm mạnh lừa đảo thành công; cảnh báo kiểu truyền thống yếu hơn nhiều (Akesson và cộng sự, 2023) [@akesson]</td><td>Thực nghiệm trên ứng dụng ngân hàng mô phỏng</td><td>Chưa có thử nghiệm ngẫu nhiên ngoài thực địa</td></tr>
+    <tr><td><b>Cảnh báo tại bước chuyển tiền</b></td><td>SIMO: hơn 5,6 triệu lượt khách nhận cảnh báo, hơn 1,9 triệu lượt tạm dừng hoặc hủy [@simo]. MoMo tự công bố: khoảng 99,5% người dùng tạm dừng giao dịch sau khi nhận cảnh báo [@tp1800]</td><td>Số vận hành</td><td>Không có nhóm đối chứng; chỉ bắt được tài khoản nhận đã bị báo cáo</td></tr>
+    <tr><td><b>Thời gian chờ, hạn mức tự chọn</b></td><td>Công văn 6190/NHNN-TT: chờ tối thiểu 24 giờ với giao dịch từ hạn mức đã đăng ký tới người nhận mới, triển khai trước 01/3/2027 (theo VnBusiness; nhóm chưa đọc công văn gốc) [@cv6190]</td><td>Quy định</td><td>Chưa tìm thấy đánh giá có đối chứng về mức giảm thiệt hại nhờ thời gian chờ</td></tr>
+    <tr><td><b>Người liên hệ tin cậy</b></td><td>Chưa tìm thấy nghiên cứu nào đo mức giảm thiệt hại. Bằng chứng gián tiếp: cô lập là yếu tố rủi ro [@finra2019]. Kinh nghiệm của FINRA: rào cản chính là hiểu nhầm rằng người liên hệ được giao dịch thay mình [@finra_tc]</td><td>Gián tiếp</td><td>Đây là giả thuyết sản phẩm; thí điểm có thể tự đo</td></tr>
+    <tr><td><b>Mật khẩu gia đình, gọi lại số đã lưu</b></td><td>FBI khuyến nghị mỗi gia đình thống nhất một từ bí mật để xác minh người thân khi nghi giả giọng [@fbi]. Người nghe chỉ phân biệt đúng giọng thật với giọng AI khoảng 60% số lần (Barrington và cộng sự, 2025; số theo thông cáo của Đại học California, Berkeley) [@barrington]</td><td>Khuyến nghị chính thức; thực nghiệm về giới hạn của con người</td><td>Chưa có số đo hiệu quả của chính nghi thức này</td></tr>
+    <tr><td><b>Giáo dục ngắn, nhắc lại</b></td><td>Có tác dụng nhưng phai nhanh, phải nhắc lại (Burke và cộng sự, 2022) [@burke]</td><td>Thử nghiệm ngẫu nhiên</td><td>Mẫu ở Mỹ, về lừa đảo đầu tư</td></tr>
+    <tr><td><b>Đào tạo, diễn tập một lần mỗi năm</b></td><td>Gần như không có tác dụng (Ho và cộng sự, 2025) [@ho2025]</td><td>Thử nghiệm ngẫu nhiên trong một tổ chức</td><td>Bằng chứng về diễn tập là trái chiều; chưa có nghiên cứu ở Việt Nam</td></tr>
+    <tr><td><b>AI đọc nội dung do người dùng gửi</b></td><td>Một mô hình ngôn ngữ thương mại phát hiện trên 90% thư lừa đảo (Heiding và cộng sự, 2024) [@heiding]; nhưng mô hình quá nhạy với từ khóa và dễ bị vượt qua khi kẻ gian đổi cách nói (Shen và cộng sự, 2024) [@shen2024]</td><td>Đánh giá trên bộ dữ liệu</td><td>Chưa có số cho tiếng Việt; bộ đánh giá của nhóm mới chạy ở chế độ mô phỏng</td></tr>
+    </tbody>
+  </table>
+
+  <p><b>Ba điều bằng chứng chưa ủng hộ, nói thẳng.</b> Chưa có thử nghiệm ngoài thực địa nào đo mức giảm thiệt hại của cảnh báo trong luồng chuyển tiền, của thời gian chờ hay của người liên hệ tin cậy. Diễn tập kiểu khóa học một lần gần như vô ích; chỉ dạng liều nhỏ, lặp lại mới có cơ sở, và vẫn phải đo. Không có căn cứ để hứa “phát hiện deepfake”.</p>
+
+  <div class="box">
+    <h4>Ý nghĩa với sản phẩm</h4>
+    <ul>
+      <li>Màn dừng nhằm hạ nhiệt: lời thoại ngắn, chậm, bình tĩnh. Cách thiết kế nút quan trọng hơn sự có mặt của cảnh báo: hành động an toàn là mặc định, có việc thay thế cụ thể (“gọi lại cho con”), muốn đi tiếp phải giữ nút 3 giây.</li>
+      <li>Vòng tin cậy là điểm mới có thể đo: tỷ lệ dừng khi có và khi không có người thân phản hồi. Chưa nghiên cứu nào công bố số này.</li>
+      <li>Diễn tập: liều nhỏ 30–60 giây, lặp cách quãng, đổi kịch bản, có đo. Không dùng diễn tập để thay lớp bảo vệ kỹ thuật.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================ 5. ĐỐI THỦ ================================ -->
+<section class="sec">
+  <div class="keep">
+  <p class="eyebrow">Mục 5 · Đối thủ và khoảng trống</p>
+  <h2>Nước ngoài đã có sản phẩm kéo người nhà vào cuộc; tại Việt Nam nhóm chưa thấy</h2>
+  <p>Bảng 4 rút gọn ma trận khoảng 30 giải pháp trong báo cáo nền, chỉ giữ các hàng có thông tin đã kiểm chứng. Điều phải nói đúng: ở nước ngoài đã có sản phẩm kéo người nhà vào cuộc. Đó là bằng chứng hướng đi đúng, không phải điều phải giấu. Câu khác biệt nhóm được phép dùng: “Tại Việt Nam, nhóm chưa thấy giải pháp nào dừng đúng lúc sắp chuyển tiền và gọi người thân vào cuộc, bằng tiếng Việt (tính đến tháng 11/2026).” Nhóm không nói “chưa ai”, “duy nhất” hay “đầu tiên”.</p>
+  </div>
+
+  <table>
+    <caption><b>Bảng 4.</b> So sánh rút gọn: can thiệp lúc nào, bao phủ cửa nào, có người thân hay không</caption>
+    <colgroup><col style="width:15%"><col style="width:11%"><col style="width:19%"><col style="width:25%"><col style="width:11%"><col style="width:19%"></colgroup>
+    <thead><tr><th>Giải pháp</th><th>Can thiệp lúc nào</th><th>Bao phủ</th><th>Người thân tham gia</th><th>Giá</th><th>Quy mô, ghi chú</th></tr></thead>
+    <tbody>
+    <tr><td><b>nTrust, Chống Lừa Đảo</b> (Việt Nam)</td><td>Trước, khi người dùng tự tra</td><td>Số điện thoại, số tài khoản, link, mã QR</td><td>Không</td><td>Miễn phí</td><td>nTrust: khoảng 150.000 lượt tải sau 20 ngày ra mắt (Sài Gòn Giải Phóng, 2024) [@ntrust_sggp]</td></tr>
+    <tr><td><b>SIMO và cảnh báo trong ứng dụng ngân hàng</b></td><td>Trong, đúng bước chuyển tiền</td><td>Chuyển tiền tới tài khoản đã bị gắn cờ</td><td>Không</td><td>Mặc định</td><td>Hơn 5,6 triệu lượt cảnh báo, hơn 1,9 triệu lượt dừng hoặc hủy [@simo]</td></tr>
+    <tr><td><b>MoMo</b></td><td>Trong, tại giao dịch</td><td>Chuyển tiền, thanh toán trong ví</td><td>Không</td><td>Miễn phí</td><td>Tự công bố: khoảng 99,5% người dùng tạm dừng sau cảnh báo [@tp1800]</td></tr>
+    <tr><td><b>Truecaller</b></td><td>Trước</td><td>Cuộc gọi, tin nhắn (nhận diện số)</td><td><b>Có</b>: Family Protection, toàn cầu từ 3/2026. Người quản trị gia đình nhận cảnh báo cuộc gọi nghi lừa đảo và ngắt được cuộc gọi từ xa trên Android (theo TechCrunch) [@tc_truecaller]</td><td>Family Protection miễn phí; gói Family 455.000 đồng/năm [@truecaller_price]</td><td>476,2 triệu người dùng hằng tháng; doanh thu định kỳ chiếm 47% (báo cáo quý III/2026) [@truecaller_q3]</td></tr>
+    <tr><td><b>Whoscall</b> (Gogolook, Đài Loan)</td><td>Trước</td><td>Cuộc gọi, tin nhắn, link</td><td>Không</td><td>27 USD/năm; Family 83 USD/năm [@whoscall_price]</td><td>Ngân hàng BPI (Philippines) tặng khách 12 tháng Whoscall Premium, 08/2026 (Manila Bulletin) [@bpi]</td></tr>
+    <tr><td><b>Trend Micro ScamCheck</b></td><td>Trước, trong</td><td>Tin nhắn, cuộc gọi, web</td><td><b>Có</b>: Family Circle (5/2026) báo cho cả chủ nhóm lẫn thành viên bị nhắm tới (theo Trend Micro) [@trend_fc]</td><td>Chưa rà</td><td>Chưa rõ tính năng này đã có ở Việt Nam hay chưa</td></tr>
+    <tr><td><b>Hệ điều hành</b> (Google, iOS 27, Galaxy S26)</td><td>Trong</td><td>Google: cảnh báo khi mở ứng dụng tài chính có tham gia chương trình lúc đang chia sẻ màn hình với số lạ. Apple, Samsung: phân tích cuộc gọi trên máy</td><td>Không</td><td>Miễn phí</td><td>Google thí điểm ở Anh, Brazil, Ấn Độ; Mỹ từ 12/2025; chưa công bố cho Việt Nam [@google_incall]. Chưa thấy công bố hỗ trợ tiếng Việt [@os_scam]</td></tr>
+    <tr><td><b>Aura</b> (Mỹ)</td><td>Trước và sau</td><td>Gói gộp: danh tính, tài chính, thiết bị, trẻ em</td><td><b>Có một phần</b>: Trusted Family Access (9/2026) cho người thân xem cảnh báo, có phân mức quyền; không phải cùng quyết định lúc đang bị thao túng [@aura_tfa]</td><td>32–50 USD/tháng cho gia đình [@aura]</td><td>Gọi 140 triệu USD, định giá 1,6 tỷ USD, 03/2025 (thông cáo Aura) [@aura]</td></tr>
+    <tr><td><b>Starling Bank, Ask Silver</b> (Anh)</td><td>Trước, trong</td><td>Công cụ AI kiểm tra nội dung nghi ngờ ngay trong ứng dụng ngân hàng</td><td>Không</td><td>Qua ngân hàng</td><td>Starling tự xây cho 5 triệu khách (SecurityBrief, 06/2026) [@starling]; Metro Bank dùng Ask Silver (FF News, 2025) [@asksilver]</td></tr>
+    <tr class="us"><td><b>{{NAME}}</b> (bản mở rộng)</td><td>Trong, trước giao dịch; trước (Hỏi nhanh); sau (Giờ vàng)</td><td>Cuộc gọi số lạ rồi mở ứng dụng tài chính; nội dung người dùng chủ động gửi</td><td><b>Có</b>: người thân cùng quyết định, không điều khiển máy. Theo thiết kế; Zalo đang chạy bản giả lập</td><td>0 đồng; Vòng tin cậy 49.000 đồng/tháng (giả định)</td><td>Chưa có người dùng thật; mới đo trên máy ảo</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <caption><b>Bảng 5.</b> Năm điểm khác biệt của SafePause, mỗi điểm kèm điểm yếu thật</caption>
+    <colgroup><col style="width:4%"><col style="width:32%"><col style="width:34%"><col style="width:30%"></colgroup>
+    <thead><tr><th></th><th>Điểm khác biệt</th><th>Khác sản phẩm đã có ở chỗ nào</th><th>Điểm yếu phải nói thật</th></tr></thead>
+    <tbody>
+    <tr><td class="k">1</td><td><b>Bám chuỗi hành vi</b>: đang nghe số lạ rồi mở ứng dụng ngân hàng thì dừng, không cần số gọi đến đã bị gắn nhãn lừa đảo</td><td>Truecaller cảnh báo khi cuộc gọi bị nghi là lừa đảo; số mới, số “sạch” thì không có nhãn. Cảnh báo của Google cần ứng dụng ngân hàng tham gia</td><td>Tỷ lệ báo nhầm chưa đo; chưa thấy cuộc gọi qua Zalo; mới đo trên máy ảo</td></tr>
+    <tr><td class="k">2</td><td><b>Không nghe, không ghi âm</b> nội dung cuộc gọi; không đọc tin nhắn</td><td>Hướng “AI nghe cuộc gọi” đưa âm thanh ra khỏi máy hoặc chỉ có trên máy cao cấp; cách của SafePause dễ qua thẩm định quyền riêng tư</td><td>Không tự phân biệt được cuộc gọi lạ hợp lệ, ví dụ shipper thật</td></tr>
+    <tr><td class="k">3</td><td><b>Bản địa</b>: tiếng Việt, Zalo, kho thủ đoạn Việt Nam</td><td>Các sản phẩm nước ngoài chưa thấy công bố tiếng Việt cho phần chống lừa đảo; người thân ở Việt Nam dùng Zalo</td><td>Bộ đánh giá mới chạy mô phỏng; Zalo đang là bản giả lập</td></tr>
+    <tr><td class="k">4</td><td><b>Vòng khép kín năm lớp</b>: trước, trong và sau sự cố, gồm cả Giờ vàng và Diễn tập</td><td>Từng sản phẩm thường giữ một lớp; người thân của họ nhận cảnh báo, còn ở SafePause người thân cùng quyết định có ngữ cảnh</td><td>Năm lớp với đội ba người: dễ dàn trải</td></tr>
+    <tr><td class="k">5</td><td><b>Trung lập</b> giữa các ngân hàng, ví, nhà mạng</td><td>Một ngân hàng không bảo vệ được khách khi họ dùng ứng dụng của ngân hàng khác</td><td>Chưa có pháp nhân, chưa có đối tác</td></tr>
+    </tbody>
+  </table>
+
+  <p><b>Bốn phản biện phải chuẩn bị</b> (hướng trả lời ở Mục 12). Ô “trong lúc bị thao túng” đang bị ngân hàng và ví lấp dần từ phía giao dịch. Google có thể đưa cảnh báo trong cuộc gọi về Việt Nam. Công cụ tra cứu chủ động ở Việt Nam ít người dùng: một chatbot chống lừa đảo trên Zalo chỉ có 1.983 người dùng sau gần hai tháng (theo báo Nhân Dân) [@nd_chatbot]. Và ý tưởng “hỏi người thân” không còn là của riêng ai: Truecaller, Trend Micro và Aura đã làm ở nước ngoài, riêng Truecaller còn miễn phí [@tc_truecaller]; khác biệt của nhóm phải nằm ở năm điểm của Bảng 5.</p>
+
+  <div class="box">
+    <h4>Ý nghĩa với sản phẩm</h4>
+    <ul>
+      <li>Không định vị là “cảnh báo khi chuyển tiền”: phần đó ngân hàng và ví đang tự làm. Định vị là lớp trước giao dịch, vòng tin cậy và sau sự cố, bán cho chính các bên đó. Điểm khác biệt số 1 cần được chứng minh sớm nhất bằng số đo thật.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================ 6. AI TRÊN THIẾT BỊ ================================ -->
+<section class="sec">
+  <div class="keep">
+  <p class="eyebrow">Mục 6 · AI trên thiết bị</p>
+  <h2>AI trên thiết bị: đọc ảnh, quét mã, che dữ liệu thì làm được; mô hình ngôn ngữ trên máy thì chưa nên hứa</h2>
+  <p>Lập trường của nhóm là <b>xử lý trên máy trước, máy chủ sau, luật là sàn</b>. Phần dưới tách rõ việc nào làm được trên điện thoại phổ thông, việc nào mới là nghiên cứu. Một điều phải nói trước: nhóm chưa đo bất kỳ mô hình AI nào trên điện thoại thật; nhận định về tốc độ là suy luận từ số liệu của nhà phát hành.</p>
+  </div>
+
+  <table>
+    <caption><b>Bảng 6.</b> Theo mức máy: chạy được gì (suy luận của nhóm, chưa đo)</caption>
+    <colgroup><col style="width:24%"><col style="width:48%"><col style="width:28%"></colgroup>
+    <thead><tr><th>Mức máy</th><th>Chạy được trên máy</th><th>Chưa chạy được</th></tr></thead>
+    <tbody>
+    <tr><td><b>Mọi máy Android 10 trở lên</b> (mục tiêu của Lính gác)</td><td>Luật tất định; đọc chữ trong ảnh; quét mã QR; tách link và số tài khoản; che dữ liệu định danh; đọc to bằng giọng tổng hợp có sẵn</td><td>Mô hình ngôn ngữ</td></tr>
+    <tr><td><b>Máy tầm trung, RAM 8 GB</b></td><td>Thêm: nhận dạng câu nói ngắn bằng mô hình nhỏ; bộ phân loại nhỏ (đều chưa đo)</td><td>Mô hình ngôn ngữ cỡ Gemma ở tốc độ dễ chịu</td></tr>
+    <tr><td><b>Máy có Gemini Nano hoặc máy cao cấp</b></td><td>Thêm: giải thích ngoại tuyến bằng mô hình ngôn ngữ</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <caption><b>Bảng 7.</b> Thực trạng công nghệ đến tháng 11/2026: dùng cho việc gì, chưa nên hứa gì</caption>
+    <colgroup><col style="width:17%"><col style="width:41%"><col style="width:20%"><col style="width:22%"></colgroup>
+    <thead><tr><th>Công nghệ</th><th>Điều nguồn nêu</th><th>Dùng cho SafePause</th><th>Chưa nên hứa</th></tr></thead>
+    <tbody>
+    <tr><td><b>Đọc chữ trong ảnh</b> (ML Kit)</td><td>Chạy trên máy; tiếng Việt nằm trong nhóm ngôn ngữ được hỗ trợ (theo tài liệu của Google) [@mlkit_ocr]</td><td>Nền của “chụp màn hình rồi kiểm tra”</td><td>Chất lượng trên ảnh chụp Zalo, tin nhắn có dấu: nhóm chưa đo</td></tr>
+    <tr><td><b>Gemini Nano</b> (ML Kit GenAI)</td><td>Chỉ có trên một danh sách máy đời mới; chỉ chạy khi ứng dụng đang ở tiền cảnh; có hạn mức theo ứng dụng; giao diện lập trình còn ở mức beta. Tài liệu chỉ ghi đã kiểm định tiếng Anh và tiếng Hàn (theo tài liệu của Google) [@mlkit_genai]</td><td>Cơ hội, không phải nền: máy nào có thì dùng thêm</td><td>Mọi tính năng phụ thuộc vào nó; chất lượng tiếng Việt</td></tr>
+    <tr><td><b>Gemma chạy trên máy</b> (LiteRT-LM)</td><td>Tệp mô hình Gemma 4 E2B nặng 2.583 MB. Trên Galaxy S26 Ultra: 47 token mỗi giây; trên Raspberry Pi 5: 8 token mỗi giây, chờ 7,8 giây mới có chữ đầu tiên (số của Google AI Edge) [@litert]</td><td>Nghiên cứu dài hạn: gói tải thêm tự chọn cho máy mạnh</td><td>Chưa có số đo tiếng Việt và số đo trên máy tầm trung</td></tr>
+    <tr><td><b>Google Scam Detection</b></td><td>Phát hiện lừa đảo trong cuộc gọi, tin nhắn bằng mô hình trên máy. Chưa thấy Việt Nam hay tiếng Việt trong các danh sách đã công bố (theo Google) [@g_scam]</td><td>Không cạnh tranh ở phần “nghe nội dung”</td><td>Có thể tới Việt Nam bất cứ lúc nào</td></tr>
+    <tr><td><b>Android 16: bảo vệ trong cuộc gọi</b></td><td>Khi đang gọi với số không có trong danh bạ: chặn bật quyền cài ứng dụng ngoài cửa hàng và chặn bật Accessibility (theo Google Security Blog, 5/2025) [@android16]</td><td>Xác nhận hướng Lính gác là đúng; Lính gác phủ thêm máy đời cũ</td><td>Đây cũng là áp lực thời gian với nhóm</td></tr>
+    <tr><td><b>Nhận dạng tiếng nói tiếng Việt</b></td><td>Đã có mô hình mã mở PhoWhisper cho tiếng Việt (theo bài báo của nhóm tác giả) [@phowhisper]</td><td>Chỉ cho câu người dùng tự nói: Hỏi nhanh bằng giọng nói, năm 2027</td><td>Không bao giờ dùng cho nội dung cuộc gọi</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <caption><b>Bảng 8.</b> Kết luận: bốn tầng xử lý</caption>
+    <colgroup><col style="width:5%"><col style="width:15%"><col style="width:26%"><col style="width:36%"><col style="width:18%"></colgroup>
+    <thead><tr><th></th><th>Chạy ở đâu</th><th>Công nghệ</th><th>Việc</th><th>Trạng thái</th></tr></thead>
+    <tbody>
+    <tr><td class="k">0</td><td>Trên máy</td><td>Luật tất định</td><td>Khoảng dừng an toàn: không mô hình ngôn ngữ, không mạng, hiện trong 3 giây</td><td><b>Đã có</b> (đo trên máy ảo)</td></tr>
+    <tr><td class="k">1</td><td>Trên máy</td><td>Đọc chữ trong ảnh, quét mã QR, tách link và số tài khoản, che dữ liệu định danh</td><td>Hỏi nhanh: đọc ảnh chụp, giải mã QR, che dữ liệu trước khi rời máy, soát dấu hiệu đỏ bằng luật</td><td>Mục tiêu trước Chung kết; chưa viết mã</td></tr>
+    <tr><td class="k">2</td><td>Trên máy, tự chọn</td><td>Bộ phân loại nhỏ; Gemini Nano nếu máy có; Gemma tải thêm</td><td>Giải thích ngoại tuyến; chỉ được nâng mức rủi ro</td><td>Nghiên cứu, từ 2027</td></tr>
+    <tr><td class="k">3</td><td>Máy chủ</td><td>Năm tác tử, có điểm chờ người duyệt</td><td>Xác minh với nguồn cảnh báo, điều phối Vòng tin cậy, hồ sơ vụ việc, diễn tập</td><td><b>Đã có</b> (chế độ mô phỏng)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <h4>Ý nghĩa với sản phẩm</h4>
+    <ul>
+      <li>Câu được dùng khi tầng 1 đã xây: “Ảnh chụp và mã QR được đọc ngay trên máy; chỉ phần văn bản đã che dữ liệu định danh mới được gửi đi, và chỉ khi người dùng bấm đồng ý.” Hôm nay câu này còn là lộ trình.</li>
+      <li>Đường khoảng dừng an toàn luôn là luật tất định. Không đưa mô hình ngôn ngữ vào đường này, và không lấy Gemini Nano làm nền cho Hỏi nhanh.</li>
+      <li>Hai phép đo phải có trước khi hứa: chất lượng đọc chữ tiếng Việt trên ảnh chụp thật, và độ trễ trên máy thật.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================ 7. ĐỘI TÁC TỬ ================================ -->
+<section class="sec">
+  <div class="keep">
+  <p class="eyebrow">Mục 7 · Đội tác tử bản 2</p>
+  <h2>Đội tác tử bản 2 là “5 + 2 + 1”; việc số một vẫn là chạy bộ đánh giá với mô hình thật</h2>
+  <p>Năm tác tử tuyến đầu đã có và giữ nguyên. Bản 2 thêm hai tác tử hậu trường chỉ soạn bản nháp cho người duyệt, và một Cổng đối tác chỉ có nghĩa khi có đối tác. Mỗi tác tử thêm vào là thêm một bề mặt bị chèn lệnh và một bộ đánh giá phải duy trì, nên nhóm không thêm tác tử cho đủ đội hình.</p>
+  </div>
+
+  <figure>
+    <p class="ft"><b>Hình 3.</b> Đội tác tử “5 + 2 + 1” và các điểm con người duyệt</p>
+    <svg viewBox="0 0 680 262" role="img" aria-label="Sơ đồ đội tác tử: lớp luật trên máy, năm tác tử tuyến đầu đã có, hai tác tử hậu trường lộ trình 2027, một cổng đối tác dài hạn">
+      <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#14273F"/></marker></defs>
+      <g font-size="10.5">
+        <text x="0" y="20" font-weight="600">Trên máy</text><text x="0" y="33" class="m">đã có (máy ảo)</text>
+        <text x="0" y="68" font-weight="600">5 tuyến đầu</text><text x="0" y="81" class="m">đã có, máy chủ</text>
+        <text x="0" y="148" font-weight="600">2 hậu trường</text><text x="0" y="161" class="m">lộ trình 2027</text>
+        <text x="0" y="222" font-weight="600">1 cổng đối tác</text><text x="0" y="235" class="m">dài hạn</text>
+      </g>
+      <rect x="112" y="6" width="560" height="30" fill="#14273F"/>
+      <text x="392" y="25" font-size="10.5" text-anchor="middle" style="fill:#fff">Lính gác: luật tất định, không AI, không mạng. Luật là sàn; AI chỉ được nâng mức rủi ro</text>
+      <line x1="392" y1="36" x2="392" y2="50" stroke="#14273F" stroke-width="1" marker-end="url(#ar)"/>
+      <g font-size="10.5" text-anchor="middle">
+        <g fill="#E9EDF3" stroke="#1F3A5F" stroke-width="1">
+          <rect x="112" y="52" width="104" height="44"/><rect x="226" y="52" width="104" height="44"/><rect x="340" y="52" width="104" height="44"/><rect x="454" y="52" width="104" height="44"/><rect x="568" y="52" width="104" height="44"/>
+        </g>
+        <text x="164" y="78" font-weight="600">Chấm rủi ro</text>
+        <text x="278" y="72" font-weight="600">Can thiệp</text><text x="278" y="86" font-size="9.5" class="m">người thân quyết định</text>
+        <text x="392" y="78" font-weight="600">Xác minh</text>
+        <text x="506" y="72" font-weight="600">Hồ sơ vụ việc</text><text x="506" y="86" font-size="9.5" class="m">người dùng duyệt</text>
+        <text x="620" y="78" font-weight="600">Huấn luyện</text>
+        <g fill="#fff" stroke="#1F3A5F" stroke-width="1">
+          <rect x="112" y="132" width="274" height="44"/><rect x="398" y="132" width="274" height="44"/>
+        </g>
+        <text x="249" y="152" font-weight="600">Tình báo thủ đoạn</text><text x="249" y="166" font-size="9.5" class="m">đọc cảnh báo chính thức, soạn bản nháp kịch bản</text>
+        <text x="535" y="152" font-weight="600">Kiểm định đối kháng</text><text x="535" y="166" font-size="9.5" class="m">sinh biến thể thủ đoạn, ca chèn lệnh để thử hệ thống</text>
+        <rect x="112" y="206" width="274" height="40" fill="#fff" stroke="#7F8A9B" stroke-width="1"/>
+        <text x="249" y="223" font-weight="600">Cổng đối tác</text><text x="249" y="237" font-size="9.5" class="m">tín hiệu gộp, ẩn danh cho ngân hàng, trường học</text>
+      </g>
+      <line x1="170" y1="132" x2="170" y2="100" stroke="#14273F" stroke-width="1" marker-end="url(#ar)"/>
+      <line x1="614" y1="132" x2="614" y2="100" stroke="#14273F" stroke-width="1" marker-end="url(#ar)"/>
+      <text x="392" y="119" font-size="9.5" text-anchor="middle" class="m">chỉ là bản nháp: một thành viên duyệt rồi mới vào kho kịch bản và bộ đánh giá</text>
+      <g fill="#C4561D"><circle cx="322" cy="60" r="4.5"/><circle cx="550" cy="60" r="4.5"/><circle cx="378" cy="140" r="4.5"/><circle cx="664" cy="140" r="4.5"/><circle cx="378" cy="214" r="4.5"/><circle cx="410" cy="222" r="4.5"/></g>
+      <text x="421" y="225.6" font-size="10.5">điểm con người duyệt</text>
+    </svg>
+    <p class="note">Nguồn: thiết kế của nhóm theo báo cáo nền về công nghệ. Năm tác tử tuyến đầu đã chạy ở chế độ mô phỏng; hai tác tử hậu trường và Cổng đối tác chưa xây.</p>
+  </figure>
+
+  <table>
+    <caption><b>Bảng 9.</b> Nhiệm vụ, công cụ, điểm người duyệt và rủi ro của từng tác tử</caption>
+    <colgroup><col style="width:15%"><col style="width:25%"><col style="width:17%"><col style="width:16%"><col style="width:16%"><col style="width:11%"></colgroup>
+    <thead><tr><th>Tác tử</th><th>Nhiệm vụ</th><th>Công cụ, dữ liệu</th><th>Điểm người duyệt</th><th>Rủi ro</th><th>Sẵn sàng</th></tr></thead>
+    <tbody>
+    <tr><td><b>Chấm rủi ro, Can thiệp, Xác minh, Hồ sơ vụ việc, Huấn luyện</b></td><td>Luồng sự cố và diễn tập: chấm mức rủi ro, báo người thân, xác minh số, link, tài khoản, lập hồ sơ, huấn luyện</td><td>Công cụ nhắn Zalo, nguồn cảnh báo, kho kịch bản, soạn hồ sơ, giọng nói; chỉ nhận sự kiện đã che định danh</td><td>Người thân quyết định; người dùng duyệt hồ sơ</td><td>Bộ đánh giá mới chạy mô phỏng</td><td><b>Đã có</b></td></tr>
+    <tr><td><b>Tình báo thủ đoạn</b> (hậu trường, chạy theo lịch)</td><td>Đọc cảnh báo chính thức của Bộ Công an, Ngân hàng Nhà nước, các ngân hàng; soạn bản nháp kịch bản, ca đánh giá và bản tin “thủ đoạn đang nóng”</td><td>Chỉ có công cụ đọc trang trong danh sách cho phép; ghi vào hàng chờ duyệt; không có dữ liệu người dùng</td><td>Bắt buộc: một thành viên duyệt từng kịch bản và từng bản tin</td><td>Chèn lệnh từ trang web; tin giả; trùng lặp</td><td>Lộ trình 2027</td></tr>
+    <tr><td><b>Kiểm định đối kháng</b> (hậu trường, lúc phát triển)</td><td>Sinh biến thể đổi cách nói, ca cuộc gọi hợp lệ dễ nhầm, ca chèn lệnh mới để thử chính hệ thống; báo khi kết quả tụt</td><td>Đọc kho kịch bản; ghi bản nháp vào bộ đánh giá; chỉ dữ liệu hư cấu</td><td>Người duyệt ca trước khi nhập bộ đánh giá</td><td>Ca sinh ra lệch thực tế; chi phí mô hình</td><td>Lộ trình 2027</td></tr>
+    <tr><td><b>Cổng đối tác</b></td><td>Tổng hợp tín hiệu ẩn danh, gộp theo ngưỡng, cho ngân hàng và trường học</td><td>Đường xử lý tất định; số gộp; cần mục đích đồng ý mới và thỏa thuận xử lý dữ liệu</td><td>Người duyệt mọi báo cáo gửi ra ngoài</td><td>Tái định danh khi mẫu nhỏ; pháp lý; chưa có đối tác</td><td>Dài hạn</td></tr>
+    </tbody>
+  </table>
+
+  <p><b>Việc số một trước khi thêm tác tử:</b> chạy bộ 110 kịch bản và 17 ca tấn công chèn lệnh với mô hình ngôn ngữ thật; hiện bộ này mới chạy ở chế độ mô phỏng. <b>Tiền lệ gần nhất</b> cho tác tử hậu trường: Commonwealth Bank (Úc) dùng tác tử AI dò mẫu gian lận mới và đề xuất luật phát hiện, nhân viên duyệt cuối (theo thông cáo của ngân hàng, 4/2026) [@commbank]. <b>Không biến thành tác tử:</b> cá nhân hóa (chỉ là hồ sơ rủi ro do người dùng tự khai), giọng nói (chỉ là lớp giao diện của tác tử Xác minh), và “tác tử quản lý” (đồ thị tất định đã điều phối).</p>
+</section>
+
+<!-- ================================ 8. TÍNH NĂNG BỐN TẦNG ================================ -->
+<section class="sec">
+  <div class="keep">
+  <p class="eyebrow">Mục 8 · Danh mục tính năng</p>
+  <h2>Tính năng xếp theo bốn tầng sẵn sàng: chỉ tầng một đã có; tầng hai mới có thiết kế giao diện</h2>
+  <p>Mỗi tính năng luôn được ghi kèm tầng của nó. Tầng hai là phần nhóm làm tiếp với mục tiêu xong trước Chung kết 07/01/2027: hiện mới có thiết kế giao diện, chưa viết mã. Đây là đề xuất nghiên cứu; một việc chỉ thành việc phải làm khi trưởng nhóm đưa nó vào lộ trình kỹ thuật.</p>
+  </div>
+
+  <table>
+    <caption><b>Bảng 10.</b> Danh mục bốn tầng</caption>
+    <colgroup><col style="width:24%"><col style="width:76%"></colgroup>
+    <thead><tr><th>Tầng</th><th>Tính năng</th></tr></thead>
+    <tbody>
+    <tr><td><b>1. Đã có trong bản thử nghiệm</b></td><td>Lính gác (khoảng dừng an toàn, luật trên máy) · Vòng tin cậy qua Zalo (đang chạy bản giả lập) · Hỏi nhanh tra số, link, tài khoản (phía máy chủ) · Giờ vàng (phía máy chủ) · Diễn tập (chờ duyệt kịch bản) · năm tác tử AI</td></tr>
+    <tr class="us"><td><b>2. Làm tiếp, mục tiêu trước Chung kết 07/01/2027</b><span class="st">Mới có thiết kế giao diện, chưa viết mã</span></td><td>Hỏi nhanh bằng ảnh chụp màn hình: đọc chữ và che dữ liệu định danh ngay trên máy, chỉ gửi phần đã che khi người dùng đồng ý · Quét mã QR an toàn trước khi thanh toán · Lối tắt Hỏi nhanh (ô Cài đặt nhanh, widget) · Giờ vàng hoàn chỉnh trên ứng dụng: kịch bản gọi ngân hàng theo số chính thức, đơn trình báo soạn sẵn · chạy bộ đánh giá với mô hình ngôn ngữ thật, đo trên máy thật, thí điểm gia đình đầu tiên</td></tr>
+    <tr><td><b>3. Năm 2027</b></td><td>Vòng tin cậy hai chiều (cha mẹ và con học xa, vợ và chồng, bạn cùng phòng) · chế độ tân sinh viên và gói Trường học · tác tử Tình báo thủ đoạn và tác tử Kiểm định đối kháng · Zalo Mini App · Diễn tập bằng trò chuyện với AI đóng vai kẻ gian · Hỏi nhanh bằng giọng nói · cảnh báo cài ứng dụng ngoài cửa hàng · bản iOS rút gọn</td></tr>
+    <tr><td><b>4. Nghiên cứu dài hạn, từ 2028</b></td><td>Mô hình ngôn ngữ nhỏ chạy hẳn trên máy (giải thích ngoại tuyến) · Cổng đối tác: tín hiệu rủi ro ẩn danh cho ngân hàng, trường học · kiểm tra đích nhận tiền · mạng cảnh báo cộng đồng · mở rộng Đông Nam Á</td></tr>
+    </tbody>
+  </table>
+
+  <table class="feat">
+    <caption><b>Bảng 11.</b> Hai mươi tính năng mở rộng đã rà soát: mô tả, tham khảo, mức sẵn sàng, độ khó</caption>
+    <colgroup><col style="width:4.5%"><col style="width:41.5%"><col style="width:27%"><col style="width:16%"><col style="width:11%"></colgroup>
+    <thead><tr><th>Mã</th><th>Tính năng · mô tả</th><th>Tham khảo</th><th>Mức sẵn sàng</th><th>Độ khó</th></tr></thead>
+    <tbody>
+    <tr><td class="k">A1</td><td><b>Xem trước trên máy.</b> Nội dung chia sẻ vào Hỏi nhanh được tách link, số tài khoản, che định danh và soát dấu hiệu đỏ ngay trên máy; người dùng thấy bản đã che rồi mới bấm gửi</td><td>McAfee nêu “dùng AI trên máy khi có thể” (theo McAfee) [@norton_mcafee]</td><td>Tầng 2</td><td>Trung bình</td></tr>
+    <tr><td class="k">A2</td><td><b>Chụp màn hình rồi kiểm tra.</b> Nhận ảnh qua nút Chia sẻ hoặc trình chọn ảnh, đọc chữ trên máy, rồi đi tiếp như A1</td><td>Whoscall [@whoscall_awc], Bitdefender Scamio [@scamio], ScamShield [@scamshield] đều nhận ảnh chụp; ML Kit có tiếng Việt [@mlkit_ocr]</td><td>Tầng 2</td><td>Thấp đến trung bình</td></tr>
+    <tr><td class="k">A3</td><td><b>Quét mã QR an toàn.</b> Giải mã trên máy: mã chuyển khoản thì hiện ngân hàng và số tài khoản đã che kèm lời nhắc đối chiếu tên; link thì kiểm tra trước khi mở. Không xác nhận được tên chủ tài khoản nếu thiếu đối tác ngân hàng</td><td>nTrust đã có tra cứu mã QR (theo báo Nhân Dân) [@ntrust_nd]</td><td>Tầng 2</td><td>Thấp đến trung bình</td></tr>
+    <tr><td class="k">A4</td><td><b>Hỏi nhanh bằng giọng nói.</b> Người dùng bấm giữ và tự kể; nhận dạng trên máy; trả lời bằng giọng đọc. Không liên quan tới cuộc gọi</td><td>PhoWhisper [@phowhisper]</td><td>Năm 2027</td><td>Trung bình</td></tr>
+    <tr><td class="k">A5</td><td><b>Bộ phân loại nhỏ tiếng Việt trên máy</b> cho nội dung người dùng chia sẻ; chỉ nâng mức, không bao giờ kết luận “an toàn”</td><td>Mô hình dễ quá nhạy với từ khóa [@shen2024]; cần dữ liệu thí điểm có đồng ý</td><td>Năm 2027</td><td>Trung bình đến cao</td></tr>
+    <tr><td class="k">A6</td><td><b>Giải thích ngoại tuyến bằng mô hình ngôn ngữ trên máy</b> (Gemini Nano nếu có; Gemma tải thêm cho máy mạnh)</td><td>Giới hạn ở Bảng 7 [@mlkit_genai; @litert]</td><td>Dài hạn</td><td>Cao</td></tr>
+    <tr><td class="k">B1</td><td><b>Tác tử Tình báo thủ đoạn.</b> Từ cảnh báo chính thức tới bản nháp kịch bản, ca đánh giá, bản tin; người duyệt bắt buộc</td><td>Commonwealth Bank: tác tử đề xuất, người duyệt [@commbank]</td><td>Năm 2027</td><td>Trung bình</td></tr>
+    <tr><td class="k">B2</td><td><b>Giờ vàng hoàn chỉnh.</b> Từ dòng thời gian sự cố tới bản nháp đơn trình báo, kịch bản gọi tổng đài ngân hàng, danh sách chứng cứ cần giữ; người dùng sửa và tự nộp</td><td>Chỉ 32,12% nạn nhân trình báo [@vnn3212]; ScamShield nói rõ báo trong ứng dụng không phải trình báo công an [@scamshield]</td><td>Tầng 2 (lõi đã có phía máy chủ)</td><td>Thấp đến trung bình</td></tr>
+    <tr><td class="k">B3</td><td><b>Diễn tập hội thoại.</b> Người dùng nhắn hoặc nói với AI đóng vai kẻ gian theo kịch bản đã duyệt; có nhãn diễn tập suốt buổi và giải thích sau đó</td><td>ScamPilot: kết hợp lời khuyên với câu hỏi tăng nhận diện lừa đảo 8%, 150 người tham gia (theo bài báo tại CHI 2026) [@scampilot]. Bằng chứng còn ít</td><td>Năm 2027</td><td>Trung bình đến cao</td></tr>
+    <tr><td class="k">B4</td><td><b>Hồ sơ rủi ro cá nhân hóa.</b> Bài diễn tập, bản tin, lời nhắc theo nhóm tuổi, nghề, thói quen do người dùng tự khai; xem và xóa được</td><td>Hai hồ sơ rủi ro ở Mục 2</td><td>Năm 2027</td><td>Trung bình</td></tr>
+    <tr><td class="k">B5</td><td><b>Tác tử Kiểm định đối kháng.</b> Sinh biến thể thủ đoạn và ca chèn lệnh để thử chính hệ thống; người duyệt</td><td>Mục 7</td><td>Năm 2027</td><td>Trung bình</td></tr>
+    <tr><td class="k">B6</td><td><b>Cổng đối tác.</b> Tín hiệu gộp, ẩn danh cho ngân hàng, trường học</td><td>Cần pháp nhân, hợp đồng, đối tác; rủi ro tái định danh</td><td>Dài hạn</td><td>Cao</td></tr>
+    <tr><td class="k">C1</td><td><b>Zalo Mini App.</b> Hỏi nhanh và trang quyết định của người thân chạy ngay trong Zalo</td><td>Scamio có mặt ở kênh nhắn tin người dùng đang dùng [@scamio]; phụ thuộc quy trình duyệt của Zalo</td><td>Năm 2027</td><td>Trung bình</td></tr>
+    <tr><td class="k">C2</td><td><b>Leo thang nhiều tầng.</b> Người thân thứ nhất không trả lời trong 30 giây thì báo người thứ hai; về sau thêm cuộc gọi tự động đọc lời nhắn</td><td>Trend Micro báo đồng thời cho chủ nhóm và thành viên [@trend_fc]; Truecaller [@tc_truecaller]</td><td>Tầng nhắn tin: sẵn sàng về kỹ thuật, xếp sau thí điểm. Cuộc gọi: 2027</td><td>Trung bình</td></tr>
+    <tr><td class="k">C3</td><td><b>Tín hiệu “đang bị ép”.</b> Một thao tác kín đáo khiến màn hình vẫn bình thường nhưng Vòng tin cậy nhận cảnh báo ưu tiên</td><td>Chưa tìm thấy sản phẩm nào có; chưa có bằng chứng đo được</td><td>Năm 2027, sau khi thử với người dùng</td><td>Trung bình</td></tr>
+    <tr><td class="k">C4</td><td><b>Điểm an toàn số của gia đình.</b> Danh sách việc đã làm: đặt mật khẩu gia đình, bật hạn mức và thời gian chờ ở ngân hàng, bật xác thực hai lớp, diễn tập trong tháng</td><td>Mật khẩu gia đình [@fbi]; thời gian chờ [@cv6190]</td><td>Sẵn sàng về kỹ thuật, xếp sau thí điểm</td><td>Thấp</td></tr>
+    <tr><td class="k">C5</td><td><b>Bản tin thủ đoạn theo khu vực.</b> Trước mắt lấy từ cảnh báo chính thức, có người duyệt; khi đủ người dùng mới thêm số gộp ẩn danh</td><td>Biết trước thủ đoạn là yếu tố bảo vệ [@finra2019]</td><td>Bản tin: 2027. Bản đồ: dài hạn</td><td>Trung bình</td></tr>
+    <tr><td class="k">D1</td><td><b>Lối tắt Hỏi nhanh.</b> Ô trong bảng Cài đặt nhanh, widget màn hình chính; mở thẳng màn dán hoặc quét</td><td>Lúc bị hối thúc không ai nhớ đi tìm ứng dụng</td><td>Tầng 2</td><td>Thấp</td></tr>
+    <tr><td class="k">D2</td><td><b>Gọi lại đúng số chính thức.</b> Danh bạ tổng đài ngân hàng, cơ quan đã kiểm chứng đóng gói sẵn; màn dừng có nút tự gọi lại số chính thức</td><td>Revolut cho khách kiểm tra trong ứng dụng cuộc gọi có phải từ ngân hàng không (theo Revolut) [@revolut]</td><td>Sẵn sàng về kỹ thuật, xếp sau thí điểm</td><td>Thấp</td></tr>
+    <tr><td class="k">D3</td><td><b>iOS rút gọn.</b> Hỏi nhanh qua nút Chia sẻ, Vòng tin cậy, Giờ vàng; không có Lính gác</td><td>iOS 26 đã có sàng lọc cuộc gọi (theo PIRG) [@ios26]</td><td>Năm 2027</td><td>Trung bình đến cao</td></tr>
+    </tbody>
+  </table>
+  <p class="note">A: AI trên thiết bị · B: đội tác tử và AI hỗ trợ · C: Vòng tin cậy và cộng đồng · D: tiện ích không AI. Mọi mục đều giữ ràng buộc: không quyền SMS, nhật ký cuộc gọi, danh bạ, Accessibility; không ghi âm cuộc gọi; không tự thao tác trên ứng dụng khác. “Sẵn sàng về kỹ thuật” nghĩa là không có rào cản kỹ thuật hay chính sách, không có nghĩa là đã xây.</p>
+
+  <table>
+    <caption><b>Bảng 12.</b> Năm việc chủ động không làm, và vì sao</caption>
+    <colgroup><col style="width:21%"><col style="width:47%"><col style="width:32%"></colgroup>
+    <thead><tr><th>Không làm</th><th>Vì sao</th><th>Làm gì thay thế</th></tr></thead>
+    <tbody>
+    <tr><td><b>Nghe hoặc ghi âm cuộc gọi, kể cả bằng AI</b></td><td>Trái nguyên tắc lõi về quyền riêng tư. Cách làm hiện có trên thị trường là đưa một bên thứ ba vào cuộc gọi để AI nghe (Savi, theo TechCrunch) [@savi]: âm thanh rời khỏi máy</td><td>Bám chuỗi hành vi: đang nghe số lạ rồi mở ứng dụng tài chính</td></tr>
+    <tr><td><b>Đọc tin nhắn, dùng quyền Accessibility</b></td><td>Google Play hạn chế chặt quyền SMS, nhật ký cuộc gọi và dịch vụ Accessibility [@gp_policy]. Đây cũng là thứ khiến đối tác e ngại khi thẩm định dữ liệu cá nhân</td><td>Chỉ xử lý nội dung người dùng chủ động gửi</td></tr>
+    <tr><td><b>Hứa “phát hiện deepfake”</b></td><td>Con người phân biệt kém: chỉ đúng khoảng 60% số lần khi nghe giọng thật và giọng AI [@barrington]; một sinh viên đã yêu cầu gọi video mà vẫn mất tiền [@tp_tre]. Hãng lớn cũng mới thử ở phạm vi hẹp: Norton chỉ thử trên video YouTube tiếng Anh (theo Norton) [@norton_mcafee]</td><td>Nghi thức xác minh ngoài kênh: mật khẩu gia đình, gọi lại số đã lưu, hỏi Vòng tin cậy [@fbi]</td></tr>
+    <tr><td><b>Bot “câu giờ” kẻ gian</b></td><td>Cần số điện thoại “mồi” và hạ tầng nhà mạng, như cách Commonwealth Bank làm cùng Apate.ai [@commbank]; nằm ngoài vai trò của một ứng dụng dân sự</td><td>Dồn sức cho người đang bị nhắm tới, không cho kẻ gian</td></tr>
+    <tr><td><b>Tự khóa tài khoản, chặn giao dịch thay ngân hàng</b></td><td>Nguyên tắc của sản phẩm là cảnh báo chứ không khóa. Ở Singapore, nút tự khóa khẩn cấp là việc của ngân hàng theo yêu cầu của cơ quan quản lý (theo MAS) [@mas_kill], và quyền hạn chế giao dịch của người đang bị lừa thuộc về cảnh sát [@mha_sg]</td><td>Giữ nút 3 giây để đi tiếp, kết quả được ghi lại; hướng dẫn người dùng bật lớp bảo vệ của chính ngân hàng</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <caption><b>Bảng 13.</b> Mười tám sản phẩm và dự án liên quan: tính năng đặc sắc và bài học</caption>
+    <colgroup><col style="width:19%"><col style="width:41%"><col style="width:40%"></colgroup>
+    <thead><tr><th>Sản phẩm</th><th>Tính năng đặc sắc (theo nguồn)</th><th>Bài học cho SafePause</th></tr></thead>
+    <tbody>
+    <tr><td><b>Google Scam Detection</b></td><td>Phát hiện lừa đảo trong cuộc gọi, tin nhắn bằng mô hình trên máy; với cuộc gọi thì tắt mặc định [@g_scam]</td><td>Nền tảng sẽ chiếm phần “nghe nội dung” trên máy cao cấp; chưa có Việt Nam</td></tr>
+    <tr><td><b>Android 16</b></td><td>Chặn bật cài ứng dụng ngoài cửa hàng và Accessibility khi đang gọi với số lạ [@android16]; cảnh báo khi mở ứng dụng tài chính lúc đang chia sẻ màn hình [@google_incall]</td><td>Cùng triết lý “ma sát đúng lúc”; Lính gác phủ máy cũ và ứng dụng ngân hàng chưa tham gia</td></tr>
+    <tr><td><b>Apple iOS 26</b></td><td>Hỏi lý do gọi của số lạ trước khi đổ chuông; người dùng phải tự bật (theo PIRG) [@ios26]</td><td>“Người gác cổng cuộc gọi” là việc của hệ điều hành, không phải của ứng dụng bên thứ ba</td></tr>
+    <tr><td><b>Truecaller Family Protection</b></td><td>Người quản trị gia đình nhận cảnh báo khi người thân có cuộc gọi nghi lừa đảo và ngắt được cuộc gọi từ xa trên Android; toàn cầu từ 3/2026 (theo TechCrunch) [@tc_truecaller]</td><td>Đối thủ lớn đã có “người thân can thiệp”. SafePause khác: người thân cùng quyết định có ngữ cảnh, không điều khiển máy</td></tr>
+    <tr><td><b>Trend Micro Family Circle</b></td><td>Khi có lừa đảo nhắm vào một thành viên, cả chủ nhóm và người đó cùng được báo (theo Trend Micro, 5/2026) [@trend_fc]</td><td>Phải nói rõ phần riêng: tiếng Việt, Zalo, quyết định trong khoảng 30 giây, Giờ vàng</td></tr>
+    <tr><td><b>Aura</b></td><td>Gói gia đình gộp nhiều lớp bảo vệ; Trusted Family Access cho người thân xem cảnh báo, có phân mức quyền (9/2026) [@aura_tfa]</td><td>Người thân ở đây xem cảnh báo, không cùng quyết định lúc đang bị thao túng</td></tr>
+    <tr><td><b>Whoscall</b></td><td>Cảnh báo khi mở link rủi ro; cho tải ảnh chụp màn hình để AI đánh giá [@whoscall_awc]</td><td>“Chụp màn hình rồi kiểm tra” đã thành chuẩn ngành: phải có, không phải điểm khác biệt</td></tr>
+    <tr><td><b>ScamShield</b> (Singapore)</td><td>Một bộ gồm ứng dụng, đường dây 1799 trực cả ngày, kênh nhắn tin; ghi rõ báo trong ứng dụng không phải trình báo công an [@scamshield]</td><td>Một thương hiệu, nhiều cửa vào; nói rõ ranh giới giữa “báo cho ứng dụng” và “trình báo”</td></tr>
+    <tr><td><b>Bitdefender Scamio</b></td><td>Chatbot miễn phí trên web và các ứng dụng nhắn tin; nhận văn bản, link, mã QR, ảnh chụp [@scamio]</td><td>Gặp người dùng ở kênh nhắn tin họ đang dùng: với Việt Nam là Zalo</td></tr>
+    <tr><td><b>Norton Genie, McAfee Scam Detector</b></td><td>Norton: phát hiện deepfake mới ở giai đoạn thử. McAfee: “dùng AI trên máy khi có thể” [@norton_mcafee]</td><td>Không hứa deepfake; “xử lý trên máy khi có thể” là thông điệp nói được</td></tr>
+    <tr><td><b>Savi Security</b></td><td>Người dùng thêm Savi vào cuộc gọi đang diễn ra để AI nghe và cảnh báo (theo TechCrunch, 7/2026) [@savi]</td><td>Âm thanh rời máy: trái nguyên tắc của SafePause; không theo</td></tr>
+    <tr><td><b>Ask Silver, Starling</b> (Anh)</td><td>Kiểm tra nội dung nghi ngờ bằng AI ngay trong ứng dụng ngân hàng [@asksilver; @starling]</td><td>Ngân hàng có thể mua hoặc tự xây: rủi ro của kênh đối tác</td></tr>
+    <tr><td><b>Revolut</b></td><td>Dải thông báo trong ứng dụng cho biết cuộc gọi đang diễn ra có phải từ Revolut hay không [@revolut]</td><td>Xác minh “ai đang gọi” qua kênh thứ hai; bản dân sự là “gọi lại đúng số chính thức”</td></tr>
+    <tr><td><b>Nút tự khóa khẩn cấp</b> (Singapore)</td><td>Ngân hàng bán lẻ phải có nút cho khách tự khóa tài khoản khi nghi bị lừa (theo MAS) [@mas_kill]</td><td>SafePause hướng dẫn bật lớp bảo vệ của ngân hàng, không tự khóa</td></tr>
+    <tr><td><b>Commonwealth Bank</b> (Úc)</td><td>Tác tử AI dò mẫu gian lận mới, đề xuất luật phát hiện; nhân viên duyệt cuối [@commbank]</td><td>Mẫu cho tác tử Tình báo thủ đoạn: máy soạn, người duyệt</td></tr>
+    <tr><td><b>SIMO, MoMo</b></td><td>Cảnh báo ngay tại bước chuyển tiền [@simo; @tp1800]</td><td>Ngân hàng và ví tự làm phần giao dịch; SafePause đứng trước giao dịch</td></tr>
+    <tr><td><b>nTrust</b></td><td>Kiểm tra số điện thoại, số tài khoản, link, mã QR; nhận báo cáo của người dùng [@ntrust_nd]</td><td>Tra cứu mã QR đã có người làm miễn phí: mã QR của SafePause phải gắn với khoảng dừng và Vòng tin cậy</td></tr>
+    <tr><td><b>Chống Lừa Đảo</b></td><td>Tiện ích trình duyệt, chatbot, dữ liệu cảnh báo [@cld]</td><td>Không xây tiện ích trình duyệt hay cơ sở dữ liệu riêng; tìm đường dùng lại hoặc hợp tác</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================ 6. THỊ TRƯỜNG ================================ -->
+<section class="sec">
+  <div class="keep">
+  <p class="eyebrow">Mục 9 · Thị trường mở rộng</p>
+  <h2>Thị trường đủ lớn để không cần thổi phồng; hai điểm phải kiểm chứng là mức giá và kênh đối tác</h2>
+  <p>Toàn bộ số ở Bảng 14 là ước tính của nhóm. Đơn vị trả tiền là hộ gia đình, tức một vòng tin cậy, giá niêm yết 49.000 đồng/tháng (588.000 đồng/năm).</p>
+  </div>
+
+  <p>Nhu cầu đã được chứng minh bằng số thiệt hại: toàn cầu khoảng 442 tỷ USD trong 12 tháng, theo khảo sát 42 nước của GASA và Feedzai [@gasa_global]; sáu nước Đông Nam Á 23,6 tỷ USD, có Việt Nam nhưng không có số riêng (theo VnExpress International) [@sea236]. Gần 90% người trưởng thành Việt Nam có tài khoản thanh toán (theo VnEconomy) [@vneco_bank].</p>
+
+  <table>
+    <caption><b>Bảng 14.</b> TAM, SAM, SOM của bản mở rộng (ước tính của nhóm)</caption>
+    <colgroup><col style="width:30%"><col style="width:48%"><col style="width:22%"></colgroup>
+    <thead><tr><th>Tầng</th><th>Công thức</th><th class="n">Kết quả</th></tr></thead>
+    <tbody>
+    <tr><td><b>TAM</b>: mọi hộ có Internet cả nước (trần lý thuyết)</td><td>102,3 triệu dân ÷ 3,5 người/hộ × 93,3% hộ có Internet ≈ 27,3 triệu hộ × 588.000 đồng/năm</td><td class="n">≈ 16,0 nghìn tỷ đồng/năm</td></tr>
+    <tr><td><b>SAM</b>: hộ có Internet dùng Android, cả nước</td><td>27,3 triệu × 60,38% ≈ 16,5 triệu hộ × 588.000 đồng</td><td class="n">≈ 9,7 nghìn tỷ đồng/năm</td></tr>
+    <tr><td><b>SAM giai đoạn 2027–2029</b>: TP.HCM</td><td>13,7 triệu dân ÷ 3,5 × 93,3% × 60,38% ≈ 2,2 triệu hộ × 588.000 đồng</td><td class="n">≈ 1,3 nghìn tỷ đồng/năm</td></tr>
+    <tr class="us"><td><b>SOM 2029, kênh gia đình</b> (kịch bản cơ sở)</td><td>7.500 hộ trả phí × 588.000 đồng = 0,34% SAM TP.HCM</td><td class="n">≈ 4,4 tỷ đồng/năm</td></tr>
+    <tr><td><b>SOM 2029, kênh đối tác</b> (kịch bản cơ sở)</td><td>3 đối tác, bình quân 100.000 người dùng hoạt động × 5.000 đồng × 12 tháng</td><td class="n">≈ 6,0 tỷ đồng/năm</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Giả định: dân số 102,3 triệu [@vneco_dan]; 3,5 người/hộ và 93,3% hộ có Internet theo Khảo sát mức sống dân cư 2025 của Cục Thống kê, dùng số cả nước cho TP.HCM [@ksms]; 60,38% là tỷ lệ lưu lượng web di động từ Android, dùng thay cho số máy [@statcounter]; dân số TP.HCM 13,7 triệu [@hcm137]; mỗi hộ tính một gói. Đối chiếu: bản cấp Khoa chỉ tính hộ có người cao tuổi, cho TAM ≈ 6.300 tỷ và SAM ≈ 390 tỷ đồng/năm.</p>
+
+  <p>Con số nên dùng không phải 16 nghìn tỷ đồng: không thể coi mọi hộ có Internet đều trả 49.000 đồng. Câu nhóm đề nghị: <b>kịch bản cơ sở năm 2029 chỉ cần 0,34% trong khoảng 2,2 triệu hộ dùng Android ở TP.HCM trả phí.</b> Dự báo doanh thu giữ kịch bản cơ sở của thuyết minh: 0,46 – 3,24 – 9,59 tỷ đồng cho 2027–2029, EBITDA dương từ 2029; phân khúc mở rộng là phần cộng thêm, chưa đưa vào.</p>
+  <p><b>Phân khúc mở rộng duy nhất có cả số quy mô lẫn bằng chứng nạn nhân là sinh viên.</b> Việt Nam có khoảng 2,53 triệu sinh viên đại học (năm học 2025–2026) [@gddh]. Nếu trường trả 20.000 đồng mỗi sinh viên mỗi năm, quy mô khoảng 51 tỷ đồng/năm. Mức 20.000 đồng là giả định minh họa: nhóm chưa khảo sát trường nào và chưa tìm được tiền lệ trường học trả phí. Với hộ kinh doanh, người bán hàng online, nhóm chưa có số nền đủ tin cậy nên không ước tính.</p>
+
+  <figure>
+    <p class="ft"><b>Hình 4.</b> Gói năm của nhóm đang cao hơn mốc so sánh gần nhất tại Việt Nam</p>
+    <svg viewBox="0 0 680 94" role="img" aria-label="Biểu đồ thanh so sánh giá theo năm: Truecaller Family 455.000 đồng, gói năm của nhóm 490.000 đồng, gói tháng của nhóm quy ra năm 588.000 đồng">
+      <line x1="232" y1="2" x2="232" y2="90" stroke="#14273F" stroke-width="0.8"/>
+      <text x="0" y="19" font-size="11">Truecaller Family</text><rect x="232" y="6" width="250" height="18" fill="#7F8A9B"/><text x="489" y="19" font-size="11.5">455.000 đồng/năm</text>
+      <text x="0" y="49" font-size="11" font-weight="600">Vòng tin cậy, trả theo năm</text><rect x="232" y="36" width="269" height="18" fill="#C4561D"/><text x="508" y="49" font-size="11.5" font-weight="600">490.000 đồng/năm</text>
+      <text x="0" y="79" font-size="11" font-weight="600">Vòng tin cậy, 49.000 đồng × 12 tháng</text><rect x="232" y="66" width="323" height="18" fill="#C4561D"/><text x="562" y="79" font-size="11.5" font-weight="600">588.000 đồng/năm</text>
+    </svg>
+    <p class="note">Nguồn: giá Truecaller theo mục mua trong ứng dụng trên App Store Việt Nam, truy cập 20/11/2026, có thể thay đổi [@truecaller_price]. Giá của nhóm là giả định trong thuyết minh, chưa qua khảo sát.</p>
+  </figure>
+
+  <h3>Nhận xét thẳng về mức giá</h3>
+  <ul>
+    <li><b>Giá đang cao so với mốc.</b> Gói năm 490.000 đồng cao hơn Truecaller Family 455.000 đồng/năm, trong khi Truecaller có thương hiệu toàn cầu còn nhóm thì chưa. Vì vậy phải bán cho cả vòng tin cậy chứ không cho một người: gói gia đình gồm tối đa 4 người được bảo vệ và 4 người thân.</li>
+    <li><b>Chưa có khảo sát giá.</b> Khảo sát nên thử thêm mốc thấp hơn: 19.000–29.000 đồng/tháng cho cá nhân và 299.000 đồng/năm cho vòng tin cậy. Chưa đổi giá trong hồ sơ khi chưa có số; chỉ ghi “sẽ kiểm chứng”.</li>
+    <li><b>Kênh đối tác có tiền lệ nhưng chưa có đối tác.</b> BPI tặng khách Whoscall Premium [@bpi]. Ở Anh, sau cơ chế buộc ngân hàng hoàn tiền, thiệt hại lừa chuyển khoản giảm ước tính 73 triệu bảng/năm [@psr73]; Việt Nam chưa có quy định tương tự, nên đây mới là xu hướng khu vực. Rủi ro: đối tác tự xây, như Starling [@starling].</li>
+  </ul>
+</section>
+
+<!-- ================================ 10. CHIẾN LƯỢC KINH DOANH ================================ -->
+<section class="sec">
+  <div class="keep">
+  <p class="eyebrow">Mục 10 · Chiến lược kinh doanh</p>
+  <h2>Chiến lược kinh doanh: dùng nhóm dễ tới để tới nhóm đáng tiền; mỗi chặng có ngưỡng đi tiếp hoặc dừng</h2>
+  <p><b>Định vị.</b> SafePause là lớp an toàn trước giao dịch: một nhịp dừng đúng lúc sắp mất tiền, và một ý kiến thứ hai từ AI cùng người thân tin cậy. Nhóm không bán “ứng dụng chặn lừa đảo”, vì thị trường đã có nhiều công cụ miễn phí; nhóm bán một ý kiến thứ hai đúng khoảnh khắc. Logic doanh thu: cá nhân dùng miễn phí để tạo mạng lưới; gia đình trả cho sự yên tâm; tổ chức trả cho quy mô. Mọi ngưỡng, điểm chấm và phép tính trong mục này là đánh giá hoặc ước tính của nhóm, chưa có dữ liệu sơ cấp.</p>
+  </div>
+
+  <table>
+    <caption><b>Bảng 15.</b> Chấm độ hấp dẫn của tám phân khúc (thang 1–5; đánh giá định tính để xếp thứ tự, không phải số đo)</caption>
+    <colgroup><col style="width:27%"><col style="width:7%"><col style="width:7%"><col style="width:9%"><col style="width:8%"><col style="width:9%"><col style="width:7%"><col style="width:26%"></colgroup>
+    <thead><tr><th>Phân khúc</th><th class="c">Quy mô</th><th class="c">Mức đau</th><th class="c">Khả năng chi trả</th><th class="c">Dễ tiếp cận</th><th class="c">Khớp phần đã xây</th><th class="c">Tổng /25</th><th style="padding-left:3mm">Vai trò</th></tr></thead>
+    <tbody>
+    <tr><td><b>Gia đình có người cao tuổi</b> (người trả: con 25–45 tuổi)</td><td class="c">4</td><td class="c">5</td><td class="c">3</td><td class="c">2</td><td class="c">5</td><td class="c"><b>19</b></td><td style="padding-left:3mm">Lõi của kênh gia đình</td></tr>
+    <tr><td><b>Ngân hàng, ví, bảo hiểm, nhà mạng</b></td><td class="c">5</td><td class="c">4</td><td class="c">5</td><td class="c">1</td><td class="c">3</td><td class="c"><b>18</b></td><td style="padding-left:3mm">Động cơ lợi nhuận, từ 2028</td></tr>
+    <tr class="us"><td><b>Sinh viên 18–22 và phụ huynh</b></td><td class="c">3</td><td class="c">4</td><td class="c">2</td><td class="c">5</td><td class="c">3</td><td class="c"><b>17</b></td><td style="padding-left:3mm"><b>Bàn đạp</b>: là kênh phân phối, không phải người trả tiền</td></tr>
+    <tr class="us"><td><b>Trường đại học</b></td><td class="c">3</td><td class="c">4</td><td class="c">2</td><td class="c">5</td><td class="c">3</td><td class="c"><b>17</b></td><td style="padding-left:3mm">Bàn đạp, rồi doanh thu lặp lại</td></tr>
+    <tr><td><b>Doanh nghiệp</b> (phúc lợi, đào tạo)</td><td class="c">4</td><td class="c">3</td><td class="c">4</td><td class="c">2</td><td class="c">2</td><td class="c"><b>15</b></td><td style="padding-left:3mm">Mở rộng 2028</td></tr>
+    <tr><td><b>Người đi làm tự bảo vệ mình</b></td><td class="c">5</td><td class="c">2</td><td class="c">3</td><td class="c">2</td><td class="c">3</td><td class="c"><b>15</b></td><td style="padding-left:3mm">Không nhắm riêng; họ là người cài cho cha mẹ</td></tr>
+    <tr><td><b>Nhà tài trợ, quỹ</b></td><td class="c">2</td><td class="c">3</td><td class="c">3</td><td class="c">3</td><td class="c">4</td><td class="c"><b>15</b></td><td style="padding-left:3mm">Nuôi thí điểm</td></tr>
+    <tr><td><b>Hộ kinh doanh, người bán hàng online</b></td><td class="c">4</td><td class="c">3</td><td class="c">3</td><td class="c">2</td><td class="c">1</td><td class="c"><b>13</b></td><td style="padding-left:3mm">Để sau 2028: xa phần lõi nhất</td></tr>
+    </tbody>
+  </table>
+  <p>Hai phân khúc điểm cao nhất đều khó tới với một đội sinh viên; hai phân khúc dễ tới nhất lại khó thu tiền. Chiến lược vì vậy không chọn một phân khúc mà chọn một đường đi: sinh viên mang sản phẩm về nhà, tới gia đình có người cao tuổi; số đo từ các gia đình đó mở cửa đối tác tài chính.</p>
+
+  <table>
+    <caption><b>Bảng 16.</b> Sáu hướng kinh doanh theo thứ tự ưu tiên</caption>
+    <colgroup><col style="width:4%"><col style="width:19%"><col style="width:23%"><col style="width:31%"><col style="width:23%"></colgroup>
+    <thead><tr><th></th><th>Hướng · vai trò</th><th>Ai trả tiền, vì sao</th><th>Tiền lệ có nguồn</th><th>Rủi ro chính</th></tr></thead>
+    <tbody>
+    <tr><td class="k">1</td><td><b>Cá nhân miễn phí và thí điểm tại TDTU</b><span class="st">Bàn đạp; hai việc làm được khi chưa có pháp nhân</span></td><td>Chưa ai trả. Mục đích là ba số đo mà mọi hướng sau đều cần: tỷ lệ cấp quyền, tỷ lệ người thân phản hồi, tỷ lệ báo nhầm</td><td>Người dùng cá nhân chịu trả cho an toàn số: Truecaller có doanh thu định kỳ chiếm 47% [@truecaller_q3]; Aura có hơn 300 triệu USD doanh thu định kỳ năm 2025 [@aura_qoria]</td><td>Mức sẵn lòng trả ở Việt Nam chưa khảo sát; tính năng của hệ điều hành là miễn phí</td></tr>
+    <tr><td class="k">2</td><td><b>Chương trình cộng đồng có tài trợ</b><span class="st">Doanh thu đầu tiên; cửa phụ vào ngân hàng</span></td><td>Ngân hàng, ví, nhà mạng (ngân sách trách nhiệm xã hội) và quỹ: họ cần chương trình giáo dục khách hàng có số đo</td><td>Scam Ready ASEAN được Google.org tài trợ 5 triệu USD (theo Manila Bulletin) [@scamready]</td><td>Không lặp lại; dễ trượt thành đơn vị tổ chức sự kiện; cần một bên nhận tiền hợp lệ</td></tr>
+    <tr><td class="k">3</td><td><b>Gói trả phí cho trường, doanh nghiệp</b><span class="st">Doanh thu lặp lại đầu tiên</span></td><td>Trường: công tác sinh viên, Đoàn – Hội, vì an toàn và uy tín với phụ huynh. Doanh nghiệp: nhân sự hoặc an ninh thông tin</td><td>KnowBe4 niêm yết đào tạo nhận thức an ninh 1,63–3,75 USD/người/tháng [@knowbe4]; Aura bán qua trường học và phúc lợi doanh nghiệp [@aura_qoria]. Chưa tìm được trường Việt Nam nào trả tiền cho việc này</td><td>Giá theo đầu người là giả định, chưa khảo sát; chưa rõ ai giữ ngân sách</td></tr>
+    <tr><td class="k">4</td><td><b>Qua ngân hàng, ví, nhà mạng</b> (B2B2C)<span class="st">Đáng tiền nhất, khó tới nhất</span></td><td>Tổ chức trả, khách của họ dùng. Động cơ hôm nay: tuân thủ (hạn 01/3/2027), uy tín, giảm khiếu nại</td><td>Ngân hàng BPI (Philippines) tặng khách đủ điều kiện 12 tháng Whoscall Premium (08/2026); ngân hàng RCBC gia hạn hợp tác (11/2026) [@bpi_insider; @rcbc]. F-Secure: khoảng 82% doanh thu năm 2025 đến qua kênh đối tác [@fsecure]</td><td>Cần pháp nhân và số liệu; đối tác có thể tự xây; chu kỳ bán dài</td></tr>
+    <tr><td class="k">5</td><td><b>Bán kèm bảo hiểm lừa đảo</b><span class="st">Tăng giá trị gói gia đình, từ 2028</span></td><td>Người dùng trả phí bảo hiểm qua gói, hoặc công ty bảo hiểm trả cho lớp giảm tổn thất</td><td>Zurich bán bảo hiểm gian lận trong ví ShopeePay tại Malaysia [@zurich]</td><td>Cần đối tác bảo hiểm và pháp nhân; tranh chấp bồi thường làm hại thương hiệu</td></tr>
+    <tr><td class="k">6</td><td><b>API tín hiệu rủi ro</b><span class="st">Quyền chọn sau 2029</span></td><td>Ngân hàng, ví, sàn thương mại điện tử mua tín hiệu gộp, ẩn danh</td><td>Báo cáo nền chưa có tiền lệ nào đủ chắc để dẫn</td><td>Hôm nay chưa có dữ liệu để bán; bán sớm sẽ đụng lời hứa về quyền riêng tư</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <caption><b>Bảng 17.</b> Ba chặng, mỗi chặng trả lời một câu hỏi (ngưỡng do nhóm đề xuất)</caption>
+    <colgroup><col style="width:13%"><col style="width:29%"><col style="width:29%"><col style="width:29%"></colgroup>
+    <thead><tr><th></th><th>Chặng 1 · Bàn đạp<br>11/2026 – giữa 2027</th><th>Chặng 2 · Mở kênh<br>2027 – 2028</th><th>Chặng 3 · Nền tảng<br>từ 2029</th></tr></thead>
+    <tbody>
+    <tr><td><b>Câu hỏi</b></td><td>Người ta có dùng không?</td><td>Có ai trả tiền không?</td><td>Có nhân rộng được không?</td></tr>
+    <tr><td><b>Khách hàng và kênh</b></td><td>Sinh viên TDTU là kênh phân phối: mỗi sinh viên cài cho cha mẹ, ông bà và được bảo vệ ngược lại; một lượt cài tạo một vòng 2–4 người. TP.HCM</td><td>Gói Trường học, doanh nghiệp, bán bằng số đo của TDTU; gói gia đình trả phí; đối tác B2B2C đầu tiên</td><td>Ngân hàng, ví, nhà mạng, bảo hiểm; API tín hiệu rủi ro; nước Đông Nam Á đầu tiên</td></tr>
+    <tr><td><b>Doanh thu</b></td><td>Miễn phí; chương trình cộng đồng có tài trợ là doanh thu đầu tiên</td><td>Doanh thu lặp lại</td><td>B2B2C là động cơ lợi nhuận</td></tr>
+    <tr><td><b>Đi tiếp nếu</b></td><td>Từ 30 gia đình thật dùng liên tục 30 ngày; từ 60% hộ được mời hoàn tất cài và cấp quyền; từ 50% cảnh báo có người thân phản hồi trong 5 phút; không quá 1 lần báo nhầm mỗi hộ mỗi tuần</td><td>Có pháp nhân; có ít nhất 1 hợp đồng B2B2C trả phí hoặc 3 trường, doanh nghiệp gia hạn; tỷ lệ chuyển đổi trả phí từ 3%</td><td>Có 3 đối tác và từ 100.000 người dùng hoạt động; số liệu hiệu quả được bên thứ ba kiểm chứng</td></tr>
+    <tr><td><b>Dừng hoặc rẽ nếu</b></td><td>Tỷ lệ cấp quyền dưới 40%: rút về “Hỏi nhanh và Vòng tin cậy trên Zalo”, bỏ yêu cầu quyền đặc biệt</td><td>Không có hợp đồng tổ chức nào: ngừng đầu tư bán B2B2C, giữ sản phẩm miễn phí, sống bằng trường, doanh nghiệp, tài trợ</td><td>Không có đối tác thứ hai: ở lại Việt Nam, không ra khu vực</td></tr>
+    </tbody>
+  </table>
+  <p>Đoạn khó nhất của cả kế hoạch là từ 30 gia đình thí điểm lên 15.000 gia đình dùng vào cuối 2027 theo kịch bản cơ sở. Truyền miệng trong một trường không đủ: cần bản trên Google Play, Zalo chính thức và ít nhất một bên phân phối. Thiếu một trong ba thì năm 2027 đi theo kịch bản thận trọng.</p>
+
+  <figure>
+    <p class="ft"><b>Hình 5.</b> Business Model Canvas bản 2</p>
+    <div class="bmc">
+      <div style="grid-area:kp"><b>Đối tác chính</b><i>đều là mục tiêu, chưa có thỏa thuận</i>TDTU · Zalo và nhà cung cấp mô hình AI · nguồn cảnh báo (nTrust, Chống Lừa Đảo, công an) · ngân hàng, ví, bảo hiểm · chương trình tài trợ, vườn ươm</div>
+      <div style="grid-area:ka"><b>Hoạt động chính</b>Vận hành và đo (độ trễ, báo nhầm) · thí điểm, khảo sát, công bố số đo · cập nhật kịch bản thủ đoạn · chiến dịch mật khẩu gia đình, Tết, tân sinh viên · bán cho tổ chức sau thí điểm</div>
+      <div style="grid-area:kr"><b>Tài nguyên chính</b>Ba kỹ sư TDTU · bản thử nghiệm năm lớp · kho 110 kịch bản tiếng Việt · kiến trúc riêng tư từ thiết kế · mạng lưới sinh viên và gia đình TDTU</div>
+      <div style="grid-area:vp"><b>Giải pháp giá trị</b>Một nhịp dừng đúng lúc sắp mất tiền, ngay trên máy, không cần mạng · một ý kiến thứ hai trong khoảng 30 giây (AI và người thân) · một nơi để hỏi cho mọi cửa ngõ · không ghi âm, không đọc tin nhắn, cảnh báo chứ không khóa · với đối tác: lớp an toàn trước giao dịch</div>
+      <div style="grid-area:cr"><b>Quan hệ khách hàng</b>Mỗi người mời 1–4 người thân · diễn tập liều nhỏ, lặp lại, có đo · AI tự động, người duyệt bước quan trọng · Giờ vàng sau sự cố · đồng ý từng mục đích, rút lại được</div>
+      <div style="grid-area:ch"><b>Kênh</b>Sinh viên cài cho cả nhà, đại sứ từng lớp · Zalo · Trường, Đoàn – Hội (mùa tân sinh viên, Tết) · ứng dụng đối tác đồng thương hiệu (lộ trình) · Google Play sau thí điểm</div>
+      <div style="grid-area:cs"><b>Phân khúc khách hàng</b>Gia đình có người cao tuổi (người trả: con 25–45 tuổi) · sinh viên 18–22 và phụ huynh · trường đại học, doanh nghiệp · ngân hàng, ví, bảo hiểm, nhà mạng · nhà tài trợ, quỹ</div>
+      <div style="grid-area:co"><b>Cấu trúc chi phí</b>Nhân sự (lớn nhất) · máy chủ, AI, giọng nói, tin Zalo (khoảng 6.900 đồng/gia đình trả phí/tháng, ước tính) · marketing cộng đồng · pháp lý, bảo mật</div>
+      <div style="grid-area:rs"><b>Dòng doanh thu</b>Cá nhân 0 đồng · Vòng tin cậy 49.000 đồng/tháng hoặc 490.000 đồng/năm · đối tác 5.000 đồng/người dùng hoạt động/tháng và phí triển khai · trường, doanh nghiệp theo đầu người (chưa khảo sát giá) · tài trợ chương trình cộng đồng; về sau bảo hiểm, API</div>
+    </div>
+  </figure>
+
+  <table>
+    <caption><b>Bảng 18.</b> SWOT của SafePause</caption>
+    <colgroup><col style="width:9%"><col style="width:45.5%"><col style="width:45.5%"></colgroup>
+    <thead><tr><th></th><th>Có lợi</th><th>Bất lợi</th></tr></thead>
+    <tbody>
+    <tr><td><b>Bên trong</b></td><td><b>Điểm mạnh.</b> Bản thử nghiệm năm lớp đã chạy trên máy ảo, có khoảng 2.900 kiểm thử tự động. Kiến trúc riêng tư là lựa chọn từ đầu: không ghi âm, không đọc tin nhắn, băm số điện thoại. Kho 110 kịch bản tiếng Việt. Đội ở ngay trong tập người dùng bàn đạp</td><td><b>Điểm yếu.</b> Ba sinh viên kỹ thuật, không ai chuyên bán hàng hay pháp lý. Chưa có người dùng thật, đối tác, pháp nhân, kết quả khảo sát. Mới đo trên máy ảo; bộ đánh giá mới chạy mô phỏng. Chỉ có Android; Zalo đang là bản giả lập. Giá gói năm cao hơn Truecaller Family</td></tr>
+    <tr><td><b>Bên ngoài</b></td><td><b>Cơ hội.</b> Ngân hàng phải thêm thời gian chờ trước 01/3/2027 [@cv6190]. Tiền lệ đối tác trong khu vực năm 2026 [@bpi_insider; @rcbc]. Có nguồn tài trợ cho giáo dục chống lừa đảo [@scamready]. Mùa tân sinh viên và Tết là hai thời điểm tự nhiên</td><td><b>Thách thức.</b> Google đưa tính năng về Việt Nam; Truecaller đã có bảo vệ gia đình miễn phí [@tc_truecaller]. Ngân hàng, ví tự xây. Mức sẵn lòng trả của cá nhân có thể gần 0. Một lần báo nhầm hoặc bỏ sót lớn làm mất lòng tin. Thủ đoạn chuyển sang Zalo, mạng xã hội, nơi Lính gác không thấy</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <caption><b>Bảng 19.</b> Năm áp lực cạnh tranh</caption>
+    <colgroup><col style="width:26%"><col style="width:11%"><col style="width:63%"></colgroup>
+    <thead><tr><th>Áp lực</th><th>Mức</th><th>Vì sao</th></tr></thead>
+    <tbody>
+    <tr><td><b>Cạnh tranh giữa các bên hiện có</b></td><td>Trung bình</td><td>Nhiều giải pháp, phần lớn miễn phí, mỗi bên giữ một cửa. Tại Việt Nam nhóm chưa thấy ai vừa dừng đúng lúc sắp chuyển tiền vừa gọi người thân vào cuộc</td></tr>
+    <tr><td><b>Nguy cơ bên mới vào</b></td><td><b>Cao</b></td><td>Google ở cấp hệ điều hành; Truecaller, Whoscall có thể vào qua một ngân hàng; ngân hàng, ví tự xây. Rào cản kỹ thuật của lớp Lính gác thấp</td></tr>
+    <tr><td><b>Sản phẩm thay thế</b></td><td><b>Cao</b></td><td>Lời dặn của con cái, buổi tuyên truyền miễn phí, thời gian chờ 24 giờ của ngân hàng, cảnh báo SIMO, bảo hiểm an ninh mạng cá nhân</td></tr>
+    <tr><td><b>Quyền lực người mua</b></td><td><b>Cao</b></td><td>Cá nhân coi 0 đồng là chuẩn. Đối tác tài chính là số ít tổ chức lớn, có thể tự làm và đòi thẩm định dài</td></tr>
+    <tr><td><b>Quyền lực nhà cung cấp, nền tảng</b></td><td><b>Cao</b></td><td>Chính sách quyền của Google Play [@gp_policy]; hạn mức của nền tảng bot Zalo [@zalobot]. Riêng mô hình ngôn ngữ thì thay được</td></tr>
+    </tbody>
+  </table>
+  <p>Ngành hấp dẫn về nhu cầu nhưng khắc nghiệt về cấu trúc. Một đội nhỏ có ba cách đứng được: chọn ngách bên lớn khó làm (người thân không phải khách hàng của ngân hàng), học nhanh hơn nhờ ở gần người dùng, và đi cùng bên lớn thay vì đối đầu.</p>
+
+  <table>
+    <caption><b>Bảng 20.</b> Đơn vị kinh tế nói bằng lời thường, điểm hòa vốn và kịch bản không có đối tác (ước tính của nhóm, chưa đo)</caption>
+    <colgroup><col style="width:34%"><col style="width:22%"><col style="width:44%"></colgroup>
+    <thead><tr><th>Dòng</th><th class="n">Con số</th><th style="padding-left:4mm">Giải thích</th></tr></thead>
+    <tbody>
+    <tr><td>Một gia đình trả phí đem về mỗi tháng</td><td class="n">45.000 đồng</td><td style="padding-left:4mm">Bình quân giữa gói tháng 49.000 đồng và gói năm 490.000 đồng</td></tr>
+    <tr><td>Chi phí phục vụ gia đình đó</td><td class="n">6.900 đồng</td><td style="padding-left:4mm">AI, giọng nói, tin Zalo, phí thanh toán. Còn lại 38.100 đồng, tức 85%</td></tr>
+    <tr><td>Phần phải gánh cho các hộ dùng miễn phí</td><td class="n">khoảng 11.400 đồng</td><td style="padding-left:4mm">Nếu 5% số hộ trả phí thì mỗi hộ trả phí gánh 19 hộ miễn phí. Còn lại khoảng 26.700 đồng mỗi tháng</td></tr>
+    <tr><td>Chi phí để có một hộ trả phí</td><td class="n">200.000–250.000 đồng</td><td style="padding-left:4mm">Một lần; thu hồi sau khoảng 7–9 tháng, chưa tính tỷ lệ rời bỏ vì chưa có số này</td></tr>
+    <tr><td>Một người dùng qua đối tác đem về mỗi tháng</td><td class="n">3.000 đồng</td><td style="padding-left:4mm">Thu 5.000, chi 2.000 đồng. Ít hơn một gia đình trả phí nhiều lần, nhưng không tốn chi phí thu hút</td></tr>
+    <tr class="us"><td><b>Điểm hòa vốn năm 2029</b></td><td class="n"><b>khoảng 7,4 tỷ đồng doanh thu</b></td><td style="padding-left:4mm">Bằng 77% kế hoạch 9,59 tỷ đồng của kịch bản cơ sở</td></tr>
+    <tr><td>Nếu chỉ có kênh gia đình</td><td class="n">khoảng 9.800 hộ trả phí</td><td style="padding-left:4mm">Mới đủ trả chi phí cố định năm 2029; kịch bản cơ sở đặt 7.500 hộ</td></tr>
+    <tr><td>Nếu chỉ có kênh đối tác</td><td class="n">khoảng 125.000 người dùng</td><td style="padding-left:4mm">Người dùng hoạt động qua đối tác</td></tr>
+    <tr class="us"><td><b>Nếu năm 2029 không có đối tác nào</b></td><td class="n"><b>EBITDA âm khoảng 2,4 tỷ đồng</b></td><td style="padding-left:4mm">Khi chi phí cố định giữ nguyên; kịch bản cơ sở là dương khoảng 1,3 tỷ đồng. Đây là rủi ro lớn nhất của mô hình</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <caption><b>Bảng 21.</b> Kế hoạch khảo sát sơ cấp (đã có bảng hỏi và kế hoạch, chưa có kết quả)</caption>
+    <colgroup><col style="width:6%"><col style="width:44%"><col style="width:18%"><col style="width:32%"></colgroup>
+    <thead><tr><th></th><th>Giả thuyết cần kiểm</th><th>Đạt nếu</th><th>Nếu không đạt</th></tr></thead>
+    <tbody>
+    <tr><td class="k">1</td><td>Bản thân hoặc người thân từng nhận cuộc gọi, tin nhắn lừa đảo trong 12 tháng</td><td>Từ 50%</td><td>Xem lại mức đau của nhóm sinh viên</td></tr>
+    <tr><td class="k">2</td><td>Trong số người từng bị lừa hoặc suýt bị, dưới một nửa đã hỏi một người khác trước khi làm theo</td><td>Dưới 50%</td><td>Luận điểm “bị cô lập” yếu hơn dự kiến; phải đổi thông điệp</td></tr>
+    <tr><td class="k">3</td><td>Sẵn sàng thêm ít nhất một người vào vòng tin cậy, và chấp nhận các quyền khi được giải thích</td><td>Từ 60% và từ 70%</td><td>Rút về phương án chỉ dùng Zalo, không cần quyền đặc biệt</td></tr>
+    <tr><td class="k">4</td><td>Sẵn sàng trả cho gói vòng tin cậy ở ít nhất một mốc: 29.000, 49.000 đồng/tháng hoặc 299.000 đồng/năm</td><td>Từ 30% “chắc chắn hoặc có thể mua”</td><td>Chuyển sang miễn phí hoàn toàn cho cá nhân</td></tr>
+    <tr><td class="k">5</td><td>Sinh viên sẵn sàng cài cho cha mẹ, ông bà dịp Tết</td><td>Từ 50%</td><td>Kênh “sinh viên mang về nhà” không chạy; cần kênh khác</td></tr>
+    <tr><td class="k">6</td><td>Trường và doanh nghiệp có người quyết định và có ngân sách cho an toàn số (định tính)</td><td>Từ 2/3 nơi được hỏi nêu được</td><td>Hạ thứ hạng hướng số 3, dồn sức cho hướng số 2</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Thiết kế: 350 phản hồi (200 sinh viên TDTU 18–22 tuổi; 150 người 25–55 tuổi có cha mẹ từ 55 tuổi hoặc có con học xa) và 8–10 phỏng vấn sâu với cán bộ công tác sinh viên, người làm nhân sự, người làm ngân hàng, ví, bảo hiểm. Phát từ 25/11 đến 15/12/2026. Biểu mẫu ẩn danh, chỉ người từ 18 tuổi, không thu tên và số điện thoại. Mẫu thuận tiện nên không suy rộng cho cả nước; sai số với 350 phản hồi khoảng ±5,2 điểm phần trăm. Ngưỡng “đạt” là đề xuất của nhóm.</p>
+
+  <table>
+    <caption><b>Bảng 22.</b> Nguồn lực huy động, theo thứ tự thực tế với một đội sinh viên</caption>
+    <colgroup><col style="width:4%"><col style="width:26%"><col style="width:15%"><col style="width:25%"><col style="width:30%"></colgroup>
+    <thead><tr><th></th><th>Nguồn</th><th>Khi nào</th><th>Được gì</th><th>Điều kiện, lưu ý</th></tr></thead>
+    <tbody>
+    <tr><td class="k">1</td><td>Vốn tự có và giải thưởng các cuộc thi</td><td>Ngay</td><td>32,65 triệu đồng đã lập ngân sách; giải thưởng nếu có</td><td>Không dựa kế hoạch vào giải thưởng</td></tr>
+    <tr><td class="k">2</td><td>Hỗ trợ của Trường và Khoa: cố vấn, chỗ thí điểm, kênh tới sinh viên</td><td>12/2026 – 2/2027</td><td>Giá trị nhất là quyền tiếp cận, không phải tiền</td><td>Nhóm chưa có thông tin về chính sách cụ thể của TDTU: phải hỏi trực tiếp</td></tr>
+    <tr><td class="k">3</td><td>Tín dụng hạ tầng và mô hình AI cho dự án sinh viên</td><td>Ngay</td><td>Giảm chi phí biến đổi giai đoạn thí điểm</td><td>Chưa tra chương trình cụ thể</td></tr>
+    <tr><td class="k">4</td><td>Tài trợ cộng đồng: chương trình chống lừa đảo, ngân sách trách nhiệm xã hội của ngân hàng, ví</td><td>Quý I–II/2027</td><td>40 triệu đồng mỗi chương trình (giả định); danh tiếng; cửa vào ngân hàng</td><td>Cần đơn vị chủ trì hợp lệ như Trường hoặc Đoàn; cần chỉ số tác động</td></tr>
+    <tr><td class="k">5</td><td>Hỗ trợ không hoàn lại của TP.HCM cho dự án khởi nghiệp sáng tạo</td><td>Sau khi có thí điểm</td><td>Dự thảo nêu mức hỗ trợ tới 500 triệu đồng [@hcm_hotro]</td><td>Đang là dự thảo lấy ý kiến (07/2026); phải kiểm lại đã ban hành chưa</td></tr>
+    <tr><td class="k">6</td><td>Quỹ giai đoạn rất sớm, nhà đầu tư thiên thần</td><td>Sau ngưỡng chặng 1, giữa 2027</td><td>Vòng hạt giống 2 tỷ đồng dự kiến; chưa có nhà đầu tư</td><td>Cần pháp nhân, số liệu thí điểm, ít nhất một văn bản bày tỏ quan tâm</td></tr>
+    <tr><td class="k">7</td><td>Doanh thu sớm từ trường, doanh nghiệp, đối tác</td><td>2027–2028</td><td>Vốn không pha loãng</td><td>Theo thứ tự ở Bảng 16</td></tr>
+    </tbody>
+  </table>
+  <p>Nhóm đề xuất lập pháp nhân sau khi qua ngưỡng chặng 1, không trước: các nguồn 4–7 đều cần pháp nhân, nhưng lập sớm chỉ thêm chi phí và nghĩa vụ khi chưa có gì để ký.</p>
+</section>
+
+<!-- ================================ 8. TÊN GỌI ================================ -->
+<section class="sec">
+  <div class="keep">
+  <p class="eyebrow">Mục 11 · Quyết định về tên gọi</p>
+  <h2>Tên SafePause đã được chốt: gọi đúng tính năng lõi; phần “hỏi” và “giữ” do khẩu hiệu tiếng Việt đảm nhận</h2>
+  <p><b>Quá trình.</b> Ở vòng cấp Khoa, dự án mang tên HỏiCon. Tên này gắn sản phẩm với một quan hệ duy nhất là con và cha mẹ, trong khi Vòng tin cậy nay mở ra cho vợ chồng, bạn cùng phòng, cha mẹ bảo vệ con. Nhóm đã cân nhắc các tên tiếng Việt: Kịp (một âm tiết, là từ thông dụng nên khó bảo hộ và khó tìm trên cửa hàng ứng dụng), Khoan Đã (đúng hành vi nhưng suồng sã với đối tác), Hỏi Trước (mang tính mô tả, kém cá tính). Ngày 20/11/2026, trưởng nhóm chọn tên tiếng Anh <b>SafePause</b>. Bảng 23 ghi lại các phương án tiếng Anh đã so sánh, kèm kết quả một lượt rà web cùng ngày.</p>
+  </div>
+
+  <table>
+    <caption><b>Bảng 23.</b> Các phương án tên tiếng Anh và kết quả rà web ngày 20/11/2026</caption>
+    <colgroup><col style="width:13%"><col style="width:26%"><col style="width:23%"><col style="width:29%"><col style="width:9%"></colgroup>
+    <thead><tr><th>Phương án</th><th>Nghĩa và điểm mạnh</th><th>Điểm yếu</th><th>Kết quả rà web</th><th>Kết luận</th></tr></thead>
+    <tbody>
+    <tr class="us"><td><b>SafePause</b></td><td>“Khoảng dừng an toàn”: đúng tên tính năng lõi, trong mã nguồn là SafePauseActivity; nghe chuyên nghiệp với đối tác</td><td>Mang tính mô tả nên khó bảo hộ độc quyền; chỉ nói “dừng”; là tên tiếng Anh nên người lớn tuổi khó đọc hơn (báo cáo nền đã lưu ý)</td><td>Chưa thấy ứng dụng hay công ty trùng tên. Có nhãn hiệu gần tại Mỹ: “PAUSE” của Pause Labs cho phần mềm di động [@safepause_tm]</td><td><b>Đã chọn</b></td></tr>
+    <tr><td><b>HoldOn</b></td><td>“Khoan đã”: ấm, đúng hành vi cần tạo ra</td><td>Suồng sã với ngân hàng</td><td>Chưa thấy trùng trong mảng chống lừa đảo</td><td>Không chọn</td></tr>
+    <tr><td><b>AskFirst</b></td><td>“Hỏi trước”: nối được với tên cũ HỏiCon</td><td>Nhạt, kém cá tính</td><td>Lượt rà không nêu kết quả riêng</td><td>Không chọn</td></tr>
+    <tr><td><b>Kairos</b></td><td>“Đúng thời khắc”: nghĩa đẹp, sát thông điệp “còn kịp”</td><td>Trùng nặng ngay trong mảng chống gian lận</td><td>Kairos là một nền tảng xác minh danh tính, có ứng dụng Kairos IDV [@kairos]; lượt rà của nhóm còn ghi nhận hai sản phẩm chống gian lận khác cùng tên</td><td>Loại</td></tr>
+    <tr><td><b>Scamless</b></td><td>“Không lừa đảo”: dễ hiểu</td><td>Trùng trực tiếp</td><td>Đã có sản phẩm phát hiện lừa đảo bằng AI cùng tên (theo IBTimes) [@scamless]</td><td>Loại</td></tr>
+    <tr><td><b>Nhóm tên “Kin…”</b></td><td>Gợi người thân, hợp với Vòng tin cậy</td><td>Đã đông</td><td>Đã có Kin Verify, KinShieldGuard, KinConfirm trên App Store [@kin_apps]</td><td>Loại</td></tr>
+    <tr><td><b>TrustLoop, Pausa</b></td><td>Gợi vòng tin cậy; gợi khoảng dừng</td><td>Trùng nhiều bên đang hoạt động</td><td>TrustLoop trùng ít nhất ba bên, có một công ty open banking ở Anh; Pausa trùng nhiều ứng dụng [@name_clash]</td><td>Loại</td></tr>
+    </tbody>
+  </table>
+
+  <div class="rec">
+    <div>
+      <h3 style="margin-top:0">Hệ thống nhận diện</h3>
+      <p style="margin:1mm 0 2.4mm"><img src="../assets/logos/brand-lockup.svg" alt="{{NAME}}" style="height:9.5mm;width:auto;display:block"></p>
+      <ul>
+        <li><b>Logo:</b> tấm khiên tách đôi, đọc được theo ba nghĩa: tấm khiên bảo vệ, dấu “tạm dừng”, và hai người đứng cạnh nhau.</li>
+        <li><b>Tên tiếng Anh đi cùng tiếng Việt:</b> thông điệp “{{MESSAGE}}” và khẩu hiệu “{{TAGLINE}}” Tên nói phần “dừng”; khẩu hiệu bù phần “hỏi” và “giữ”.</li>
+        <li><b>Trong ứng dụng, mọi chữ và lời thoại vẫn bằng tiếng Việt.</b> Giữ “Hỏi con trước đã” làm tên nút và tên chiến dịch truyền thông để nối với thương hiệu cũ HỏiCon.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Việc phải làm trước khi đăng ký chính thức</h3>
+      <p class="small" style="margin-bottom:1.4mm">Hiện nhóm mới rà web. “Không tìm thấy” không có nghĩa là “không trùng”.</p>
+      <ul class="todo">
+        <li>Tra nhãn hiệu tại Cục Sở hữu trí tuệ, các nhóm 9, 42 và 45</li>
+        <li>Tra tên miền</li>
+        <li>Tra trên Google Play và App Store</li>
+        <li>Đánh giá nhãn hiệu “PAUSE” của Pause Labs trước khi ra thị trường nước ngoài</li>
+      </ul>
+      <p class="small">Vì tên mang tính mô tả, nhóm nên đăng ký nhãn hiệu kết hợp hình và chữ, lấy logo tấm khiên làm phần phân biệt.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================ 9. RỦI RO VÀ PHẢN BIỆN ================================ -->
+<section class="sec">
+  <div class="keep">
+  <p class="eyebrow">Mục 12 · Rủi ro và phản biện</p>
+  <h2>Tám câu hỏi khó nhất, và hướng trả lời bắt đầu bằng điều phải thừa nhận</h2>
+  <p>Năm rủi ro chính của dự án là: nền tảng làm thay (Google, Apple, Samsung); đối tác tự xây thay vì mua; báo nhầm và khác biệt giữa máy ảo với máy thật; dàn trải so với sức của đội ba người; và niềm tin về dữ liệu cá nhân, vì sản phẩm biết lúc người dùng nghe số lạ và mở ứng dụng tài chính. Bảng 24 đi thẳng vào từng rủi ro dưới dạng câu hỏi; cột giữa là phần nhóm sẽ nói trước, không chờ bị hỏi.</p>
+  </div>
+
+  <table>
+    <caption><b>Bảng 24.</b> Tám câu hỏi phản biện và hướng trả lời</caption>
+    <colgroup><col style="width:4%"><col style="width:26%"><col style="width:27%"><col style="width:43%"></colgroup>
+    <thead><tr><th></th><th>Câu hỏi</th><th>Điều phải thừa nhận</th><th>Hướng trả lời</th></tr></thead>
+    <tbody>
+    <tr><td class="k">1</td><td><b>Số vụ lừa đảo đang giảm 20%. Vì sao còn cần sản phẩm này?</b></td><td>Đúng, số vụ đang giảm. Nhóm không nói “lừa đảo bùng nổ”.</td><td>Thiệt hại năm 2025 vẫn hơn 8.000 tỷ đồng [@vov8000]; chỉ 32,12% nạn nhân trình báo [@vnn3212]. Tội phạm chuyển sang Zalo, Viber, mạng xã hội, ví điện tử [@tp1800], nơi chính chủ bị dẫn dắt để tự tay chuyển tiền. Lý do tồn tại là khoảnh khắc bị thao túng, không phải số vụ.</td></tr>
+    <tr><td class="k">2</td><td><b>Google làm ở cấp hệ điều hành; Truecaller đã có bảo vệ gia đình miễn phí. Các bạn còn gì?</b></td><td>Lính gác là lợi thế thời gian, không phải hào vĩnh viễn. “Người thân tham gia” không còn là của riêng ai.</td><td>Cảnh báo của Google cần ứng dụng tài chính tham gia chương trình và chưa công bố cho Việt Nam [@google_incall]. Truecaller cần cuộc gọi bị nghi là lừa đảo rồi mới báo người nhà [@tc_truecaller]; SafePause bám chuỗi hành vi, không cần số đã bị gắn nhãn, và người thân cùng quyết định chứ không điều khiển máy. Nếu hệ điều hành phát hiện tốt, nhóm đứng sau tín hiệu đó chứ không cạnh tranh với nó.</td></tr>
+    <tr><td class="k">3</td><td><b>Ngân hàng và ví đã tự cảnh báo. Vì sao họ trả tiền cho các bạn?</b></td><td>Chưa có đối tác, thư bày tỏ quan tâm hay pháp nhân. Đối tác có thể tự xây.</td><td>Ngân hàng đứng ở bước chuyển tiền và chỉ thấy tài khoản đã bị báo cáo [@simo]; họ không thấy bối cảnh trước giao dịch. Tiền lệ: BPI tặng khách 12 tháng Whoscall Premium [@bpi]. Thuyết minh có sẵn kịch bản thận trọng: doanh thu 2029 là 4,05 tỷ đồng, EBITDA âm 0,76 tỷ đồng, hòa vốn lùi sang 2030.</td></tr>
+    <tr><td class="k">4</td><td><b>Phần lớn thủ đoạn diễn ra trong Zalo, Facebook. Không đọc tin nhắn thì bảo vệ được gì?</b></td><td>Lính gác chỉ tự bật ở 4 trong 12 thủ đoạn đã rà. Cuộc gọi qua Zalo, Viber chưa xác nhận nhận biết được.</td><td>Không đọc tin nhắn là lựa chọn có chủ đích, đổi lấy niềm tin: số điện thoại được băm trước khi rời máy, sổ đồng ý chỉ ghi thêm, mã nguồn công khai. Với các thủ đoạn còn lại, sản phẩm dựa vào Hỏi nhanh và Vòng tin cậy; vì vậy tầng hai ưu tiên mở thêm cửa vào cho Hỏi nhanh. Nhóm không nói “tự động bảo vệ mọi cửa ngõ”.</td></tr>
+    <tr><td class="k">5</td><td><b>Chưa có người dùng thật, mới đo trên máy ảo. Dựa vào đâu để tin?</b></td><td>Đúng. p95 1,4–1,8 giây là số trên máy ảo (20 lần đo). Bộ đánh giá 110 kịch bản mới chạy ở chế độ mô phỏng.</td><td>Bằng chứng bên ngoài cho hướng đi: khoảng một phần ba số lượt được SIMO cảnh báo đã dừng [@simo]; thực nghiệm về thiết kế lời kêu gọi hành động [@akesson]. Bằng chứng của chính nhóm sẽ đến theo thứ tự ở Mục 13. Nhóm chỉ công bố số đã đo.</td></tr>
+    <tr><td class="k">6</td><td><b>49.000 đồng/tháng cao hơn Truecaller Family. Ai sẽ trả?</b></td><td>Gói năm 490.000 đồng cao hơn 455.000 đồng/năm của Truecaller Family [@truecaller_price]. Chưa có khảo sát giá.</td><td>Đơn vị bán là cả vòng tin cậy, không phải một người. Khảo sát sẽ thử thêm các mốc thấp hơn (Mục 9). Nhóm chưa đổi giá trong hồ sơ khi chưa có số.</td></tr>
+    <tr><td class="k">7</td><td><b>Shipper thật cũng gọi từ số lạ. Báo nhầm nhiều thì người dùng tắt; còn nạn nhân thật thì bị dặn cứ bấm tiếp.</b></td><td>Tỷ lệ báo nhầm và tỷ lệ “đi tiếp” chưa đo. Khoảng dừng không chặn được người đã quyết chuyển.</td><td>Thiết kế chọn cảnh báo chứ không khóa: giữ nút 3 giây là đi tiếp được, kết quả được ghi lại, và theo thiết kế người thân trong vòng tin cậy vẫn được báo. Hai tỷ lệ này là chỉ tiêu đo đầu tiên của thí điểm.</td></tr>
+    <tr><td class="k">8</td><td><b>Ba người, năm lớp, hai mươi đề xuất. Có dàn trải không?</b></td><td>Có rủi ro. Đây là mặt trái của lợi thế “vòng khép kín năm lớp”.</td><td>Cả năm lớp đã có bản chạy thử: 26 đặc tả tính năng, 531/561 đầu việc kỹ thuật đã hoàn thành; nhóm dùng trợ lý lập trình AI để viết và kiểm thử mã, dưới sự điều phối và duyệt của thành viên. Tầng hai không thêm lớp mới, chỉ mở cửa vào cho phần đã xây; các tầng sau có điều kiện mở, và có danh sách chủ động không làm.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================ 10. CHƯA BIẾT ================================ -->
+<section class="sec">
+  <div class="keep">
+  <p class="eyebrow">Mục 13 · Những gì chưa biết</p>
+  <h2>Mười hai khoảng trống dữ liệu, và cách lấp từng khoảng trống</h2>
+  <p>Ba báo cáo nền đều liệt kê điều chưa tìm được; Bảng 25 gom lại, thêm các khoảng trống của chính sản phẩm, và gắn mỗi dòng với một việc làm cụ thể.</p>
+  </div>
+
+  <table>
+    <caption><b>Bảng 25.</b> Khoảng trống và kế hoạch lấp</caption>
+    <colgroup><col style="width:4%"><col style="width:31%"><col style="width:27%"><col style="width:26%"><col style="width:12%"></colgroup>
+    <thead><tr><th></th><th>Điều chưa biết</th><th>Vì sao quan trọng</th><th>Cách lấp</th><th>Khi nào</th></tr></thead>
+    <tbody>
+    <tr><td>1</td><td>Nạn nhân theo tuổi, nghề ở Việt Nam: không có thống kê chính thức; người bán hàng online, người tìm việc, công nhân, người nội trợ chưa có số nào</td><td>Định vị “mọi lứa tuổi” đang dựa vào số quốc tế và vụ việc; chế độ người bán hàng chưa có cơ sở định cỡ</td><td>Khảo sát sơ cấp sinh viên và phụ huynh; phỏng vấn sâu trước khi làm chế độ người bán hàng</td><td>Từ nay đến 2027</td></tr>
+    <tr><td>2</td><td>Truecaller Family Protection, Trend Micro Family Circle, Aura Trusted Family Access dùng thực tế ra sao, đã có ở Việt Nam chưa</td><td>Chạm trực tiếp vào năm điểm khác biệt</td><td>Dùng thử từng sản phẩm; cập nhật bảng đối thủ</td><td>Trước Bán kết</td></tr>
+    <tr><td>3</td><td>Độ trễ trên máy thật (hiện mới có p95 1,4–1,8 giây trên máy ảo); chất lượng đọc chữ tiếng Việt trên ảnh chụp Zalo, tin nhắn</td><td>Cam kết màn dừng hiện trong 3 giây; lời hứa “xử lý trên máy”</td><td>Đo trên máy thật của các hãng phổ biến; đo trên bộ ảnh chụp thật có đồng ý</td><td>Trước Chung kết</td></tr>
+    <tr><td>4</td><td>Có nhận biết được cuộc gọi qua Zalo, Viber hay không</td><td>Tội phạm đang chuyển sang các kênh này</td><td>Thử kỹ thuật trên máy thật; nếu không được thì nói rõ là không</td><td>Từ nay đến 2027</td></tr>
+    <tr><td>5</td><td>Tỷ lệ báo nhầm; tỷ lệ người dùng giữ nút để đi tiếp</td><td>Quyết định người dùng giữ hay tắt bảo vệ</td><td>Thí điểm có đồng ý theo từng mục đích</td><td>Năm 2027</td></tr>
+    <tr><td>6</td><td>Hiệu quả của Vòng tin cậy: tỷ lệ dừng khi có và không có người thân phản hồi</td><td>Là điểm khác biệt chính; chưa nghiên cứu nào đo</td><td>Thí điểm; so sánh hai nhóm tình huống</td><td>Năm 2027</td></tr>
+    <tr><td>7</td><td>Diễn tập liều nhỏ có giữ được hiệu quả theo thời gian không</td><td>Bằng chứng quốc tế trái chiều</td><td>Đo tỷ lệ nhận diện đúng qua các lần diễn tập</td><td>Từ nay đến 2027</td></tr>
+    <tr><td>8</td><td>Mức sẵn lòng trả của gia đình</td><td>Giá đang cao hơn mốc so sánh</td><td>Khảo sát giá với các mốc 19.000–29.000 đồng/tháng và 299.000 đồng/năm bên cạnh giá hiện tại</td><td>Trước Chung kết</td></tr>
+    <tr><td>9</td><td>Trường học và ngân hàng có trả tiền không</td><td>Chưa có tiền lệ trường trả phí; kênh đối tác chưa có đối tác</td><td>Phỏng vấn bộ phận công tác sinh viên và ngân hàng; xin văn bản bày tỏ quan tâm</td><td>Năm 2027</td></tr>
+    <tr><td>10</td><td>Chất lượng AI với mô hình ngôn ngữ thật</td><td>Bộ đánh giá mới chạy ở chế độ mô phỏng</td><td>Chạy 110 kịch bản và 17 ca tấn công chèn lệnh với mô hình thật</td><td>Trước Chung kết</td></tr>
+    <tr><td>11</td><td>Tên SafePause có trùng nhãn hiệu, tên miền, tên trên cửa hàng ứng dụng không</td><td>Đổi tên sau khi ra mắt rất tốn kém</td><td>Tra các nơi nêu ở Mục 11</td><td>Trước khi đăng ký</td></tr>
+    <tr><td>12</td><td>Một số nguồn mới đọc qua bản tóm tắt: Công văn 6190/NHNN-TT, số theo tuổi của FTC, số của Barrington và cộng sự</td><td>Sẽ bị hỏi nếu đưa lên slide</td><td>Mở bản gốc, đối chiếu nguyên văn và ngày</td><td>Trước Bán kết</td></tr>
+    </tbody>
+  </table>
+
+  <p><b>Kế hoạch lấp, theo thứ tự.</b> (1) Khảo sát sơ cấp với sinh viên và phụ huynh: từng gặp thủ đoạn nào, khi nghi ngờ thì hỏi ai, sẵn lòng trả bao nhiêu; trả lời dòng 1 và 8. (2) Đo trên máy thật và chạy bộ đánh giá với mô hình thật; trả lời dòng 3, 4, 10; số trên máy ảo và số trên máy thật luôn ghi tách riêng. (3) Thí điểm theo mục tiêu trong thuyết minh: tối thiểu 5 gia đình trước Bán kết; 20 gia đình và 20 buổi diễn tập trước 10/01/2027; 30 gia đình và 50 buổi diễn tập trước 14/02/2027; chỉ người từ 18 tuổi, có đồng ý theo từng mục đích; trả lời dòng 5, 6, 7. Nhóm báo cáo đúng số thực đạt.</p>
+</section>
+
+<!-- ================================ 11. TÀI LIỆU THAM KHẢO ================================ -->
+<section class="sec">
+  <p class="eyebrow">Mục 14 · Tài liệu tham khảo</p>
+  <h2>Nguồn được trích trong tài liệu</h2>
+  <p class="small">Đánh số theo thứ tự xuất hiện. Ngày truy cập: 20/11/2026, trừ nguồn có ghi ngày riêng.</p>
+<ol id="refs">
+<li data-key="vov8000">VOV (24/04/2026). Thiệt hại từ lừa đảo trực tuyến lên tới 8.000 tỷ đồng trong năm 2025. https://vov.vn/phap-luat/thiet-hai-tu-lua-dao-truc-tuyen-len-toi-8000-ty-dong-trong-nam-2025-post1286479.vov</li>
+<li data-key="bca40000">Tuổi Trẻ, dẫn Người Lao Động (29/12/2025). Bộ Công an: 5 năm, Việt Nam mất gần 40.000 tỷ đồng vì lừa đảo trực tuyến. https://tuoitre.vn/nld/bo-cong-an-5-nam-viet-nam-mat-gan-40000-ti-dong-vi-lua-dao-truc-tuyen-19625122919210539.htm</li>
+<li data-key="tp1800">Tiền Phong (13/11/2026). Nhiều vụ lừa đảo qua mạng hàng nghìn tỷ đồng, người dân bị dẫn dụ qua kênh nào? https://tienphong.vn/cach-nao-de-han-che-lua-dao-qua-mang-den-hang-nghin-ty-dong-post1894130.tpo</li>
+<li data-key="plvn20">Báo Pháp luật Việt Nam, chuyên trang Doanh nhân (13/11/2026). Lừa đảo trực tuyến giảm 20%, nguy cơ mới vẫn gia tăng. https://doanhnhan.baophapluat.vn/lua-dao-truc-tuyen-giam-20-nguy-co-moi-van-gia-tang.html</li>
+<li data-key="vnn3212">VietNamNet (07/01/2026). Chỉ 32,12% nạn nhân bị lừa đảo trực tuyến có báo cơ quan chức năng (khảo sát của Hiệp hội An ninh mạng quốc gia). https://vietnamnet.vn/chi-32-12-nan-nhan-bi-lua-dao-truc-tuyen-co-bao-co-quan-chuc-nang-2479618.html</li>
+<li data-key="bca25">CafeF, dẫn Thời báo Ngân hàng (12/09/2026). Nhận diện 25 kịch bản lừa đảo trên không gian mạng năm 2026. https://cafef.vn/nhan-dien-25-kich-ban-lua-dao-tren-khong-gian-mang-nam-2026-188260912081234057.chn</li>
+<li data-key="vnp_nct">VietnamPlus (27/03/2026). Bảo vệ người cao tuổi trước các chiêu lừa đảo tinh vi trên không gian mạng. https://www.vietnamplus.vn/bao-ve-nguoi-cao-tuoi-truoc-cac-chieu-lua-dao-tinh-vi-tren-khong-gian-mang-post1101437.vnp</li>
+<li data-key="momo50">Tiền Phong (12/05/2026). 50% nạn nhân của lừa đảo tài chính là sinh viên dưới 22 tuổi (số liệu nội bộ của MoMo). https://tienphong.vn/50-nan-nhan-cua-lua-dao-tai-chinh-la-sinh-vien-duoi-22-tuoi-post1842753.tpo</li>
+<li data-key="nd_batcoc">Báo Nhân Dân, chuyên trang (2025). Thành phố Hồ Chí Minh xây dựng “lá chắn an toàn” cho công dân trẻ (dẫn số liệu sơ bộ của Bộ Công an). https://special.nhandan.vn/tp-hcm-xay-dung-la-chan-an-toan-cho-cong-dan-tre/index.html</li>
+<li data-key="nd_2410">Báo Nhân Dân (24/10/2025). Ngăn chặn tội phạm “bắt cóc online”. https://nhandan.vn/ngan-chan-toi-pham-bat-coc-online-post952500.html</li>
+<li data-key="tp_batcoc">Tiền Phong (06/11/2026). Cảnh báo liên tục, người trẻ vẫn sập bẫy bắt cóc online. https://tienphong.vn/canh-bao-lien-tuc-nguoi-tre-van-sap-bay-bat-coc-online-post1892029.tpo</li>
+<li data-key="laocai12">Báo Lào Cai, dẫn An ninh Thủ đô (15/10/2026). Giải cứu nam sinh viên bị “bắt cóc online”, bảo toàn 1,2 tỷ đồng cho gia đình. https://baolaocai.vn/giai-cuu-nam-sinh-vien-bi-bat-coc-online-bao-toan-12-ty-dong-cho-gia-dinh-post912024.html</li>
+<li data-key="tp_tre">Tiền Phong (14/10/2026). Bài 2: Nhiều người trẻ am hiểu công nghệ vẫn bị lừa đảo trên mạng. https://tienphong.vn/post-1883088.html</li>
+<li data-key="cafef_app">CafeF, dẫn Phụ Nữ Mới (19/10/2026). Chỉ một lần bấm “cho phép”, tài khoản ngân hàng có thể bị rút sạch. https://cafef.vn/chi-mot-lan-bam-cho-phep-tai-khoan-ngan-hang-co-the-bi-rut-sach-188261018142831264.chn</li>
+<li data-key="cafef_hkd">CafeF, dẫn Nhịp sống Thị trường (03/08/2026). Công an cảnh báo khẩn đến người dân, hộ kinh doanh thực hiện giao dịch chuyển khoản sau đây. https://cafef.vn/cong-an-canh-bao-khan-den-nguoi-dan-ho-kinh-doanh-thuc-hien-giao-dich-chuyen-khoan-sau-day-188260803094554198.chn</li>
+<li data-key="cafef_zalo">CafeF, dẫn VTV Online (08/11/2026). Mạo danh người quen trên Zalo, Facebook để giăng bẫy chuyển tiền. https://cafef.vn/mao-danh-nguoi-quen-tren-zalo-facebook-de-giang-bay-chuyen-tien-188261108210218908.chn</li>
+<li data-key="tn100">Luật sư Việt Nam (20/07/2026). Thái Nguyên: Triệt phá đường dây lừa đảo đầu tư “tiền ảo” hơn 100 tỉ đồng. https://lsvn.vn/thai-nguyen-triet-pha-duong-day-lua-dao-dau-tu-tien-ao-hon-100-ti-dong-a176082.html</li>
+<li data-key="cantho">CafeF (13/10/2026). Triệt phá đường dây lừa đảo đầu tư vàng ảo qua ứng dụng Phantom. https://cafef.vn/triet-pha-duong-day-lua-dao-dau-tu-vang-ao-qua-ung-dung-phantom-188261013143146039.chn</li>
+<li data-key="lao1500">Tuổi Trẻ (16/09/2026). Công an sang Lào bắt gọn ổ nhóm lừa đảo qua mạng, chiếm đoạt 1.500 tỉ đồng của hàng ngàn người Việt. https://tuoitre.vn/cong-an-sang-lao-bat-gon-o-nhom-lua-dao-qua-mang-chiem-doat-1500-ti-dong-cua-hang-ngan-nguoi-viet-100260916204859951.htm</li>
+<li data-key="dbnd_hatinh">Đại biểu Nhân dân (06/11/2026). Công an kịp thời ngăn chặn vụ lừa đảo, bảo toàn hơn 1,2 tỷ đồng cho cụ ông. https://daibieunhandan.vn/cong-an-kip-thoi-ngan-chan-vu-lua-dao-bao-toan-hon-1-2-ty-dong-cho-cu-ong-10442193.html</li>
+<li data-key="gddh">Giáo dục Việt Nam (02/10/2026). Bức tranh giáo dục đại học Việt Nam: từ số lượng trường đến quy mô đào tạo (dẫn báo cáo của Bộ Giáo dục và Đào tạo). https://giaoduc.net.vn/buc-tranh-giao-duc-dai-hoc-viet-nam-tu-so-luong-truong-den-quy-mo-dao-tao-post263116.gd</li>
+<li data-key="simo">CafeF, dẫn Thời báo Ngân hàng (08/10/2026). Hơn 1,9 triệu lượt khách hàng dừng giao dịch sau cảnh báo gian lận. https://cafef.vn/hon-19-trieu-luot-khach-hang-dung-giao-dich-sau-canh-bao-gian-lan-18826100811053583.chn</li>
+<li data-key="kenh14">Kenh14 (02/10/2026). Công an cảnh báo trang giả mạo “hỗ trợ lấy lại tiền”. https://kenh14.vn/cong-an-canh-bao-quan-trong-den-nguoi-dung-facebook-21526100210224978.chn</li>
+<li data-key="ftc2024">Federal Trade Commission (10/03/2025). New FTC Data Show a Big Jump in Reported Losses to Fraud to $12.5 Billion in 2024. https://www.ftc.gov/news-events/news/press-releases/2025/03/new-ftc-data-show-big-jump-reported-losses-fraud-125-billion-2024</li>
+<li data-key="ftc_age">Federal Trade Commission (2025). Consumer Sentinel Network Data Book 2024. https://www.ftc.gov/system/files/ftc_gov/pdf/csn-annual-data-book-2024.pdf – số theo nhóm tuổi lấy qua bản tóm tắt của KPMG (2025), Fraud, identity theft and other scams – Regulatory Alert. https://kpmg.com/us/en/articles/2025/fraud-identity-theft-other-scams-reg-alert.html</li>
+<li data-key="spf2024">Singapore Police Force (02/2025). Five Things You Should Know about the Annual Scams and Cybercrime Brief 2024. https://www.police.gov.sg/media-hub/police-life/2025/02/five-things-you-should-know-about-the-annual-scams-and-cybercrime-brief-2024</li>
+<li data-key="ross2014">Ross, M., Grossmann, I., Schryer, E. (2014). Contrary to psychological and popular opinion, there is no compelling evidence that older adults are disproportionately victimized by consumer fraud. Perspectives on Psychological Science, 9(4), 427–442. https://www.psychologicalscience.org/journals/perspectives/1745691614535935/</li>
+<li data-key="kircanski">Kircanski, K., và cộng sự (2018). Emotional arousal may increase susceptibility to fraud in older adults. Psychology and Aging, 33(2), 325–337. https://pmc.ncbi.nlm.nih.gov/articles/PMC6005691</li>
+<li data-key="finra2019">FINRA Investor Education Foundation, BBB Institute for Marketplace Trust, Stanford Center on Longevity (2019). Exposed to Scams: What Separates Victims from Non-Victims? https://finrafoundation.org/exposed-to-scams</li>
+<li data-key="akesson">Akesson, J., Gathergood, J., Quispe-Torreblanca, E. (2023). Preventing Payments Fraud in the FinTech Era: New Evidence from a Behavioural Experiment. CeDEx Discussion Paper 2023-08, University of Nottingham. https://www.nottingham.ac.uk/cedex/documents/papers/cedex-discussion-paper-2023-08.pdf</li>
+<li data-key="cv6190">VnBusiness (24/07/2026). Ngân hàng bổ sung cơ chế “thời gian chờ” để giảm rủi ro lừa đảo trực tuyến (về Công văn 6190/NHNN-TT). https://vnbusiness.vn/ngan-hang-bo-sung-co-che-thoi-gian-cho-de-giam-rui-ro-lua-dao-truc-tuyen.html</li>
+<li data-key="mha_sg">Ministry of Home Affairs, Singapore (2025). Commencement of the Protection from Scams Act. https://www.mha.gov.sg/media-room/newsroom/commencement-of-the-protection-from-scams-act/</li>
+<li data-key="psr73">Payment Systems Regulator, Vương quốc Anh (07/2026). Payment fraud falls by £73m following PSR reimbursement scheme. https://www.psr.org.uk/news-and-updates/latest-news/news/payment-fraud-falls-by-73m-following-psr-reimbursement-scheme/</li>
+<li data-key="finra_tc">FINRA. Regulatory Notice 22-31 và Regulatory Notice 26-02 (về người liên hệ tin cậy). https://www.finra.org/rules-guidance/notices/22-31 · https://www.finra.org/rules-guidance/notices/26-02</li>
+<li data-key="burke">Burke, J., Kieffer, C., Mottola, G., Perez-Arce, F. (2022). Can educational interventions reduce susceptibility to financial fraud? Journal of Economic Behavior &amp; Organization, 198, 250–266. https://econpapers.repec.org/RePEc:eee:jeborg:v:198:y:2022:i:c:p:250-266</li>
+<li data-key="ho2025">Ho, G., và cộng sự (2025). Understanding the Efficacy of Phishing Training in Practice. IEEE Symposium on Security and Privacy 2025. https://sysnet.ucsd.edu/~voelker/pubs/phishtrain-oakland25.pdf</li>
+<li data-key="heiding">Heiding, F., Lermen, S., Kao, A., Schneier, B., Vishwanath, A. (2024). Evaluating Large Language Models' Capability to Launch Fully Automated Spear Phishing Campaigns: Validated on Human Subjects. arXiv:2412.00586. https://arxiv.org/abs/2412.00586</li>
+<li data-key="shen2024">Shen, Z., và cộng sự (2024). Combating Phone Scams with LLM-based Detection: Where Do We Stand? arXiv:2409.11643. https://arxiv.org/abs/2409.11643</li>
+<li data-key="barrington">Barrington, S., Cooper, E. A., Farid, H. (2025). People are poorly equipped to detect AI-powered voice clones. Scientific Reports. https://pmc.ncbi.nlm.nih.gov/articles/PMC11958761/ – thông cáo của Đại học California, Berkeley: https://www.ischool.berkeley.edu/news/2025/berkeley-researchers-discover-people-are-poorly-equipped-detect-ai-powered-voice-clones</li>
+<li data-key="fbi">FBI Internet Crime Complaint Center (03/12/2024). Criminals Use Generative Artificial Intelligence to Facilitate Financial Fraud. Alert I-120324-PSA. https://www.ic3.gov/psa/2024/PSA241203</li>
+<li data-key="google_incall">Google (2025). Android expands pilot for in-call scam protection for financial apps. https://blog.google/security/android-expands-pilot-in-call-scam-protection-financial-apps/</li>
+<li data-key="os_scam">Thanh Niên (03/07/2026). Tính năng mới trên iOS 27 giúp tăng cường chống lừa đảo. https://thanhnien.vn/tinh-nang-moi-tren-ios-27-giup-tang-cuong-chong-lua-dao-185260703104422657.htm · Thanh Niên (01/02/2026). Galaxy S26 sắp có tính năng phát hiện lừa đảo trong cuộc gọi như trên Pixel. https://thanhnien.vn/galaxy-s26-sap-co-tinh-nang-dang-tien-nhat-tren-pixel-185260201174214127.htm</li>
+<li data-key="gp_policy">Google Play Console Help. Use of SMS or Call Log permission groups. https://support.google.com/googleplay/android-developer/answer/10208820 · Use of the AccessibilityService API. https://support.google.com/googleplay/android-developer/answer/10964491</li>
+<li data-key="ntrust_sggp">Sài Gòn Giải Phóng (2024). Ứng dụng nTrust chống lừa đảo trực tuyến: tăng hiệu quả từ sự tham gia của người dùng. https://www.sggp.org.vn/ung-dung-ntrust-chong-lua-dao-truc-tuyen-tang-hieu-qua-tu-su-tham-gia-cua-nguoi-dung-post755141.html</li>
+<li data-key="nd_chatbot">Báo Nhân Dân. Chatbot AI chống lừa đảo – trợ lý an ninh mạng của bạn. https://nhandan.vn/video-chatbot-ai-chong-lua-dao-tro-ly-an-ninh-mang-cua-ban-post938903.html</li>
+<li data-key="truecaller_q3">Truecaller AB (03/11/2026). Return to growth following a successful strategic reset – báo cáo quý III/2026. https://www.inderes.dk/en/releases/truecaller-ab-return-to-growth-following-a-successful-strategic-reset</li>
+<li data-key="truecaller_price">App Store Việt Nam. Truecaller: Caller ID &amp; Block – mục mua trong ứng dụng (truy cập 20/11/2026). https://apps.apple.com/VN/app/id448142450</li>
+<li data-key="whoscall_price">Whoscall. Thông báo điều chỉnh giá Premium. https://whoscall.com/en/blog/articles/1902 · https://web.whoscall.com/premium</li>
+<li data-key="bpi">Manila Bulletin (22/08/2026). BPI, Gogolook partner to strengthen scam protection as digital fraud risks rise. https://mb.com.ph/2026/08/22/bpi-gogolook-partner-to-strengthen-scam-protection-as-digital-fraud-risks-rise</li>
+<li data-key="aura">Aura. Pricing (truy cập 10/2026). https://www.aura.com/pricing · Aura (24/03/2025). Aura completes Series G funding round, raises $140 million in equity and debt. https://aura.com/press/release/aura-completes-series-g-funding-round-raises-140-million-in-equity-and-debt</li>
+<li data-key="starling">SecurityBrief UK (06/2026). Starling launches AI scam checker for five million. https://securitybrief.co.uk/story/starling-launches-ai-scam-checker-for-five-million</li>
+<li data-key="asksilver">FF News (2025). Metro Bank launches first AI scam detection tool with Ask Silver. https://ffnews.com/newsarticle/fintech/metro-bank-launches-first-ai-scam-detection-tool-with-ask-silver/</li>
+<li data-key="vneco_dan">VnEconomy (08/01/2026). Gần 63% dân số Việt Nam trong độ tuổi lao động (dẫn số liệu Cục Thống kê). https://vneconomy.vn/gan-63-dan-so-viet-nam-trong-do-tuoi-lao-dong.htm</li>
+<li data-key="ksms">Cục Thống kê (07/2026). Thông cáo báo chí kết quả Khảo sát mức sống dân cư năm 2025. https://www.nso.gov.vn/wp-content/uploads/2026/07/Thong-cao-bao-chi-ksms2025.pdf</li>
+<li data-key="statcounter">StatCounter Global Stats (07/2026). Mobile Operating System Market Share – Viet Nam. https://gs.statcounter.com/os-market-share/mobile/viet-nam</li>
+<li data-key="hcm137">Đại biểu Nhân dân (2025). Chi tiết 168 đơn vị hành chính cấp xã của TP.HCM sau hợp nhất. https://daibieunhandan.vn/chi-tiet-168-don-vi-hanh-chinh-cap-xa-cua-tp-ho-chi-minh-sau-hop-nhat-10371821.html</li>
+<li data-key="safepause_tm">Justia Trademarks. Pause Labs, LLC. https://trademarks.justia.com/owners/pause-labs-llc-2911691</li>
+<li data-key="kairos">App Store. Kairos IDV. https://apps.apple.com/app/id6756260296 · Kairos. Identity verification. https://www.kairos.com/features/identity-verification</li>
+<li data-key="scamless">International Business Times. Scamless: Rebuilding Digital Trust Through AI Scam Detection. https://www.ibtimes.com/scamless-rebuilding-digital-trust-through-ai-scam-detection-3801785</li>
+<li data-key="kin_apps">App Store. Kin Verify. https://apps.apple.com/app/kin-verify/id6763321409 · KinShieldGuard. https://apps.apple.com/ca/app/kinshieldguard/id6758412583</li>
+<li data-key="name_clash">Open Banking UK. Danh mục bên tham gia (TrustLoop là tên giao dịch của Open B Gateway Limited). https://www.openbanking.org.uk/?p=6764 · App Store. Pausa | Guided breathing. https://apps.apple.com/app/id6733246058 · Pausa. https://apps.apple.com/app/pausa/id6502012412</li>
+<li data-key="tc_truecaller">TechCrunch (12/03/2026). Truecaller now lets you hang up on scammers on behalf of your family. https://techcrunch.com/2026/03/12/truecallers-now-lets-you-hang-up-on-scammers-on-behalf-of-your-family/</li>
+<li data-key="trend_fc">Trend Micro (27/05/2026). TrendLife launches Family Circle. https://newsroom.trendmicro.com/2026-05-27-TrendLife-TM-Launches-Family-Circle-Extending-Real-Time-Scam-Protection-Across-Families</li>
+<li data-key="aura_tfa">Aura (17/09/2026). Thông cáo về Trusted Family Access. https://www.aura.com/press/release/new-feature-to-help-protect-senior-adults-from-online-crime</li>
+<li data-key="mlkit_ocr">Google. ML Kit Text Recognition v2 – supported languages (truy cập 20/11/2026). https://developers.google.com/ml-kit/vision/text-recognition/v2/languages</li>
+<li data-key="mlkit_genai">Google. Overview of the ML Kit GenAI APIs. https://developers.google.com/ml-kit/genai · GenAI Prompt API (Android). https://developers.google.com/ml-kit/genai/prompt/android</li>
+<li data-key="litert">Google AI Edge. LiteRT-LM overview (bảng mô hình và số đo). https://developers.google.com/edge/litert-lm/overview</li>
+<li data-key="g_scam">Google. Staying One Step Ahead: Strengthening Android's Lead in Scam Protection. https://blog.google/security/strengthening-android-lead-in-scam-protection/</li>
+<li data-key="android16">Google Security Blog (5/2025). What's new in Android security and privacy in 2025. https://security.googleblog.com/2025/05/whats-new-in-android-security-privacy-2025.html</li>
+<li data-key="phowhisper">Le và cộng sự (2024). PhoWhisper: Automatic Speech Recognition for Vietnamese. arXiv:2406.02555. https://arxiv.org/abs/2406.02555</li>
+<li data-key="commbank">Commonwealth Bank (4/2026). CommBank develops AI agent that spots new fraud and helps build defences. https://www.commbank.com.au/articles/newsroom/2026/04/ai-agent-spots-fraud-in-real-time.html · Commonwealth Bank (6/2025), về hợp tác với Apate.ai. https://www.commbank.com.au/articles/newsroom/2025/06/apate-ai.html</li>
+<li data-key="whoscall_awc">Whoscall. Auto Web Checker. https://whoscall.com/en/blog/articles/1316-whoscall-new-feature-auto-web-checker-scam-websites-real-time-alerts</li>
+<li data-key="scamshield">ScamShield. What is ScamShield. https://www.scamshield.gov.sg/about-scamshield/what-is-scamshield/</li>
+<li data-key="scamio">Bitdefender (14/12/2023). Bitdefender launches Scamio. https://www.bitdefender.com/news/bitdefender-launches-scamio-a-powerful-scam-detection-service-driven-by-artificial-intelligence.html</li>
+<li data-key="norton_mcafee">Norton. AI Scam Protection. https://us.norton.com/feature/ai-scam-protection · McAfee. Introducing McAfee's Scam Detector. https://www.mcafee.com/blogs/mcafee-news/introducing-mcafees-scam-detector-now-included-in-all-core-plans/</li>
+<li data-key="savi">TechCrunch (07/07/2026). Savi's app aims to protect consumers from realistic AI scams. https://techcrunch.com/2026/07/07/savis-app-aims-to-protect-consumers-from-realistic-ai-scams-like-kidnappers-demanding-ransom/</li>
+<li data-key="revolut">Revolut. Revolut amps up fight against impersonation scams with new call identification feature. https://www.revolut.com/news/revolut_amps_up_fight_against_impersonation_scams_with_new_call_identification_feature/</li>
+<li data-key="mas_kill">Monetary Authority of Singapore (02/06/2022). Additional measures to strengthen the security of digital banking. https://www.mas.gov.sg/news/media-releases/2022/additional-measures-to-strengthen-the-security-of-digital-banking</li>
+<li data-key="ntrust_nd">Báo Nhân Dân. Hiệp hội An ninh mạng quốc gia ra mắt Phần mềm phòng chống lừa đảo nTrust. https://nhandan.vn/ocop/hiep-hoi-an-ninh-mang-quoc-gia-ra-mat-phan-mem-phong-chong-lua-dao-ntrust-post821748.html</li>
+<li data-key="ios26">PIRG. Call screening in iPhone iOS 26. https://pirg.org/articles/call-screening-in-iphone-ios26-nice-effort-to-combat-robocalls-but/</li>
+<li data-key="scampilot">ScamPilot (CHI 2026). arXiv:2601.22426. https://arxiv.org/abs/2601.22426</li>
+<li data-key="cld">Tech for Good Institute (10/09/2025). Building digital resilience: lessons from Vietnam (về dự án Chống Lừa Đảo). https://techforgoodinstitute.org/insights/country-spotlights/building-digital-resilience-lessons-from-vietnam-2/</li>
+<li data-key="gasa_global">Feedzai (09/10/2025). Tóm tắt báo cáo Global State of Scams 2025 của Global Anti-Scam Alliance và Feedzai. https://www.feedzai.com/blog/gasa-global-state-of-scams-report/</li>
+<li data-key="sea236">VnExpress International (17/09/2025). Singapore scam victims lead Southeast Asia in losses, averaging $2,132 each (dẫn báo cáo của GASA). https://e.vnexpress.net/news/business/data-speaks/singapore-scam-victims-lead-southeast-asia-in-losses-averaging-2-132-each-4940179.html</li>
+<li data-key="vneco_bank">VnEconomy (02/03/2026). Ngân hàng di động tại Việt Nam: Mở rộng tiện ích gắn với an toàn, bảo mật. https://vneconomy.vn/ngan-hang-di-dong-tai-viet-nam-mo-rong-tien-ich-gan-voi-an-toan-bao-mat.htm</li>
+<li data-key="fsecure">F-Secure Corporation (05/02/2026). Financial Statements Release 2025; tỷ trọng 82% do nhóm tự chia 119,0 cho 145,7 triệu euro. https://www.inderes.dk/en/releases/f-secure-corporation-financial-statements-release-2025-strategic-partners-and-ai-innovations-accelerate-f-secures-growth-prospects</li>
+<li data-key="aura_qoria">Aura (02/02/2026). Aura Announces Acquisition of Qoria. https://www.aura.com/press/release/aura-qoria-acquisition-announcement</li>
+<li data-key="bpi_insider">InsiderPH (26/08/2026). BPI, Gogolook team up to strengthen protection vs scams. https://insiderph.com/bpi-gogolook-team-up-to-strengthen-protection-vs-scams</li>
+<li data-key="rcbc">InsiderPH (05/11/2026). RCBC strengthens anti-scam efforts with Gogolook partnership. https://insiderph.com/rcbc-strengthens-anti-scam-efforts-with-gogolook-partnership</li>
+<li data-key="knowbe4">KnowBe4. Bảng giá Security Awareness Training (ghi “as per May 2026”). https://www.knowbe4.com/products/security-awareness-training/pricing</li>
+<li data-key="zurich">Zurich Malaysia (09/02/2026). ShopeePay Makes Online Financial Fraud Protection More Accessible for Malaysians, powered by Zurich. https://www.zurich.com.my/about-zurich/zurich-in-the-news/2026/2026-02-09</li>
+<li data-key="scamready">Manila Bulletin (30/04/2026). ASEAN Foundation launches Scam Ready ASEAN. https://mb.com.ph/2026/04/30/asean-foundation-launches-scam-ready-asean-in-response-to-rising-online-scams-in-southeast-asia</li>
+<li data-key="hcm_hotro">Báo Đầu tư (22/07/2026). TP.HCM đề xuất hỗ trợ tới 500 triệu đồng cho dự án khởi nghiệp sáng tạo. https://baodautu.vn/tphcm-de-xuat-ho-tro-toi-500-trieu-dong-cho-du-an-khoi-nghiep-sang-tao-d650717.html</li>
+<li data-key="zalobot">Zalo Bot Platform (truy cập 04/10/2026). https://bot.zaloplatforms.com/</li>
+</ol>
+</section>
+
+<!--NEWS_BEGIN-->
+<!-- ================================ PHỤ LỤC: BÁO CHÍ GHI NHẬN ================================ -->
+<section class="sec">
+  <div class="keep">
+  <p class="eyebrow">Phụ lục · Báo chí ghi nhận</p>
+  <h2>Những bài báo thật nhóm đã thu thập: từ sinh viên, phụ huynh tới người cao tuổi và tiểu thương</h2>
+  <p>Ảnh dưới đây là ảnh chụp phần đầu bài báo, chụp ngày 20/11/2026, giữ nguyên chữ trong ảnh. Nhóm dùng như trích dẫn: mỗi ảnh ghi tên báo, ngày đăng, tiêu đề và đường dẫn. Bảng liệt kê toàn bộ các bài đã thu thập; số tiền và nhóm nạn nhân ghi theo bài báo, không phải thống kê.</p>
+  </div>
+  <div class="newsgrid"><!--NEWS_FIGS--></div>
+  <table class="news">
+    <caption><b>Bảng 26.</b> <!--NEWS_N--> bài báo đã thu thập</caption>
+    <colgroup><col style="width:3.5%"><col style="width:13%"><col style="width:9%"><col style="width:36%"><col style="width:19%"><col style="width:19.5%"></colgroup>
+    <thead><tr><th></th><th>Báo</th><th>Ngày đăng</th><th>Tiêu đề</th><th>Số tiền nêu trong bài</th><th>Nhóm nạn nhân</th></tr></thead>
+    <tbody>
+<!--NEWS_ROWS-->
+    </tbody>
+  </table>
+</section>
+<!--NEWS_END-->
+
+</main>
+</body>
+</html>

@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slide thuyết trình</title>
+<link rel="stylesheet" href="slides.css">
+</head>
+<body>
+<!-- Phím ← → để chuyển slide. Thêm ?print=1 để xếp mọi slide thành trang in (build.py dùng chế độ này).
+     Ảnh: img/p-*.jpg là ảnh kho (PHOTO-CREDITS.md); img/phone-*.png chụp từ ../web-demo/demo.html;
+     ../web-demo/screens/ là nguyên mẫu giao diện; ../assets/news/ là ảnh chụp trang báo thật (news.js).
+     22 slide chính, sau đó là phụ lục (class "apx", đánh số A1…). -->
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+  <symbol id="i-call" viewBox="0 0 24 24"><path d="M6 3.5h3l1.6 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4.2 1.6v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4 5.7a2 2 0 0 1 2-2.2z"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M16 12.5h2.5M3 10h18"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.8 8.5v7M14.2 8.5v7"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8 10h8M8 14h5"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5H14zM20 14v.1M17.5 20H20M20 17.3v.1"/></symbol>
+  <symbol id="i-mask" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8h7M8.5 16h4"/><path d="M8.5 12h7" stroke-width="3.4"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6.5" rx="1.5"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="1.5"/><path d="M7 7.3h.2M7 16.8h.2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M3 19.5a6 6 0 0 1 12 0"/><circle cx="17" cy="8" r="2.4"/><path d="M16.5 13.2a4.8 4.8 0 0 1 4.7 5.3"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></symbol>
+  <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M4.5 7l2 2 3.5-4M4.5 15l2 2 3.5-4M13.5 7.5H20M13.5 15.5H20"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-2.9 7.9-7 9.5-4.1-1.6-7-5.1-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M20.5 3.5L10 14M20.5 3.5l-6.5 17-4-6.5-6.5-4z"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.1M17.5 14.5v.1"/></symbol>
+</svg>
+
+<main class="deck">
+
+<!-- 1. Bìa -->
+<section class="slide dark cover">
+  <img class="half" src="img/p-cover.jpg" alt="Một người lớn tuổi xem điện thoại trên phố buổi tối">
+  <div class="shade"></div>
+  <div class="body">
+    <img class="lockup" src="../assets/logos/brand-lockup-on-dark.svg" alt="">
+    <div class="mean"><span data-brand="name"></span> — khoảng dừng an toàn</div>
+    <p class="msg" data-brand="message"></p>
+    <div class="desc" data-brand="descriptor"></div>
+    <div class="who col">
+      <div><b>Đội <span data-brand="team"></span></b><span class="m" id="cover-members"></span></div>
+      <div><b data-brand="faculty"></b><span class="m" data-brand="school"></span></div>
+    </div>
+  </div>
+  <div class="credit">Ảnh: Nguyễn Hoàng Văn / Pexels</div>
+</section>
+
+<!-- 2. Thực trạng: ba trang báo thật có ảnh (chọn bài và vị trí ở data.js, mục news.wall) -->
+<section class="slide dark status">
+  <img class="bg" src="img/p-homes.jpg" alt="">
+  <div class="shade" style="opacity:.8"></div>
+  <div class="body">
+    <h2 class="ttl">Số vụ giảm, nhưng người Việt vẫn mất hàng nghìn tỷ đồng mỗi năm.</h2>
+    <div class="num-band">
+      <div class="hero">gần 40.000<small>tỷ đồng</small></div>
+      <p class="lead">mất vì lừa đảo trực tuyến trong sáu năm 2020–2025, theo Bộ Công an. Riêng năm 2025 là hơn 8.000 tỷ đồng, và chỉ khoảng một phần ba nạn nhân trình báo.</p>
+    </div>
+    <div class="wall" id="news-wall"></div>
+    <div class="src">Trang báo: ảnh chụp ngày 20/11/2026, giữ nguyên chữ và ảnh của báo, phần cuối trang nằm ngoài khung; danh sách đủ ở Phụ lục A7. Số liệu: Bộ Công an, theo Người Lao Động 29/12/2025 và VOV 24/04/2026; khảo sát của Hiệp hội An ninh mạng quốc gia, theo VietNamNet 07/01/2026; số vụ 9 tháng đầu 2026 giảm khoảng 20%, theo Tiền Phong 13/11/2026.</div>
+  </div>
+  <div class="credit">Ảnh nền: Flint Huynh / Pexels</div>
+</section>
+
+<!-- 3. Không chỉ người cao tuổi -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Không chỉ người cao tuổi: người trẻ mất tiền thường xuyên hơn, người lớn tuổi mất nhiều hơn mỗi lần.</h2>
+    <div class="ev">
+      <div class="duo" id="ch-age">
+        <div></div><div></div>
+        <div class="q">Trong 100 báo cáo lừa đảo, bao nhiêu báo cáo có mất tiền?</div>
+        <div class="q">Mỗi lần mất bao nhiêu tiền? (mức giữa, đô la Mỹ)</div>
+        <img src="img/p-young.jpg" alt="Một người trẻ nhắn tin trong quán cà phê">
+        <div class="age"><b>20–29</b>tuổi</div>
+        <div class="hb" data-k="lossPct" data-i="0"></div>
+        <div class="hb" data-k="medianUsd" data-i="0"></div>
+        <img src="img/p-older.jpg" alt="Bàn tay người lớn tuổi cầm điện thoại">
+        <div class="age"><b>70–79</b>tuổi</div>
+        <div class="hb" data-k="lossPct" data-i="1"></div>
+        <div class="hb" data-k="medianUsd" data-i="1"></div>
+      </div>
+    </div>
+    <div class="src"><span id="src-age"></span> Việt Nam chưa có thống kê chính thức theo tuổi; theo dữ liệu nội bộ của MoMo, một nửa nạn nhân lừa đảo tài chính trên hệ thống này năm 2025 là sinh viên dưới 22 tuổi (Sinh Viên Việt Nam, chuyên trang của báo Tiền Phong, 12/05/2026). Ảnh minh họa: Dương Nhân / Pexels; Joshua Hoehne / Unsplash.</div>
+  </div>
+</section>
+
+<!-- 4. Bốn nhóm người dùng: mỗi nhóm một trang báo thật, số tiền, SafePause giúp gì -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Bốn nhóm người dùng, bốn kiểu bẫy mà báo chí đã ghi nhận.</h2>
+    <div class="ev">
+      <div class="grp4">
+        <article>
+          <div class="np" data-news="13"></div>
+          <div class="gt">
+            <h3>Sinh viên và phụ huynh</h3>
+            <div class="amt">gần 5 tỷ đồng</div>
+            <p class="who">gia đình hai sinh viên bị đòi và đã chuyển (2025)</p>
+            <p class="us"><b data-brand="name"></b>Hỏi lại con bằng mật khẩu gia đình trước khi chuyển tiền</p>
+          </div>
+        </article>
+        <article>
+          <div class="np" data-news="29"></div>
+          <div class="gt">
+            <h3>Người đi làm</h3>
+            <div class="amt">hơn 1,4 tỷ đồng</div>
+            <p class="who">một người tin lời mời việc làm online, chuyển 46 lần (2025)</p>
+            <p class="us"><b data-brand="name"></b>Hỏi nhanh soi lời mời việc làm; hỏi thêm một người thân</p>
+          </div>
+        </article>
+        <article>
+          <div class="np" data-news="37"></div>
+          <div class="gt">
+            <h3>Người bán hàng</h3>
+            <div class="amt">hơn 1,2 tỷ đồng</div>
+            <p class="who">một tiệm hoa quả nhận ảnh chuyển khoản giả gần 700 lần</p>
+            <p class="us"><b data-brand="name"></b>Nhắc xem số dư thật trước khi giao hàng (lộ trình)</p>
+          </div>
+        </article>
+        <article>
+          <div class="np" data-news="20"></div>
+          <div class="gt">
+            <h3>Người cao tuổi</h3>
+            <div class="amt">1 tỷ đồng, 5,2 cây vàng</div>
+            <p class="who">sổ tiết kiệm của một cụ bà và vàng của một cụ ông</p>
+            <p class="us"><b data-brand="name"></b>Lính gác nhắc dừng, báo con cháu; diễn tập trước kịch bản giả danh công an</p>
+          </div>
+        </article>
+      </div>
+    </div>
+    <div class="src">Trang báo: ảnh chụp phần đầu bài ngày 20/11/2026, giữ nguyên chữ; hai bài ở hàng trên đăng năm 2025. Đây là các vụ việc báo chí ghi nhận, không phải thống kê quốc gia. Dòng “SafePause” nói về nhóm người dùng, không khẳng định sẽ chặn được chính vụ trong bài.</div>
+  </div>
+</section>
+
+<!-- 5. Insight: khoảng trống trên đường thời gian -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Kẻ gian thắng khi nạn nhân bị cô lập và bị hối thúc, đúng quãng chưa công cụ nào đứng cạnh họ.</h2>
+    <div class="ev">
+      <div class="tl" style="height:424px">
+        <svg viewBox="0 0 1728 424" width="1728" height="424" aria-hidden="true">
+          <rect x="440" y="168" width="848" height="256" fill="#F8E9DD"/>
+          <line x1="0" y1="168" x2="1716" y2="168" stroke="#14273F" stroke-width="2"/>
+          <path d="M1706 158 L1720 168 L1706 178" fill="none" stroke="#14273F" stroke-width="2"/>
+          <g fill="#FBF8F3" stroke="#14273F" stroke-width="2.5"><circle cx="10" cy="168" r="9"/><circle cx="1358" cy="168" r="9"/></g>
+          <g fill="#C4561D"><circle cx="560" cy="168" r="10"/><circle cx="930" cy="168" r="10"/></g>
+        </svg>
+        <div class="a stage" style="left:0;top:0;width:380px"><b>Cuộc gọi</b><i>“Tôi là cán bộ điều tra. Chị đang liên quan đến một vụ án.”</i></div>
+        <div class="a stage" style="left:550px;top:0;width:340px"><b>Giữ bí mật</b><i>“Tuyệt đối không được nói với ai.”</i></div>
+        <div class="a stage" style="left:920px;top:0;width:350px"><b>Hối thúc</b><i>“Phải chuyển ngay hôm nay.”</i></div>
+        <div class="a stage" style="left:1348px;top:0;width:380px"><b>Chuyển tiền</b><i>“Mở ứng dụng ngân hàng rồi làm theo hướng dẫn.”</i></div>
+        <div class="a tool" style="left:0;top:214px;width:380px"><b>Ứng dụng tra cứu, nhận diện số</b><p>Có từ trước cuộc gọi, nhưng người dùng phải tự nhớ đi tra.</p></div>
+        <div class="a gap" style="left:480px;top:216px;width:780px"><b>Khoảng thời gian bị thao túng</b><p>Nạn nhân chỉ có một mình với kẻ gian.</p></div>
+        <div class="a tool" style="left:1348px;top:214px;width:380px"><b>Ngân hàng, ví điện tử</b><p>Chỉ ở bước chuyển tiền, khi tài khoản nhận đã bị gắn cờ.</p></div>
+      </div>
+      <div class="facts" style="grid-column:1 / -1;margin-top:28px"><div class="row"><div class="fig">1,9 triệu</div><p>lượt khách đã dừng hoặc hủy giao dịch sau cảnh báo của hệ thống SIMO. Cảnh báo đúng lúc có tác dụng, nhưng hiện mới có ở bước cuối.</p></div></div>
+    </div>
+    <div class="src">Nguồn: Ngân hàng Nhà nước (SIMO, số đến 28/9/2026), theo CafeF dẫn Thời báo Ngân hàng 08/10/2026. Lời thoại là tái hiện thủ đoạn giả danh cơ quan chức năng.</div>
+  </div>
+</section>
+
+<!-- 6. Giải pháp: năm lớp trên cùng đường thời gian -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl"><span data-brand="name"></span> đặt năm lớp bảo vệ lên chính đường thời gian ấy: trước, trong và sau khi bị thao túng.</h2>
+    <div class="ev">
+      <div class="tl" style="height:606px">
+        <svg viewBox="0 0 1728 606" width="1728" height="606" aria-hidden="true">
+          <rect x="590" y="50" width="510" height="556" fill="#F8E9DD"/>
+          <line x1="430" y1="50" x2="1250" y2="50" stroke="#14273F" stroke-width="2"/>
+          <path d="M1242 41 L1255 50 L1242 59" fill="none" stroke="#14273F" stroke-width="2"/>
+          <g fill="#FBF8F3" stroke="#14273F" stroke-width="2.5"><circle cx="590" cy="50" r="8"/><circle cx="760" cy="50" r="8"/><circle cx="930" cy="50" r="8"/><circle cx="1100" cy="50" r="8"/></g>
+          <g stroke="rgba(20,39,63,.24)"><line x1="0" y1="116" x2="1728" y2="116"/><line x1="0" y1="214" x2="1728" y2="214"/><line x1="0" y1="312" x2="1728" y2="312"/><line x1="0" y1="410" x2="1728" y2="410"/><line x1="0" y1="508" x2="1728" y2="508"/><line x1="0" y1="606" x2="1728" y2="606"/></g>
+          <g fill="#1F3A5F">
+            <rect x="430" y="153" width="150" height="24" rx="4"/>
+            <rect x="430" y="251" width="660" height="24" rx="4"/>
+            <rect x="1112" y="545" width="138" height="24" rx="4"/>
+          </g>
+          <g fill="#C4561D">
+            <rect x="930" y="349" width="170" height="24" rx="4"/>
+            <rect x="930" y="447" width="230" height="24" rx="4"/>
+          </g>
+        </svg>
+        <div class="a ph" style="left:430px;top:0">Trước</div>
+        <div class="a ph" style="left:590px;top:0">Trong lúc bị thao túng</div>
+        <div class="a ph" style="left:1112px;top:0">Sau</div>
+        <div class="a stop" style="left:584px;top:68px">Cuộc gọi</div>
+        <div class="a stop" style="left:754px;top:68px">Giữ bí mật</div>
+        <div class="a stop" style="left:924px;top:68px">Hối thúc</div>
+        <div class="a stop" style="left:1094px;top:68px">Chuyển tiền</div>
+
+        <div class="a lane" style="left:0;top:132px;width:400px"><b>Diễn tập</b><span>Tập trước với thủ đoạn mới, an toàn</span></div>
+        <div class="a st" style="left:1296px;top:151px;width:432px"><b class="ok">Đã có</b>, đang chờ duyệt kịch bản</div>
+
+        <div class="a lane" style="left:0;top:230px;width:400px"><b>Hỏi nhanh</b><span>AI soi tin nhắn, link, số tài khoản</span></div>
+        <div class="a st" style="left:1296px;top:236px;width:432px"><b class="ok">Đã có</b> phần tra số, link, tài khoản<br><b class="rd">Lộ trình</b>: ảnh, mã QR, Zalo mini app, iOS</div>
+
+        <div class="a lane" style="left:0;top:328px;width:400px"><b>Lính gác</b><span>Khoảng dừng an toàn, chạy trên máy</span></div>
+        <div class="a st" style="left:1296px;top:347px;width:432px"><b class="ok">Đã có</b> trên Android, đo trên máy ảo</div>
+
+        <div class="a lane" style="left:0;top:426px;width:400px"><b>Vòng tin cậy</b><span>Người thân cùng quyết định</span></div>
+        <div class="a st" style="left:1296px;top:445px;width:432px"><b class="ok">Đã có</b>, Zalo đang chạy bản giả lập</div>
+
+        <div class="a lane" style="left:0;top:524px;width:400px"><b>Giờ vàng</b><span>Phong tỏa tài khoản, lập đơn trình báo</span></div>
+        <div class="a st" style="left:1296px;top:543px;width:432px"><b class="ok">Đã có</b> phía máy chủ</div>
+      </div>
+    </div>
+    <div class="src">Trạng thái theo mã nguồn ngày 25/10/2026; chưa có người dùng thật.</div>
+  </div>
+</section>
+
+<!-- 7. Demo: Lính gác -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Lính gác tự bật khoảng dừng an toàn, ngay trên máy.</h2>
+    <div class="ev">
+      <div class="steps" style="grid-column:1 / span 8">
+        <figure><img class="shot" src="img/phone-call.png" alt="Màn hình cuộc gọi từ số lạ"><figcaption>Đang nghe một số lạ</figcaption></figure>
+        <svg class="arr" viewBox="0 0 40 24" width="40" height="24" aria-hidden="true"><path d="M2 12h34M27 4l9 8-9 8" fill="none" stroke="#14273F" stroke-width="2.5"/></svg>
+        <figure><img class="shot" src="img/phone-bank.png" alt="Màn hình ứng dụng ngân hàng mở khi đang nghe máy"><figcaption>Mở ứng dụng ngân hàng</figcaption></figure>
+        <svg class="arr" viewBox="0 0 40 24" width="40" height="24" aria-hidden="true"><path d="M2 12h34M27 4l9 8-9 8" fill="none" stroke="#C4561D" stroke-width="2.5"/></svg>
+        <figure><div class="ph"><img class="shot" src="img/phone-pause.png" alt="Màn khoảng dừng an toàn"><b class="pin" style="top:45.6%">1</b><b class="pin" style="top:80%">2</b><b class="pin" style="top:91.4%">3</b></div><figcaption>Khoảng dừng an toàn bật lên</figcaption></figure>
+      </div>
+      <div class="side" style="grid-column:9 / span 4">
+        <div class="fig big">dưới 2 giây</div>
+        <p class="lead">để màn dừng hiện lên, không cần mạng (đo trên máy ảo).</p>
+        <ol class="pins">
+          <li>Đọc to bằng tiếng Việt, giọng bình tĩnh.</li>
+          <li>Một chạm để gọi người thân.</li>
+          <li>Muốn đi tiếp thì giữ nút 3 giây: cảnh báo chứ không khóa.</li>
+        </ol>
+        <div class="src">Giao diện mô phỏng của nhóm; nhân vật và số điện thoại hư cấu. Không ghi âm, không nghe nội dung cuộc gọi. Chưa đo trên máy thật.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Demo: Vòng tin cậy -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Vòng tin cậy: người thân nhận cảnh báo và cùng quyết định.</h2>
+    <div class="ev">
+      <div class="scene" style="grid-column:1 / span 8">
+        <img class="pic" src="img/p-circle.jpg" alt="Một gia đình ngồi ở hiên nhà buổi tối">
+        <div class="ph over"><img class="shot" src="img/phone-guardian.png" alt="Tin cảnh báo trên điện thoại người thân"><b class="pin" style="top:19.6%">1</b><b class="pin" style="top:26.2%">2</b><b class="pin" style="top:51%">3</b></div>
+        <div class="credit">Ảnh minh họa: Dmax Tran / Pexels</div>
+      </div>
+      <div class="side" style="grid-column:9 / span 4">
+        <ol class="pins roomy">
+          <li>Tin nhắn luôn mở đầu bằng “Đây là trợ lý AI”.</li>
+          <li>Chỉ hiện ba số cuối của số gọi đến.</li>
+          <li>Gọi lại, báo lừa đảo hay cho phép đi tiếp: quyền quyết định thuộc về người thân, không phải AI.</li>
+        </ol>
+        <p class="lead" style="margin-top:28px">Người thân có thể là con, cha mẹ, vợ chồng hay bạn cùng phòng.</p>
+        <div class="src">Giao diện mô phỏng của nhóm. Kênh Zalo đang chạy bản giả lập, chưa có bot thật.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Demo: Hỏi nhanh -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Hỏi nhanh: dán vào hoặc chụp màn hình, AI trả lời bằng lời thường.</h2>
+    <div class="ev">
+      <div class="ask4">
+        <div class="grp">
+          <div class="grp-h"><b>Dán vào để hỏi</b><em class="tag ok">Đã có phía máy chủ</em></div>
+          <div class="row"><figure><img class="shot" src="img/phone-ask.png" alt="Hỏi nhanh trả lời một tin tuyển cộng tác viên"><figcaption>Tin nhắn, link, số tài khoản</figcaption></figure></div>
+        </div>
+        <div class="grp new">
+          <div class="grp-h"><b>Mới: hỏi bằng ảnh chụp màn hình</b><em class="tag wip">Kế hoạch trước Chung kết 07/01/2027 — mới có thiết kế giao diện</em></div>
+          <div class="row">
+            <figure><img class="shot" src="../web-demo/screens/mobile-ask-shot-1-read.png" alt="Bước 1: chữ trong ảnh được đọc ngay trên máy"><figcaption>1. Đọc chữ ngay trên máy</figcaption></figure>
+            <svg class="arr" viewBox="0 0 40 24" width="40" height="24" aria-hidden="true"><path d="M2 12h34M27 4l9 8-9 8" fill="none" stroke="#C4561D" stroke-width="2.5"/></svg>
+            <figure><img class="shot" src="../web-demo/screens/mobile-ask-shot-2-preview.png" alt="Bước 2: xem trước phần đã che rồi mới đồng ý gửi"><figcaption>2. Che số tài khoản, xem trước</figcaption></figure>
+            <svg class="arr" viewBox="0 0 40 24" width="40" height="24" aria-hidden="true"><path d="M2 12h34M27 4l9 8-9 8" fill="none" stroke="#C4561D" stroke-width="2.5"/></svg>
+            <figure><img class="shot" src="../web-demo/screens/mobile-ask-shot-3-result.png" alt="Bước 3: kết quả kiểm tra"><figcaption>3. Đồng ý gửi, nhận câu trả lời</figcaption></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="src">Giao diện mô phỏng và nguyên mẫu thiết kế của nhóm; nội dung là tình huống hư cấu. Luồng ảnh chụp màn hình mới có thiết kế giao diện, chưa viết mã; chất lượng đọc chữ tiếng Việt trên ảnh, nhóm chưa đo. Mã QR, Zalo Mini App, iOS: lộ trình.</div>
+  </div>
+</section>
+
+<!-- 10. Xử lý trên máy trước -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Xử lý trên máy trước: chỉ phần đã che mới rời điện thoại, và chỉ khi người dùng đồng ý.</h2>
+    <div class="ev">
+      <div class="zone" style="grid-column:1 / span 7">
+        <div class="zone-h"><svg><use href="#i-device"/></svg><b>Trên điện thoại</b><span>không cần mạng, không cần mô hình ngôn ngữ</span></div>
+        <div class="tiles">
+          <div><svg><use href="#i-pause"/></svg><b>Luật khoảng dừng</b><p>Đang nghe số lạ rồi mở ứng dụng ngân hàng thì máy nhắc dừng.</p><em class="tag ok">Đã có</em></div>
+          <div><svg><use href="#i-scan"/></svg><b>Đọc chữ trong ảnh</b><p>Ảnh chụp tin nhắn được đọc thành chữ ngay trên máy.</p><em class="tag wip">Kế hoạch trước Chung kết</em></div>
+          <div><svg><use href="#i-qr"/></svg><b>Quét mã QR</b><p>Xem mã dẫn tới đâu trước khi thanh toán.</p><em class="tag wip">Kế hoạch trước Chung kết</em></div>
+          <div><svg><use href="#i-mask"/></svg><b>Che dữ liệu định danh</b><p>Số điện thoại đã được băm trên máy; che số tài khoản trong ảnh.</p><em class="tag wip">Kế hoạch trước Chung kết (phần ảnh)</em></div>
+        </div>
+        <p class="zone-note"><em class="tag ok">Đã có</em><em class="tag wip">Kế hoạch trước Chung kết 07/01/2027 — mới có thiết kế giao diện</em></p>
+      </div>
+      <div class="flow" style="grid-column:8 / span 2">
+        <svg viewBox="0 0 268 60" width="268" height="60" aria-hidden="true"><path d="M4 30h250M240 18l16 12-16 12" fill="none" stroke="#C4561D" stroke-width="3"/></svg>
+        <p>chỉ phần đã che, khi người dùng bấm đồng ý</p>
+      </div>
+      <div class="zone srv" style="grid-column:10 / span 3">
+        <div class="zone-h"><svg><use href="#i-server"/></svg><b>Trên máy chủ</b></div>
+        <p class="zone-big">Đội tác tử AI</p>
+        <p>Đối chiếu với nguồn cảnh báo, báo người thân, lập hồ sơ vụ việc.</p>
+        <em class="tag ok">Đã có, mới chạy mô phỏng</em>
+      </div>
+      <p class="honest" style="grid-column:1 / -1"><b>Nói thật</b>Mô hình ngôn ngữ chạy hẳn trên máy là nghiên cứu dài hạn: hiện chỉ có trên một số máy đời mới, chưa được kiểm định tiếng Việt.</p>
+    </div>
+    <div class="src">Ba mục kế hoạch chưa viết mã; chất lượng đọc chữ tiếng Việt trên ảnh chụp, nhóm chưa đo. Căn cứ kỹ thuật: tài liệu ML Kit của Google (đọc chữ trong ảnh chạy trên máy, có tiếng Việt). Khoảng dừng an toàn luôn là luật cố định, không dùng AI.</div>
+  </div>
+</section>
+
+<!-- 11. Đội tác tử 5 + 2 + 1 -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Đội tác tử 5 + 2 + 1: thêm tác tử nào cũng phải có người duyệt và qua bộ kiểm thử.</h2>
+    <div class="ev">
+      <div class="squad" style="grid-column:1 / span 5">
+        <div class="tier">
+          <div class="tier-h"><b>5</b><span>tác tử tuyến đầu, chạy trong mỗi sự cố</span><em class="tag ok">Đã có</em></div>
+          <div class="nodes"><i>Chấm rủi ro</i><i class="hum">Can thiệp</i><i>Xác minh</i><i class="hum">Hồ sơ vụ việc</i><i class="hum">Huấn luyện</i></div>
+        </div>
+        <div class="tier">
+          <div class="tier-h"><b>2</b><span>tác tử hậu trường</span><em class="tag plan">Lộ trình 2027</em></div>
+          <div class="nodes two">
+            <i class="hum"><b>Tình báo thủ đoạn</b>đọc cảnh báo chính thức, soạn bản nháp kịch bản</i>
+            <i class="hum"><b>Kiểm định đối kháng</b>tự nghĩ ra biến thể để thử chính hệ thống</i>
+          </div>
+        </div>
+        <div class="tier">
+          <div class="tier-h"><b>1</b><span>cổng đối tác</span><em class="tag far">Dài hạn</em></div>
+          <div class="nodes one"><i class="hum"><b>Cổng đối tác</b>tín hiệu gộp, ẩn danh cho ngân hàng và trường học</i></div>
+        </div>
+        <p class="legend-h"><span class="humdot"></span>Chấm cam: bước có con người duyệt.</p>
+      </div>
+      <figure class="webshot" style="grid-column:6 / span 7">
+        <div class="crop"><img src="../web-demo/screens/web-agents.png" alt="Trang Trung tâm tác tử trong nguyên mẫu giao diện web"></div>
+        <figcaption><b>Trung tâm tác tử</b> (nguyên mẫu giao diện web) <em class="tag ok">Đã có: năm tác tử tuyến đầu</em> <em class="tag plan">Thiết kế: phần hậu trường, hàng chờ duyệt</em></figcaption>
+      </figure>
+    </div>
+    <div class="src">Việc số một trước khi thêm tác tử: chạy bộ 110 kịch bản kiểm thử với mô hình ngôn ngữ thật (hiện mới chạy ở chế độ mô phỏng). AI chỉ được nâng mức cảnh báo, không bao giờ hạ dưới mức của luật trên máy.</div>
+  </div>
+</section>
+
+<!-- 12. Giao diện sản phẩm -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Giao diện sản phẩm: ứng dụng năm thẻ và các trang web.</h2>
+    <div class="ev">
+      <div class="gal-m" style="grid-column:1 / span 9">
+        <figure><img src="../web-demo/screens/mobile-home.png" alt="Màn Trang chủ trong nguyên mẫu ứng dụng"><figcaption><b>Trang chủ</b><em class="tag ok">Đã có một phần</em></figcaption></figure>
+        <figure><img src="../web-demo/screens/mobile-ask.png" alt="Màn Hỏi nhanh trong nguyên mẫu ứng dụng"><figcaption><b>Hỏi nhanh</b><em class="tag ok">Đã có một phần</em></figcaption></figure>
+        <figure><img src="../web-demo/screens/mobile-circle.png" alt="Màn Vòng tin cậy trong nguyên mẫu ứng dụng"><figcaption><b>Vòng tin cậy</b><em class="tag ok">Đã có một phần</em></figcaption></figure>
+        <figure><img src="../web-demo/screens/mobile-drill.png" alt="Màn Diễn tập trong nguyên mẫu ứng dụng"><figcaption><b>Diễn tập</b><em class="tag ok">Đã có một phần</em></figcaption></figure>
+        <figure><img src="../web-demo/screens/mobile-golden.png" alt="Màn Giờ vàng trong nguyên mẫu ứng dụng"><figcaption><b>Giờ vàng</b><em class="tag ok">Đã có một phần</em></figcaption></figure>
+      </div>
+      <div class="gal-w" style="grid-column:10 / span 3">
+        <figure><img src="../web-demo/screens/web-family.png" alt="Trang Bảng điều khiển gia đình trong nguyên mẫu web"><figcaption><b>Bảng điều khiển gia đình</b><em class="tag ok">Đã có một phần</em></figcaption></figure>
+        <figure><img src="../web-demo/screens/web-partner.png" alt="Trang Bảng điều khiển đối tác trong nguyên mẫu web"><figcaption><b>Bảng điều khiển đối tác</b><em class="tag plan">Thiết kế, chưa có đối tác</em></figcaption></figure>
+      </div>
+    </div>
+    <div class="src">Nguyên mẫu giao diện của nhóm, dữ liệu minh họa; nhân vật và số điện thoại hư cấu. “Đã có một phần”: chức năng lõi đã chạy trong bản thử nghiệm (trên máy ảo, máy chủ phát triển, Zalo giả lập); bố cục màn hình này và các phần mở rộng là thiết kế.</div>
+  </div>
+</section>
+
+<!-- 13. Lộ trình tính năng bốn tầng -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Lộ trình tính năng: việc đã có, việc làm tiếp, và việc nhóm chủ động không làm.</h2>
+    <div class="ev">
+      <div class="tiers4">
+        <svg viewBox="0 0 1728 30" width="1728" height="30" aria-hidden="true">
+          <line x1="14" y1="15" x2="1086" y2="15" stroke="#14273F" stroke-width="2"/>
+          <line x1="1086" y1="15" x2="1380" y2="15" stroke="#14273F" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+          <circle cx="14" cy="15" r="11" fill="#1E7B53"/>
+          <circle cx="372" cy="15" r="11" fill="#C4561D"/>
+          <circle cx="730" cy="15" r="10" fill="#FBF8F3" stroke="#14273F" stroke-width="2.5"/>
+          <circle cx="1088" cy="15" r="10" fill="#FBF8F3" stroke="#14273F" stroke-width="2.5" stroke-dasharray="4 3"/>
+        </svg>
+        <div class="t"><h3>Đã có</h3><span>trong bản thử nghiệm</span><ul><li>Lính gác: khoảng dừng an toàn</li><li>Vòng tin cậy qua Zalo (bản giả lập)</li><li>Hỏi nhanh: số, link, tài khoản</li><li>Giờ vàng (phía máy chủ)</li><li>Diễn tập (chờ duyệt kịch bản)</li><li>Năm tác tử AI</li></ul></div>
+        <div class="t"><h3>Làm tiếp</h3><span>kế hoạch trước Chung kết 07/01/2027 — mới có thiết kế giao diện</span><ul><li>Hỏi nhanh bằng ảnh chụp màn hình</li><li>Quét mã QR an toàn</li><li>Lối tắt Hỏi nhanh</li><li>Giờ vàng hoàn chỉnh trên ứng dụng</li><li>Đo trên máy thật, thí điểm gia đình đầu tiên</li></ul></div>
+        <div class="t"><h3>Năm 2027</h3><span>sau thí điểm</span><ul><li>Vòng tin cậy hai chiều</li><li>Chế độ tân sinh viên, gói Trường học</li><li>Hai tác tử hậu trường</li><li>Zalo Mini App</li><li>Diễn tập với AI đóng vai kẻ gian</li><li>Bản iOS rút gọn</li></ul></div>
+        <div class="t"><h3>Dài hạn</h3><span>nghiên cứu, từ 2028</span><ul><li>Mô hình ngôn ngữ nhỏ chạy trên máy</li><li>Cổng đối tác</li><li>Kiểm tra đích nhận tiền</li><li>Mạng cảnh báo cộng đồng</li><li>Mở rộng Đông Nam Á</li></ul></div>
+        <div class="t no"><h3>Chủ động không làm</h3><span>lựa chọn có nguyên tắc</span><ul><li>Nghe hoặc ghi âm cuộc gọi</li><li>Đọc SMS, dùng quyền Accessibility</li><li>Hứa “phát hiện deepfake”</li><li>Bot “câu giờ” kẻ gian</li><li>Tự khóa tài khoản thay ngân hàng</li></ul></div>
+      </div>
+    </div>
+    <div class="src">Trạng thái theo mã nguồn và kế hoạch của nhóm ngày 20/11/2026. Các mục từ 2027 là kế hoạch, phụ thuộc kết quả thí điểm.</div>
+  </div>
+</section>
+
+<!-- 14. Thị trường -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Thị trường: mọi hộ có điện thoại Android, bắt đầu từ TP.HCM.</h2>
+    <div class="ev">
+      <div style="grid-column:1 / span 7">
+        <div class="lbl">Số hộ có thể phục vụ (ước tính của nhóm; diện tích hình tròn đúng tỷ lệ)</div>
+        <div id="ch-market"></div>
+      </div>
+      <div class="trend" style="grid-column:8 / span 5">
+        <div class="lbl">Ba tín hiệu của thị trường</div>
+        <div><b>01/07/2026</b><p>Luật An ninh mạng 2025 có hiệu lực: nghiêm cấm dùng AI, deepfake để giả mạo hình ảnh, giọng nói.</p><div class="by">Cổng thông tin điện tử tỉnh Hà Tĩnh, 22/05/2026.</div></div>
+        <div><b>08 và 11/2026</b><p>Ngân hàng BPI (Philippines) tặng khách 12 tháng dùng Whoscall; ngân hàng RCBC gia hạn hợp tác.</p><div class="by">InsiderPH, 26/08/2026 và 05/11/2026.</div></div>
+        <div><b>Đến 28/09/2026</b><p>Hệ thống SIMO của Ngân hàng Nhà nước đã cảnh báo hàng triệu lượt khách trước khi chuyển tiền.</p><div class="by">CafeF dẫn Thời báo Ngân hàng, 08/10/2026.</div></div>
+      </div>
+      <div class="ctx">
+        <div class="lbl">Thiệt hại do lừa đảo mỗi năm: là tiền bị mất, không phải quy mô thị trường</div>
+        <div><b>khoảng 442 tỷ USD</b>toàn cầu, khảo sát 42 nước<i>GASA và Feedzai, 10/2025</i></div>
+        <div><b>23,6 tỷ USD</b>sáu nước Đông Nam Á<i>GASA, theo VnExpress International 17/09/2025</i></div>
+        <div><b>hơn 8.000 tỷ đồng</b>Việt Nam, năm 2025<i>Bộ Công an, theo VOV 24/04/2026</i></div>
+      </div>
+    </div>
+    <div class="src" id="src-market"></div>
+  </div>
+</section>
+
+<!-- 15. Bản đồ định vị -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Tại Việt Nam, nhóm chưa thấy giải pháp nào dừng đúng lúc sắp chuyển tiền và gọi người thân vào cuộc, bằng tiếng Việt (11/2026).</h2>
+    <div class="ev">
+      <div class="map">
+        <svg viewBox="0 0 1728 560" width="1728" height="560" aria-hidden="true">
+          <rect x="600" y="16" width="370" height="474" fill="#F8E9DD"/>
+          <g stroke="rgba(20,39,63,.2)"><line x1="600" y1="16" x2="600" y2="490"/><line x1="970" y1="16" x2="970" y2="490"/><line x1="1340" y1="16" x2="1340" y2="490"/></g>
+          <g stroke="#14273F" stroke-width="2" fill="none"><path d="M230 490H1712M1702 481l12 9-12 9"/><path d="M230 490V14M221 24l9-12 9 12"/></g>
+          <path d="M330 140 L700 78 L1440 126" fill="none" stroke="#C4561D" stroke-width="3"/>
+          <g fill="#C4561D"><circle cx="330" cy="140" r="11"/><circle cx="700" cy="78" r="16"/><circle cx="1440" cy="126" r="11"/></g>
+          <g fill="#1F3A5F"><circle cx="330" cy="462" r="9"/><circle cx="330" cy="426" r="9"/><circle cx="330" cy="390" r="9"/><circle cx="548" cy="316" r="9"/><circle cx="1090" cy="408" r="9"/><circle cx="1090" cy="352" r="9"/><circle cx="1440" cy="452" r="9"/></g>
+          <g fill="#FBF8F3" stroke="#1F3A5F" stroke-width="2" stroke-dasharray="4 3"><circle cx="680" cy="394" r="9"/></g>
+          <g fill="#F8E9DD" stroke="#6F84A0" stroke-width="2" stroke-dasharray="4 3"><circle cx="760" cy="196" r="9"/><circle cx="760" cy="240" r="9"/></g>
+          <g fill="#FBF8F3" stroke="#6F84A0" stroke-width="2" stroke-dasharray="4 3"><circle cx="300" cy="236" r="9"/><circle cx="1440" cy="262" r="9"/></g>
+        </svg>
+        <div class="a ax" style="left:0;top:8px;width:200px">Có AI và người thân đồng hành</div>
+        <div class="a ax" style="left:0;top:418px;width:140px">Người dùng tự xoay xở</div>
+        <div class="a col" style="left:230px">Trước khi bị tiếp cận</div>
+        <div class="a col" style="left:600px">Đang bị thao túng</div>
+        <div class="a col" style="left:970px">Lúc chuyển tiền</div>
+        <div class="a col" style="left:1340px">Sau khi mất tiền</div>
+
+        <div class="a it" style="left:350px;top:448px">nTrust</div>
+        <div class="a it" style="left:350px;top:412px">Whoscall</div>
+        <div class="a it" style="left:350px;top:376px">Chống Lừa Đảo</div>
+        <div class="a it r" style="left:238px;top:290px;width:294px">Truecaller<small>Family Protection, từ 3/2026: người nhà nhận cảnh báo</small></div>
+        <div class="a it" style="left:320px;top:222px">Trend Micro<small>Family Circle, 5/2026</small></div>
+        <div class="a it" style="left:1460px;top:248px;width:262px">Aura<small>Trusted Family Access, 9/2026: người thân xem cảnh báo</small></div>
+        <div class="a it" style="left:700px;top:380px;width:262px">Google<small>cảnh báo trong cuộc gọi, chưa công bố ở Việt Nam</small></div>
+        <div class="a it" style="left:780px;top:182px">OnGuardAI</div>
+        <div class="a it" style="left:780px;top:226px">Savi</div>
+        <div class="a it" style="left:626px;top:270px;width:330px"><small>Bắc Mỹ, 2026: AI phân tích nội dung cuộc gọi, báo cho người nhà</small></div>
+        <div class="a it" style="left:1110px;top:394px">SIMO, cảnh báo ngân hàng</div>
+        <div class="a it" style="left:1110px;top:338px">MoMo</div>
+        <div class="a it" style="left:1460px;top:438px">Bảo hiểm an ninh mạng</div>
+
+        <div class="a it us" style="left:300px;top:160px">Hỏi nhanh · Diễn tập</div>
+        <div class="a it us main" style="left:726px;top:26px"><img src="../assets/logos/brand-mark.svg" alt=""><span><span data-brand="name"></span>: Lính gác · Vòng tin cậy</span></div>
+        <div class="a it us" style="left:1410px;top:146px">Giờ vàng</div>
+      </div>
+    </div>
+    <div class="src">Đánh giá định tính của nhóm dựa trên mô tả công khai, 11/2026. Chấm nét đứt: sản phẩm mới ra mắt ở nước ngoài. Nguồn: TechCrunch 12/03/2026 (Truecaller) và 07/07/2026 (Savi); BetaKit 17/08/2026 (OnGuardAI); thông cáo của Trend Micro 27/05/2026 và của Aura 17/09/2026; blog của Google 03/12/2025.</div>
+  </div>
+</section>
+
+<!-- 16. Mạnh – yếu của sáu đối thủ -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Mỗi bên mạnh ở một khâu; <span data-brand="name"></span> học cách họ làm và tránh đối đầu ở chỗ họ mạnh.</h2>
+    <div class="ev">
+      <div class="rivals">
+        <div class="rv-h"><svg><use href="#i-bank"/></svg><b>SIMO, cảnh báo ngân hàng</b></div>
+        <div class="rv-h"><svg><use href="#i-wallet"/></svg><b>MoMo</b></div>
+        <div class="rv-h"><svg><use href="#i-call"/></svg><b>Truecaller</b></div>
+        <div class="rv-h"><svg><use href="#i-search"/></svg><b>Whoscall</b></div>
+        <div class="rv-h"><svg><use href="#i-device"/></svg><b>Google (Android)</b></div>
+        <div class="rv-h"><svg><use href="#i-users"/></svg><b>Aura (Mỹ)</b></div>
+
+        <div class="rv good"><i>Điểm mạnh</i>Phủ toàn quốc, mặc định; hơn 1,9 triệu lượt khách đã dừng hoặc hủy.</div>
+        <div class="rv good"><i>Điểm mạnh</i>Nắm giao dịch và kênh; cảnh báo bằng câu hỏi theo ngữ cảnh.</div>
+        <div class="rv good"><i>Điểm mạnh</i>Thương hiệu toàn cầu; người nhà nhận cảnh báo, miễn phí.</div>
+        <div class="rv good"><i>Điểm mạnh</i>Đã bán được cho ngân hàng trong khu vực (BPI, RCBC).</div>
+        <div class="rv good"><i>Điểm mạnh</i>Có sẵn trong hệ điều hành, miễn phí; buộc dừng 30 giây.</div>
+        <div class="rv good"><i>Điểm mạnh</i>Quy mô lớn; bán qua doanh nghiệp và trường học.</div>
+
+        <div class="rv miss"><i>Điểm yếu</i>Chỉ ở bước chuyển tiền tới tài khoản đã bị báo; không có người thân.</div>
+        <div class="rv miss"><i>Điểm yếu</i>Chỉ trong ví MoMo; không thấy cuộc gọi.</div>
+        <div class="rv miss"><i>Điểm yếu</i>Dựa vào số đã bị gắn nhãn; cần quyền danh bạ, nhật ký cuộc gọi.</div>
+        <div class="rv miss"><i>Điểm yếu</i>Vẫn là nhận diện số gọi đến; không có nhịp dừng lúc sắp chuyển tiền.</div>
+        <div class="rv miss"><i>Điểm yếu</i>Cần từng ngân hàng tham gia; chưa công bố cho Việt Nam.</div>
+        <div class="rv miss"><i>Điểm yếu</i>Giá ngoài tầm người Việt; người thân chỉ xem cảnh báo.</div>
+
+        <div class="rv us"><i><span data-brand="name"></span> nên làm gì</i>Đứng trước SIMO, không thay SIMO.</div>
+        <div class="rv us"><i><span data-brand="name"></span> nên làm gì</i>Mời làm chương trình giáo dục chung cho sinh viên.</div>
+        <div class="rv us"><i><span data-brand="name"></span> nên làm gì</i>Không đua nhận diện số; bám chuỗi hành vi.</div>
+        <div class="rv us"><i><span data-brand="name"></span> nên làm gì</i>Học cách bán “ngân hàng mua, khách dùng”.</div>
+        <div class="rv us"><i><span data-brand="name"></span> nên làm gì</i>Không đặt cược vào riêng lớp Lính gác.</div>
+        <div class="rv us"><i><span data-brand="name"></span> nên làm gì</i>Nói rõ người thân được làm gì; đi kênh trường học.</div>
+      </div>
+      <div class="weak" style="grid-column:1 / -1"><b>Điểm yếu của <span data-brand="name"></span> lúc này</b>ba sinh viên, chưa có người dùng thật, mới đo trên máy ảo, chưa có đối tác.</div>
+    </div>
+    <div class="src">Nguồn: CafeF dẫn Thời báo Ngân hàng 08/10/2026 (SIMO); TechCrunch 12/03/2026 (Truecaller); InsiderPH 26/08 và 05/11/2026 (Whoscall); blog của Google 03/12/2025; thông cáo của Aura 02/02 và 17/09/2026; mô tả công khai của MoMo. Nhận định của nhóm, 11/2026.</div>
+  </div>
+</section>
+
+<!-- 17. Business Model Canvas -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Business Model Canvas: toàn bộ mô hình trên một trang.</h2>
+    <div class="ev">
+      <div class="bmc">
+        <div class="b kp"><h3><svg><use href="#i-link"/></svg>Đối tác chính</h3><ul><li>TDTU: Khoa, Đoàn – Hội</li><li>Zalo, nhà cung cấp mô hình AI</li><li>Nguồn cảnh báo: nTrust, Chống Lừa Đảo, công an</li><li>Ngân hàng, ví, bảo hiểm</li><li>Quỹ tài trợ, vườn ươm</li></ul><em>Đều là mục tiêu, chưa có thỏa thuận</em></div>
+        <div class="b ka"><h3><svg><use href="#i-tasks"/></svg>Hoạt động chính</h3><ul><li>Vận hành, đo độ trễ và báo nhầm</li><li>Thí điểm, khảo sát, công bố số đo</li><li>Cập nhật kịch bản thủ đoạn</li></ul></div>
+        <div class="b kr"><h3><svg><use href="#i-box"/></svg>Tài nguyên chính</h3><ul><li>Ba kỹ sư TDTU</li><li>Bản thử nghiệm năm lớp</li><li>Kho 110 kịch bản tiếng Việt</li></ul></div>
+        <div class="b vp"><h3><svg><use href="#i-shield"/></svg>Giải pháp giá trị</h3><ul><li>Một nhịp dừng đúng lúc sắp mất tiền, ngay trên máy</li><li>Một ý kiến thứ hai trong khoảng 30 giây: AI và người thân</li><li>Một nơi để hỏi cho mọi cửa ngõ</li><li>Không ghi âm, không đọc tin nhắn; cảnh báo chứ không khóa</li><li>Với đối tác: lớp an toàn trước giao dịch</li></ul></div>
+        <div class="b cr"><h3><svg><use href="#i-heart"/></svg>Quan hệ khách hàng</h3><ul><li>Mỗi người mời 1–4 người thân</li><li>Diễn tập ngắn, lặp lại, có đo</li><li>Đồng ý từng mục đích, rút lại được</li></ul></div>
+        <div class="b ch"><h3><svg><use href="#i-send"/></svg>Kênh</h3><ul><li>Sinh viên cài cho cả nhà</li><li>Zalo; Trường, Đoàn – Hội</li><li>Ứng dụng đối tác (lộ trình)</li></ul></div>
+        <div class="b cs"><h3><svg><use href="#i-users"/></svg>Phân khúc khách hàng</h3><ul><li>Gia đình có người cao tuổi; con 25–45 tuổi trả tiền</li><li>Sinh viên 18–22 và phụ huynh</li><li>Trường đại học, doanh nghiệp</li><li>Ngân hàng, ví, bảo hiểm, nhà mạng</li><li>Nhà tài trợ, quỹ</li></ul></div>
+        <div class="b co"><h3><svg><use href="#i-coins"/></svg>Cấu trúc chi phí</h3><ul><li>Nhân sự là khoản lớn nhất</li><li>Máy chủ, AI, tin Zalo: khoảng 6.900 đồng/gia đình trả phí/tháng (ước tính)</li><li>Truyền thông cộng đồng; pháp lý, bảo mật</li></ul></div>
+        <div class="b rs"><h3><svg><use href="#i-cash"/></svg>Dòng doanh thu</h3><ul><li>Cá nhân: 0 đồng</li><li>Vòng tin cậy: 49.000 đồng/tháng</li><li>Đối tác: 5.000 đồng/người dùng hoạt động/tháng</li><li>Trường, doanh nghiệp: theo đầu người, chưa khảo sát giá</li><li>Tài trợ cộng đồng; về sau bảo hiểm, API</li></ul></div>
+      </div>
+    </div>
+    <div class="src">Business Model Canvas bản 2 của nhóm (20/11/2026). Giá và chi phí là mức dự kiến, chưa khảo sát; chưa có khách hàng trả phí.</div>
+  </div>
+</section>
+
+<!-- 18. Chiến lược kinh doanh -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Cá nhân miễn phí để tạo mạng lưới; gia đình trả cho sự yên tâm; tổ chức trả cho quy mô.</h2>
+    <div class="ev">
+      <div class="stairs">
+        <div class="step" style="--h:0"><b>1</b><h3>Miễn phí và thí điểm tại TDTU</h3><p>Chưa ai trả tiền: sinh viên là kênh phân phối, cài cho cả nhà.</p></div>
+        <div class="step" style="--h:1"><b>2</b><h3>Chương trình cộng đồng có tài trợ</h3><p>Ngân hàng, quỹ trả từ ngân sách cộng đồng: doanh thu đầu tiên.</p></div>
+        <div class="step" style="--h:2"><b>3</b><h3>Gói cho trường, doanh nghiệp</h3><p>Trường, công ty trả theo đầu người: doanh thu lặp lại đầu tiên.</p></div>
+        <div class="step" style="--h:3"><b>4</b><h3>Qua ngân hàng, ví, nhà mạng</h3><p>Tổ chức trả cho khách của họ: đáng tiền nhất, khó tới nhất.</p></div>
+        <div class="step" style="--h:4"><b>5</b><h3>Bán kèm bảo hiểm lừa đảo</h3><p>Gia đình trả thêm cho gói có bảo hiểm, từ 2028.</p></div>
+        <div class="step" style="--h:5"><b>6</b><h3>API tín hiệu rủi ro</h3><p>Ngân hàng, sàn trả theo lượt gọi: để ngỏ tới sau 2029.</p></div>
+        <div class="stage s1"><b>Chặng 1: Bàn đạp</b>11/2026 đến giữa 2027</div>
+        <div class="stage s2"><b>Chặng 2: Mở kênh</b>2027 đến 2028</div>
+        <div class="stage s3"><b>Chặng 3: Nền tảng</b>từ 2029</div>
+      </div>
+      <div class="prec">
+        <div class="lbl">Tiền lệ có nguồn</div>
+        <div><b>BPI, RCBC</b>Hai ngân hàng Philippines mua Whoscall tặng khách; RCBC đã gia hạn (2026).</div>
+        <div><b>F-Secure</b>Khoảng 82% doanh thu năm 2025 đến qua đối tác.</div>
+        <div><b>Aura</b>Hơn 300 triệu USD doanh thu định kỳ năm 2025, bán qua doanh nghiệp và trường học.</div>
+      </div>
+    </div>
+    <div class="src">Nguồn: InsiderPH 26/08 và 05/11/2026; báo cáo tài chính 2025 của F-Secure (tỷ trọng do nhóm tự chia); thông cáo của Aura 02/02/2026. Mọi đối tác của SafePause đều là mục tiêu, chưa có thỏa thuận; giá cho trường và doanh nghiệp chưa khảo sát.</div>
+  </div>
+</section>
+
+<!-- 19. Giá và doanh thu dự báo -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Theo kịch bản cơ sở, doanh thu đạt gần 10 tỷ đồng và bắt đầu có lãi vào năm 2029.</h2>
+    <div class="ev">
+      <div style="grid-column:1 / span 5">
+        <img class="wide" src="img/p-family.jpg" alt="Một gia đình ba thế hệ bên mâm cơm">
+        <div class="credit">Ảnh minh họa: Trung Manh cong / Unsplash</div>
+        <table class="price">
+          <tr><td class="k">Cá nhân<span>Lính gác, Hỏi nhanh có giới hạn lượt</span></td><td class="num">0 đ</td></tr>
+          <tr><td class="k">Gia đình<span>cho cả nhà, tối đa 4 người được bảo vệ</span></td><td class="num">49.000 đ<small> /tháng</small></td></tr>
+          <tr><td class="k">Đối tác<span>ngân hàng, ví, bảo hiểm, nhà mạng trả cho khách của họ</span></td><td class="num">5.000 đ<small> /người/tháng</small></td></tr>
+        </table>
+      </div>
+      <div style="grid-column:7 / span 6">
+        <div class="lbl">Doanh thu dự báo, tỷ đồng (kịch bản cơ sở của nhóm)</div>
+        <div id="ch-fin"></div>
+        <p class="concl">Nói thật: nếu không có đối tác nào, năm 2029 vẫn lỗ (ước tính của nhóm).</p>
+      </div>
+    </div>
+    <div class="src" id="src-fin"></div>
+  </div>
+</section>
+
+<!-- 20. Đã làm tới đâu và lộ trình -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Bản thử nghiệm đã chạy trên Android; việc tiếp theo là thí điểm với gia đình thật.</h2>
+    <div class="ev">
+      <div style="grid-column:1 / span 3">
+        <figure class="solo"><img class="shot" style="height:590px" src="img/phone-pause.png" alt="Màn khoảng dừng an toàn"><figcaption>Giao diện mô phỏng của nhóm</figcaption></figure>
+      </div>
+      <div class="done" style="grid-column:4 / span 5">
+        <div><b>dưới 2 giây</b><p>để màn dừng hiện lên sau khi mở ứng dụng ngân hàng (đo trên máy ảo).</p></div>
+        <div><b>110 kịch bản</b><p>lừa đảo tiếng Việt để kiểm thử các tác tử AI (mới chạy ở chế độ mô phỏng).</p></div>
+        <div><b>Cả năm lớp</b><p>đã có bản chạy được; mã nguồn công khai trên GitHub.</p></div>
+        <p class="notyet"><b>Chưa có</b>người dùng thật, phép đo trên máy thật, đối tác, bản trên Google Play.</p>
+      </div>
+      <div class="road" style="grid-column:9 / span 4">
+        <div class="lbl">Lộ trình</div>
+        <div><b>Trước 22/12/2026</b>Thí điểm với ít nhất 5 gia đình, trước Bán kết</div>
+        <div class="hot"><b>07/01/2027</b>Chung kết cấp Trường</div>
+        <div><b>10/01/2027</b>20 gia đình thí điểm, 20 buổi diễn tập</div>
+        <div class="plan"><b>Quý II/2027</b>Lập pháp nhân, đưa lên Google Play</div>
+        <div class="plan"><b>2029</b>Phủ toàn quốc; có lãi theo kịch bản cơ sở</div>
+      </div>
+    </div>
+    <div class="src">Trạng thái theo mã nguồn ngày 25/10/2026. Các mốc từ 2027 là kế hoạch của nhóm.</div>
+  </div>
+</section>
+
+<!-- 21. Đội -->
+<section class="slide">
+  <div class="body">
+    <h2 class="ttl">Ba sinh viên Khoa Công nghệ thông tin, mỗi người giữ một phần của sản phẩm.</h2>
+    <div class="ev">
+      <div class="crew" style="grid-column:1 / span 9">
+        <div class="member" data-i="0" data-photo="team/minh.jpg"><div class="portrait"></div><h3></h3><div class="role"></div><p>Sản phẩm, nghiên cứu thị trường, thuyết trình.</p></div>
+        <div class="member" data-i="1" data-photo="team/tien.jpg"><div class="portrait"></div><h3></h3><div class="role"></div><p>Máy chủ, năm tác tử AI, bộ kịch bản kiểm thử.</p></div>
+        <div class="member" data-i="2" data-photo="team/khanh.jpg"><div class="portrait"></div><h3></h3><div class="role"></div><p>Ứng dụng Lính gác và màn khoảng dừng an toàn.</p></div>
+      </div>
+      <div class="tnotes" style="grid-column:10 / span 3">
+        <div><b>Xuất phát điểm</b>Sinh viên năm ba Trường Đại học Tôn Đức Thắng. Dự án vào Top 5 cấp Khoa và được cử thi cấp Trường.</div>
+        <div><b>Cách làm việc</b>Mã nguồn công khai trên GitHub. Nhóm dùng trợ lý lập trình AI; thành viên điều phối và duyệt.</div>
+        <div><b>Đang tìm</b>Cố vấn về an toàn thông tin, chống gian lận ngân hàng và pháp lý dữ liệu cá nhân.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 22. Kết: tầm nhìn -->
+<section class="slide dark close">
+  <img class="bg" src="img/p-hands.jpg" alt="">
+  <div class="shade" style="opacity:.76"></div>
+  <div class="body">
+    <img class="lockup" src="../assets/logos/brand-lockup-on-dark.svg" alt="">
+    <p class="msg" data-brand="message"></p>
+    <div class="tag" data-brand="tagline"></div>
+    <p class="vision"><b>Tầm nhìn</b>Trở thành lớp an toàn trước giao dịch của người Việt, rồi mở sang Đông Nam Á, nơi thủ đoạn tương tự.</p>
+    <div class="ask">
+      <h3>Nhóm đang tìm</h3>
+      <div><b>Cố vấn</b>về an toàn thông tin, chống gian lận ngân hàng và pháp lý dữ liệu cá nhân.</div>
+      <div><b>Một trường đại học</b>cùng thí điểm với sinh viên và các bài diễn tập đầu năm học.</div>
+      <div><b>Một ngân hàng hoặc ví điện tử</b>cùng thí điểm lớp bảo vệ trước giao dịch cho khách hàng.</div>
+    </div>
+  </div>
+  <div class="credit">Ảnh: Thomas Griggs / Unsplash</div>
+</section>
+
+<!-- A1. SWOT -->
+<section class="slide apx">
+  <div class="body">
+    <h2 class="ttl">Phụ lục: SWOT của <span data-brand="name"></span>.</h2>
+    <div class="ev">
+      <div class="swot">
+        <div><h3>Điểm mạnh</h3><ul><li>Bản thử nghiệm năm lớp đã chạy trên máy ảo, có kiểm thử tự động</li><li>Riêng tư từ thiết kế: không ghi âm, không đọc tin nhắn</li><li>Kho 110 kịch bản lừa đảo tiếng Việt</li><li>Đội ở ngay trong tập người dùng bàn đạp; chi phí vận hành thấp</li></ul></div>
+        <div><h3>Điểm yếu</h3><ul><li>Ba sinh viên kỹ thuật, chưa có người bán hàng hay pháp lý</li><li>Chưa có người dùng thật, đối tác, pháp nhân, khảo sát</li><li>Mới đo trên máy ảo; chỉ có Android; Zalo là bản giả lập</li><li>Giá gói năm cao hơn Truecaller Family</li></ul></div>
+        <div><h3>Cơ hội</h3><ul><li>Ngân hàng phải thêm lớp bảo vệ trước 01/3/2027 (theo báo chí dẫn Ngân hàng Nhà nước)</li><li>Tiền lệ ngân hàng mua bảo vệ tặng khách trong khu vực, năm 2026</li><li>Mùa tân sinh viên và Tết là hai thời điểm tự nhiên</li><li>Chưa thấy sản phẩm diễn tập có đo lường bán cho trường học</li></ul></div>
+        <div><h3>Thách thức</h3><ul><li>Google đưa tính năng về Việt Nam; ngân hàng, ví tự xây</li><li>Ứng dụng nhà nước thêm tính năng tương tự</li><li>Mức sẵn lòng trả của cá nhân có thể gần 0</li><li>Một lần báo nhầm hoặc bỏ sót lớn làm mất lòng tin</li></ul></div>
+      </div>
+    </div>
+    <div class="src">Nguồn: phân tích của nhóm (R5 mục 3.3), 20/11/2026.</div>
+  </div>
+</section>
+
+<!-- A2. Năm áp lực cạnh tranh -->
+<section class="slide apx">
+  <div class="body">
+    <h2 class="ttl">Phụ lục: năm áp lực cạnh tranh. Ngành hấp dẫn về nhu cầu, khắc nghiệt về cấu trúc.</h2>
+    <div class="ev">
+      <table class="forces" style="grid-column:1 / -1">
+        <tr><td class="k">Cạnh tranh giữa các bên hiện có</td><td class="lv"><i></i><i></i><i class="off"></i><span>Trung bình</span></td><td>Nhiều giải pháp, phần lớn miễn phí, mỗi bên giữ một cửa.</td></tr>
+        <tr><td class="k">Nguy cơ bên mới vào</td><td class="lv"><i></i><i></i><i></i><span>Cao</span></td><td>Google ở cấp hệ điều hành; Whoscall có thể vào qua một ngân hàng; ngân hàng, ví tự xây.</td></tr>
+        <tr><td class="k">Sản phẩm thay thế</td><td class="lv"><i></i><i></i><i></i><span>Cao</span></td><td>Lời dặn của con cái, buổi tuyên truyền miễn phí, thời gian chờ 24 giờ của ngân hàng, bảo hiểm giá rẻ.</td></tr>
+        <tr><td class="k">Quyền lực người mua</td><td class="lv"><i></i><i></i><i></i><span>Cao</span></td><td>Cá nhân coi 0 đồng là chuẩn; đối tác tài chính là số ít tổ chức lớn, có thể tự làm.</td></tr>
+        <tr><td class="k">Quyền lực nền tảng</td><td class="lv"><i></i><i></i><i></i><span>Cao</span></td><td>Chính sách quyền của Google Play; giới hạn của nền tảng bot Zalo; mô hình ngôn ngữ thì thay được.</td></tr>
+      </table>
+      <p class="honest" style="grid-column:1 / -1"><b>Ba cách một đội nhỏ có thể thắng</b>Chọn ngách bên lớn khó làm (người thân không phải khách của ngân hàng); học nhanh hơn nhờ ở gần người dùng; đi cùng bên lớn thay vì đối đầu.</p>
+    </div>
+    <div class="src">Nguồn: phân tích của nhóm (R5 mục 3.2), 20/11/2026.</div>
+  </div>
+</section>
+
+<!-- A3. Value Proposition cho ba nhóm khách hàng -->
+<section class="slide apx">
+  <div class="body">
+    <h2 class="ttl">Phụ lục: giá trị với ba nhóm khách hàng chính.</h2>
+    <div class="ev">
+      <table class="vp3" style="grid-column:1 / -1">
+        <thead><tr><th></th><th>Gia đình có người cao tuổi<small>người mua: con 25–45 tuổi</small></th><th>Sinh viên và phụ huynh<small>người mua: phụ huynh hoặc trường</small></th><th>Ngân hàng, ví, bảo hiểm</th></tr></thead>
+        <tbody>
+          <tr><td class="k">Việc cần làm</td><td>Giữ cho cha mẹ không mất tiền khi mình không ở bên.</td><td>Sống xa nhà an toàn; kiểm tra được khi nhận tin “con gặp chuyện”.</td><td>Bảo vệ khách khỏi bị thao túng; đáp ứng yêu cầu quản lý.</td></tr>
+          <tr><td class="k">Nỗi đau</td><td>Cha mẹ bị dặn giữ bí mật; con chỉ biết sau khi tiền đã đi.</td><td>Bị dọa, bị cô lập trước khi có giao dịch nào.</td><td>Chỉ thấy bước chuyển tiền; không với tới người thân.</td></tr>
+          <tr><td class="k"><span data-brand="name"></span> đáp lại</td><td>Lính gác nhắc dừng bằng giọng nói; Vòng tin cậy báo con qua Zalo.</td><td>Hỏi nhanh; mật khẩu gia đình; vòng tin cậy hai chiều (lộ trình).</td><td>Lớp trước giao dịch, không cần đọc dữ liệu giao dịch.</td></tr>
+          <tr><td class="k">Vì sao tin được</td><td>Không ghi âm, không đọc tin nhắn; con không xem được số dư.</td><td>Công khai là AI; mã nguồn công khai.</td><td>Che dữ liệu định danh; chưa có số liệu trên người dùng thật.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="src">Nguồn: phân tích của nhóm (R5 mục 7), 20/11/2026. Chưa có khảo sát sơ cấp xác nhận.</div>
+  </div>
+</section>
+
+<!-- A4. Kết quả kinh doanh kịch bản cơ sở và điểm hòa vốn -->
+<section class="slide apx">
+  <div class="body">
+    <h2 class="ttl">Phụ lục: kịch bản cơ sở 2027–2029 và điểm hòa vốn.</h2>
+    <div class="ev">
+      <table class="fin" style="grid-column:1 / span 7">
+        <thead><tr><th>Triệu đồng</th><th class="num">2027</th><th class="num">2028</th><th class="num">2029</th></tr></thead>
+        <tbody>
+          <tr><td>Gói gia đình</td><td class="num">162</td><td class="num">972</td><td class="num">2.835</td></tr>
+          <tr><td>Đối tác</td><td class="num">175</td><td class="num">1.950</td><td class="num">6.150</td></tr>
+          <tr><td>Tài trợ</td><td class="num">120</td><td class="num">320</td><td class="num">600</td></tr>
+          <tr class="sum"><td>Tổng doanh thu</td><td class="num">457</td><td class="num">3.242</td><td class="num">9.585</td></tr>
+          <tr><td>Chi phí biến đổi</td><td class="num">145</td><td class="num">1.235</td><td class="num">3.771</td></tr>
+          <tr><td>Chi phí cố định</td><td class="num">696</td><td class="num">2.686</td><td class="num">4.492</td></tr>
+          <tr class="sum"><td>Lãi trước thuế, khấu hao (EBITDA)</td><td class="num">−384</td><td class="num">−679</td><td class="num">1.322</td></tr>
+        </tbody>
+      </table>
+      <div class="facts lite" style="grid-column:9 / span 4">
+        <div><b>Hòa vốn năm 2029</b><p>ở khoảng 7,4 tỷ đồng doanh thu, bằng khoảng ba phần tư kế hoạch.</p></div>
+        <div><b>Nếu không có đối tác nào</b><p>năm 2029 lỗ khoảng 2,4 tỷ đồng thay vì lãi 1,3 tỷ.</p></div>
+        <div><b>Kịch bản thận trọng</b><p>doanh thu 2029 khoảng 4 tỷ đồng, có lãi vào khoảng 2030.</p></div>
+        <div><b>Vốn</b><p>lỗ lũy kế lớn nhất khoảng 1,06 tỷ đồng; vòng hạt giống 2 tỷ đồng là dự kiến, chưa có nhà đầu tư.</p></div>
+      </div>
+    </div>
+    <div class="src">Nguồn: dự báo của nhóm (kịch bản cơ sở giữ từ thuyết minh cấp Khoa); điểm hòa vốn và độ nhạy là ước tính của nhóm (R5 mục 8). Chưa có khách hàng trả phí, chưa có đối tác.</div>
+  </div>
+</section>
+
+<!-- A5. Kế hoạch khảo sát sơ cấp -->
+<section class="slide apx">
+  <div class="body">
+    <h2 class="ttl">Phụ lục: kế hoạch khảo sát. Nhóm đã có bảng hỏi, chưa có kết quả.</h2>
+    <div class="ev">
+      <div class="facts lite" style="grid-column:1 / span 5">
+        <div><b>Ai</b><p>200 sinh viên TDTU; 150 người 25–55 tuổi có cha mẹ lớn tuổi hoặc con học xa; 8–10 phỏng vấn sâu với trường, doanh nghiệp, ngân hàng.</p></div>
+        <div><b>Khi nào</b><p>Phát bảng hỏi 25/11 đến 15/12/2026; số sơ bộ trước Bán kết; báo cáo đủ trước Chung kết.</p></div>
+        <div><b>Giới hạn</b><p>Mẫu thuận tiện, ẩn danh, chỉ người từ 18 tuổi; không suy rộng cho cả nước.</p></div>
+      </div>
+      <table class="hyp" style="grid-column:7 / span 6">
+        <thead><tr><th>Điều cần kiểm</th><th>Đạt nếu</th></tr></thead>
+        <tbody>
+          <tr><td>Bản thân hoặc người thân từng gặp lừa đảo trong 12 tháng</td><td>từ 50%</td></tr>
+          <tr><td>Người suýt bị lừa đã không hỏi ai trước khi làm theo</td><td>quá nửa</td></tr>
+          <tr><td>Sẵn sàng thêm một người vào vòng tin cậy</td><td>từ 60%</td></tr>
+          <tr><td>Sẵn sàng trả cho gói vòng tin cậy ở ít nhất một mức giá</td><td>từ 30%</td></tr>
+          <tr><td>Sinh viên sẵn sàng cài cho cha mẹ, ông bà dịp Tết</td><td>từ 50%</td></tr>
+          <tr><td>Trường, doanh nghiệp có người quyết định và ngân sách</td><td>2 trên 3 nơi</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="src">Nguồn: kế hoạch của nhóm (R5 mục 9). Ngưỡng “đạt” là đề xuất của nhóm; nếu không đạt, nhóm đổi thông điệp, kênh hoặc mô hình giá.</div>
+  </div>
+</section>
+
+<!-- A6. Chủ động không làm và vì sao -->
+<section class="slide apx">
+  <div class="body">
+    <h2 class="ttl">Phụ lục: những gì nhóm chủ động không làm, và vì sao.</h2>
+    <div class="ev">
+      <table class="nots" style="grid-column:1 / -1">
+        <tr><td class="k">Nghe, ghi âm hay phiên âm cuộc gọi, kể cả bằng AI trên máy</td><td>Trái nguyên tắc lõi về riêng tư; bám chuỗi hành vi là đủ để bật khoảng dừng.</td></tr>
+        <tr><td class="k">Đọc SMS, thông báo; dùng quyền Accessibility</td><td>Chính sách Google Play chỉ cho một số loại ứng dụng xin nhóm quyền này.</td></tr>
+        <tr><td class="k">Hứa “phát hiện deepfake”</td><td>Con người và máy đều kém ở việc này; nhóm chọn xác minh ngoài kênh: mật khẩu gia đình, gọi lại số đã lưu.</td></tr>
+        <tr><td class="k">Bot “câu giờ” kẻ gian</td><td>Cần số mồi và hạ tầng nhà mạng; ngoài vai trò của một ứng dụng dân sự.</td></tr>
+        <tr><td class="k">Tự khóa tài khoản, chặn giao dịch thay người dùng</td><td>Chỉ ngân hàng làm được; nguyên tắc của nhóm là cảnh báo chứ không khóa.</td></tr>
+        <tr><td class="k">Đưa mô hình ngôn ngữ vào đường khoảng dừng</td><td>Mô hình có độ trễ và có thể lỗi; khoảng dừng phải hiện trong vài giây, kể cả khi mất mạng.</td></tr>
+        <tr><td class="k">Để AI kết luận “an toàn”</td><td>Mô hình dễ bị vượt qua khi kẻ gian đổi cách nói; AI chỉ được nâng mức cảnh báo.</td></tr>
+      </table>
+    </div>
+    <div class="src">Nguồn: phân tích của nhóm (R4 mục 6), 20/11/2026.</div>
+  </div>
+</section>
+
+<!-- A7. Danh sách bài báo đã chụp (sinh từ ../assets/news/news.json) -->
+<section class="slide apx">
+  <div class="body">
+    <h2 class="ttl">Phụ lục: các bài báo nhóm đã chụp làm tư liệu.</h2>
+    <div class="ev"><ol class="newslist" id="news-list"></ol></div>
+    <div class="src">Ảnh chụp ngày 20/11/2026, không sửa chữ. Đường dẫn từng bài: assets/news/NEWS-CREDITS.md. Một số bài đăng năm 2025: xem ngày ghi ở từng dòng.</div>
+  </div>
+</section>
+
+<!-- A8. Nguồn và ghi công ảnh -->
+<section class="slide apx">
+  <div class="body">
+    <h2 class="ttl">Phụ lục: nguồn số liệu và ghi công ảnh.</h2>
+    <div class="ev refs">
+      <div style="grid-column:1 / span 6">
+        <h3>Số liệu Việt Nam</h3>
+        <p>Bộ Công an, theo Người Lao Động 29/12/2025 (gần 40.000 tỷ đồng, 2020–2025) và VOV 24/04/2026 (hơn 8.000 tỷ đồng năm 2025) · Hiệp hội An ninh mạng quốc gia, theo VietNamNet 07/01/2026 (tỷ lệ trình báo) · Tiền Phong 13/11/2026 (số vụ 9 tháng 2026) · Sinh Viên Việt Nam (chuyên trang của báo Tiền Phong) 12/05/2026 (số liệu nội bộ MoMo) · Ngân hàng Nhà nước, theo CafeF dẫn Thời báo Ngân hàng 08/10/2026 (SIMO) · Cục Thống kê, Khảo sát mức sống dân cư 2025 · Cổng thông tin tỉnh Hà Tĩnh 22/05/2026 (Luật An ninh mạng 2025).</p>
+        <h3>Số liệu quốc tế</h3>
+        <p>FTC, Consumer Sentinel Network Data Book 2024 · GASA và Feedzai, Global State of Scams 2025 · GASA, theo VnExpress International 17/09/2025 · InsiderPH 26/08 và 05/11/2026 · F-Secure, báo cáo tài chính 2025 · Thông cáo của Aura 02/02 và 17/09/2026 · TechCrunch 12/03 và 07/07/2026 · BetaKit 17/08/2026 · Thông cáo của Trend Micro 27/05/2026 · Blog của Google 03/12/2025 · StatCounter 07/2026.</p>
+      </div>
+      <div style="grid-column:7 / span 6">
+        <h3>Ảnh</h3>
+        <p id="refs-photos"></p>
+        <h3>Giao diện sản phẩm</h3>
+        <p>Ảnh điện thoại và các trang web là nguyên mẫu, giao diện mô phỏng của nhóm; nhân vật và số điện thoại hư cấu.</p>
+        <h3>Trang báo</h3>
+        <p>Ảnh chụp phần đầu bài báo, giữ nguyên chữ; tên báo, tiêu đề và ngày đăng ở Phụ lục A7.</p>
+        <h3>Tài liệu của nhóm</h3>
+        <p>Danh mục đầy đủ kèm đường dẫn nằm trong thuyết minh và các tệp nghiên cứu R1 đến R5; ghi công từng ảnh nằm trong PHOTO-CREDITS.md.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script src="brand.js"></script>
+<script src="data.js"></script>
+<script src="credits.js"></script>
+<script src="news.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
