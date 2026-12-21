@@ -54,10 +54,10 @@
 
 | # | Câu chữ chuẩn | Bắt buộc kèm |
 |---|---|---|
-| 31 | Từ lúc mở ứng dụng ngân hàng tới lúc hiện màn dừng: **p95 1,4–1,8 giây** (n = 20 lần đo, Android API 34 và 36). | "**trên máy ảo**" |
+| 31 | Từ lúc mở ứng dụng ngân hàng tới lúc hiện màn dừng: **p95 1,4–1,8 giây** (n = 20 lần đo, Android API 34 và 36). | "**trên máy ảo, lô đo 15/10/2026**". Bị hỏi thì nói thêm: lô 08/10 chậm 5,3–9,8 giây khi máy tính thiếu RAM; chưa có số đo máy thật |
 | 32 | **26 đặc tả tính năng; 531/561 đầu việc kỹ thuật** đã hoàn thành; **khoảng 2.900 kiểm thử tự động** phía máy chủ; **CI 5 luồng**. | — |
 | 33 | Bộ đánh giá **110 kịch bản lừa đảo tiếng Việt + 17 ca tấn công chèn lệnh** đã chạy. | "**ở chế độ mô phỏng, chưa chạy với mô hình ngôn ngữ thật**"; không nêu tỷ lệ phát hiện |
-| 34 | Danh mục **50 ứng dụng ngân hàng, ví**; sổ đồng ý chỉ ghi thêm; số điện thoại được băm trước khi rời máy; mã nguồn công khai trên GitHub. | — |
+| 34 | Danh mục **49 ứng dụng tài chính** (37 ngân hàng, 7 ví, 5 chứng khoán) và 1 ứng dụng mẫu để demo. Sửa 21/12: trước đây ghi nhầm "50 ứng dụng ngân hàng, ví", thuyết minh đã nộp vẫn còn câu cũ; sổ đồng ý chỉ ghi thêm; số điện thoại được băm trước khi rời máy; mã nguồn công khai trên GitHub. | — |
 | 35 | Zalo đang chạy **bản giả lập** (chưa có bot thật). Diễn tập **chờ duyệt kịch bản**. | — |
 | 36 | **Chưa có:** người dùng thật, gia đình thí điểm, phép đo trên máy thật, đối tác, thư ý định, pháp nhân, bản trên Google Play, kết quả khảo sát. | Không nói "chặn được X% lừa đảo" |
 

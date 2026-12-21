@@ -121,7 +121,7 @@
       { a: 'Lính gác', w: 'dev', t: 'Nhận biết cuộc gọi từ số lạ', time: '14:02:10',
         d: 'Số •••482 không có trong danh bạ tin cậy. Lính gác chỉ biết <em>đang có cuộc gọi</em>: không ghi âm, không nghe nội dung.' },
       { a: 'Lính gác', w: 'dev', t: 'Thấy app ngân hàng mở khi đang nghe máy', time: '14:06:31',
-        d: 'Khớp luật tất định: đang nghe số lạ và vừa mở một trong 50 app ngân hàng, ví trong danh mục.' },
+        d: 'Khớp luật tất định: đang nghe số lạ và vừa mở một trong 49 ứng dụng tài chính trong danh mục.' },
       { a: 'Lính gác', w: 'dev', t: 'Bật khoảng dừng an toàn', time: '14:06:33',
         r: (S) => (S.held ? note('Bà Lan giữ 3 giây để đi tiếp, đã ghi lại') : ''),
         d: 'Màn hình dừng và giọng đọc tiếng Việt hiện ngay trên máy, kể cả khi mất mạng. <em>Không khóa máy</em>: muốn đi tiếp, giữ nút 3 giây.' },

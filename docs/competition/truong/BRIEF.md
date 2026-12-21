@@ -80,11 +80,11 @@ ví, sàn thương mại điện tử, trường học gọi vào cùng một "v
 ## 4. Được nói gì, không được nói gì (trung thực = điều kiện không bị loại)
 
 **Được nói (có bằng chứng trong repo, nhánh `tien-collab-dev`, trạng thái 25/10/2026):**
-- MVP đang chạy trên **máy ảo Android** (API 34 và 36): từ lúc mở app ngân hàng tới lúc hiện màn dừng, p95 1,4–1,8 giây
+- MVP đang chạy trên **máy ảo Android** (API 34 và 36): từ lúc mở app ngân hàng tới lúc hiện màn dừng, p95 1,4–1,8 giây (lô đo 15/10/2026, n = 20; chưa có số máy thật)
   (n = 20 lần đo trên máy ảo) — **luôn ghi "trên máy ảo"**.
 - 26 đặc tả tính năng, 531/561 đầu việc kỹ thuật đã hoàn thành; khoảng 2.900 kiểm thử tự động phía máy chủ; CI 5 luồng.
 - Bộ đánh giá 110 kịch bản lừa đảo tiếng Việt + 17 ca tấn công chèn lệnh đã chạy ở **chế độ mô phỏng** (chưa chạy với mô hình ngôn ngữ thật).
-- Danh mục 50 ứng dụng ngân hàng/ví; sổ đồng ý chỉ ghi thêm; số điện thoại được băm trước khi rời máy.
+- Danh mục 49 ứng dụng tài chính (37 ngân hàng, 7 ví, 5 chứng khoán) và 1 ứng dụng mẫu để demo; sổ đồng ý chỉ ghi thêm; số điện thoại được băm trước khi rời máy.
 - Mã nguồn công khai trên GitHub.
 
 **Không được nói:** đã có người dùng thật/gia đình thí điểm; đã đo trên máy thật; đã có đối tác, LOI, pháp nhân; đã lên
@@ -136,8 +136,6 @@ Xưng "nhóm" trong thuyết minh. Không viết tắt tùy tiện. Tên luật,
 
 ## 7. Tài liệu nguồn
 
-- Thuyết minh cấp Khoa (64 trang, dạng text): `C:\Users\Admin\AppData\Local\Temp\claude\c2a4b00d6fdbd4ae\6e82f276-545a-4ac6-b7df-ea05e3c13b75\scratchpad\in\txt\report.txt`
-- Tài liệu bổ sung cũ (nghiên cứu thị trường, BMC, ảnh app): `...\scratchpad\in\zip\HoiCon_TaiLieuBoSung\`
-- Thể lệ + biểu mẫu cấp Trường (text): `...\scratchpad\in\txt\bieumau.txt`
+- Thuyết minh cấp Khoa (64 trang), tài liệu bổ sung cũ (nghiên cứu thị trường, BMC, ảnh app), thể lệ và biểu mẫu cấp Trường: giữ ngoài repo, hỏi Minh.
 - Nghiên cứu mới: `ROOT/research/R1-thuc-trang-nan-nhan.md`, `R2-khoa-hoc-va-can-thiep.md`, `R3-doi-thu-thi-truong.md`
 - Trạng thái kỹ thuật thật: `git show origin/tien-collab-dev:docs/ROADMAP.md` (chạy trong `D:\tech_staruptdtu2627`)
