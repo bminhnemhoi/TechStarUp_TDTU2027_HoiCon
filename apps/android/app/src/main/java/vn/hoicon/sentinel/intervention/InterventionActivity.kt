@@ -65,8 +65,13 @@ internal class InterventionModel(app: Application) : AndroidViewModel(app) {
         private set
     var busy by mutableStateOf(false)
         private set
-    var notice by mutableStateOf<Int?>(if (store.alertUpdatePending()) R.string.alert_offline else null)
+    var notice by mutableStateOf<Int?>(when {
+        store.alertUpdatePending() -> R.string.alert_offline
+        store.alertReconfirmNeeded() -> R.string.alert_reconfirm
+        else -> null
+    })
     val pending: Boolean get() = store.alertUpdatePending()
+    val reconfirmNeeded: Boolean get() = store.alertReconfirmNeeded()
 
     private fun available(): Boolean = device != null && device == store.load()?.deviceId &&
         !store.needsRepair && store.pendingDeleteId == null && SentinelServices.of(getApplication()).mayShare()
@@ -203,7 +208,7 @@ class InterventionActivity : ComponentActivity() {
         val off = model.selected == AlertMode.MANUAL
         val action = when {
             !off -> R.string.alert_save
-            model.saved != AlertMode.MANUAL || model.pending -> R.string.alert_disable
+            model.saved != AlertMode.MANUAL || model.pending || model.reconfirmNeeded -> R.string.alert_disable
             else -> null
         }
         OnboardingScaffold(scrollHint = true, actions = { Actions(action, model::save) }) {

@@ -87,6 +87,11 @@ class TokenStorage(private val prefs: SharedPreferences?) {
         AlertMode.local(getInt(ALERT_MODE, 0), getString(ALERT_VERSION, null))
     } ?: AlertMode.MANUAL
 
+    internal fun alertReconfirmNeeded(): Boolean = read {
+        getString(ALERT_SESSION, null) != null &&
+            AlertMode.needsReconfirm(getInt(ALERT_MODE, 0), getString(ALERT_VERSION, null))
+    } == true
+
     internal fun alertUpdatePending(): Boolean = read { getBoolean(ALERT_PENDING, false) } == true
 
     internal fun saveAlerts(session: String?, mode: AlertMode, pending: Boolean = false): Boolean = write {

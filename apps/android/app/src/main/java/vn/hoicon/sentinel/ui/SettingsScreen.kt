@@ -105,9 +105,11 @@ internal fun SettingsScreen(
             vn.hoicon.sentinel.CallProtection.settingsLabel?.let { label ->
                 SettingsItem(label, onOpen = { vn.hoicon.sentinel.CallProtection.open(context) })
             }
-            SettingsItem(stringResource(R.string.alert_settings), onOpen = {
-                context.startActivity(Intent(context, InterventionActivity::class.java))
-            })
+            SettingsItem(
+                stringResource(R.string.alert_settings),
+                if (state.alertReconfirmNeeded) stringResource(R.string.alert_reconfirm_short) else null,
+                onOpen = { context.startActivity(Intent(context, InterventionActivity::class.java)) },
+            )
             SettingsItem(stringResource(R.string.guard_title), onOpen = {
                 context.startActivity(Intent(context, GuardSettingsActivity::class.java))
             })

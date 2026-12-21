@@ -121,4 +121,41 @@ class AlertPolicyTest {
         members.put(JSONObject().put("can_receive", true))
         assertTrue(AlertApi.hasRecipient(me))
     }
+
+    @Test
+    fun manualVoiceAlertClaimsEpisodeToPreventDuplicateAutoAlerts(): Unit {
+        val once = AlertOnce()
+        val call = callEpisode(500)
+        // Manual tap works even in MANUAL mode and claims the episode.
+        assertTrue(once.claim(call, AlertMode.MANUAL, AlertReason.VOICE, drill = false, manual = true))
+        // Subsequent automatic or manual triggers for the same call cannot send a second alert.
+        assertFalse(once.claim(call, AlertMode.OPEN, AlertReason.VOICE, drill = false, manual = false))
+        assertFalse(once.claim(call, AlertMode.OPEN, AlertReason.FINANCIAL, drill = false, manual = false))
+        assertFalse(once.claim(call, AlertMode.MANUAL, AlertReason.VOICE, drill = false, manual = true))
+        // Conversely, an automatic claim prevents a duplicate manual claim on the same call.
+        val call2 = callEpisode(501)
+        assertTrue(once.claim(call2, AlertMode.RISK, AlertReason.FINANCIAL, drill = false, manual = false))
+        assertFalse(once.claim(call2, AlertMode.RISK, AlertReason.VOICE, drill = false, manual = true))
+    }
+
+    @Test
+    fun upgradeFromOlderConsentVersionFlagsReconfirmUntilSaved(): Unit {
+        assertFalse(AlertMode.needsReconfirm(AlertMode.MANUAL.level, "2026-12-21b"))
+        assertTrue(AlertMode.needsReconfirm(AlertMode.RISK.level, "2026-12-21b"))
+        assertTrue(AlertMode.needsReconfirm(AlertMode.OPEN.level, "2026-12-21b"))
+        assertFalse(AlertMode.needsReconfirm(AlertMode.RISK.level, AlertPurpose.VERSION))
+
+        val prefs = FakePrefs()
+        prefs.edit()
+            .putString("sp_alert_session", "fixture")
+            .putInt("sp_alert_mode", AlertMode.RISK.level)
+            .putString("sp_alert_version", "2026-12-21b")
+            .apply()
+        val store = TokenStorage(prefs)
+        assertEquals(AlertMode.MANUAL, store.alertMode())
+        assertTrue(store.alertReconfirmNeeded())
+        assertTrue(store.saveAlerts("fixture", AlertMode.RISK))
+        assertEquals(AlertMode.RISK, store.alertMode())
+        assertFalse(store.alertReconfirmNeeded())
+    }
 }

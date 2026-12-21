@@ -52,6 +52,8 @@ data class ProtectionUiState(
     /** The person has not agreed to practice calls yet: a small link offers it (Spec 028); it disappears once agreed. */
     val drillsOffer: Boolean = false,
     val callbackTail: String? = null,
+    /** Consent wording version updated: previously enabled auto-alerts were reset to MANUAL until re-confirmed. */
+    val alertReconfirmNeeded: Boolean = false,
 )
 
 /**
@@ -103,6 +105,9 @@ fun ProtectionStatusScreen(
         }
         if (state.needsRepair) {
             NoticePanel(text = stringResource(R.string.e6_repair_notice))
+        }
+        if (state.alertReconfirmNeeded) {
+            NoticePanel(text = stringResource(R.string.alert_reconfirm))
         }
         // What changed or needs an answer comes first: at 200% only the top of the page is on screen.
         if (state.askChildSent) {

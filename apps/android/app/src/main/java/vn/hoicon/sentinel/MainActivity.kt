@@ -63,6 +63,7 @@ class MainActivity : ComponentActivity() {
     private var dialerFailed by mutableStateOf(false)
     private var needsRepair by mutableStateOf(false)
     private var drillsOffer by mutableStateOf(false)
+    private var alertReconfirmNeeded by mutableStateOf(false)
     private var tokens: TokenStorage? = null
     private enum class Page { HOME, SETTINGS, PHONE, PERMISSIONS, PRIVACY }
     private var page by mutableStateOf(Page.HOME)
@@ -223,6 +224,7 @@ class MainActivity : ComponentActivity() {
                             needsRepair = needsRepair,
                             drillsOffer = drillsOffer,
                             callbackTail = callbackTail,
+                            alertReconfirmNeeded = alertReconfirmNeeded,
                         ),
                         onAskChild = ::askChild,
                         settingsOpen = page == Page.SETTINGS,
@@ -376,6 +378,7 @@ class MainActivity : ComponentActivity() {
 
     private fun refresh() {
         needsRepair = tokens?.needsRepair ?: false
+        alertReconfirmNeeded = tokens?.alertReconfirmNeeded() == true
         privacyDelete?.let { pd ->
             if (pd.serverHasPurged(System.currentTimeMillis())) return wipeAfterPurge()
             deletePendingAt = pd.pending()?.executeAfterMs

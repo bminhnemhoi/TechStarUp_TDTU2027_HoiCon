@@ -28,7 +28,9 @@ import vn.safepause.guard.Hit
 import vn.safepause.guard.Level
 import vn.safepause.guard.Overlay
 import vn.safepause.guard.Tone
+import vn.safepause.guard.diagnoseAudio
 import vn.safepause.guard.disclosed
+import vn.safepause.guard.warningCard
 
 /** Only Telecom can arm a session. This service does not subscribe to screen events. */
 class ListeningService : AccessibilityService() {
@@ -39,6 +41,9 @@ class ListeningService : AccessibilityService() {
         var speaker = false
         var sent: Boolean? = null
         var sending = false
+        var activeAt = 0L
+        var status: String? = null
+        var micFailed = false
     }
 
     internal val store: TokenStorage by lazy { TokenStorage.create(this) }
@@ -49,6 +54,7 @@ class ListeningService : AccessibilityService() {
     private var listener: AudioManager.OnModeChangedListener? = null
     private val ears = Ears(::onHits).apply { onFailure = { unavailable() } }
     internal val listening: Boolean get() = ears.listening
+    internal val active: Boolean get() = session?.gate?.state == CallGate.State.ACTIVE
     internal val key: String? get() = session?.id
 
     override fun onServiceConnected(): Unit {
@@ -128,8 +134,13 @@ class ListeningService : AccessibilityService() {
         val permitted = allowed()
         when (call.gate.advance(current, SystemClock.elapsedRealtime(), permitted)) {
             CallGate.State.FINISHED -> {
+                val reason = call.gate.reason
                 cancel()
-                if (permitted && previous == CallGate.State.ACTIVE && current == CallGate.Mode.IDLE) summary(call)
+                when {
+                    permitted && previous == CallGate.State.ACTIVE && current == CallGate.Mode.IDLE -> summary(call)
+                    permitted && previous != CallGate.State.ACTIVE && reason == CallGate.Reason.OTHER_AUDIO ->
+                        showDiagnostic("SafePause chưa nghe cuộc gọi này", "Đường âm thanh đang dùng cho ứng dụng khác hoặc cuộc gọi qua mạng.")
+                }
             }
             CallGate.State.ACTIVE -> if (previous != CallGate.State.ACTIVE) {
                 if (Ears.model == null && !show(Card(Tone.CALM, "Đang chuẩn bị…", primary = "Dừng nghe" to ::cancel))) {
@@ -140,14 +151,36 @@ class ListeningService : AccessibilityService() {
                     if (session !== call) return@load
                     if (!allowed() || audio.mode != AudioManager.MODE_IN_CALL) return@load cancel()
                     Speaker.stop()
-                    if (!ready || !ears.start()) unavailable() else render(call)
+                    if (!ready || !ears.start()) unavailable() else {
+                        call.activeAt = SystemClock.elapsedRealtime()
+                        call.status = null
+                        render(call)
+                    }
+                }
+            } else if (listening && call.cues.level == Level.NONE && call.activeAt > 0L) {
+                val next = diagnoseAudio(SystemClock.elapsedRealtime() - call.activeAt, ears.sentences, ears.peak)
+                if (next != null && next != call.status) {
+                    call.status = next
+                    render(call)
                 }
             }
             else -> Unit
         }
     }
 
+    private fun showDiagnostic(title: String, why: String): Unit {
+        val card = Card(Tone.CALM, title, listOf(why), primary = "Đã hiểu" to ::cancel)
+        if (show(card)) main.postDelayed(close, 10_000)
+    }
+
     private fun unavailable(): Unit {
+        val call = session
+        if (call != null && call.cues.level != Level.NONE) {
+            ears.stop()
+            call.micFailed = true
+            render(call)
+            return
+        }
         cancel()
         val card = Card(Tone.WATCH, "Chưa nghe được", listOf("Bác có thể mở trợ lý cuộc gọi bằng tay."),
             primary = "Đóng" to ::cancel)
@@ -184,28 +217,28 @@ class ListeningService : AccessibilityService() {
         if (session !== call) return
         val stop = "Dừng nghe" to ::cancel
         val card = if (call.cues.level == Level.NONE) {
-            Card(Tone.CALM, "Đang nghe trên máy",
-                if (call.speaker) emptyList() else listOf("Bật loa ngoài để nghe rõ hai bên."),
+            val lines = listOfNotNull(
+                if (call.speaker) null else "Bật loa ngoài để nghe rõ hai bên.",
+                call.status,
+            )
+            Card(Tone.CALM, "Đang nghe trên máy", lines,
                 primary = stop, secondary = if (call.speaker) null else "Bật loa" to { speakerOn(call) })
         } else {
-            val high = call.cues.level == Level.HIGH
-            val status = when {
-                call.sent == true -> "Đã báo người thân."
-                call.sent == false -> "Chưa báo được. Hãy gọi người thân."
-                call.sending -> "Đang báo người thân…"
-                else -> null
-            }
-            val help: Pair<String, () -> Unit>? = when {
-                call.sent == true || call.sending -> null
-                call.sent == false || store.alertSession() == null -> "Gọi người thân" to { cancel(); Dialer.open(this) }
-                else -> "Báo người thân" to { send(call, manual = true); render(call) }
-            }
-            Card(if (high) Tone.HIGH else Tone.WATCH,
-                if (high) "Hãy cúp máy" else "Hãy cẩn thận",
-                call.cues.labels + listOfNotNull("Đừng chuyển tiền hoặc đọc mã.", status),
-                primary = stop, secondary = help)
+            warningCard(
+                level = call.cues.level,
+                labels = call.cues.labels,
+                sent = call.sent,
+                sending = call.sending,
+                canSend = store.alertSession() != null,
+                onSend = { send(call, manual = true); render(call) },
+                onDial = { cancel(); Dialer.open(this) },
+                onStop = ::cancel,
+            )
         }
-        if (!show(card)) unavailable()
+        if (!show(card)) {
+            if (call.cues.level == Level.NONE) unavailable()
+            else Notifications.showCaller(this, call.cues.level == Level.HIGH)
+        }
     }
 
     private fun summary(call: Session): Unit {

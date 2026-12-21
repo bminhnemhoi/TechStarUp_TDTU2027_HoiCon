@@ -29,6 +29,9 @@ internal enum class AlertMode(val level: Int) {
         fun local(level: Int, version: String?): AlertMode =
             entries.firstOrNull { it.level == level && version == AlertPurpose.VERSION } ?: MANUAL
 
+        fun needsReconfirm(level: Int, version: String?): Boolean =
+            entries.any { it.level == level && it != MANUAL } && version != AlertPurpose.VERSION
+
         fun fromMe(me: JSONObject): AlertMode {
             val consents = me.optJSONObject("consents") ?: return MANUAL
             if (consents.opt(AlertPurpose.RISK.wire) != true) return MANUAL
@@ -58,8 +61,8 @@ internal class AlertOnce {
     fun outcome(key: String): CompletableDeferred<Boolean>? = attempts[key]
 
     @Synchronized
-    fun claim(key: String, mode: AlertMode, reason: AlertReason, drill: Boolean): Boolean {
-        if (key.isBlank() || drill || !mode.permits(reason.purpose) || key in attempts) return false
+    fun claim(key: String, mode: AlertMode, reason: AlertReason, drill: Boolean, manual: Boolean = false): Boolean {
+        if (key.isBlank() || drill || (!manual && !mode.permits(reason.purpose)) || key in attempts) return false
         attempts[key] = CompletableDeferred()
         if (attempts.size > 64) attempts.remove(attempts.keys.first())?.complete(false)
         return true

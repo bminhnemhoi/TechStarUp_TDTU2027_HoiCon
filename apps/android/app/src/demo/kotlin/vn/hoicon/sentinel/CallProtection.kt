@@ -64,9 +64,10 @@ internal object CallProtection : CallSupport {
     override fun screen(
         screenedAt: Long, incoming: Boolean, h1: String?, last3: String?, foreign: Boolean, spoofed: Boolean, flagged: Boolean,
     ): Boolean {
+        val live = service ?: return false
+        if (live.active) return false
         trial?.stop()
         trial = null
-        val live = service ?: return false
         live.cancel()
         if (!incoming || h1 == null || !live.allowed()) return false
         val signs = buildList {
