@@ -202,3 +202,47 @@ test("diễn tập: khung tím, nhãn luôn hiện, số bị che, cúp máy là
   await shot(page, info.project.name, "dien-tap-03-nhan-xet");
   for (const request of seen) expect(request.body).not.toContain("19030001114455");
 });
+
+test("Mức can thiệp: mặc định không tự báo; chọn mức 1 thì rủi ro cao và Khoảng dừng tự báo đúng một lần", async ({ page }, info) => {
+  const seen = watch(page);
+  const me = structuredClone(ME) as typeof ME & { consents: Record<string, boolean> };
+  Object.assign(me.consents, { alert_risk: false, alert_open: false });
+  await mockApi(page, { result: RESULT, replies: [], me, extra: { "PATCH /me": me } });
+  const posts = () => seen.filter((r) => r.method === "POST" && r.url.endsWith("/v2/alerts")).map((r) => JSON.parse(r.body));
+  const check = async () => {
+    await page.goto("/app");
+    await page.getByRole("textbox").fill("Công an yêu cầu chuyển tiền vào tài khoản an toàn ngay hôm nay");
+    await page.getByRole("button", { name: "Kiểm", exact: true }).click();
+    await expect(page.getByText("Đã đối chiếu xong.")).toBeVisible();
+  };
+
+  await check(); // mức 0: im lặng không phải đồng ý, không gửi gì
+  await expect(page.getByRole("button", { name: "Hỏi người thân" })).toBeVisible();
+  expect(posts()).toEqual([]);
+
+  await page.goto("/app/cai-dat");
+  await expect(page.getByRole("radio", { name: "Tôi tự quyết" })).toBeChecked();
+  me.consents.alert_risk = true; // máy chủ giả trả lại đúng điều vừa ghi
+  await page.getByRole("radio", { name: "Tự báo người thân khi có dấu hiệu lừa" }).check();
+  await expect(page.getByRole("radio", { name: "Tự báo người thân khi có dấu hiệu lừa" })).toBeChecked();
+  const patch = seen.find((r) => r.method === "PATCH" && r.url.endsWith("/v2/me"))!;
+  expect(JSON.parse(patch.body)).toEqual({ consents: { alert_risk: true, alert_open: false } });
+  expect(await page.evaluate(() => localStorage.getItem("sp:alert-level"))).toBe("1");
+  await page.locator("#bao-nguoi-than").scrollIntoViewIfNeeded();
+  await shot(page, info.project.name, "muc-can-thiep-01-cai-dat", false);
+
+  await check();
+  await expect(page.getByText("SafePause đã tự báo cho 2 người trong Nhà mình theo mức bạn chọn trong Cài đặt.")).toBeVisible();
+  expect(posts()).toEqual([expect.objectContaining({ kind: "check", check_id: RESULT.id, auto: "risk" })]);
+  await shot(page, info.project.name, "muc-can-thiep-02-tu-bao");
+
+  await page.goto("/dung"); // mở thôi chưa báo (mức 2 mới báo lúc mở); trả lời ra dấu hiệu thì báo
+  await page.getByRole("button", { name: "Có", exact: true }).click();
+  expect(posts()).toHaveLength(1);
+  await page.getByRole("button", { name: "Không", exact: true }).click();
+  await page.getByRole("button", { name: "Chưa gọi" }).click();
+  await expect(page.getByText("SafePause đã báo cho người thân của bác.")).toBeVisible();
+  expect(posts()).toHaveLength(2);
+  expect(posts()[1]).toEqual({ kind: "pause", auto: "risk" });
+  await shot(page, info.project.name, "muc-can-thiep-03-dung", false);
+});

@@ -15,14 +15,24 @@ import httpx
 import pytest
 from sp_support import Browser, SpWorld
 from sqlalchemy import select, text, update
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from hoicon.config import get_settings
 from hoicon.db.session import get_engine, get_sessionmaker
 from hoicon.safepause.deps import Actor, ApiError
-from hoicon.safepause.models import SpAlert, SpAlertReply, SpInvite, SpPauseEvent, SpPushSub, SpSession, SpUser
+from hoicon.safepause.models import (
+    SpAlert,
+    SpAlertReply,
+    SpConsent,
+    SpInvite,
+    SpPauseEvent,
+    SpPushSub,
+    SpSession,
+    SpUser,
+)
 from hoicon.safepause.routers import alerts as alerts_router
 from hoicon.safepause.routers import circle
+from hoicon.safepause.services import alerts as alerts_service
 from hoicon.safepause.services import notify, push
 
 pytestmark = pytest.mark.integration
@@ -424,3 +434,78 @@ async def test_pause_events_are_only_statistics(sp: SpWorld) -> None:
     assert (
         await user.patch(f"/pause/events/{event}", {"outcome": "called", "answered": {"a": "chữ"}})
     ).status_code == 422
+
+
+# --- Mức can thiệp: tự báo người thân (spec 062) ----------------------------------------------------------------------
+
+
+async def test_auto_alert_needs_the_matching_consent(sp: SpWorld, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Máy tự gửi chỉ khi sổ đồng ý ở MÁY CHỦ đang bật đúng mục đích. Rút lại là dừng ngay."""
+    sent: list[dict[str, Any]] = []
+
+    async def record(people: list[Any], **message: Any) -> int:
+        sent.append(message)
+        return len(people)
+
+    monkeypatch.setattr(push, "send_to", record)
+    mother, son = await sp.user("Mẹ"), await sp.user("Con")
+    await sp.link(mother, son)
+    check = await mother.check(SCAM)
+    auto_check = {"kind": "check", "check_id": check["id"], "auto": "risk"}
+
+    refused = await mother.post("/alerts", auto_check)
+    assert (refused.status_code, refused.json()["code"]) == (403, "no_consent") and not sent
+    guest = await sp.browser("198.51.100.30").post("/alerts", {"kind": "help", "auto": "risk"})
+    assert (guest.status_code, guest.json()["code"]) == (422, "auto_not_allowed")
+    drill = await mother.post("/alerts", {"kind": "help", "auto": "risk", "is_drill": True})
+    assert (drill.status_code, drill.json()["code"]) == (422, "auto_not_allowed")
+
+    consents = (await mother.patch("/me", {"consents": {"alert_risk": True}})).json()["consents"]
+    assert consents["alert_risk"] is True and consents["alert_open"] is False
+    made = await mother.post("/alerts", auto_check)
+    assert made.status_code == 201, made.text
+    assert sent[-1]["body"] == "SafePause thấy Mẹ vừa nhận một tin có dấu hiệu lừa đảo. Gọi hỏi thăm ngay nhé."
+    assert sent[-1]["title"] == "Đây là trợ lý AI SafePause"
+    seen = (await son.get(f"/alerts/{made.json()['id']}")).json()
+    assert seen["summary"].startswith(alerts_service.AUTO_PREFIX) and "0900000004" not in seen["summary"]
+
+    opened = await mother.post("/alerts", {"kind": "help", "auto": "open"})
+    assert opened.json()["code"] == "no_consent"  # mức 2 không kéo theo mức 3
+    await mother.patch("/me", {"consents": {"alert_open": True}})
+    assert (await mother.post("/alerts", {"kind": "help", "auto": "open"})).status_code == 201
+    assert sent[-1]["body"] == "Mẹ vừa bấm nút dừng của SafePause. Gọi hỏi thăm ngay nhé."
+
+    await mother.patch("/me", {"consents": {"alert_risk": False, "alert_open": False}})
+    assert (await mother.post("/alerts", auto_check)).json()["code"] == "no_consent"
+    manual = await mother.post("/alerts", {"kind": "check", "check_id": check["id"]})  # tự bấm thì luôn được
+    assert manual.status_code == 201 and sent[-1]["body"] == "Mẹ nhờ bạn xem giúp một nội dung lạ."
+    async with get_sessionmaker()() as session:
+        ledger = list(
+            await session.scalars(
+                select(SpConsent.granted)
+                .where(SpConsent.user_id == mother.me["id"], SpConsent.purpose == "alert_risk")
+                .order_by(SpConsent.recorded_at)
+            )
+        )
+    assert ledger == [True, False]  # chỉ ghi thêm, mỗi lần đổi một dòng
+
+
+async def test_alert_consents_go_down_and_up(sp: SpWorld) -> None:
+    """Hạ cấp xóa dòng của hai mục đích mới (sổ chỉ ghi thêm nên phải tắt trigger), các mục đích cũ còn nguyên."""
+    mother = await sp.user("Mẹ")
+    await mother.patch("/me", {"consents": {"alert_risk": True, "push": True}})
+    await get_engine().dispose()
+    try:
+        _alembic("downgrade", "0017")
+        async with get_engine().connect() as conn:
+            purposes = set(
+                await conn.scalars(text("select purpose from sp_consents where user_id = :id"), {"id": mother.me["id"]})
+            )
+        assert "alert_risk" not in purposes and {"push", "history"} <= purposes
+    finally:
+        await get_engine().dispose()
+        _alembic("upgrade", "head")
+        await get_engine().dispose()
+    async with get_engine().begin() as conn:
+        with pytest.raises(DBAPIError, match="sp_consents"):  # trigger vẫn chặn sửa sổ sau khi bật lại
+            await conn.execute(text("delete from sp_consents where user_id = :id"), {"id": mother.me["id"]})

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { SpApiError, isUnauthorized, sp, type Me } from "@/lib/sp/api";
+import { levelOf } from "@/lib/sp/alerts";
 import { readStore, writeStore } from "@/lib/sp/device/store";
 
 type Session = {
@@ -38,6 +39,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setMeState(next);
     setStatus(next ? "user" : "guest");
     writeStore("signed-in", next ? true : null); // để /dung biết có nên ghi thống kê hay không mà không phải gọi mạng
+    writeStore("alert-level", next ? levelOf(next.consents) : null);
   }, []);
 
   const refresh = useCallback(async () => {

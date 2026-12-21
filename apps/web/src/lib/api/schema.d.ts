@@ -1662,6 +1662,11 @@ export interface components {
              * @default false
              */
             is_drill: boolean;
+            /**
+             * Auto
+             * @description Máy tự gửi theo mức can thiệp: `risk` cần đồng ý alert_risk, `open` cần alert_open. Không dùng khi diễn tập.
+             */
+            auto?: ("risk" | "open") | null;
         };
         /** AlertList */
         AlertList: {
@@ -2183,6 +2188,10 @@ export interface components {
             history: boolean;
             /** Push */
             push: boolean;
+            /** Alert Risk */
+            alert_risk: boolean;
+            /** Alert Open */
+            alert_open: boolean;
         };
         /** ConsentsPatch */
         ConsentsPatch: {
@@ -2192,6 +2201,10 @@ export interface components {
             history?: boolean | null;
             /** Push */
             push?: boolean | null;
+            /** Alert Risk */
+            alert_risk?: boolean | null;
+            /** Alert Open */
+            alert_open?: boolean | null;
         };
         /** Created */
         Created: {

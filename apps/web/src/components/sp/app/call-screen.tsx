@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { autoAlert, allows, type Sent } from "@/lib/sp/alerts";
 import { sp } from "@/lib/sp/api";
 import type { BankPhone, Caller } from "@/lib/sp/call-playbook";
 import { canSpeak, speak } from "@/lib/sp/device/speech";
@@ -55,6 +56,21 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
   const event = useRef<Promise<string | null>>(Promise.resolve(null));
   const heading = useRef<HTMLHeadingElement>(null);
 
+  // Mức can thiệp (spec 062): tự báo người thân đúng một lần mỗi cuộc gọi, ngay lúc bác còn đang nghe máy.
+  const [autoSent, setAutoSent] = useState<Sent | null>(null);
+  const autoTried = useRef(false);
+  const tryAuto = (trigger: "risk" | "open") => {
+    if (isDrill || autoTried.current || !allows(trigger)) return;
+    autoTried.current = true;
+    const body =
+      trigger === "open"
+        ? { kind: "help" as const, message: "Mình vừa mở trợ lý cuộc gọi của SafePause trong lúc nghe một cuộc gọi lạ." }
+        : { kind: "pause" as const, message: "Mình đang nghe một cuộc gọi lạ có nhắc tới tiền, mã số, cài ứng dụng hoặc dặn giữ kín." };
+    void autoAlert(trigger, body).then(setAutoSent);
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ một lần lúc mở màn
+  useEffect(() => tryAuto("open"), []);
+
   const moved = useRef(step);
   useEffect(() => {
     if (moved.current === step) return;
@@ -79,6 +95,7 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
     setStep("done");
   }
   const toHangUp = () => {
+    tryAuto("risk");
     setSign(true);
     setStep("hang-up");
   };
@@ -102,6 +119,7 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
             onDrillNext={onDrillNext}
             hideAnswer={hideAnswer}
             onCall={() => record("called")}
+            sent={autoSent}
           />
         </Main>
       </Frame>
@@ -133,6 +151,11 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
               <HowToHangUp />
               <p>Không bấm được thì đưa máy cho người ngồi gần.</p>
             </>
+          )}
+          {autoSent && (
+            <p role="status" className="flex items-center gap-2 font-semibold">
+              <Icon name="bell" className="flex-none" /> SafePause đã báo cho người thân của bác.
+            </p>
           )}
         </div>
 
@@ -230,7 +253,7 @@ function HowToHangUp() {
   );
 }
 
-function AfterCall({ title, callers, banks, isDrill, onDrillNext, hideAnswer, onCall }: Omit<Props, "start"> & { title: ReactNode; hideAnswer: boolean; onCall: () => void }) {
+function AfterCall({ title, callers, banks, isDrill, onDrillNext, hideAnswer, onCall, sent }: Omit<Props, "start"> & { title: ReactNode; hideAnswer: boolean; onCall: () => void; sent: Sent | null }) {
   const offline = useSyncExternalStore(watchNetwork, () => !navigator.onLine, () => false);
   return (
     <>
@@ -245,7 +268,7 @@ function AfterCall({ title, callers, banks, isDrill, onDrillNext, hideAnswer, on
           <p className="rounded-sp bg-sp-sand p-4">Cần mạng. Bỏ qua bước này vẫn xem được phần còn lại.</p>
         ) : (
           <SessionProvider>
-            <AskFamily kind="pause" isDrill={isDrill} />
+            <AskFamily kind="pause" isDrill={isDrill} initial={sent} />
           </SessionProvider>
         )}
         {isDrill && (

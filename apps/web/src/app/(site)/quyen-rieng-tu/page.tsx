@@ -15,6 +15,7 @@ const DATA: { what: string; why: string; keep: string }[] = [
   { what: "Email, tên hiển thị, mật khẩu đã băm", why: "Đăng nhập", keep: "Tới khi bạn xóa tài khoản" },
   { what: "Vòng tin cậy, câu trả lời của người nhà", why: "Gửi và nhận lời nhờ xem giúp", keep: "Tới khi bạn rời vòng hoặc xóa tài khoản. Link nhờ xem giúp hết hạn sau 24 giờ" },
   { what: "Địa chỉ nhận thông báo của trình duyệt", why: "Báo cho bạn khi người nhà trả lời", keep: "Tới khi bạn tắt thông báo" },
+  { what: "Mức báo người thân bạn chọn, và lời nhắn SafePause tự gửi theo mức đó", why: "Chỉ khi bạn chọn tự báo: gửi cho vòng tin cậy lời nhắn đã che số lúc có dấu hiệu lừa, hoặc lúc bạn bấm nút dừng", keep: "Lựa chọn: ghi vào sổ đồng ý tới khi xóa tài khoản. Lời nhắn: link hết hạn sau 24 giờ, bản ghi xóa sau 30 ngày kể từ lúc hết hạn" },
   { what: "Việc cần làm và đơn trình báo trong Giờ vàng", why: "Giúp bạn đi từng bước sau khi lỡ chuyển tiền", keep: "Tới khi bạn xóa tài khoản" },
   { what: "Email công việc, tên người liên hệ khi tổ chức để lại lời nhắn", why: "Trả lời bạn", keep: "Tới khi bạn yêu cầu xóa" },
 ];
@@ -101,7 +102,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         <p>Trong phần Cài đặt của ứng dụng, bạn làm được ngay, không phải xin ai:</p>
         <ul>
           <li>Tải toàn bộ dữ liệu của mình về máy.</li>
-          <li>Tắt lịch sử, tắt AI, tắt thông báo. Mỗi lần đồng ý hay rút lại đều được ghi vào sổ.</li>
+          <li>Tắt lịch sử, tắt AI, tắt thông báo, tắt tự báo người thân. Mỗi lần đồng ý hay rút lại đều được ghi vào sổ.</li>
           <li>Xóa từng lượt kiểm, hoặc xóa tài khoản. Xóa tài khoản là xóa hẳn mọi dữ liệu ở trên, trừ nhật ký quản trị chỉ còn mã số không có tên.</li>
         </ul>
         <p>

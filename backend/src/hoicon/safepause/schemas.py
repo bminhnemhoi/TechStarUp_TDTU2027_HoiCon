@@ -129,6 +129,11 @@ class AlertIn(BaseModel):
     check_id: UUID | None = None
     message: Annotated[str, StringConstraints(strip_whitespace=True, max_length=600)] | None = None
     is_drill: bool = Field(default=False, description="true = diễn tập: chỉ có link, không báo vòng tin cậy")
+    auto: Literal["risk", "open"] | None = Field(
+        default=None,
+        description="Máy tự gửi theo mức can thiệp: `risk` cần đồng ý alert_risk, `open` cần alert_open. "
+        "Không dùng khi diễn tập.",
+    )
 
 
 class Delivered(BaseModel):
@@ -248,12 +253,16 @@ class Consents(BaseModel):
     ai_processing: bool
     history: bool
     push: bool
+    alert_risk: bool
+    alert_open: bool
 
 
 class ConsentsPatch(BaseModel):
     ai_processing: bool | None = None
     history: bool | None = None
     push: bool | None = None
+    alert_risk: bool | None = None
+    alert_open: bool | None = None
 
 
 class Member(BaseModel):

@@ -4924,6 +4924,22 @@
       "title": "Is Drill",
       "description": "true = diễn tập: chỉ có link, không báo vòng tin cậy",
       "default": false
+     },
+     "auto": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "risk",
+         "open"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Auto",
+      "description": "Máy tự gửi theo mức can thiệp: `risk` cần đồng ý alert_risk, `open` cần alert_open. Không dùng khi diễn tập."
      }
     },
     "type": "object",
@@ -6298,13 +6314,23 @@
      "push": {
       "type": "boolean",
       "title": "Push"
+     },
+     "alert_risk": {
+      "type": "boolean",
+      "title": "Alert Risk"
+     },
+     "alert_open": {
+      "type": "boolean",
+      "title": "Alert Open"
      }
     },
     "type": "object",
     "required": [
      "ai_processing",
      "history",
-     "push"
+     "push",
+     "alert_risk",
+     "alert_open"
     ],
     "title": "Consents"
    },
@@ -6342,6 +6368,28 @@
        }
       ],
       "title": "Push"
+     },
+     "alert_risk": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Alert Risk"
+     },
+     "alert_open": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Alert Open"
      }
     },
     "type": "object",
