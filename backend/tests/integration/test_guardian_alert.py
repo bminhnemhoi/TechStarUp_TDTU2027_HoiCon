@@ -41,7 +41,8 @@ ACTION_VIEW = Draft202012Validator(
     json.loads((SCHEMAS / "action_view.v1.json").read_text(encoding="utf-8")), format_checker=FormatChecker()
 )
 EVENT = json.loads((SCHEMAS / "fixtures" / "risk_event.v1.valid.json").read_text(encoding="utf-8"))[0]
-RAW_PHONE = re.compile(r"(\+84|0)(3[2-9]|5[689]|7[06-9]|8[1-689]|9[0-46-9])[0-9]{7}")
+# Chỉ bắt số đứng riêng: UUID/hash ngẫu nhiên có thể chứa dãy "0978…" (CI 22/12 báo nhầm ở run_id).
+RAW_PHONE = re.compile(r"(?<![0-9A-Za-z])(\+84|0)(3[2-9]|5[689]|7[06-9]|8[1-689]|9[0-46-9])[0-9]{7}(?![0-9A-Za-z])")
 LINK = re.compile(r"/a/([A-Za-z0-9_-]{43})")
 JWT_KEY = "integration-test-key-" + "k" * 32  # gitleaks:allow — khóa GIẢ cho test
 
