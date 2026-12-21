@@ -46,7 +46,8 @@ cuộc gọi lừa đảo, báo người thân có đồng ý, chống deepfake,
 | Sắp chuyển tiền | Số lạ + mở app ngân hàng ⇒ lớp phủ dừng (Android) | Mở app ngân hàng ⇒ Phím tắt hỏi một câu ⇒ `/dung` | Có |
 | "Trang quản trị" | Người thân là người xem: trang Người thân (`/app/vong-tin-cay`), trả lời "Lừa đảo / Gọi cho tôi / Tôi biết việc này". Nhân viên SafePause chỉ thấy số gộp ở `/admin`, không thấy nội dung | | Có |
 
-Ở gian: chạy đúng bảng trên, nói rõ ô "iPhone không biết số đang gọi". Không trình diễn "nghe cuộc gọi" (mục 9).
+Ở gian: chạy đúng bảng trên, nói rõ ô "iPhone không biết số đang gọi". Từ 21/12 có thêm app Android tải từ web tự nghe
+cuộc gọi ngay trên máy (mục 9): Tiến gọi vào máy Android cài app, bật loa ngoài, xưng "cảnh sát an ninh mạng".
 
 ## 3. Mức can thiệp và đồng ý — **đã làm 21/12**
 
@@ -136,16 +137,54 @@ Việc pháp lý phải làm (R17 mục 5, TB, chưa có ý kiến luật sư):
   đổi mức rủi ro. Kết quả kiểm tin nhắc tới VNeID/BHXH thì hiện thẻ gợi ý mở mục đó (khớp `aliases` trong trình duyệt).
 - Dữ liệu cũ đi rất nhanh (EVN ra app mới 15/6/2026) ⇒ lịch kiểm lại mỗi tháng, người duyệt ký tên trong tệp.
 
-## 9. "Nghe cuộc gọi" bằng máy thứ hai — **khuyến nghị không đưa vào sản phẩm, Minh quyết**
+## 9. Nghe cuộc gọi ngay trên chính điện thoại — app Android tải từ web — **Minh quyết làm 21/12, đã có bản 0.1**
 
-Về kỹ thuật làm được: máy thứ hai đặt cạnh loa ngoài, nhận dạng tiếng Việt ngay trên máy (máy ảo Android 16 của đội:
-WER 7,2% trên 20 câu giọng tổng hợp, `docs/spikes/P1-S5-giong-noi.md`; máy thật chưa thử). Không nên vì:
-1. Trái ít nhất 5 chỗ cam kết "không nghe, không ghi âm cuộc gọi" đã nộp (R14 liệt kê đường dẫn) và luật 3 của dự án.
-2. Xử lý ngay trên máy, không lưu vẫn là "xử lý dữ liệu cá nhân" của người gọi theo Luật 91/2025; luật Việt Nam không
-   miễn trừ cho mục đích gia đình; chưa văn bản nào cho phép rõ (R14 mục 3, TB/Thấp).
-3. Dùng thật yếu: bác phải bật loa, kẻ gian thường dặn vào chỗ riêng.
-Nếu Minh vẫn muốn trình diễn: chỉ là thí nghiệm có nhãn, giọng của thành viên đội, không lưu, không vào bản phát hành
-(điều kiện ở R14 mục 3.3).
+Minh yêu cầu: một máy, không máy thứ hai, phần mềm tải từ trang web dự án (không qua CH Play/App Store).
+
+**Vì sao làm được trên Android mà không cần quyền hệ thống.** `AudioPolicyService::updateUidStates_l` (AOSP nhánh main)
+tắt tiếng micro của mọi app khi đang có cuộc gọi, **trừ** dịch vụ trợ năng đang chạy (`isA11yOnTop`) thu bằng nguồn
+`VOICE_RECOGNITION`/`HOTWORD`. Hệ thống gắn dịch vụ trợ năng với `BIND_INCLUDE_CAPABILITIES`
+(`AccessibilityServiceConnection`), nên app có quyền micro "đang dùng" kể cả khi chạy nền. Google Play cấm dùng trợ năng
+cho việc này ⇒ phát hành bằng APK trên trang `/cai-dat#app-android`. **Chưa thử trên máy thật** (chỉ đọc mã nguồn AOSP +
+máy ảo); hãng điện thoại có thể sửa AudioPolicy.
+
+**Đã làm (module `apps/android/callguard`, gói `vn.safepause.guard`, tách hẳn khỏi bản Play `:app`):**
+
+| Bước | Cách làm |
+|---|---|
+| Chuông reo, số lạ | `CallScreeningService` (vai trò sàng lọc, chỉ được gọi cho số **không** trong danh bạ). Thẻ nổi: số lạ, số nước ngoài, nhà mạng báo số giả, số bác đã đánh dấu. Chỉ giữ h1 + 3 số cuối |
+| Nghe máy | Dịch vụ trợ năng thấy `AudioManager.mode = IN_CALL` ⇒ nghe (chỉ khi đã đồng ý; mặc định chỉ số lạ; tùy chọn nghe cả danh bạ, Zalo) |
+| Nhận dạng | sherpa-onnx (Apache-2.0) chạy trên máy: cứ 3 giây chép 6 giây gần nhất (cửa sổ chồng nửa nhau) bằng Zipformer tiếng Việt `zipformer-vi-int8-2025-04-20` (Apache-2.0, ~77 MB, đọc thẳng từ assets). Không dùng bộ cắt câu VAD: chỗ ồn nó gộp câu tới 13 giây, cảnh báo chậm. Âm thanh chỉ ở bộ đệm RAM; không ghi tệp, không lưu bản chép, không gửi đi |
+| Từ khóa | `Spotter.kt`, luật tất định, 6 nhóm (xưng cơ quan, dọa bắt, đòi tiền, đòi mã, giữ bí mật, cài app). Đỏ = cụm đặc trưng (ví dụ "cảnh sát an ninh", "tài khoản an toàn") hoặc ≥ 2 nhóm, gộp qua các câu của cuộc gọi |
+| Cảnh báo | Thẻ `TYPE_ACCESSIBILITY_OVERLAY` hiện đúng cụm vừa nghe + rung + nút "Bật loa ngoài"; không che nút cúp máy |
+| Báo người thân | Mức 1: đỏ ⇒ `POST /v2/alerts {kind: pause, auto: risk}` (mức `high`); mức 2: thêm `{kind: help, auto: call}` khi nghe máy số lạ (đồng ý riêng `alert_call`, câu đẩy không nói "lừa đảo"); mức 0: nút tự bấm. Máy chủ kiểm sổ đồng ý. Thẻ chỉ nói "đã gửi" khi máy chủ nhận và vòng tin cậy có người; lỗi/phiên hết hạn thì nói rõ + nút "Thử báo lại" |
+| Đăng nhập | `POST /v2/auth/app-token` ⇒ token phiên, gửi `Authorization: Bearer` (không cookie nên không cần kiểm cùng nguồn) |
+| Sau cuộc gọi | "Đánh dấu lừa đảo" ⇒ lưu h1 trên máy; lần sau số đó gọi, thẻ chuông chuyển đỏ |
+| Đồng ý | Sổ chỉ-ghi-thêm trên máy + mục `listen_calls`, `listen_all` (đồng ý riêng, câu chữ riêng), `alert_call` trong `sp_consents` (migration 0019, văn bản `2026-12-21c`). Đổi câu chữ ⇒ tăng `LISTEN_TEXT_VERSION`, app hỏi lại |
+| An toàn bản phát hành | Khóa cứng máy chủ (chỉ bản debug sửa được), chỉ HTTPS, mô hình nằm trong APK, không sao lưu/chuyển máy, thẻ cao ≤ ½ màn hình (chữ cuộn, nút luôn hiện), thẻ đầu mỗi cuộc gọi có "Đây là trợ lý AI SafePause", thôi nghe sau 3 giờ |
+
+**Đo được (21/12/2026, `scripts/asr-keyword-bench.py`):** 6 câu lừa đảo + 6 câu đời thường đọc bằng giọng máy gTTS, làm
+méo bằng ffmpeg thành 4 kênh: sạch; điện thoại (300–3400 Hz, 8 kHz); loa ngoài vừa (thêm vang + ồn ~25 dB); loa ngoài ồn
+(vang nặng + ồn ~10 dB). sherpa-onnx: **5 đỏ / 1 vàng / 0 sót ở cả 4 kênh, 0/6 câu đời thường báo nhầm** (câu vàng chỉ có
+một nhóm dấu hiệu "cài app", đúng luật). Vosk small-vn-0.4 trước đó: 4/3/2/0 câu đỏ theo 4 kênh — lý do đổi bộ nhận dạng.
+Ghép 6 câu lừa đảo thành một cuộc gọi liền (loa ngoài ồn): cụm "cảnh sát an ninh" hiện ở cửa sổ đầu (giây thứ 3); ghép 6 câu thường: 0 cụm. Trên máy ảo API 34 (x86_64) chép một câu mất 0,1–0,3 s. Google `SpeechRecognizer` ngay trên máy không có tiếng
+Việt (lỗi 12), bản trực tuyến thì âm thanh rời máy nên không dùng. **Chưa đo với giọng người thật qua loa ngoài** — số trên
+không được dùng làm số liệu độ chính xác.
+
+**Giới hạn nói thẳng:** micro nghe rõ người gọi khi bật loa ngoài; iPhone không làm được (iOS cắt micro mọi app khi
+có cuộc gọi, Apple không cho cài app từ web ở Việt Nam); Android 13+ chặn bật trợ năng cho app cài từ tệp cho tới khi
+bác bấm "Cho phép chế độ cài đặt bị hạn chế"; APK ký bằng khóa debug tới khi có khóa phát hành (script đòi `--booth`
+mới chịu ký debug); "Buộc dừng" app trong Cài đặt làm Android tắt luôn dịch vụ trợ năng ⇒ phải bật lại.
+
+**Kiểm trên máy ảo API 34 (21/12, `emulator-5580`):** đổ chuông số lạ hư cấu ⇒ thẻ số lạ; nghe máy ⇒ `dumpsys audio`
+ghi `src:VOICE_RECOGNITION not silenced pack:vn.safepause.guard` trong `MODE_IN_CALL`; đưa câu "cảnh sát an ninh mạng…"
+vào bộ phát hiện (bản debug, vì máy ảo không có giọng người) ⇒ thẻ đỏ + lời nhắn tới vòng tin cậy (mức `high`); cúp máy ⇒
+micro dừng, thẻ sau cuộc gọi. Số lạ gọi nhỡ rồi bác gọi đi ⇒ không nghe. Gian trưng bày: `public-safepause.sh` tự dựng
+lại APK trỏ đúng link đường hầm trước khi dựng web.
+
+**Pháp lý (giữ từ R14):** nghe trên máy, không lưu vẫn là xử lý dữ liệu cá nhân của người gọi theo Luật 91/2025. Cần
+hỏi ý kiến luật sư trước thí điểm; hồ sơ thi đã nộp ghi "không nghe cuộc gọi" ⇒ phải sửa lời cam kết thành "chỉ nghe
+khi bác bật, ngay trên máy, không ghi âm, không lưu, không gửi giọng nói" (skill `pitch-sync`).
 
 ## 10. Phân việc tới 07/01/2027
 
@@ -161,7 +200,7 @@ Ai cũng cập nhật cuối ngày ở issue theo dõi: đã làm / đang làm /
 ## 11. Cần Minh quyết
 
 1. Mức can thiệp mặc định: giữ **0** (đề xuất, theo luật đồng ý) hay gợi ý mức 1 ngay ở bước lập vòng tin cậy.
-2. Có trình diễn "trạm nghe" ở gian không (đề xuất: không).
+2. ~~Có trình diễn "trạm nghe" ở gian không~~ — Minh quyết 21/12: làm app Android nghe trên chính máy (mục 9). Còn quyết: lời cam kết mới trong hồ sơ, khóa ký phát hành APK.
 3. Bảo vệ link: có đưa hồ sơ DNS Cloudflare cho iPhone không (chặn không có nút tiếp tục, lệch luật 4); có làm
    VpnService cho Android không; ai liên hệ Chống Lừa Đảo / Quad9 để có dữ liệu `.vn` còn cập nhật.
 4. Có thuê/xin ý kiến luật sư về Điều 20 và Điều 38 Luật 91/2025 trước thí điểm 5 gia đình không; ai đứng tên bên chuyển

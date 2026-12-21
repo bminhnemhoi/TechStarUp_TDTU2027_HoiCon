@@ -31,7 +31,7 @@ HOUR = 3600.0
 ALERTS_PER_SENDER, ALERTS_PER_IP = 20, 300
 SHARED_READS_PER_IP, SHARED_REPLIES_PER_IP = 1200, 60
 MAX_REPLIES = 20
-AUTO_PURPOSE = {"risk": "alert_risk", "open": "alert_open"}
+AUTO_PURPOSE = {"risk": "alert_risk", "open": "alert_open", "call": "alert_call"}
 MAX_LINK_REPLIES = 3  # người cầm link không chiếm hết chỗ: thành viên vòng tin cậy luôn còn ≥ 17 chỗ
 
 
@@ -65,14 +65,15 @@ async def create_alert(body: AlertIn, request: Request, response: Response, acto
             from_device_hash=None if actor.user is not None else device_hash,
             kind=body.kind,
             summary_masked=alerts.summarize(body.kind, check, body.message, is_drill=body.is_drill, auto=body.auto),
-            level=check.level if check is not None else "unknown",
+            # app Android chỉ tự gửi `risk` khi luật trên máy đã thấy nhiều dấu hiệu (Spotter mức HIGH)
+            level=check.level if check is not None else "high" if body.auto == "risk" else "unknown",
             category=check.category if check is not None else None,
             share_token_hash=token_hash,
             is_drill=body.is_drill,
             expires_at=datetime.now(UTC) + alerts.TTL,
         )
         session.add(alert)
-    delivered = await notify.alert_created(alert, actor.user, auto=body.auto is not None)
+    delivered = await notify.alert_created(alert, actor.user, auto=body.auto)
     if new_device is not None:
         deps.set_cookie(response, deps.DEVICE_COOKIE, new_device)
     return {

@@ -42,7 +42,13 @@ export function CallBeats({ demo }: { demo: boolean }) {
       <h2 id="cuoc-goi" className="max-w-3xl font-serif text-sp-h2">
         Lừa qua điện thoại thì SafePause làm gì?
       </h2>
-      <p className="mt-3 max-w-2xl text-sp-mute">Không máy nào nghe cuộc gọi. SafePause chen vào bằng một câu hỏi, một câu để nói rồi cúp máy, và người nhà gọi lại.</p>
+      <p className="mt-3 max-w-2xl text-sp-mute">
+        Trang web không nghe cuộc gọi. SafePause chen vào bằng một câu hỏi, một câu để nói rồi cúp máy, và người nhà gọi lại. Trên Android còn có{" "}
+        <a className="sp-link" href="/cai-dat#app-android">
+          app tải riêng
+        </a>{" "}
+        nghe cùng ngay trên máy khi bạn bật.
+      </p>
       <div className="sp-beats">
         <p className="sp-beats-head" aria-hidden="true">
           <span>iPhone</span>

@@ -60,3 +60,6 @@ docs/proposal/src/fig_*.png
 docs/proposal/src/out/
 docs/proposal/src/node_modules/
 *.log
+
+# Vân tay khóa ký do scripts/build-safepause-apk.sh ghi ra cạnh APK (sinh lại mỗi lần dựng)
+apps/web/public/tai/SafePause.cert.txt
