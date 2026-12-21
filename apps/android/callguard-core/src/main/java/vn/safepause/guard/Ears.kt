@@ -74,16 +74,14 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
         val chunk = ShortArray(RATE / 10)
         var filled = 0
         var sinceDecode = 0
-        var silenced = 0
         try {
             record.startRecording()
             check(record.recordingState == AudioRecord.RECORDSTATE_RECORDING)
             while (current === Thread.currentThread()) {
                 val n = record.read(chunk, 0, chunk.size)
                 check(n > 0)
-                // Android cho micro im (app khác giành, chính sách cuộc gọi): 2 giây liền thì báo hỏng, không nghe giả.
-                silenced = if (record.activeRecordingConfiguration?.isClientSilenced == true) silenced + 1 else 0
-                check(silenced < 20)
+                // Android tạm cho micro im (đổi đường âm thanh, app khác giành): đọc ra số 0, nghe tiếp chứ không dừng hẳn;
+                // im suốt thì [peak] < [SILENT_PEAK] và thẻ chẩn đoán nói rõ cho bác.
                 System.arraycopy(window, n, window, 0, window.size - n)
                 System.arraycopy(chunk, 0, window, window.size - n, n)
                 filled = minOf(window.size, filled + n)
@@ -119,8 +117,9 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
     }
 
     private fun heard(text: String) {
-        if (BuildConfig.DEBUG) Log.d("SafePauseEars", text) // chỉ bản debug, máy ảo
         val hits = Spotter.hits(text)
+        // Chỉ ghi cụm dấu hiệu, không ghi lời nói (có thể chứa OTP, số tài khoản: luật 1). Chỉ bản debug.
+        if (BuildConfig.DEBUG && hits.isNotEmpty()) Log.d("SafePauseEars", hits.joinToString { it.phrase })
         val source = Thread.currentThread()
         if (hits.isNotEmpty()) main.post { if (current === source) onHits(hits) }
     }

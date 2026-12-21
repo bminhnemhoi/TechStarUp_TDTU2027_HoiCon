@@ -31,6 +31,13 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
       - run: chmod +x gradlew
+      # sherpa-onnx (nhận dạng tiếng Việt của :callguard-core) chỉ phát hành AAR trên GitHub, không có trên Maven, và không
+      # nằm trong git: tải đúng tệp scripts/build-safepause-apk.sh dùng, kiểm SHA-256. Mô hình (~77 MB) không cần để biên dịch.
+      - name: sherpa-onnx AAR
+        run: |
+          mkdir -p callguard/libs
+          curl -fsSL --retry 3 -o callguard/libs/sherpa-onnx-2.0.4.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
+          echo "1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc  callguard/libs/sherpa-onnx-2.0.4.aar" | sha256sum -c -
       # Mã sinh từ data/bank_apps.vn.json phải khớp từng byte (bắt cả sửa tay trong khối <queries>).
       - name: generated bank catalog is up to date
         run: python3 ../../scripts/gen-bank-apps.py && git diff --exit-code -- .

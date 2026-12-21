@@ -38,7 +38,7 @@ NORMAL = [
 ]
 ROOT = Path(__file__).resolve().parent.parent
 _SRC = (
-    ROOT / "apps/android/callguard/src/main/java/vn/safepause/guard/Spotter.kt"
+    ROOT / "apps/android/callguard-core/src/main/java/vn/safepause/guard/Spotter.kt"
 ).read_text(encoding="utf-8")
 # Đọc thẳng danh sách cụm và cụm đặc trưng từ Spotter.kt để phép thử luôn khớp app.
 PHRASES = {
