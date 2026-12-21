@@ -112,7 +112,7 @@ cài app), hiện thẻ nhắc người dùng dừng lại, và nếu họ chọ
 
 | Dữ liệu | Nơi xử lý | Rời máy? | Hạn |
 |---|---|---|---|
-| Âm thanh qua micro trong cuộc gọi (nguồn `VOICE_RECOGNITION`): giọng người dùng, **giọng người gọi (bên thứ ba)** và tiếng xung quanh | Bộ đệm RAM của `Ears.kt`, nhận dạng Vosk tiếng Việt chạy trên máy | Không | Bị ghi đè ngay; không ghi tệp, không lưu bản chép |
+| Âm thanh qua micro trong cuộc gọi (nguồn `VOICE_RECOGNITION`): giọng người dùng, **giọng người gọi (bên thứ ba)** và tiếng xung quanh | Bộ đệm RAM của `Ears.kt`, nhận dạng tiếng Việt sherpa-onnx chạy trên máy | Không | Bị ghi đè ngay; không ghi tệp, không lưu bản chép |
 | Cụm khớp từ điển dấu hiệu (`Spotter.kt`, luật tất định, không LLM) | RAM trong cuộc gọi; hiện trên thẻ | Chỉ trong lời nhắn, khi người dùng chọn báo | Lời nhắn: link 24 giờ (`alerts.TTL`), bản ghi `sp_alerts` xóa 30 ngày sau khi hết hạn (`cleanup.py`) |
 | Số gọi tới (chỉ số **không** có trong danh bạ, do `CallScreeningService` đưa) | h1 + 3 số cuối trong RAM | 3 số cuối, trong lời nhắn | — |
 | h1 các số người dùng đánh dấu lừa đảo | `EncryptedSharedPreferences` (khóa trong Android Keystore) | Không | Tới khi gỡ app hoặc xóa dữ liệu app |

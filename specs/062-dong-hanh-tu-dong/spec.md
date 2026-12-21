@@ -154,19 +154,22 @@ máy ảo); hãng điện thoại có thể sửa AudioPolicy.
 |---|---|
 | Chuông reo, số lạ | `CallScreeningService` (vai trò sàng lọc, chỉ được gọi cho số **không** trong danh bạ). Thẻ nổi: số lạ, số nước ngoài, nhà mạng báo số giả, số bác đã đánh dấu. Chỉ giữ h1 + 3 số cuối |
 | Nghe máy | Dịch vụ trợ năng thấy `AudioManager.mode = IN_CALL` ⇒ nghe (chỉ khi đã đồng ý; mặc định chỉ số lạ; tùy chọn nghe cả danh bạ, Zalo) |
-| Nhận dạng | Vosk `vosk-model-small-vn-0.4` (Apache-2.0) chạy trên máy, hai bộ song song: tự do + chỉ-cụm-dấu-hiệu (lọc độ tin cậy ≥ 0,8). Âm thanh chỉ ở bộ đệm RAM; không ghi tệp, không lưu bản chép, không gửi đi |
-| Từ khóa | `Spotter.kt`, luật tất định, 6 nhóm (xưng cơ quan, dọa bắt, đòi tiền, đòi mã, giữ bí mật, cài app). Đỏ = cụm đặc trưng (ví dụ "cảnh sát an ninh", "tài khoản an toàn") hoặc ≥ 2 nhóm có ít nhất một cụm từ bộ tự do |
+| Nhận dạng | sherpa-onnx (Apache-2.0) chạy trên máy: cứ 3 giây chép 6 giây gần nhất (cửa sổ chồng nửa nhau) bằng Zipformer tiếng Việt `zipformer-vi-int8-2025-04-20` (Apache-2.0, ~77 MB, đọc thẳng từ assets). Không dùng bộ cắt câu VAD: chỗ ồn nó gộp câu tới 13 giây, cảnh báo chậm. Âm thanh chỉ ở bộ đệm RAM; không ghi tệp, không lưu bản chép, không gửi đi |
+| Từ khóa | `Spotter.kt`, luật tất định, 6 nhóm (xưng cơ quan, dọa bắt, đòi tiền, đòi mã, giữ bí mật, cài app). Đỏ = cụm đặc trưng (ví dụ "cảnh sát an ninh", "tài khoản an toàn") hoặc ≥ 2 nhóm, gộp qua các câu của cuộc gọi |
 | Cảnh báo | Thẻ `TYPE_ACCESSIBILITY_OVERLAY` hiện đúng cụm vừa nghe + rung + nút "Bật loa ngoài"; không che nút cúp máy |
 | Báo người thân | Mức 1: đỏ ⇒ `POST /v2/alerts {kind: pause, auto: risk}` (mức `high`); mức 2: thêm `{kind: help, auto: call}` khi nghe máy số lạ (đồng ý riêng `alert_call`, câu đẩy không nói "lừa đảo"); mức 0: nút tự bấm. Máy chủ kiểm sổ đồng ý. Thẻ chỉ nói "đã gửi" khi máy chủ nhận và vòng tin cậy có người; lỗi/phiên hết hạn thì nói rõ + nút "Thử báo lại" |
 | Đăng nhập | `POST /v2/auth/app-token` ⇒ token phiên, gửi `Authorization: Bearer` (không cookie nên không cần kiểm cùng nguồn) |
 | Sau cuộc gọi | "Đánh dấu lừa đảo" ⇒ lưu h1 trên máy; lần sau số đó gọi, thẻ chuông chuyển đỏ |
 | Đồng ý | Sổ chỉ-ghi-thêm trên máy + mục `listen_calls`, `listen_all` (đồng ý riêng, câu chữ riêng), `alert_call` trong `sp_consents` (migration 0019, văn bản `2026-12-21c`). Đổi câu chữ ⇒ tăng `LISTEN_TEXT_VERSION`, app hỏi lại |
-| An toàn bản phát hành | Khóa cứng máy chủ (chỉ bản debug sửa được), chỉ HTTPS, mô hình nằm ở bộ nhớ trong (`filesDir`), không sao lưu/chuyển máy, thẻ cao ≤ ½ màn hình (chữ cuộn, nút luôn hiện), thẻ đầu mỗi cuộc gọi có "Đây là trợ lý AI SafePause", thôi nghe sau 3 giờ |
+| An toàn bản phát hành | Khóa cứng máy chủ (chỉ bản debug sửa được), chỉ HTTPS, mô hình nằm trong APK, không sao lưu/chuyển máy, thẻ cao ≤ ½ màn hình (chữ cuộn, nút luôn hiện), thẻ đầu mỗi cuộc gọi có "Đây là trợ lý AI SafePause", thôi nghe sau 3 giờ |
 
-**Đo được (giọng đọc máy gTTS, 6 câu lừa đảo + 6 câu đời thường, `scripts/vosk-keyword-bench.py`):** câu lừa đảo 4 đỏ /
-1 vàng / 1 sót (mã OTP: từ "otp" không có trong từ điển mô hình); câu đời thường 6/6 không báo gì. Riêng bộ tự do: không
-báo nhầm nhưng chỉ bắt 6/17 cụm; bộ grammar không lọc: bắt 13/17 nhưng báo nhầm 6 cụm. **Chưa đo với giọng người thật
-qua loa ngoài** — số trên không được dùng làm số liệu độ chính xác.
+**Đo được (21/12/2026, `scripts/asr-keyword-bench.py`):** 6 câu lừa đảo + 6 câu đời thường đọc bằng giọng máy gTTS, làm
+méo bằng ffmpeg thành 4 kênh: sạch; điện thoại (300–3400 Hz, 8 kHz); loa ngoài vừa (thêm vang + ồn ~25 dB); loa ngoài ồn
+(vang nặng + ồn ~10 dB). sherpa-onnx: **5 đỏ / 1 vàng / 0 sót ở cả 4 kênh, 0/6 câu đời thường báo nhầm** (câu vàng chỉ có
+một nhóm dấu hiệu "cài app", đúng luật). Vosk small-vn-0.4 trước đó: 4/3/2/0 câu đỏ theo 4 kênh — lý do đổi bộ nhận dạng.
+Ghép 6 câu lừa đảo thành một cuộc gọi liền (loa ngoài ồn): cụm "cảnh sát an ninh" hiện ở cửa sổ đầu (giây thứ 3); ghép 6 câu thường: 0 cụm. Trên máy ảo API 34 (x86_64) chép một câu mất 0,1–0,3 s. Google `SpeechRecognizer` ngay trên máy không có tiếng
+Việt (lỗi 12), bản trực tuyến thì âm thanh rời máy nên không dùng. **Chưa đo với giọng người thật qua loa ngoài** — số trên
+không được dùng làm số liệu độ chính xác.
 
 **Giới hạn nói thẳng:** micro nghe rõ người gọi khi bật loa ngoài; iPhone không làm được (iOS cắt micro mọi app khi
 có cuộc gọi, Apple không cho cài app từ web ở Việt Nam); Android 13+ chặn bật trợ năng cho app cài từ tệp cho tới khi

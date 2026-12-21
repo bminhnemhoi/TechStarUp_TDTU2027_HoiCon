@@ -2,6 +2,7 @@ package vn.safepause.guard
 
 import android.Manifest
 import android.accessibilityservice.AccessibilityService
+import android.app.role.RoleManager
 import android.content.pm.PackageManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -34,7 +35,7 @@ class GuardService : AccessibilityService() {
     private var disclosed = false // thẻ đầu tiên của cuộc gọi này đã có lời công khai AI chưa
 
     /** Trạng thái một cuộc gọi; mất khi cúp máy. Chỉ giữ cụm dấu hiệu, không giữ lời nói. */
-    private class CallRun(val caller: CallerView?) {
+    private class CallRun(val caller: CallerView?, val voip: Boolean) {
         val startedAt = System.currentTimeMillis()
         val hits = linkedMapOf<String, Hit>()
         var shown = Level.NONE
@@ -43,6 +44,8 @@ class GuardService : AccessibilityService() {
         var alerted = false
         var failure: String? = null // vì sao chưa báo được người thân (câu cho bác đọc)
         var listening = false
+        var minimized = false // bác bấm "Thu nhỏ" thẻ đang nghe: không bật lại chỉ để cập nhật tình trạng micro
+        var status: String? = null // tình trạng nghe đang hiện trên thẻ (micro có tiếng không, đã nghe rõ mấy câu)
     }
 
     private fun show(card: Card) {
@@ -76,7 +79,7 @@ class GuardService : AccessibilityService() {
     private val tick = object : Runnable {
         override fun run() {
             onMode(audio.mode)
-            call?.takeIf { it.listening && System.currentTimeMillis() - it.startedAt > MAX_LISTEN_MS }?.let { stopListening(it) }
+            call?.takeIf { it.listening }?.let { if (System.currentTimeMillis() - it.startedAt > MAX_LISTEN_MS) stopListening(it) else diagnose(it) }
             main.postDelayed(this, 1000)
         }
     }
@@ -111,10 +114,10 @@ class GuardService : AccessibilityService() {
         val recent = screened?.takeIf { !voip && System.currentTimeMillis() - it.at < SCREEN_WINDOW_MS }
         screened = null
         val unknown = recent != null
-        val run = CallRun(recent?.view)
+        val run = CallRun(recent?.view, voip)
         call = run
         if (!unknown && !store.listenAll) { // người trong danh bạ (Telecom không hỏi) hoặc gọi qua Zalo: mặc định không nghe
-            overlay.hide()
+            if (store.listening) notListening(run) else overlay.hide()
             return
         }
         if (unknown && store.level >= 2 && store.token != null) {
@@ -141,18 +144,47 @@ class GuardService : AccessibilityService() {
         listOf(
             "Không ghi âm, không lưu lời nói. Có dấu hiệu lừa đảo là báo ngay.",
             if (voip) "Gọi qua mạng: bật loa ngoài để SafePause nghe rõ người gọi." else "Bật loa ngoài để SafePause nghe rõ người gọi.",
+            run.status ?: "Chưa thấy dấu hiệu lừa đảo.",
         ),
         primary = "Bật loa ngoài" to { speakerOn() },
-        secondary = "Thu nhỏ" to { overlay.hide() },
+        secondary = "Thu nhỏ" to { run.minimized = true; overlay.hide() },
     ).takeIf { run.shown == Level.NONE } ?: warningCard(run)
+
+    /**
+     * Không nghe cuộc gọi này thì nói rõ vì sao, đừng im lặng (người thử app với người quen tưởng app hỏng). Thẻ tự ẩn.
+     * Telecom chỉ báo số KHÔNG có trong danh bạ, và chỉ khi app giữ vai trò sàng lọc, nên hai trường hợp khác lời khuyên.
+     */
+    private fun notListening(run: CallRun) {
+        val screening = getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+        val why = when {
+            run.voip -> "Đây là cuộc gọi qua mạng (Zalo, Messenger). Mặc định SafePause chỉ nghe khi số lạ gọi."
+            !screening -> "SafePause chưa được xem số gọi đến nên không biết đây có phải số lạ. Mở app SafePause, bấm \"Cho SafePause xem số gọi đến\"."
+            else -> "Số này có trong danh bạ. Mặc định SafePause chỉ nghe khi số lạ gọi."
+        }
+        show(Card(Tone.CALM, "SafePause không nghe cuộc gọi này", listOf(why, "Muốn nghe cả người quen: mở app SafePause, bật \"Nghe mọi cuộc gọi\"."), primary = "Đã hiểu" to { overlay.hide() }))
+        main.postDelayed({ if (call === run) overlay.hide() }, 10_000)
+    }
+
+    /** Cập nhật thẻ đang nghe: micro có nhận tiếng không, đã nghe rõ mấy câu. Chỉ đếm, không hiện lời nói. */
+    private fun diagnose(run: CallRun) {
+        if (run.shown != Level.NONE || run.minimized) return
+        val status = when {
+            ears.sentences > 0 -> "Đang nghe rõ lời nói. Chưa thấy dấu hiệu lừa đảo."
+            System.currentTimeMillis() - run.startedAt < 8_000 -> return
+            ears.peak < Ears.SILENT_PEAK -> "Micro chưa nhận được tiếng nào: máy này có thể đang chặn thu âm trong cuộc gọi."
+            else -> "Có tiếng nhưng chưa nghe rõ lời. Bác bật loa ngoài, để điện thoại gần."
+        }
+        if (status == run.status) return
+        run.status = status
+        show(listeningCard(run, run.voip))
+    }
 
     private fun onHits(hits: List<Hit>) {
         val run = call ?: return
-        // Cụm mới, hoặc cụm cũ nay bộ tự do cũng nghe được (chắc hơn) thì cập nhật.
-        val fresh = hits.filter { hit -> run.hits[hit.phrase].let { it == null || (hit.sure && !it.sure) }.also { if (it) run.hits[hit.phrase] = hit } }
+        val fresh = hits.filter { run.hits.putIfAbsent(it.phrase, it) == null }
         if (fresh.isEmpty()) return
         val level = Spotter.level(run.hits.values)
-        if (level == Level.NONE) return // chỉ bộ grammar nghe loáng thoáng: giữ lại, chưa làm phiền bác
+        if (level == Level.NONE) return
         val rose = level > run.shown
         if (rose) {
             run.shown = level

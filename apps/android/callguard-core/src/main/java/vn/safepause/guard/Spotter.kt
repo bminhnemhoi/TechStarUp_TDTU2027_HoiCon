@@ -12,8 +12,7 @@ enum class Cue(val label: String) {
     APP("Bảo cài ứng dụng, bấm đường link"),
 }
 
-/** [sure] = bộ nhận dạng tự do nghe được (ít nhầm); false = chỉ bộ chỉ-cụm-dấu-hiệu nghe được (hay ép lời thường). */
-data class Hit(val phrase: String, val cue: Cue, val sure: Boolean = true)
+data class Hit(val phrase: String, val cue: Cue)
 
 enum class Level { NONE, WATCH, HIGH }
 
@@ -31,7 +30,7 @@ object Spotter {
             "chuyển tiền", "chuyển khoản", "tài khoản an toàn", "số tài khoản", "nộp tiền", "tạm giữ tiền",
             "xác minh tài khoản", "kiểm tra tài khoản", "giải ngân", "đặt cọc", "phí mở khóa",
         ),
-        Cue.CODE to listOf("mã otp", "otp", "ô tê pê", "mã xác nhận", "mã xác thực", "mật khẩu", "mã pin"),
+        Cue.CODE to listOf("mã otp", "otp", "ô tê pê", "ô ti pi", "mã ot", "mã xác nhận", "mã xác thực", "mật khẩu", "mã pin"),
         Cue.SECRET to listOf(
             "giữ bí mật", "bí mật điều tra", "không được nói", "không được cúp máy", "không cúp máy", "đừng cúp máy",
             "đừng nói với", "không cho ai biết",
@@ -48,7 +47,8 @@ object Spotter {
         "chia sẻ màn hình", "phí mở khóa",
     )
 
-    fun phrases(): List<String> = PHRASES.values.flatten()
+    /** Bộ nhận dạng chép "OTP" thành "ot": khớp cụm chép sai nhưng hiện cho bác và tính như cụm đúng. */
+    private val HEARD_AS = mapOf("mã ot" to "mã otp")
 
     private val INDEX = PHRASES.flatMap { (cue, list) -> list.map { Triple(plain(it), it, cue) } }
 
@@ -61,22 +61,17 @@ object Spotter {
     }
 
     /** Mọi cụm dấu hiệu có trong [text]; cụm dài đã chứa cụm ngắn thì chỉ giữ cụm dài ("mã otp" thay cho "otp"). */
-    fun hits(text: String, sure: Boolean = true): List<Hit> {
+    fun hits(text: String): List<Hit> {
         val p = plain(text)
         val found = INDEX.filter { p.contains(it.first) }
         return found.filter { short -> found.none { long -> long !== short && long.first.contains(short.first) } }
-            .map { Hit(it.second, it.third, sure) }
+            .map { Hit(HEARD_AS[it.second] ?: it.second, it.third) }.distinct()
     }
 
-    /**
-     * HIGH (cảnh báo đỏ, tự báo người thân nếu bác chọn): có cụm đặc trưng, hoặc >= 2 nhóm dấu hiệu mà ít nhất một cụm do
-     * bộ tự do nghe được. Cụm thường mà chỉ bộ grammar nghe được thì im lặng, chờ thêm bằng chứng: phép thử
-     * (scripts/vosk-keyword-bench.py) từng ép câu "con về ăn cơm" thành "công an", "truy nã".
-     */
+    /** HIGH (cảnh báo đỏ, tự báo người thân nếu bác chọn): có cụm đặc trưng, hoặc >= 2 nhóm dấu hiệu. */
     fun level(hits: Collection<Hit>): Level = when {
         hits.isEmpty() -> Level.NONE
         hits.any { it.phrase in HALLMARKS } -> Level.HIGH
-        hits.none { it.sure } -> Level.NONE
         hits.map { it.cue }.toSet().size >= 2 -> Level.HIGH
         else -> Level.WATCH
     }

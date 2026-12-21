@@ -101,6 +101,8 @@ android {
             initWith(getByName("release"))
             applicationIdSuffix = ".demo"
             proguardFiles("voice-rules.pro")
+            // sherpa-onnx mang thư viện cho 4 loại chip (~55 MB thừa): điện thoại gian dùng arm64, máy ảo x86_64.
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
             matchingFallbacks += "release"
             // Không có khóa phát hành ⇒ ký bằng khóa debug của SDK để cài thẳng lên máy ảo/máy gian trưng bày (không tải lên Play được).
             signingConfig = releaseSigning ?: signingConfigs.getByName("debug")
@@ -192,11 +194,11 @@ tasks.withType<Test>().configureEach {
 }
 
 // Fail before packaging an APK whose "Thử ngay" button could never load the recognizer.
-val voiceAssets = rootProject.layout.projectDirectory.dir("callguard/model/model-vn")
+val voiceAssets = rootProject.layout.projectDirectory.dir("callguard/model/asr")
 tasks.matching { it.name == "mergeDemoAssets" }.configureEach {
     val model = voiceAssets
     doFirst {
-        require(listOf("uuid", "am/final.mdl", "graph/HCLr.fst", "graph/Gr.fst", "ivector/final.ie").all {
+        require(listOf("encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt").all {
             model.file(it).asFile.length() > 0
         }) { "Prepare the Vietnamese model with bash scripts/build-safepause-apk.sh --model-only" }
     }

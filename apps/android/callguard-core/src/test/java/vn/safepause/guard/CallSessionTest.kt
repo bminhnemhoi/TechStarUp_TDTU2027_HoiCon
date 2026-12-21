@@ -41,7 +41,6 @@ class CallSessionTest {
     @Test
     fun twoIndependentCuesEscalateOnlyOnce(): Unit {
         val cues = DetectedCues()
-        assertFalse(cues.accept(Spotter.hits("công an", sure = false)))
         assertTrue(cues.accept(Spotter.hits("công an")))
         assertEquals(Level.WATCH, cues.level)
         assertTrue(cues.accept(Spotter.hits("chuyển tiền")))
