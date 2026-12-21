@@ -51,7 +51,7 @@ Thành viên được bảo vệ (`role=protected`) của gia đình được t�
 
 **`POST /v1/consents`** — cần token thiết bị. Thân `{"items": [...]}` (1–32 mục). Chặt hơn schema chung ở hai điểm: `channel` phải là `app`, và mỗi `purpose` chỉ một lần trong một lô. `family_id`/`member_id` lấy từ token, `recorded_at` do máy chủ đặt. Trả `{"status": "recorded", "count": N, "recorded_at": "<ISO>"}`. 401 không/sai token · 422 sai hợp đồng (cả lô không ghi) · 503 DB lỗi hoặc chưa cấu hình khóa ký. Không có PUT/PATCH/DELETE (405); trigger Postgres chặn sửa/xóa ở cấp CSDL. Rút đồng ý = gửi lại `purpose` với `granted=false`. Riêng rút `lookups` còn **làm sạch dấu vết tra cứu** (spec 026, review #3): trong cùng giao dịch, các dòng `verifications` do thiết bị của người đó gây ra mất `subject_hmac` (đặt về 64 số 0), `last3`, `sources`, `list_version`; dòng vẫn còn (mốc thời gian + kết luận) để sổ đếm hạn mức không bị đặt lại bằng cách rút rồi cấp lại.
 
-**`GET /v1/devices/me`** — cần token thiết bị. Trả `device` (id, gia đình, nền tảng, phiên bản, mốc thời gian; KHÔNG token/băm bí mật) và `consents`: dòng mới nhất của mỗi purpose.
+**`GET /v1/devices/me`** cần token thiết bị. Trả `device` (id, gia đình, gói dịch vụ `plan`, nền tảng, phiên bản và mốc thời gian) cùng `consents` (dòng mới nhất của mỗi purpose). Không trả token hay băm bí mật. Máy chủ cũ có thể thiếu `plan`. Khi đó Cài đặt hiển thị chưa có thông tin.
 
 ### Heartbeat (spec 029 — đã có)
 Hợp đồng: `heartbeat.v1.json` (fixture `fixtures/heartbeat.v1.*.json`; fixture valid khớp thân `PairingApiClient.sendHeartbeat` của Android).
@@ -70,6 +70,17 @@ Hợp đồng: `heartbeat.v1.json` (fixture `fixtures/heartbeat.v1.*.json`; fixt
 Hợp đồng: `events_batch.v1.json` (+ `risk_event.v1.json`), `events_result.v1.json`, `incident.v1.json` (fixture `fixtures/*.v1.*.json`).
 
 **`POST /v1/events`** — cần token thiết bị. Thân `{"events": [RiskEvent × 1–50]}`, khớp CHẶT `risk_event.v1.json` (trường lạ, kể cả số điện thoại thô, là lỗi). `family_id`/`device_id` lấy từ token. Một lô = một giao dịch: lưu sự kiện (`ON CONFLICT (id) DO NOTHING` ⇒ gửi lại cả lô hoặc từng sự kiện đều vô hại), rồi mỗi sự kiện MỚI đi qua `IncidentService.correlate_event`. Trả `{"accepted", "duplicates", "incident_id", "incident_opened"}`.
+
+Trong `safe_pause_shown` của Android, khi người dùng tự mở màn dừng từ ô Đang bị giục,
+thông báo hoặc trang chủ, sự kiện không có `app` hay `rule_id`. Không suy ra người dùng
+đã mở ngân hàng. Chỉ mức đã đồng ý báo lúc mở màn dừng mới gửi tự động cho thao tác này.
+
+Spec 062 thêm trường tùy chọn `manual_alerts_only` vào **lô**, không đổi từng sự kiện. App Android mới luôn gửi
+`{"events":[…],"manual_alerts_only":true}`. Khi đó chỉ `ask_child_pressed` mới được xếp tin cho người giám hộ qua
+v1 và vẫn phải có `guardian_alerts`. Các sự kiện khác tiếp tục mở sự cố nhưng không phát cảnh báo nhanh hoặc tự báo
+qua đồ thị. Máy khách cũ bỏ trường này vẫn theo hợp đồng cũ. Triển khai máy chủ trước APK vì phiên bản cũ từ chối
+trường lạ (422). Tự báo từ Android đi qua `POST /v2/alerts`, luôn kèm `auto` và kiểm tra sổ đồng ý v2.
+
 
 | Mã | Khi nào |
 |---|---|
@@ -98,10 +109,22 @@ Hợp đồng: `elder_question.v1.json`, `elder_answer.v1.json` (fixture `fixtur
 **`POST /v1/incidents/{id}/answers`** — cần token thiết bị; nhà khác ⇒ 404. Thân `elder_answer.v1.json`: `question_id`, `answer` ∈ `yes/no/unsure/timeout`, `note_flags` (tùy chọn) chỉ gồm cờ bool của `NOTE_KEYWORDS` (`mentions_authority/transfer/code/secrecy/app_or_link`). Không nhận văn bản tự do hay ghi âm (ADR-009). Câu trả lời KHÔNG chạy đồ thị trong request: máy chủ xếp job `graph_resume` (khóa `{id}:elder_answer` ⇒ bấm hai lần vẫn một job), worker chạy tiếp. Trả `{"status", "incident_id", "level"}`: `accepted` | `expired` (đồ thị không còn chờ câu này, hoặc `question_id` khác câu đang hỏi) | `already_resolved`; `level` là mức hiện tại của sự cố. Trả lời "Có" cho câu chuyển tiền ⇒ đồ thị nâng ít nhất `critical`; "Có" xưng cơ quan / "Không" quen người gọi ⇒ ít nhất `high` (tất định, không phụ thuộc LLM).
 Đồ thị tự chạy: `POST /v1/events` mở/nâng sự cố lên `high`/`critical` ⇒ job `start_graph` (cùng ngưỡng cảnh báo nhanh; payload không h1, không tên gói). Worker là task nền trong tiến trình API (ADR-002; `HOICON_RUN_WORKER=false` khi chạy riêng). Người giám hộ quyết qua `/a/`, JWT hay Zalo ⇒ đồ thị không gửi chi tiết/nhắc T1/leo thang T2 nữa; T3 không ai trả lời ⇒ `resolved_no_response` (actor `timer`); "lừa đảo" ⇒ `case_open`.
 
-### Tra cứu & danh sách đe dọa (spec 026 — phần server đã có; Android: làn A, chưa)
+### Tra cứu & danh sách đe dọa (spec 026 — Android và máy chủ)
 Hợp đồng: `lookup_request.v1.json`, `lookup_result.v1.json`, `threat_list.v1.json` (fixture `fixtures/*.v1.*.json`); ADR-011 (**Đề xuất**).
 
-**`POST /v1/lookups`** — token **thiết bị** (người cao tuổi) hoặc token **người giám hộ**. Thân `lookup_request.v1.json`: `kind` ∈ `phone`/`url`, `via` ∈ `typed`/`qr`, `incident_id?`. `phone` gửi `h1` + `last3` (số thô KHÔNG bao giờ rời máy; trường lạ như `number` là 422); `url` gửi đường link ≤ 2048 ký tự. `kind=account` để dành ⇒ 422 `kind_not_supported`. Kết quả TẤT ĐỊNH theo bảng quy tắc (không LLM) và **không bao giờ `safe`** ở v1 (chưa có sổ đăng ký chính thức): `dangerous` (số trong danh sách, độ tin cậy ≥ 0,70; link tải `.apk/.xapk/.apks/.exe/.bat/.scr` ở đường dẫn hoặc chuỗi truy vấn), `warning` (số độ tin cậy thấp; link dùng IP/punycode/rút gọn, có "tên:mật khẩu@" trước host, nhắc tên ngân hàng hoặc cơ quan, `http` không TLS; dấu `\` được hiểu như `/` giống trình duyệt), `unknown` (còn lại, kể cả số chưa có trong danh sách). Trả `lookup_result.v1.json`: `reasons[]` (mã + câu tiếng Việt), `sources[]`, `disclaimer` mở đầu "Đây là trợ lý AI HỏiCon.", `incident_level` (khi có `incident_id`), `is_demo`. Không bao giờ có h1, HMAC, URL hay host trong phản hồi/log.
+**`POST /v1/lookups`** — token **thiết bị** (người cao tuổi) hoặc token **người giám hộ**. Thân `lookup_request.v1.json`: `kind` ∈ `phone`/`url`, `via` ∈ `typed`/`qr`, `incident_id?`. `phone` gửi `h1` + `last3` (số thô KHÔNG bao giờ rời máy; trường lạ như `number` là 422); `url` gửi đường link ≤ 2048 ký tự. `kind=account` để dành ⇒ 422 `kind_not_supported`. Kết quả TẤT ĐỊNH theo bảng quy tắc (không LLM) và chỉ trả `safe` cho trang chủ HTTPS trong danh mục đã đối chiếu khi không có dấu hiệu nguy hiểm. Trước khi bỏ thông tin riêng tư, Android gửi thêm `url_hint` cho URL. `homepage` cho phép đối chiếu trang chủ, `authority` cảnh báo thông tin đăng nhập trong địa chỉ, `download` báo tệp cài đặt trong truy vấn. `other` hoặc thiếu trường này không thể nhận `safe`. Các kết luận khác gồm: `dangerous` (số trong danh sách, độ tin cậy ≥ 0,70; URL khớp PhishTank; link tải `.apk/.xapk/.apks/.exe/.bat/.scr` ở đường dẫn hoặc chuỗi truy vấn), `warning` (số độ tin cậy thấp; tên máy chủ khớp PhishDestroy; link dùng IP/punycode/rút gọn, có "tên:mật khẩu@" trước host, nhắc tên ngân hàng hoặc cơ quan, `http` không TLS; dấu `\` được hiểu như `/` giống trình duyệt), `unknown` (còn lại, kể cả số chưa có trong danh sách). Trả `lookup_result.v1.json`: `reasons[]` (mã + câu tiếng Việt), `sources[]`, `disclaimer` mở đầu "Đây là trợ lý AI HỏiCon.", `incident_level` (khi có `incident_id`), `is_demo`. Không bao giờ có h1, HMAC, URL hay host trong phản hồi/log.
+
+Link nhập tay và QR dùng cùng [hai danh sách tải nền](../backend/README.md#nguồn-cảnh-báo-đường-link).
+`phishing_url` yêu cầu khớp URL sau chuẩn hóa, gồm đường dẫn và cổng. `phishing_host` chỉ khớp đúng tên
+máy chủ. Kết quả mạnh hơn luôn được ưu tiên. Mỗi nguồn khớp có `type=threat_list`, `name` và `list_version`.
+Không có yêu cầu mạng tới nhà cung cấp trong lúc tra cứu.
+
+`safe` có mã lý do `official_home` và nguồn `registry` kèm tên tổ chức cùng phiên bản danh mục.
+Android so sánh địa chỉ trước khi cắt bỏ dữ liệu riêng tư. Tên miền nhập trần được chuẩn hóa thành HTTPS.
+Chỉ trang gốc khớp chính xác được xét. Đường dẫn con, cổng, tham số, mảnh, thông tin đăng nhập và tên miền
+con không thừa hưởng kết quả xanh. Danh mục xác minh địa chỉ, không bảo chứng người gửi hoặc giao dịch.
+Nếu không có dấu hiệu và chưa xác minh được địa chỉ thì trả `unknown`. Khi dịch vụ không kết nối được,
+Android hiển thị riêng “Chưa kiểm tra được”.
 
 | Mã | Khi nào |
 |---|---|
@@ -246,6 +269,9 @@ Cụ thể hóa thêm so với đặc tả:
 |---|---|
 | `POST /v2/checks` | nhận `ai: false` ("chỉ dùng luật"); sự kiện `rules` có `id: null`, `ai.reason: "pending"`; hỏng giữa luồng ⇒ sự kiện `error` `{detail, code}` |
 | `ai.reason` | `pending` · `quota` · `consent` · `rules_only` · `not_needed` · `not_configured` · `budget` · `timeout` · `unavailable` · `null` |
+| `PUT /v2/circle/recipient-order` | Chủ vòng gửi [tối đa 3 mã thành viên](schemas/recipient_order.v2.json) đang được phép nhận. Mã phải khác nhau. `[]` đặt lại theo ngày tham gia. Thành viên không hợp lệ trả 409. `GET /v2/me` trả `priority` từ 1 đến 3 hoặc `null`. |
+| `POST /v2/alerts/{alert_id}/seen` | Trả 204 khi thành viên đã tới lượt mở cảnh báo. Gọi lại được, không cần thân yêu cầu. Người gửi và người chưa tới lượt nhận 404. Tải danh sách, xem qua liên kết công khai hay trả lời ẩn danh đều không xác nhận đã xem. |
+| Cảnh báo vòng tin cậy v2 · PR #32 | Chọn tối đa 3 thành viên theo ưu tiên rồi ngày tham gia. Báo người đầu ngay. Sau mỗi 120 giây, chỉ báo người kế tiếp nếu chưa thành viên nào được báo xác nhận xem hay trả lời. Tiếp tục kiểm tra quyền nhận và đồng ý tự gửi. Thay đổi thứ tự áp dụng từ cảnh báo tiếp theo. |
 | `POST /v2/alerts` (spec 061) | nhận `is_drill` (mặc định `false`); `AlertOut`, `SharedAlert` trả `is_drill`. `true` ⇒ không gắn vòng tin cậy, không đẩy thông báo kể cả khi có người trả lời, lời nhắn mở đầu bằng "[DIỄN TẬP] Không có chuyện thật." |
 | `GET /v2/shared/{token}`, `GET /v2/invites/{code}` | hết hạn ⇒ 410 `expired`; sai mã ⇒ 404 |
 | `GET /v2/shared/{token}` · `POST …/reply` | người cầm link: mọi `replies[].note` = `null`; câu của thành viên có `responder_label` = quan hệ hoặc "Người trong vòng tin cậy" (không tên thật). Trả lời qua link tối đa 3/lời nhắn, tổng 20 ⇒ 409 `too_many_replies`. Người gửi xem `GET /v2/alerts/{id}` vẫn thấy đủ |

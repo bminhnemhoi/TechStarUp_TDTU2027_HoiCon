@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hoicon.vn/schemas/lookup_result.v1.json",
   "title": "LookupResult v1",
-  "description": "Phản hồi `POST /v1/lookups` (spec 026, P2-11). Kết luận tất định theo bảng quy tắc, không do LLM sinh. `safe` chỉ phát ra khi khớp sổ đăng ký chính thức (v1 chưa có nên không bao giờ phát ra). Không bao giờ chứa h1, HMAC, số điện thoại hay URL. `disclaimer` luôn mở đầu bằng câu công khai AI.",
+  "description": "Phản hồi `POST /v1/lookups` (spec 026, P2-11). Kết luận tất định theo bảng quy tắc, không do LLM sinh. `safe` chỉ phát ra khi URL khớp chính xác trang chủ HTTPS đã đối chiếu và không có tín hiệu nguy hiểm. Không bao giờ chứa h1, HMAC, số điện thoại hay URL. `disclaimer` luôn mở đầu bằng câu công khai AI.",
   "type": "object",
   "additionalProperties": false,
   "required": ["verification_id", "kind", "verdict", "confidence", "reasons", "sources", "disclaimer", "is_demo"],

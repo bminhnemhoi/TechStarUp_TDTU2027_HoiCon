@@ -6,6 +6,7 @@ import secrets
 import time
 from collections import deque
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -221,6 +222,56 @@ async def test_the_guardian_can_decide_with_the_existing_route_and_the_view_show
     view = (await get(sim_world.demo, f"/v1/sim/runs/{run['incident_id']}")).json()
     RUN.validate(view)
     assert view["state"] == "case_open"
+
+
+@pytest.mark.parametrize("reason", ["expired", "missing", "case_open"])
+async def test_sim_hides_stale_questions_and_rejects_their_answers(sim_world: SimpleNamespace, reason: str) -> None:
+    demo = sim_world.demo
+    run = (await post(demo, "/v1/sim/runs", {"scenario_id": SCAM})).json()
+    incident = run["incident_id"]
+    path = f"/v1/sim/runs/{incident}"
+    answer = {"question_id": run["pending_question"]["question_id"], "answer": "yes"}
+    if reason == "case_open":
+        res = await post(demo, f"/v1/incidents/{incident}/decision", {"decision": "emergency_pause"})
+        assert res.status_code == 200
+    else:
+        async with get_sessionmaker().begin() as session:
+            timer = await session.scalar(select(Job).where(Job.idempotency_key == f"{incident}:timer:ask_elder"))
+            if reason == "missing":
+                await session.delete(timer)
+            else:
+                timer.run_at = datetime.now(UTC) - timedelta(seconds=1)
+    assert (await get(demo, path)).json()["pending_question"] is None
+    assert (await post(demo, f"{path}/answer", answer)).status_code == 409
+
+
+@pytest.mark.parametrize(
+    ("scenario", "answer", "decision"),
+    [
+        (SCAM, "yes", "emergency_pause"),
+        ("fake_bank_card_locked_002", "yes", "emergency_pause"),
+        ("benign_family_son_rent_002", "no", "safe"),
+    ],
+)
+async def test_booth_playlist_reaches_a_decision(
+    sim_world: SimpleNamespace, scenario: str, answer: str, decision: str
+) -> None:
+    demo = sim_world.demo
+    run = (await post(demo, "/v1/sim/runs", {"scenario_id": scenario, "llm": "replay"})).json()
+    path = f"/v1/sim/runs/{run['incident_id']}"
+    seen: set[str] = set()
+    while question := run["pending_question"]:
+        assert question["question_id"] not in seen and len(seen) < 3
+        seen.add(question["question_id"])
+        body = {"question_id": question["question_id"], "answer": answer, "note_flags": None}
+        res = await post(demo, f"{path}/answer", body)
+        assert res.status_code == 200
+        run = res.json()
+    assert any(message["template"] == "detail" for message in run["guardian_messages"])
+    res = await post(demo, f"/v1/incidents/{run['incident_id']}/decision", {"decision": decision})
+    assert res.status_code == 200
+    view = (await get(demo, path)).json()
+    assert view["state"] == ("case_open" if decision == "emergency_pause" else "resolved_safe")
 
 
 async def test_responses_never_carry_the_phone_number_hash_or_package_name(sim_world: SimpleNamespace) -> None:

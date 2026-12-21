@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 
 from hoicon.agents import texts
-from hoicon.agents.incident_graph import _UNSAFE_SUMMARY, BriefPoint, brief_points
+from hoicon.agents.incident_graph import _UNSAFE_SUMMARY, BriefPoint, brief_points, follow_up
 from hoicon.domain.pii import mask_text
 from hoicon.domain.risk import RiskLevel
 from hoicon.eval.checks import PANIC_PHRASES, REFUND_PHRASES
@@ -80,6 +80,22 @@ def test_transfer_or_code_from_answer_or_flags() -> None:
     assert _kept("asked_transfer_or_code", _state(flags={"mentions_code": True}))
     assert not _kept("asked_transfer_or_code", _state(answer=("q_asked_transfer", "no")))
     assert not _kept("asked_transfer_or_code", _state(flags={"mentions_transfer": False}))
+
+
+def test_follow_up_accepts_nullable_flags_from_a_checkpoint() -> None:
+    answer = {"question_id": "q_asked_transfer", "answer": "no", "note_flags": None}
+    assert follow_up([answer], RiskLevel.HIGH) == "q_caller_authority"
+
+
+def test_earlier_answers_remain_evidence_and_prevent_reassurance() -> None:
+    state = _state()
+    state["elder_answers"] = [
+        {"question_id": "q_know_caller", "answer": "no"},
+        {"question_id": "q_caller_authority", "answer": "yes"},
+        {"question_id": "q_asked_transfer", "answer": "unsure"},
+    ]
+    points = ["may_be_routine", "caller_claims_authority", "elder_unsure_of_caller"]
+    assert brief_points(state, RiskLevel.MEDIUM, points) == ["caller_claims_authority", "elder_unsure_of_caller"]
 
 
 def test_secrecy_and_install_come_only_from_flags() -> None:

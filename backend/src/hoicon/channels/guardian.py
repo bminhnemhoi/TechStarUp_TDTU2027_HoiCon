@@ -132,6 +132,9 @@ async def deliver(deps: ChannelDeps, out: Outgoing, attempt: int = 1) -> str:
     if out.is_drill and DRILL_LABEL not in out.text:  # luật 8: không bao giờ báo diễn tập như sự cố thật
         logger.error("zalo: từ chối tin mẫu %s vì sự cố diễn tập thiếu nhãn", out.template_id)
         return await _set(deps, row_id, "failed", "no_drill_label")
+    # An existing development DB may also contain simulated chats or a previous test bot.
+    if deps.settings.zalo_local_poll and out.bot_id != deps.settings.zalo_bot_id:
+        return await _set(deps, row_id, "fallback_required", "different_bot")
     if out.chat_enc is None:
         return await _set(deps, row_id, "fallback_required", "no_recipient")
 

@@ -125,6 +125,10 @@ class LiveZaloClient:
     async def get_webhook_info(self) -> dict[str, Any]:
         return await self._call("getWebhookInfo")
 
+    async def get_update(self) -> dict[str, Any]:
+        """Long polling for a local development bot. Restore the same envelope used by webhooks."""
+        return {"result": await self._call("getUpdates", {"timeout": 30})}
+
     async def delete_webhook(self) -> dict[str, Any]:
         return await self._call("deleteWebhook")
 

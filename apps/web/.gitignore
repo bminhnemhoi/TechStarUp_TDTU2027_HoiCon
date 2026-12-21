@@ -44,3 +44,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /blob-report/
+
+# Phông thương mại chưa mua giấy phép web (PP Neue Montreal): chỉ dùng trên máy, không đưa vào git hay bản công khai.
+/public/fonts/local/

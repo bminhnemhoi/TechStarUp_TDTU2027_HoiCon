@@ -12,6 +12,7 @@ import vn.hoicon.sentinel.data.remote.ElderAnswerResult
 import vn.hoicon.sentinel.data.remote.ElderApiClient
 import vn.hoicon.sentinel.data.remote.PendingQuestionResult
 import vn.hoicon.sentinel.work.elderAnswerNeedsRetry
+import vn.hoicon.sentinel.work.shouldPollAfterAnswer
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -114,6 +115,18 @@ class ElderApiClientTest {
         val client = serve(404, """{"detail": "Không có câu hỏi nào đang chờ"}""")
         val result = client.getPendingQuestion("test-token", "01851bd2-0000-7000-8000-000000000001")
         assertIs<PendingQuestionResult.NoQuestion>(result)
+    }
+
+    @Test
+    fun followUpAfterLostResponseChecksForANewQuestionWithoutResubmitting(): Unit {
+        assertTrue(shouldPollAfterAnswer(ElderAnswerResult.Accepted("high"), "no", 0))
+        assertTrue(shouldPollAfterAnswer(ElderAnswerResult.Expired, "yes", 1))
+        assertFalse(elderAnswerNeedsRetry(ElderAnswerResult.Expired))
+        assertFalse(shouldPollAfterAnswer(ElderAnswerResult.Expired, "yes", 0))
+        assertFalse(shouldPollAfterAnswer(ElderAnswerResult.Expired, "timeout", 1))
+        assertFalse(shouldPollAfterAnswer(ElderAnswerResult.Accepted(null), "timeout", 0))
+        assertFalse(shouldPollAfterAnswer(ElderAnswerResult.Unauthorized, "unsure", 1))
+        assertFalse(shouldPollAfterAnswer(ElderAnswerResult.AlreadyResolved, "yes", 1))
     }
 
     @Test

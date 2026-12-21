@@ -1,14 +1,20 @@
 package vn.hoicon.sentinel
 
+import android.animation.ValueAnimator
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.ContactsContract
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -16,6 +22,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import vn.hoicon.rules.PhoneHasher
 import vn.hoicon.sentinel.data.consent.ConsentLedger
 import vn.hoicon.sentinel.data.consent.ConsentSwitches
 import vn.hoicon.sentinel.data.consent.ConsentSync
@@ -29,13 +36,16 @@ import vn.hoicon.sentinel.sensing.Notifications
 import vn.hoicon.sentinel.sensing.SensorPermission
 import vn.hoicon.sentinel.sensing.SensorPermissions
 import vn.hoicon.sentinel.ui.ConsentSwitchScreen
+import vn.hoicon.sentinel.ui.CallbackScreen
 import vn.hoicon.sentinel.ui.PermissionsScreen
 import vn.hoicon.sentinel.ui.PrivacyDeleteScreen
 import vn.hoicon.sentinel.ui.deleteTimeText
 import vn.hoicon.sentinel.ui.switchNoun
 import vn.hoicon.sentinel.ui.ProtectionStatusScreen
 import vn.hoicon.sentinel.ui.ProtectionUiState
-import vn.hoicon.sentinel.ui.theme.HoiConTheme
+import vn.hoicon.sentinel.ui.rememberLaunchMotion
+import vn.hoicon.sentinel.ui.MotionScreen
+import vn.hoicon.sentinel.ui.theme.HoiConTokens
 import vn.hoicon.sentinel.work.HeartbeatScheduler
 import vn.hoicon.sentinel.work.OutboxScheduler
 import vn.hoicon.sentinel.work.ThreatSyncScheduler
@@ -54,7 +64,26 @@ class MainActivity : ComponentActivity() {
     private var needsRepair by mutableStateOf(false)
     private var drillsOffer by mutableStateOf(false)
     private var tokens: TokenStorage? = null
-    private var showPermissions by mutableStateOf(false)
+    private enum class Page { HOME, SETTINGS, PHONE, PERMISSIONS, PRIVACY }
+    private var page by mutableStateOf(Page.HOME)
+    private var familyPlan by mutableStateOf<String?>(null)
+    private var loadingPlan by mutableStateOf(false)
+    private var callbackTail by mutableStateOf<String?>(null)
+    private var pendingNumber by mutableStateOf<String?>(null)
+    private var callbackError by mutableStateOf<Int?>(null)
+    private val pickNumber = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            page = Page.PHONE
+            val uri = result.data?.data
+            lifecycleScope.launch {
+                val selected = withContext(Dispatchers.IO) { selectedNumber(uri) }
+                if (page == Page.PHONE) {
+                    pendingNumber = selected
+                    callbackError = if (selected == null) R.string.family_failed else null
+                }
+            }
+        }
+    }
     private var consents: ConsentSync? = null
     private var switches: ConsentSwitches? = null
     private var switchStates by mutableStateOf(emptyMap<String, Boolean>())
@@ -71,6 +100,7 @@ class MainActivity : ComponentActivity() {
     private val permissions = PermissionOpener(this, onChanged = ::refresh)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_HoiCon)
         super.onCreate(savedInstanceState)
         val tokens = TokenStorage.create(this).also { this.tokens = it }
         val session = tokens.load()
@@ -80,6 +110,8 @@ class MainActivity : ComponentActivity() {
             return
         }
         familyName = session.familyName
+        page = Page.entries.firstOrNull { it.name == savedInstanceState?.getString("page") } ?: Page.HOME
+        callbackTail = tokens.callbackNumber()?.takeLast(3)
         consents = ConsentSync(tokens, PairingApiClient(BuildConfig.API_BASE_URL))
         switches = ConsentSwitches(tokens)
         privacyDelete = PrivacyDelete(tokens, DataRequestApiClient(BuildConfig.API_BASE_URL))
@@ -89,13 +121,65 @@ class MainActivity : ComponentActivity() {
         OutboxScheduler.kick(this) // events queued while the phone was not paired (or offline) go out now
         watchRiskWindow()
         enableEdgeToEdge()
+        val launcherStart = savedInstanceState == null && intent.action == Intent.ACTION_MAIN &&
+            intent.hasCategory(Intent.CATEGORY_LAUNCHER) && ValueAnimator.areAnimatorsEnabled()
+        // A cold start can draw Compose well before Android uncovers it. Until then keep home fully usable.
+        var enterHome by mutableStateOf(launcherStart && Build.VERSION.SDK_INT < 31)
+        if (launcherStart && Build.VERSION.SDK_INT >= 31) {
+            splashScreen.setOnExitAnimationListener { splash ->
+                if (canAnimateHome()) {
+                    enterHome = true
+                    val duration = HoiConTokens.Motion.ShortMs.toLong()
+                    splash.iconView?.let { icon ->
+                        icon.animate().scaleX(0.72f).scaleY(0.72f).setDuration(duration).start()
+                    }
+                    splash.animate().alpha(0f).setDuration(duration)
+                        .withEndAction { splash.remove() }.start()
+                } else {
+                    splash.remove()
+                }
+            }
+        }
         setContent {
-            HoiConTheme {
-                BackHandler(enabled = showPermissions) {
-                    if (deleteScreen) deleteScreen = false else if (pendingSwitch != null) pendingSwitch = null else showPermissions = false
+            val depth = when {
+                deleteScreen || pendingSwitch != null || (page == Page.PHONE && pendingNumber != null) -> 3
+                page == Page.HOME -> 0
+                page == Page.SETTINGS -> 1
+                else -> 2
+            }
+            // Home notices stay visible immediately without disabling subsequent settings navigation.
+            val urgentHome = page == Page.HOME && (needsRepair || askChildSent)
+            MotionScreen(depth, enabled = !windowOpen && !urgentHome) {
+                val entrance = if (enterHome) rememberLaunchMotion(canAnimateHome()) else null
+                LaunchedEffect(page == Page.HOME, needsRepair) {
+                    if (page == Page.HOME || needsRepair) {
+                        familyPlan = null
+                        loadingPlan = false
+                    } else {
+                        loadingPlan = true
+                        familyPlan = withContext(Dispatchers.IO) {
+                            PairingApiClient(BuildConfig.API_BASE_URL).familyPlan(session.accessToken, session.familyId)
+                        }
+                        loadingPlan = false
+                    }
+                }
+                BackHandler(enabled = page != Page.HOME) {
+                    when {
+                        deleteScreen -> deleteScreen = false
+                        pendingSwitch != null -> pendingSwitch = null
+                        page == Page.PHONE -> closeCallback()
+                        page == Page.SETTINGS -> page = Page.HOME
+                        else -> page = Page.SETTINGS
+                    }
                 }
                 val pending = pendingSwitch
-                if (deleteScreen) {
+                if (page == Page.PHONE) {
+                    CallbackScreen(
+                        saved = callbackTail, selected = pendingNumber?.takeLast(3), error = callbackError,
+                        onPick = ::chooseCallback, onConfirm = { pendingNumber?.let(::saveCallback) },
+                        onRemove = { saveCallback(null) }, onBack = ::closeCallback,
+                    )
+                } else if (deleteScreen) {
                     PrivacyDeleteScreen(
                         guardianNotified = switchStates[ConsentLedger.GUARDIAN_ALERTS] == true,
                         sending = deleteSending,
@@ -111,22 +195,25 @@ class MainActivity : ComponentActivity() {
                         onConfirm = { confirmSwitch(pending.first, pending.second) },
                         onBack = { pendingSwitch = null },
                     )
-                } else if (showPermissions) {
+                } else if (page == Page.PERMISSIONS || page == Page.PRIVACY) {
+                    val privacy = page == Page.PRIVACY
                     PermissionsScreen(
+                        privacyOnly = privacy,
                         granted = granted,
                         onOpen = permissions::open,
-                        onBack = { showPermissions = false },
+                        onBack = { page = Page.SETTINGS },
                         onSwitchOff = permissions::openToDisable,
-                        switches = switchStates,
+                        switches = if (privacy) switchStates else emptyMap(),
                         onTurnOff = { pendingSwitch = it to true },
                         onTurnOn = ::turnOn,
                         notice = switchNotice,
                         deletePendingAt = deletePendingAt?.let(::deleteTimeText),
-                        onDelete = { deleteMessage = null; deleteScreen = true },
+                        onDelete = if (privacy) ({ deleteMessage = null; deleteScreen = true }) else null,
                         onCancelDelete = ::cancelDeleteRequest,
                     )
                 } else {
                     ProtectionStatusScreen(
+                        entrance = entrance,
                         state = ProtectionUiState(
                             familyName = familyName,
                             missingPermissions = missingCore(),
@@ -135,9 +222,18 @@ class MainActivity : ComponentActivity() {
                             dialerFailed = dialerFailed,
                             needsRepair = needsRepair,
                             drillsOffer = drillsOffer,
+                            callbackTail = callbackTail,
                         ),
                         onAskChild = ::askChild,
-                        onPermissions = { switchNotice = null; showPermissions = true },
+                        settingsOpen = page == Page.SETTINGS,
+                        onOpenSettings = { page = Page.SETTINGS },
+                        onCloseSettings = { page = Page.HOME },
+                        plan = familyPlan,
+                        loadingPlan = loadingPlan,
+                        deletionPending = deletePendingAt != null,
+                        onCallback = { page = Page.PHONE },
+                        onPermissions = { switchNotice = null; page = Page.PERMISSIONS },
+                        onPrivacy = { switchNotice = null; page = Page.PRIVACY },
                         onReconnect = ::reconnect,
                         onLookup = { startActivity(Intent(this, LookupActivity::class.java)) },
                         onDrills = { startActivity(Intent(this, DrillConsentActivity::class.java)) },
@@ -145,6 +241,51 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle): Unit {
+        outState.putString("page", page.name)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun closeCallback(): Unit {
+        callbackError = null
+        pendingNumber = null
+        page = Page.SETTINGS
+    }
+
+    private fun chooseCallback(): Unit {
+        callbackError = null
+        try {
+            pickNumber.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+        } catch (_: ActivityNotFoundException) {
+            callbackError = R.string.family_unavailable
+        } catch (_: SecurityException) {
+            callbackError = R.string.family_unavailable
+        }
+    }
+
+    /** The system grants read access to just the chosen row. Never request READ_CONTACTS or read a name. */
+    private fun selectedNumber(uri: Uri?): String? {
+        if (uri == null || uri.scheme != "content" || uri.authority != ContactsContract.AUTHORITY) return null
+        val column = ContactsContract.CommonDataKinds.Phone.NUMBER
+        return try {
+            contentResolver.query(uri, arrayOf(column), null, null, null)?.use { cursor ->
+                if (cursor.count == 1 && cursor.moveToFirst()) cursor.getString(0)?.let(PhoneHasher::toE164) else null
+            }
+        } catch (_: RuntimeException) {
+            // The picker can revoke access, or the user can remove this row before the query.
+            null
+        }
+    }
+
+    private fun saveCallback(number: String?): Unit {
+        if (tokens?.setCallback(number) != true) {
+            callbackError = if (number == null) R.string.family_remove_failed else R.string.family_failed
+            return
+        }
+        callbackTail = number?.takeLast(3)
+        closeCallback()
     }
 
     override fun onResume() {
@@ -216,6 +357,9 @@ class MainActivity : ComponentActivity() {
         switchNotice = getString(if (turningOff) R.string.switch_notice_off else R.string.switch_notice_on, getString(switchNoun(purpose)))
         refresh() // appends the ledger row (or queues it when offline: the next resume retries)
     }
+
+    private fun canAnimateHome(): Boolean =
+        page == Page.HOME && !windowOpen && !askChildSent && !needsRepair && !missingCore()
 
     /** A permission the protection needs (one the consent ledger tracks) that is not granted right now. */
     private fun missingCore(): Boolean = SensorPermission.entries.any { ConsentLedger.purposeOf(it) != null && it !in granted }

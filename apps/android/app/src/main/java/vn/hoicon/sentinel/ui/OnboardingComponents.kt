@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -66,10 +67,32 @@ internal fun OnboardingScaffold(
     pinned: (@Composable ColumnScope.() -> Unit)? = null,
     /** Long consent texts: say "Còn nữa ở dưới ↓" while more is below (the fade alone looked like a cut-off screen). */
     scrollHint: Boolean = false,
+    sideActions: Boolean = false,
     actions: @Composable ColumnScope.() -> Unit,
     body: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        val screen = LocalWindowInfo.current.containerDpSize
+        // On a short, wide phone, stacked bottom actions can leave only a single line of content visible.
+        if (sideActions && pinned == null && screen.width >= 600.dp && screen.height < 500.dp) {
+            Row(
+                modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Gutter),
+                horizontalArrangement = Arrangement.spacedBy(Gutter),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    modifier = Modifier.weight(3f).verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    content = body,
+                )
+                Column(
+                    modifier = Modifier.weight(2f).verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    content = actions,
+                )
+            }
+            return@Surface
+        }
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             val scroll = rememberScrollState()
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -125,11 +148,13 @@ internal fun OnboardingScaffold(
 /** The one main action of a screen: navy, 24sp bold label, >= 72dp tall. */
 @Composable
 internal fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val press = rememberPressSource()
     Button(
+        interactionSource = press,
         onClick = onClick,
         shape = RoundedCornerShape(HoiConTokens.Size.RadiusButtonDp.dp),
         colors = ButtonDefaults.buttonColors(containerColor = BrandNavy, contentColor = SurfaceWhite),
-        modifier = modifier.fillMaxWidth().heightIn(min = ButtonHeight),
+        modifier = modifier.pressMotion(press).fillMaxWidth().heightIn(min = ButtonHeight),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
@@ -137,39 +162,42 @@ internal fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier
 
 @Composable
 internal fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val press = rememberPressSource()
     OutlinedButton(
+        interactionSource = press,
         onClick = onClick,
         shape = RoundedCornerShape(HoiConTokens.Size.RadiusButtonDp.dp),
         border = BorderStroke(2.dp, BrandNavy),
-        modifier = modifier.fillMaxWidth().heightIn(min = TouchMin),
+        modifier = modifier.pressMotion(press).fillMaxWidth().heightIn(min = TouchMin),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge, color = BrandNavy, textAlign = TextAlign.Center)
     }
 }
 
-/** Calm amber notice (never the red "critical" palette): says what happened and what to do next. Icon + words. */
+/** Amber by default. Urgent warnings also name the danger in words. */
 @Composable
-internal fun NoticePanel(text: String, modifier: Modifier = Modifier) {
+internal fun NoticePanel(text: String, modifier: Modifier = Modifier, urgent: Boolean = false): Unit {
+    val accent = if (urgent) HoiConTokens.Colors.RiskCriticalAccent else RiskMediumAccent
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Radius))
-            .background(RiskMediumBg)
-            .border(2.dp, RiskMediumAccent, RoundedCornerShape(Radius))
+            .background(if (urgent) HoiConTokens.Colors.RiskCriticalBg else RiskMediumBg)
+            .border(2.dp, accent, RoundedCornerShape(Radius))
             .padding(HoiConTokens.Size.SpaceLgDp.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Image(
             painter = painterResource(R.drawable.ic_stat_shield),
             contentDescription = null,
-            colorFilter = ColorFilter.tint(RiskMediumAccent),
+            colorFilter = ColorFilter.tint(accent),
             modifier = Modifier.size(40.dp),
         )
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = RiskMediumFg,
+            color = if (urgent) HoiConTokens.Colors.RiskCriticalFg else RiskMediumFg,
             modifier = Modifier.padding(start = HoiConTokens.Size.SpaceMdDp.dp),
         )
     }
@@ -195,11 +223,13 @@ internal fun InfoCard(title: String, body: String, modifier: Modifier = Modifier
 /** "Nghe lại" as a small control inside the text (not in the action bar, which keeps its two main actions). */
 @Composable
 internal fun ListenButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val press = rememberPressSource()
     OutlinedButton(
+        interactionSource = press,
         onClick = onClick,
         shape = RoundedCornerShape(HoiConTokens.Size.RadiusButtonDp.dp),
         border = BorderStroke(2.dp, BrandNavy),
-        modifier = modifier.heightIn(min = TouchMin),
+        modifier = modifier.pressMotion(press).heightIn(min = TouchMin),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge, color = BrandNavy)
     }

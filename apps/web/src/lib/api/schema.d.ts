@@ -95,6 +95,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v2/alerts/{alert_id}/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Seen
+         * @description Chỉ người đã tới lượt mới dừng được lần báo tiếp theo. GET không thay đổi trạng thái.
+         */
+        post: operations["mark_seen_v2_alerts__alert_id__seen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v2/alerts/{alert_id}/reply": {
         parameters: {
             query?: never;
@@ -180,6 +200,27 @@ export interface paths {
         put?: never;
         /** Login */
         post: operations["login_v2_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v2/auth/app-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * App Token
+         * @description App SafePause trên Android (spec 062): cùng tài khoản, nhận token phiên trong thân trả về để gửi lại bằng
+         *     `Authorization: Bearer`. Không đặt cookie nên không cần kiểm cùng nguồn; hạn mức, khóa sai mật khẩu như `/login`.
+         */
+        post: operations["app_token_v2_auth_app_token_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -307,6 +348,26 @@ export interface paths {
          * @description `relation`: người nhận lời là gì của người mời ("Con trai"). Bấm lại lần nữa thì không đổi gì.
          */
         post: operations["accept_invite_v2_invites__code__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v2/circle/recipient-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Recipient Order
+         * @description Đổi thứ tự trong vòng của chính mình, giữ nguyên quyền nhận tin của từng người.
+         */
+        put: operations["set_recipient_order_v2_circle_recipient_order_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1664,9 +1725,9 @@ export interface components {
             is_drill: boolean;
             /**
              * Auto
-             * @description Máy tự gửi theo mức can thiệp: `risk` cần đồng ý alert_risk, `open` cần alert_open. Không dùng khi diễn tập.
+             * @description Máy tự gửi theo mức can thiệp: `risk` cần đồng ý alert_risk, `open` cần alert_open, `call` (app Android, vừa nghe máy số lạ) cần alert_call. Không dùng khi diễn tập.
              */
-            auto?: ("risk" | "open") | null;
+            auto?: ("risk" | "open" | "call") | null;
         };
         /** AlertList */
         AlertList: {
@@ -1743,6 +1804,15 @@ export interface components {
             category: "bank" | "wallet" | "securities" | "sideloaded" | "other";
             /** Package */
             package?: string | null;
+        };
+        /**
+         * AppToken
+         * @description `/v2/auth/app-token`: token phiên cho app điện thoại, gửi lại bằng `Authorization: Bearer` (spec 062).
+         */
+        AppToken: {
+            /** Token */
+            token: string;
+            me: components["schemas"]["Me"];
         };
         /**
          * Bank
@@ -2192,6 +2262,12 @@ export interface components {
             alert_risk: boolean;
             /** Alert Open */
             alert_open: boolean;
+            /** Alert Call */
+            alert_call: boolean;
+            /** Listen Calls */
+            listen_calls: boolean;
+            /** Listen All */
+            listen_all: boolean;
         };
         /** ConsentsPatch */
         ConsentsPatch: {
@@ -2205,6 +2281,12 @@ export interface components {
             alert_risk?: boolean | null;
             /** Alert Open */
             alert_open?: boolean | null;
+            /** Alert Call */
+            alert_call?: boolean | null;
+            /** Listen Calls */
+            listen_calls?: boolean | null;
+            /** Listen All */
+            listen_all?: boolean | null;
         };
         /** Created */
         Created: {
@@ -2247,6 +2329,8 @@ export interface components {
             member_id: string;
             /** Family Name */
             family_name: string;
+            /** Plan */
+            plan: string;
             /** Platform */
             platform: string;
             /** Label */
@@ -2523,6 +2607,11 @@ export interface components {
         EventsBatch: {
             /** Events */
             events: components["schemas"]["RiskEventIn"][];
+            /**
+             * Manual Alerts Only
+             * @default false
+             */
+            manual_alerts_only: boolean;
         };
         /** EventsResult */
         EventsResult: {
@@ -3069,6 +3158,7 @@ export interface components {
             last3?: string | null;
             /** Url */
             url?: string | null;
+            url_hint?: components["schemas"]["UrlHint"] | null;
             /** Incident Id */
             incident_id?: string | null;
         };
@@ -3155,6 +3245,8 @@ export interface components {
             relation: string | null;
             /** Can Receive */
             can_receive: boolean;
+            /** Priority */
+            priority?: number | null;
         };
         /** MemberPatch */
         MemberPatch: {
@@ -3481,6 +3573,11 @@ export interface components {
              * Format: date-time
              */
             execute_after: string;
+        };
+        /** RecipientOrder */
+        RecipientOrder: {
+            /** Member Ids */
+            member_ids: string[];
         };
         /** RegisterIn */
         RegisterIn: {
@@ -3920,6 +4017,8 @@ export interface components {
             /** Endpoint */
             endpoint: string;
         };
+        /** @enum {string} */
+        UrlHint: "homepage" | "authority" | "download" | "other";
         /** UserPatch */
         UserPatch: {
             /** Status */
@@ -4217,6 +4316,35 @@ export interface operations {
             };
         };
     };
+    mark_seen_v2_alerts__alert_id__seen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     reply_as_member_v2_alerts__alert_id__reply_post: {
         parameters: {
             query?: never;
@@ -4371,6 +4499,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    app_token_v2_auth_app_token_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppToken"];
                 };
             };
             /** @description Validation Error */
@@ -4610,6 +4771,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_recipient_order_v2_circle_recipient_order_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipientOrder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipientOrder"];
                 };
             };
             /** @description Validation Error */

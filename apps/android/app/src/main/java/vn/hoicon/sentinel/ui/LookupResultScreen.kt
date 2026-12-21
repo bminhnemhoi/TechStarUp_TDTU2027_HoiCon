@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,6 +17,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -74,6 +80,34 @@ internal enum class LookupLook(
     TRANSFER(RiskHighBg, RiskHighFg, RiskHighAccent, R.drawable.ic_risk_warning, R.string.lookup_icon_transfer, R.string.lookup_transfer_title, R.string.lookup_transfer_action),
     ;
 
+    @StringRes
+    fun shortAdvice(outcome: LookupOutcome): Int {
+        val answer = outcome as? LookupOutcome.Answer
+        return when (this) {
+            DANGEROUS -> when (answer?.answer?.reasons?.firstOrNull()?.code) {
+                "app_download" -> R.string.lookup_tip_download
+                "phishing_url" -> R.string.lookup_tip_phishing
+                else -> R.string.lookup_tip_stop
+            }
+            WARNING -> if (answer?.kind == LookupKind.URL) R.string.lookup_tip_link else R.string.lookup_tip_stop
+            UNKNOWN -> if (isAutomatedCall(outcome)) {
+                R.string.lookup_tip_automated
+            } else R.string.lookup_tip_unknown
+            SAFE -> R.string.lookup_tip_safe
+            OFFLINE_LISTED -> R.string.lookup_tip_stop
+            OFFLINE_UNKNOWN -> R.string.lookup_tip_offline
+            TRANSFER -> R.string.lookup_tip_transfer
+        }
+    }
+
+    @StringRes
+    fun actionFor(outcome: LookupOutcome): Int =
+        if (this == UNKNOWN && outcome is LookupOutcome.Answer && outcome.kind == LookupKind.URL) {
+            R.string.lookup_unknown_link_action
+        } else {
+            action
+        }
+
     companion object {
         fun of(outcome: LookupOutcome): LookupLook? = when (outcome) {
             is LookupOutcome.Answer -> when (outcome.answer.verdict) {
@@ -89,13 +123,25 @@ internal enum class LookupLook(
     }
 }
 
-/** The sentences read aloud for an outcome: the AI disclosure first, then the verdict, then what to do. */
-fun lookupSpeech(ai: String, title: String, action: String) = listOf(ai, title, action)
+internal fun animateLinkResult(outcome: LookupOutcome): Boolean {
+    if (outcome !is LookupOutcome.Answer || outcome.kind != LookupKind.URL) return false
+    return when (LookupLook.of(outcome)) {
+        LookupLook.SAFE, LookupLook.UNKNOWN -> true
+        else -> false
+    }
+}
+
+/** The AI label stays on screen. Speech starts with the verdict. */
+fun lookupSpeech(title: String, action: String): List<String> = listOf(title, action)
+
+@Deprecated("The AI label is visual only", ReplaceWith("lookupSpeech(title, action)"))
+fun lookupSpeech(ai: String, title: String, action: String): List<String> = lookupSpeech(title, action)
 
 /**
  * E10 result. Two actions only: "Hỏi con" (main) and "Xong". The card, the advice, the reasons and the sources scroll;
  * the two buttons stay pinned at the bottom at any text size. [askChildMessage] is the answer to a tap on "Hỏi con".
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LookupResultScreen(
     outcome: LookupOutcome,
@@ -104,10 +150,13 @@ fun LookupResultScreen(
     onListen: () -> Unit,
     modifier: Modifier = Modifier,
     @StringRes askChildMessage: Int? = null,
+    onPreview: (() -> Unit)? = null,
 ) {
     val look = LookupLook.of(outcome)
+    var details by rememberSaveable(outcome) { mutableStateOf(false) }
     OnboardingScaffold(
         modifier = modifier,
+        sideActions = true,
         actions = {
             PrimaryButton(text = stringResource(R.string.e6_ask_child), onClick = onAskChild)
             SecondaryButton(text = stringResource(R.string.lookup_done), onClick = onDone)
@@ -117,31 +166,43 @@ fun LookupResultScreen(
             is LookupOutcome.Answer -> outcome.answer.disclaimer.ifBlank { stringResource(R.string.lookup_offline_ai) }
             else -> stringResource(R.string.lookup_offline_ai)
         }
-        // Only the AI sentence is bold and first (it is also read first); the rest of the disclaimer goes after the advice, so at
-        // 200% text the verdict and what to do are not pushed below the fold by a long preamble.
-        val (aiSentence, disclaimerRest) = splitDisclosure(disclosure)
-        Text(text = aiSentence, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-        if (outcome is LookupOutcome.Answer && outcome.answer.isDemo) DemoLabel()
+        // Keep the decision and next action visible even at large text sizes.
+        val (_, disclaimerRest) = splitDisclosure(disclosure)
+        Text(text = stringResource(R.string.lookup_ai), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+        val link = (outcome as? LookupOutcome.Answer)?.takeIf { it.kind == LookupKind.URL }
         when {
-            look != null -> VerdictCard(look, subject(outcome))
+            look != null -> VerdictCard(look, subject(outcome), link != null, isAutomatedCall(outcome))
             outcome is LookupOutcome.Notice -> NoticePanel(text = stringResource(noticeText(outcome.reason)))
         }
         // The answer to "Hỏi con" sits right under the card so it is seen without scrolling at 200% text.
         if (askChildMessage != null) NoticePanel(text = stringResource(askChildMessage))
         if (look != null) {
-            Text(text = stringResource(look.action), style = MaterialTheme.typography.bodyLarge)
-            ListenButton(text = stringResource(R.string.onboarding_listen_again), onClick = onListen)
-        }
-        if (disclaimerRest.isNotEmpty()) Text(text = disclaimerRest, style = MaterialTheme.typography.bodyMedium)
-        if (outcome is LookupOutcome.Answer) {
-            visibleReasons(outcome.answer.kind, outcome.answer.reasons.map { it.text })
-                .forEach { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
-            Sources(outcome.answer.sources)
+            Text(text = stringResource(look.shortAdvice(outcome)), style = MaterialTheme.typography.bodyLarge)
+            if (link != null && look == LookupLook.UNKNOWN && onPreview != null) {
+                SecondaryButton(stringResource(R.string.guard_preview), onPreview)
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ListenButton(text = stringResource(R.string.onboarding_listen_again), onClick = onListen)
+                ListenButton(
+                    text = stringResource(if (details) R.string.hide_details else R.string.show_details),
+                    onClick = { details = !details },
+                )
+            }
+            if (details) {
+                if (outcome is LookupOutcome.Answer) {
+                    visibleReasons(outcome.answer.kind, outcome.answer.reasons.map { it.text })
+                        .forEach { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
+                    Sources(outcome.answer.sources)
+                } else {
+                    Text(text = stringResource(look.actionFor(outcome)), style = MaterialTheme.typography.bodyMedium)
+                }
+                if (disclaimerRest.isNotEmpty()) Text(text = disclaimerRest, style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }
 
-/** "Đây là trợ lý AI HỏiCon. Kết quả chỉ để tham khảo…" ⇒ the first sentence and the rest ("" if there is only one). */
+/** "Đây là trợ lý AI SafePause. Kết quả chỉ để tham khảo…" ⇒ the first sentence and the rest ("" if there is only one). */
 internal fun splitDisclosure(text: String): Pair<String, String> {
     val cut = text.indexOf(". ")
     return if (cut < 0) text to "" else text.substring(0, cut + 1) to text.substring(cut + 2).trim()
@@ -155,7 +216,7 @@ internal fun visibleReasons(kind: LookupKind, reasons: List<String>): List<Strin
     if (kind == LookupKind.PHONE) reasons.filterNot { it.contains("an toàn", ignoreCase = true) } else reasons
 
 @StringRes
-private fun noticeText(reason: NoticeReason) = when (reason) {
+internal fun noticeText(reason: NoticeReason): Int = when (reason) {
     NoticeReason.RATE_LIMITED -> R.string.lookup_notice_rate
     NoticeReason.CONSENT_PENDING -> R.string.lookup_notice_consent
     NoticeReason.GENERIC -> R.string.lookup_notice_generic
@@ -165,9 +226,11 @@ private fun noticeText(reason: NoticeReason) = when (reason) {
 @Composable
 private fun subject(outcome: LookupOutcome): String {
     if (outcome is LookupOutcome.Transfer) {
-        val payee = stringResource(R.string.lookup_transfer_payee, outcome.payeeName)
+        val bank = outcome.bank ?: stringResource(R.string.lookup_bank_unknown)
+        val destination = stringResource(R.string.lookup_transfer_destination, bank, outcome.accountTail)
+        val payee = outcome.payeeName.takeIf { it.isNotBlank() }?.let { stringResource(R.string.lookup_transfer_payee, it) }
         val amount = outcome.amountVnd?.let { stringResource(R.string.lookup_transfer_amount, "%,d".format(java.util.Locale.GERMANY, it)) }
-        return listOfNotNull(payee, amount).joinToString("\n")
+        return listOfNotNull(destination, amount, payee).joinToString("\n")
     }
     val (kind, label) = when (outcome) {
         is LookupOutcome.Answer -> outcome.kind to outcome.subject
@@ -177,23 +240,35 @@ private fun subject(outcome: LookupOutcome): String {
     return stringResource(if (kind == LookupKind.PHONE) R.string.lookup_subject_phone else R.string.lookup_subject_link, label)
 }
 
+internal fun isAutomatedCall(outcome: LookupOutcome): Boolean =
+    outcome is LookupOutcome.Answer && outcome.kind == LookupKind.PHONE &&
+        outcome.answer.verdict == LookupVerdict.UNKNOWN && outcome.answer.reasons.any { it.code == "automated_call" }
+
 @Composable
-private fun VerdictCard(look: LookupLook, subject: String) {
+private fun VerdictCard(look: LookupLook, subject: String, isLink: Boolean, automated: Boolean): Unit {
     val shape = RoundedCornerShape(HoiConTokens.Size.RadiusCardDp.dp)
+    val title = if (automated) R.string.lookup_automated_heading else if (!isLink) look.title else when (look) {
+        LookupLook.SAFE -> R.string.lookup_safe_link_title
+        LookupLook.WARNING -> R.string.lookup_warning_link_title
+        LookupLook.DANGEROUS -> R.string.lookup_dangerous_link_title
+        else -> R.string.lookup_unknown_link_title
+    }
+    val strong = look == LookupLook.SAFE || look == LookupLook.WARNING || look == LookupLook.DANGEROUS
+    val ink = if (strong) Color.White else look.fg
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(look.bg)
-            .border(2.dp, look.accent, shape)
+            .background(if (strong) look.fg else look.bg)
+            .border(2.dp, if (strong) look.fg else look.accent, shape)
             .padding(HoiConTokens.Size.SpaceLgDp.dp)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         Image(
             painter = painterResource(look.icon),
             contentDescription = null, // the title beside it already says the same; the icon is for the eye (shape + colour + words)
-            colorFilter = ColorFilter.tint(look.accent),
+            colorFilter = ColorFilter.tint(if (strong) ink else look.accent),
             modifier = Modifier.size(56.dp),
         )
         Column(
@@ -201,37 +276,22 @@ private fun VerdictCard(look: LookupLook, subject: String) {
             modifier = Modifier.padding(start = HoiConTokens.Size.SpaceMdDp.dp),
         ) {
             Text(
-                text = stringResource(look.title),
+                text = stringResource(title),
                 style = MaterialTheme.typography.headlineSmall,
-                color = look.fg,
+                color = ink,
+                fontWeight = FontWeight.Bold,
                 modifier = Modifier.semantics { heading() },
             )
-            if (subject.isNotEmpty()) Text(text = subject, style = MaterialTheme.typography.bodyMedium, color = look.fg)
+            if (subject.isNotEmpty()) Text(text = subject, style = MaterialTheme.typography.bodyMedium, color = ink)
         }
     }
-}
-
-@Composable
-private fun DemoLabel() {
-    val shape = RoundedCornerShape(8.dp)
-    Text(
-        text = stringResource(R.string.lookup_demo_label),
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.Bold,
-        color = BrandNavy,
-        modifier = Modifier
-            .clip(shape)
-            .background(SurfaceMuted)
-            .border(1.dp, BrandNavy, shape)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-    )
 }
 
 @Composable
 private fun Sources(sources: List<LookupSource>) {
     if (sources.isEmpty()) return
     val lines = sources.map { source ->
-        source.name
+        if (source.type == "heuristic") stringResource(R.string.lookup_rule_source) else source.name
     }
     InfoCard(title = stringResource(R.string.lookup_sources_title), body = lines.joinToString("\n"))
 }
@@ -243,7 +303,7 @@ private fun sampleAnswer(kind: LookupKind, verdict: LookupVerdict) = LookupAnswe
     confidence = 0.9,
     reasons = listOf(LookupReason("listed_high", "Số này nằm trong danh sách cảnh báo lừa đảo.")),
     sources = listOf(LookupSource("Cục An ninh mạng (mẫu)", "threat_list", "0123456789abcdef", null)),
-    disclaimer = "Đây là trợ lý AI HỏiCon. Kết quả chỉ để tham khảo.",
+    disclaimer = "Đây là trợ lý AI SafePause. Kết quả chỉ để tham khảo.",
     incidentLevel = null,
     isDemo = true,
 )

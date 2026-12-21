@@ -19,7 +19,8 @@ from hoicon.services import trace_service
 
 SCHEMAS = Path(__file__).resolve().parents[3] / "docs" / "schemas"
 JWT_KEY = "integration-test-key-" + "k" * 32  # gitleaks:allow — khóa GIẢ cho test
-RAW_PHONE = re.compile(r"(\+84|0)(3[2-9]|5[689]|7[06-9]|8[1-689]|9[0-46-9])[0-9]{7}")
+# Chỉ bắt số đứng riêng: UUID/hash ngẫu nhiên có thể chứa dãy "0978…" (CI 22/12 báo nhầm ở run_id).
+RAW_PHONE = re.compile(r"(?<![0-9A-Za-z])(\+84|0)(3[2-9]|5[689]|7[06-9]|8[1-689]|9[0-46-9])[0-9]{7}(?![0-9A-Za-z])")
 LONG_HEX = re.compile(r"[0-9a-fA-F]{32,}")
 FAKE_PHONE = "0900000123"  # số hư cấu
 HEX64 = "0123456789abcdef" * 4

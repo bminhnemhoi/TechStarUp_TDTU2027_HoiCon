@@ -28,7 +28,9 @@ gói trả phí không dùng để huấn luyện — cần xác nhận điều 
 Nhật ký proxy che token một lần và tiêu đề bí mật (`docs/setup/VPS-DEPLOYMENT.md` §6). Nhật ký này vẫn có địa chỉ IP khách (mục đích: vận hành và điều tra sự cố); giữ tối đa 5 × 10 MB mỗi dịch vụ rồi tự xóa (hạn theo dung lượng, `docs/DATA-MODEL.md` §6).
 
 ## 3. Dữ liệu nhạy cảm
-- Không thu nội dung cuộc gọi/SMS/danh bạ; không ghi âm; số điện thoại chỉ ở dạng băm (ADR-006).
+- Bản Play (`apps/android/app`) và trang web: không thu nội dung cuộc gọi/SMS/danh bạ; không ghi âm; số điện thoại chỉ ở dạng băm (ADR-006).
+  **Ngoại lệ:** app tải từ web (`apps/android/callguard`) xử lý âm thanh cuộc gọi qua micro ngay trên máy (không ghi âm,
+  không lưu, không gửi âm thanh hay bản chép) — xem mục 9.
   - `CallScreeningService` được gọi cho cả cuộc gọi **đến và đi** tới số không có trong danh bạ ⇒ DPIA ghi cả hai chiều (review bảo mật 09/10).
   - `h1` là SHA-256 không muối trên không gian ~10⁹ số ⇒ coi là **dữ liệu cá nhân đã bí danh hóa**, không phải ẩn danh; lưu trên máy phải mã hóa
     (Room + Tink AEAD, P2-05), không để trong SharedPreferences dạng rõ như bản spike.
@@ -72,6 +74,98 @@ Chỉ người ≥ 18 tuổi. Văn bản đồng ý có phiên bản trong `docs
 3. `llm_processing`, `voice_input`, `pilot_research`: thực thi ở mã hoặc bỏ lời hứa trong văn bản (đang là điều kiện chặn).
 4. Chấp nhận ADR-011 (bucket k-ẩn danh), kèm điều kiện của review bảo mật 026.
 5. Số liên hệ và người phụ trách trong `PILOT-PROTOCOL.md`; nhờ rà soát pháp lý.
+
+## 9. App SafePause cho Android tải từ web — nghe cuộc gọi trên máy (spec 062 mục 9)
+
+> **Ngoại lệ của luật 3 trong `CLAUDE.md`** (cấm ghi âm/nghe cuộc gọi và cấm Accessibility trên Android): **Minh — chủ dự án —
+> quyết ngày 21/12/2026**, chỉ cho bản tải từ web `apps/android/callguard` (gói `vn.safepause.guard`). Bản Google Play
+> (`apps/android/app`) giữ nguyên luật 3. Bản nháp, chưa có ý kiến luật sư; căn cứ như đầu tài liệu (Luật 91/2025/QH15,
+> Nghị định 356/2025 về đánh giá tác động xử lý dữ liệu cá nhân; chưa đối chiếu văn bản gốc, không trích số điều).
+
+### Bản gộp cục bộ SafePause 0.4.1
+
+Khi người dùng giữ “Vẫn tiếp tục”, máy chỉ ghi tạm tên gói và thời điểm trong cửa sổ rủi ro.
+Chỉ cùng ứng dụng được mở lại sau khi rời màn hình dưới 60 giây mới được miễn lời nhắc.
+Hết cửa sổ hoặc có cuộc gọi mới khởi tạo lại cửa sổ thì xóa lựa chọn. Mở màn dừng bằng tay
+không cấp ngoại lệ cho bất kỳ ứng dụng nào.
+
+Bản cài thử `vn.hoicon.sentinel.demo` dùng chung bộ nhận dạng của mục 9. Chỉ biến thể
+`demo` của `:app` khai báo micro và dịch vụ trợ năng. Bản Play không có hai quyền
+này. Bản gộp chỉ dùng cho kiểm thử đã được đồng ý, chưa phát hành.
+
+- Mặc định tắt. Người dùng bật riêng trong **Cài đặt → Bảo vệ cuộc gọi**, cho phép micro,
+  chọn vai trò sàng lọc và bật dịch vụ trợ năng. Trợ năng không đăng ký sự kiện đọc màn hình.
+- Phải có số nhận dạng được từ sàng lọc cuộc gọi đến, chuông và sau đó là chế độ cuộc gọi
+  di động. Không tự bật cho cuộc gọi đi, số ẩn hay VoIP. Người dùng thông báo trước và chỉ
+  dùng khi người cùng gọi đồng ý. Loa ngoài do người dùng bật.
+- Dữ liệu âm thanh chỉ ở RAM. Sherpa-ONNX xử lý tối đa 6 giây âm thanh mỗi lượt, cách nhau 3 giây.
+  Thẻ chỉ cho biết micro có tiếng, có nhận được lời và các nhãn rủi ro trên máy. Không ghi âm hay gửi bản chép.
+  Chỉ lưu mã băm số được đánh dấu trong vùng mã hóa của ứng dụng. Xóa dữ liệu hoặc ghép gia đình
+  mới sẽ bỏ cả lựa chọn này và quyền nghe đã lưu trên máy.
+- Chế độ thử dừng khi rời trang hoặc sau 60 giây, không gọi API báo tin. Chỉ cảnh báo đỏ mới
+  kích hoạt luồng tự báo bằng giọng nói. Cần đồng ý báo người thân, phiên v2 và người nhận.
+  Lời nhắn cố định không có cụm từ khớp, số hay ba chữ số cuối. Phiên v2 tách khỏi mã ghép v1.
+  Tin tự động không xếp hàng gửi lại khi mất mạng. Lựa chọn nghe lưu tại máy và cập nhật `listen_calls`
+  khi có phiên v2. Không gửi `listen_all` hay `alert_call`.
+- Nội dung và phạm vi bên dưới mô tả bản riêng của Minh, không phải cấu hình bản gộp.
+
+### Thứ tự người nhận và phản hồi · PR #32
+
+- Mỗi lời nhắn mới chọn tối đa ba thành viên đủ điều kiện trong vòng. Tài khoản được báo mới thấy tin qua hộp thư,
+  bộ đếm và luồng sự kiện. Sau 120 giây chưa xem, máy chủ kiểm tra lại quyền nhận và sự đồng ý trước khi báo tiếp.
+  Mở nội dung trên web bằng tài khoản đã nhận hoặc trả lời bằng tài khoản đó thì dừng. Liên kết chia sẻ không
+  chứng minh tư cách thành viên. Không lưu thời điểm người dùng đọc hay thông tin thiết bị đọc.
+- Nếu người dùng bấm báo từ thẻ giọng nói trong lúc mất mạng, Android chờ tối đa hai phút trước lần gửi đầu.
+  Tiến trình nền kiểm tra lại phiên và quyền. Không gửi lại một yêu cầu có thể đã đến máy chủ. Dữ liệu hẹn giờ gồm
+  mã ngẫu nhiên gắn với phiên, thời điểm, cờ gửi tay hoặc mã lời nhắn. Không chứa token, lời nói, nội dung hay số gọi.
+- Android kiểm tra phản hồi trong tối đa năm phút. Chỉ hiện quyết định từ thành viên đăng nhập, ẩn chi tiết trên
+  màn khóa riêng tư. Nút Gọi ngay mở trình quay số với số người dùng đã chọn trên máy. Người dùng quyết định gọi.
+
+### Bản tải từ web 0.1
+
+**Mục đích.** Nhận ra trong lúc gọi các cụm hay gặp trong lừa đảo (xưng cơ quan, dọa bắt, đòi tiền, đòi mã, giữ bí mật, bảo
+cài app), hiện thẻ nhắc người dùng dừng lại, và nếu họ chọn thì báo vòng tin cậy.
+
+**Dữ liệu xử lý.**
+
+| Dữ liệu | Nơi xử lý | Rời máy? | Hạn |
+|---|---|---|---|
+| Âm thanh qua micro trong cuộc gọi (nguồn `VOICE_RECOGNITION`): giọng người dùng, **giọng người gọi (bên thứ ba)** và tiếng xung quanh | Bộ đệm RAM của `Ears.kt`, nhận dạng tiếng Việt sherpa-onnx chạy trên máy | Không | Bị ghi đè ngay; không ghi tệp, không lưu bản chép |
+| Cụm khớp từ điển dấu hiệu (`Spotter.kt`, luật tất định, không LLM) | RAM trong cuộc gọi; hiện trên thẻ | Chỉ trong lời nhắn, khi người dùng chọn báo | Lời nhắn: link 24 giờ (`alerts.TTL`), bản ghi `sp_alerts` xóa 30 ngày sau khi hết hạn (`cleanup.py`) |
+| Số gọi tới (chỉ số **không** có trong danh bạ, do `CallScreeningService` đưa) | h1 + 3 số cuối trong RAM | 3 số cuối, trong lời nhắn | — |
+| h1 các số người dùng đánh dấu lừa đảo | `EncryptedSharedPreferences` (khóa trong Android Keystore) | Không | Tới khi gỡ app hoặc xóa dữ liệu app |
+| Token phiên app (`POST /v2/auth/app-token`) | Máy: `EncryptedSharedPreferences`; máy chủ: chỉ SHA-256 trong `sp_sessions` | Token đi qua header `Authorization: Bearer` | 30 ngày (`deps.COOKIE_TTL`), đăng xuất thu hồi ngay, job `retention` xóa dòng hết hạn |
+| Lựa chọn nghe và mức báo | Máy (`Store`); sổ đồng ý máy chủ khi đã đăng nhập | Lựa chọn (không có nội dung cuộc gọi) | Sổ chỉ ghi thêm |
+
+**Cơ sở xử lý.** Đồng ý của người cài app (≥ 18 tuổi), ghi vào sổ đồng ý chỉ ghi thêm, văn bản bản `2026-12-21c`:
+`listen_calls` (nghe cuộc gọi số lạ trên máy), `listen_all` (nghe cả cuộc gọi người trong danh bạ, Zalo, Messenger),
+`alert_call` (báo người thân khi nghe máy số lạ); lời nhắn khi có dấu hiệu dùng `alert_risk` như bản web. Người gọi và
+người xung quanh **không** đồng ý với app: cơ sở xử lý giọng của họ (dù chỉ tức thời, trên máy) chưa xác định — cần luật sư.
+
+**Biện pháp giảm thiểu đã có trong mã.**
+- Chỉ xử lý trên máy; âm thanh chỉ ở RAM; không ghi âm, không lưu bản chép, không gửi âm thanh hay lời nói.
+- Chưa đồng ý ⇒ không bao giờ nghe (`Store.listenConsent == null`). Mặc định chỉ nghe số lạ; `listen_all` là công tắc riêng, tắt sẵn.
+- Thẻ "SafePause đang nghe cùng bác" hiện khi bắt đầu nghe; tắt nghe hoặc rút đồng ý trong app bất cứ lúc nào.
+- Rời máy chỉ có lời nhắn gồm cụm trong từ điển (không phải câu nói) + 3 số cuối, khi người dùng chọn mức báo hoặc tự bấm
+  "Báo người thân". Máy chủ kiểm sổ đồng ý trước khi nhận lời nhắn tự động; lời nhắn được che số (`mask_text`) và hết hạn.
+- Dịch vụ Trợ năng không đọc nội dung màn hình (`canRetrieveWindowContent=false`, `onAccessibilityEvent` bỏ trống); manifest
+  không khai báo SMS, nhật ký cuộc gọi, danh bạ, `QUERY_ALL_PACKAGES`, `REQUEST_INSTALL_PACKAGES`, Notification Listener.
+- Trang tải (`/cai-dat#app-android`) in SHA-256 của tệp và nhắc: SafePause không bao giờ gọi/nhắn bảo cài app hay bật Trợ
+  năng; cài cùng con cháu, cài xong tắt quyền cài ứng dụng của trình duyệt.
+
+**Rủi ro còn lại.**
+
+| Rủi ro | Còn lại |
+|---|---|
+| Báo nhầm hoặc sót | Chưa đo với giọng người thật qua loa ngoài; số đo hiện có chỉ là giọng đọc máy (spec 062 mục 9), không dùng làm số liệu độ chính xác. Thẻ là lời nhắc, không chặn cuộc gọi |
+| Giọng bên thứ ba bị xử lý mà họ không biết | Không lưu, không gửi, nhưng vẫn là xử lý dữ liệu cá nhân theo Luật 91/2025; cần luật sư xác định cơ sở và có cần thông báo cho người gọi không |
+| Cài từ tệp phải bật cài ứng dụng không rõ nguồn và "Cho phép chế độ cài đặt bị hạn chế" (Android 13+) — kẻ gian có thể bắt chước để dụ cài app độc | APK ký bằng khóa debug tới khi có khóa phát hành; chưa có cập nhật tự động; người dùng có thể quên tắt quyền cài app của trình duyệt |
+| Lời nhắn lộ 3 số cuối + cụm dấu hiệu | Ai cầm link đọc được trong 24 giờ |
+| Mất máy khi chưa đăng xuất | Phiên còn hiệu lực tới 30 ngày; đổi mật khẩu trên web thu hồi các phiên khác |
+
+**Cần kiểm khi nối app với 3 mục đích mới:** app hiện chỉ lưu đồng ý nghe trên máy (`Store.listenConsent`,
+`LISTEN_TEXT_VERSION`) và gửi `alert_risk`/`alert_open`; ghi `listen_calls`/`listen_all`/`alert_call` vào sổ và cho mức 2 dùng
+`alert_call` thuộc spec 062.
 
 ## Quy trình vận hành đã cài đặt (spec 034 — gia cố lõi)
 Phần này ghi cái ĐÃ chạy được và kiểm bằng test; những gì phụ thuộc VPS/lịch chạy (spec 012) ghi rõ là chưa.

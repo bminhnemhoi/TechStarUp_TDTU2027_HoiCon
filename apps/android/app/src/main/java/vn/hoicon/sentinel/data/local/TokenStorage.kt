@@ -4,8 +4,12 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import java.security.KeyStore
+import java.util.UUID
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import vn.hoicon.rules.PhoneHasher
+import vn.hoicon.sentinel.intervention.AlertMode
+import vn.hoicon.sentinel.intervention.AlertPurpose
 
 /** What `POST /v1/pair` returns (docs/schemas/pair_response.v1.json), minus the token type and expiry. */
 data class DeviceSession(
@@ -33,6 +37,14 @@ data class DeviceSession(
 class TokenStorage(private val prefs: SharedPreferences?) {
     /** @return false when the session could not be written (the caller must not treat the device as paired). */
     fun save(session: DeviceSession): Boolean = write {
+        remove(CALLBACK)
+        remove(ALERT_SESSION)
+        remove(DELIVERY_BINDING)
+        remove(ALERT_MODE)
+        remove(ALERT_VERSION)
+        remove(ALERT_PENDING)
+        remove(VOICE_CONSENT)
+        remove(VOICE_MARKED)
         putString(DEVICE_ID, session.deviceId)
         putString(FAMILY_ID, session.familyId)
         putString(MEMBER_ID, session.memberId)
@@ -40,7 +52,7 @@ class TokenStorage(private val prefs: SharedPreferences?) {
         putString(ACCESS_TOKEN, session.accessToken)
         putString(REFRESH_TOKEN, session.refreshToken)
         putBoolean(NEEDS_REPAIR, false)
-    }
+    }.also { if (it) callbackHash = null }
 
     /** The saved session, or null when the device was never paired (or any field is missing or unreadable). */
     fun load(): DeviceSession? = read {
@@ -56,6 +68,68 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     }
 
     fun hasValidToken(): Boolean = load() != null
+
+    internal fun voiceAllowed(): Boolean = read { getString(VOICE_CONSENT, null) } == VOICE_VERSION
+
+    internal fun allowVoice(enabled: Boolean): Boolean = write {
+        if (enabled) putString(VOICE_CONSENT, VOICE_VERSION) else {
+            remove(VOICE_CONSENT)
+            remove(DELIVERY_BINDING)
+        }
+    }
+
+    internal fun markedCallers(): Set<String> = read { getStringSet(VOICE_MARKED, null)?.toSet() }.orEmpty()
+
+    internal fun markCaller(h1: String): Boolean {
+        if (h1.isBlank()) return false
+        val marked = markedCallers() + h1
+        return write { putStringSet(VOICE_MARKED, marked) }
+    }
+
+    internal fun alertSession(): String? = read { getString(ALERT_SESSION, null) }
+
+    /** Only a random handle goes to WorkManager. Old jobs cannot run for another login or pairing. */
+    internal fun deliveryBinding(session: String, create: Boolean = false): String? = synchronized(deliveryLock) {
+        if (session.isBlank() || alertSession() != session) return@synchronized null
+        val existing = read { getString(DELIVERY_BINDING, null) }
+        if (existing != null || !create) return@synchronized existing
+        val handle = UUID.randomUUID().toString()
+        handle.takeIf { write { putString(DELIVERY_BINDING, handle) } }
+    }
+
+    internal fun alertMode(): AlertMode = read {
+        AlertMode.local(getInt(ALERT_MODE, 0), getString(ALERT_VERSION, null))
+    } ?: AlertMode.MANUAL
+
+    internal fun alertUpdatePending(): Boolean = read { getBoolean(ALERT_PENDING, false) } == true
+
+    internal fun saveAlerts(session: String?, mode: AlertMode, pending: Boolean = false): Boolean = write {
+        if (session == null || session != alertSession() || pending) remove(DELIVERY_BINDING)
+        putBoolean(ALERT_PENDING, pending && session != null)
+        putString(ALERT_SESSION, session)
+        putInt(ALERT_MODE, if (session == null) 0 else mode.level)
+        putString(ALERT_VERSION, AlertPurpose.VERSION)
+    }
+
+    // Only the encrypted, device-private session file holds the confirmed callback destination.
+    // No contact name, contact URI or phone number is put in the event queue or sent to the API.
+    internal fun callbackNumber(): String? = read {
+        getString(CALLBACK, null)?.let(PhoneHasher::toE164)
+    }
+
+    internal fun warmCallback(): Unit = synchronized(callbackLock) {
+        callbackHash = callbackNumber()?.let(PhoneHasher::h1)
+    }
+
+    internal fun setCallback(raw: String?): Boolean {
+        if (load() == null) return false
+        val normalized = if (raw == null) null else PhoneHasher.toE164(raw) ?: return false
+        return synchronized(callbackLock) {
+            write {
+                if (normalized == null) remove(CALLBACK) else putString(CALLBACK, normalized)
+            }.also { if (it) callbackHash = normalized?.let(PhoneHasher::h1) }
+        }
+    }
 
     /**
      * The server refused the device token (expired after 30 days, or the family revoked the device) and there is no
@@ -93,14 +167,23 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     var guardianAlertsOff: Boolean
         get() = read { getBoolean(GUARDIAN_ALERTS_OFF, false) } ?: false
         set(value) {
-            write { putBoolean(GUARDIAN_ALERTS_OFF, value) }
+            write {
+                putBoolean(GUARDIAN_ALERTS_OFF, value)
+                if (value) {
+                    remove(ALERT_MODE)
+                    remove(DELIVERY_BINDING)
+                }
+            }
         }
 
     /** The E12 delete request that was sent and can still be cancelled (spec 038 FR-006): its id and when the server starts purging. */
     var pendingDeleteId: String?
         get() = read { getString(PENDING_DELETE_ID, null) }
         set(value) {
-            write { putString(PENDING_DELETE_ID, value) }
+            write {
+                putString(PENDING_DELETE_ID, value)
+                if (value != null) remove(DELIVERY_BINDING)
+            }
         }
     var pendingDeleteAfterMs: Long
         get() = read { getLong(PENDING_DELETE_AFTER, 0L) } ?: 0L
@@ -119,7 +202,10 @@ class TokenStorage(private val prefs: SharedPreferences?) {
         }
 
     fun clear() {
-        write { clear() }
+        synchronized(callbackLock) {
+            callbackHash = null
+            write { clear() }
+        }
     }
 
     private fun <T> read(block: SharedPreferences.() -> T?): T? = try {
@@ -135,7 +221,11 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     }
 
     companion object {
+        private val callbackLock = Any()
+        @Volatile private var callbackHash: String? = null
+        internal fun isCallback(h1: String): Boolean = callbackHash == h1
         private const val FILE = "hoicon_device"
+        private const val CALLBACK = "guardian_callback"
         private const val DEVICE_ID = "device_id"
         private const val FAMILY_ID = "family_id"
         private const val MEMBER_ID = "member_id"
@@ -147,6 +237,15 @@ class TokenStorage(private val prefs: SharedPreferences?) {
         private const val LOOKUPS_VERSION = "lookups_version"
         private const val DRILLS_VERSION = "drills_version"
         private const val GUARDIAN_ALERTS_OFF = "guardian_alerts_off"
+        private val deliveryLock = Any()
+        private const val DELIVERY_BINDING = "delivery_binding"
+        private const val ALERT_SESSION = "sp_alert_session"
+        private const val ALERT_MODE = "sp_alert_mode"
+        private const val ALERT_PENDING = "sp_alert_pending"
+        private const val VOICE_CONSENT = "listen_calls"
+        private const val VOICE_VERSION = "2026-12-21c"
+        private const val VOICE_MARKED = "local_marked_callers"
+        private const val ALERT_VERSION = "sp_alert_version"
         private const val PENDING_DELETE_ID = "pending_delete_id"
         private const val PENDING_DELETE_AFTER = "pending_delete_after"
         private const val RECORDED_CONSENTS = "recorded_consents"

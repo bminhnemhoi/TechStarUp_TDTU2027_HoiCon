@@ -20,6 +20,7 @@ uv run python -m hoicon.ops.threat_list load ../data/threat_seed.demo.json   # n
 uv run python -m hoicon.ops.mcp_token new --client claude-team               # token cho /mcp/threat (in một lần)
 ```
 
+- **Danh sách URL** (P2-11) được API tải nền tự động. Xem [tần suất, nguồn và cách tắt](#nguồn-cảnh-báo-đường-link).
 - **Danh sách đe dọa** (spec 003, ADR-006): bảng `threat_indicators` chỉ lưu `HMAC(pepper, h1)` + 3 số cuối, không lưu h1.
   Nạp bằng lệnh trên (cần `HOICON_PHONE_PEPPER_1`; tệp `is_demo` bị từ chối khi `HOICON_ENV=prod`). Danh sách chưa nạp ⇒
   mọi số tra ra `unknown` (sự cố vẫn chạy, mức không thấp hơn mức sàn của máy).
@@ -66,3 +67,24 @@ uv run python -m hoicon.ops.mcp_token new --client claude-team               # t
 - `GET /healthz` (sống) · `GET /readyz` (kết nối DB) · OpenAPI tại `/docs` · MCP `threat` tại `/mcp/threat/` (cần token Bearer
   — xem trên; kiểm Host localhost của SDK chỉ chống DNS rebinding, không phải xác thực).
 - Migration đặt tên `YYYYMMDD_<rev>_<slug>.py`; đã lên `main` là bất biến (hook `guard-migrations`).
+
+## Nguồn cảnh báo đường link
+
+Hai nguồn dùng chung cho link nhập tay và QR chứa URL. Máy chủ tải tệp công khai theo lịch riêng,
+không truy cập các trang trong tệp và không gửi dữ liệu tra cứu cho nhà cung cấp. Không cần khóa API.
+
+| Nguồn | Lịch HỏiCon tải | Phạm vi đối chiếu |
+|---|---|---|
+| [PhishTank](https://phishtank.org/developer_info.php) · [Điều khoản dữ liệu](https://phishtank.org/terms.php) | 12 giờ/lần do giới hạn tải không khóa | Chỉ URL đã xác minh, còn trực tuyến trong `online-valid.csv` |
+| [PhishDestroy Primary](https://github.com/phishdestroy/destroylist) · [MIT © 2019 PhishDestroy](https://github.com/phishdestroy/destroylist/blob/main/LICENSE) | 15 phút/lần | Đúng tên máy chủ trong `list.txt` |
+
+- Mặc định bật, tự tắt trong `test` và `ci`. Dùng `HOICON_URL_FEEDS_ENABLED=false` để tắt rồi khởi động lại API.
+  Chạy một tiến trình API theo ADR-002. Mở HTTPS tới `data.phishtank.com`, `cdn.phishtank.com` và `raw.githubusercontent.com`.
+- `HOICON_URL_FEED_DIR` mặc định là `~/.cache/hoicon/url-feeds`. Compose prod dùng `/tmp/hoicon-url-feeds` trên tmpfs,
+  nên khi thay container sẽ phải tải lại. Chỉ lưu mã băm và phiên bản. Không đưa tệp dữ liệu vào Git.
+- Kiểm tra log của `hoicon.services.url_feeds` để biết số mục, phiên bản và lỗi theo nguồn. API vẫn khởi động
+  khi mất mạng. Trong lúc chờ tải, các quy tắc cũ vẫn chạy. Nếu tải lỗi, bản trước có hiệu lực tối đa
+  48 giờ tính từ lần tải thành công. Hết hạn thì ngừng đối chiếu nguồn đó đến khi có bản hợp lệ.
+- Đây là dữ liệu toàn cầu. Chỉ khớp trên các phần URL mà ứng dụng gửi. Android bỏ truy vấn, đoạn sau dấu
+  thăng và che dãy số dài, nên một số URL phụ thuộc các phần này sẽ không khớp. Hai danh sách không chứa
+  dữ liệu tra cứu số điện thoại hay tài khoản ngân hàng của Việt Nam.

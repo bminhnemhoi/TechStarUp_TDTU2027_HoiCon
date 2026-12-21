@@ -20,6 +20,8 @@ import vn.hoicon.sentinel.data.lookup.LookupOutcome
 import vn.hoicon.sentinel.data.lookup.NoticeReason
 import vn.hoicon.sentinel.data.remote.LookupVia
 import vn.hoicon.sentinel.domain.qr.QrContent
+import vn.hoicon.sentinel.domain.qr.VietQrParser
+import vn.hoicon.sentinel.domain.qr.bankForBin
 import vn.hoicon.sentinel.data.remote.LookupApiClient
 import vn.hoicon.sentinel.data.remote.PairingApiClient
 import vn.hoicon.sentinel.data.threat.ThreatIndexes
@@ -55,6 +57,8 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
         private set
     var outcome by mutableStateOf<LookupOutcome?>(null)
         private set
+    var previewUrl: String? = null
+        private set
 
     /** Set once by the activity from its intent; a malformed id is dropped by the client, never sent. */
     var incidentId: String? = null
@@ -64,7 +68,12 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
 
     fun onTextChange(value: String) {
         if (checking) return
-        text = value.take(MAX_INPUT)
+        if (value.length > MAX_INPUT) {
+            text = ""
+            error = LookupError.LINK
+            return
+        }
+        text = value
         error = null
     }
 
@@ -78,6 +87,13 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
 
     fun check() {
         if (checking) return
+        // Never send pasted payment codes to the phone or URL lookup endpoints, even when malformed.
+        if (VietQrParser.looksLikeEmv(text)) {
+            val code = text
+            text = ""
+            onScanned(code)
+            return
+        }
         val input = LookupInput.parse(text)
         error = when (input) {
             LookupInput.Empty -> LookupError.EMPTY
@@ -104,7 +120,11 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
     fun onScanned(raw: String?) {
         if (checking) return
         when (val content = QrContent.classify(raw)) {
-            is QrContent.Transfer -> show(LookupOutcome.Transfer(content.qr.payeeName, content.qr.amountVnd))
+            is QrContent.Transfer -> {
+                val qr = content.qr
+                val bank = bankForBin(qr.bankBin, app.resources.getStringArray(R.array.vietqr_banks))
+                show(LookupOutcome.Transfer(qr.payeeName, qr.amountVnd, bank, qr.accountTail))
+            }
             is QrContent.Link -> LookupInput.parse(content.url).let { if (it is LookupInput.Link) run(it, LookupVia.QR) else unreadable() }
             is QrContent.Phone -> LookupInput.parse(content.number).let { if (it is LookupInput.Phone) run(it, LookupVia.QR) else unreadable() }
             QrContent.Unreadable -> unreadable()
@@ -119,6 +139,10 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     private fun run(input: LookupInput, via: LookupVia) {
+        previewUrl = (input as? LookupInput.Link)?.takeIf {
+            it.hint != vn.hoicon.sentinel.domain.lookup.UrlHint.DOWNLOAD &&
+                it.hint != vn.hoicon.sentinel.domain.lookup.UrlHint.AUTHORITY
+        }?.url
         checking = true
         HcTiming.mark("lookup_tapped")
         viewModelScope.launch {
@@ -130,7 +154,9 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun backToInput() {
+        previewUrl = null
         outcome = null
+        lastSpoken = null
         step = LookupStep.INPUT
     }
 

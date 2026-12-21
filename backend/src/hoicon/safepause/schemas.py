@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from hoicon.safepause.engine import Category, Level
 
@@ -129,10 +129,10 @@ class AlertIn(BaseModel):
     check_id: UUID | None = None
     message: Annotated[str, StringConstraints(strip_whitespace=True, max_length=600)] | None = None
     is_drill: bool = Field(default=False, description="true = diễn tập: chỉ có link, không báo vòng tin cậy")
-    auto: Literal["risk", "open"] | None = Field(
+    auto: Literal["risk", "open", "call"] | None = Field(
         default=None,
-        description="Máy tự gửi theo mức can thiệp: `risk` cần đồng ý alert_risk, `open` cần alert_open. "
-        "Không dùng khi diễn tập.",
+        description="Máy tự gửi theo mức can thiệp: `risk` cần đồng ý alert_risk, `open` cần alert_open, `call` (app "
+        "Android, vừa nghe máy số lạ) cần alert_call. Không dùng khi diễn tập.",
     )
 
 
@@ -255,6 +255,9 @@ class Consents(BaseModel):
     push: bool
     alert_risk: bool
     alert_open: bool
+    alert_call: bool
+    listen_calls: bool
+    listen_all: bool
 
 
 class ConsentsPatch(BaseModel):
@@ -263,6 +266,21 @@ class ConsentsPatch(BaseModel):
     push: bool | None = None
     alert_risk: bool | None = None
     alert_open: bool | None = None
+    alert_call: bool | None = None
+    listen_calls: bool | None = None
+    listen_all: bool | None = None
+
+
+class RecipientOrder(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    member_ids: list[UUID] = Field(max_length=3, json_schema_extra={"uniqueItems": True})
+
+    @field_validator("member_ids")
+    @classmethod
+    def distinct(cls, members: list[UUID]) -> list[UUID]:
+        if len(set(members)) != len(members):
+            raise ValueError("Mỗi người chỉ được chọn một lần.")
+        return members
 
 
 class Member(BaseModel):
@@ -270,6 +288,7 @@ class Member(BaseModel):
     display_name: str
     relation: str | None
     can_receive: bool
+    priority: int | None = Field(default=None, ge=1, le=3)
 
 
 class Circle(BaseModel):
@@ -289,6 +308,13 @@ class Me(BaseModel):
     consents: Consents
     circle: Circle | None
     unread_alerts: int
+
+
+class AppToken(BaseModel):
+    """`/v2/auth/app-token`: token phiên cho app điện thoại, gửi lại bằng `Authorization: Bearer` (spec 062)."""
+
+    token: str
+    me: Me
 
 
 class MePatch(BaseModel):

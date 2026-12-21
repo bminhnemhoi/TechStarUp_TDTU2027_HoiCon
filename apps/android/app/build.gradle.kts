@@ -1,7 +1,28 @@
+import groovy.json.JsonSlurper
+import java.net.URI
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+// Share the reviewed catalog, without trusting arbitrary subdomains or non-homepage URLs.
+val catalogFile = layout.projectDirectory.file("../../../data/safepause/official_domains.vn.json")
+val catalog = JsonSlurper().parseText(providers.fileContents(catalogFile).asText.get())
+val reviewedHomes: String = run {
+    require(catalog is Map<*, *>)
+    val domains = catalog["domains"]
+    require(domains is List<*> && domains.isNotEmpty())
+    domains.flatMap { entry ->
+        require(entry is Map<*, *>)
+        val domain = entry["domain"]
+        val source = entry["source_url"]
+        require(domain is String && domain.matches(Regex("[a-z0-9.-]+")) && source is String)
+        val url = URI(source)
+        require(url.scheme == "https" && (url.host == domain || url.host == "www.$domain"))
+        listOf(domain, url.host)
+    }.distinct().joinToString(",")
 }
 
 android {
@@ -12,8 +33,9 @@ android {
         applicationId = "vn.hoicon.sentinel"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.4.1"
+        buildConfigField("String", "REVIEWED_HOME_HOSTS", "\"$reviewedHomes\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -74,10 +96,13 @@ android {
             releaseSigning?.let { signingConfig = it }
         }
         // Bản dựng cho video và gian trưng bày (spec 012 T016): giống release (R8, BuildConfig.DEBUG = false) nhưng cài song song
-        // được (".demo"), nhãn "HỏiCon (demo)" (src/demo/res) và địa chỉ máy chủ demo qua -PhoiconApiBaseUrl (https).
+        // được (".demo"), nhãn "HỏiCon" và địa chỉ máy chủ qua -PhoiconApiBaseUrl (https).
         create("demo") {
             initWith(getByName("release"))
             applicationIdSuffix = ".demo"
+            proguardFiles("voice-rules.pro")
+            // sherpa-onnx mang thư viện cho 4 loại chip (~55 MB thừa): điện thoại gian dùng arm64, máy ảo x86_64.
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
             matchingFallbacks += "release"
             // Không có khóa phát hành ⇒ ký bằng khóa debug của SDK để cài thẳng lên máy ảo/máy gian trưng bày (không tải lên Play được).
             signingConfig = releaseSigning ?: signingConfigs.getByName("debug")
@@ -85,6 +110,15 @@ android {
             buildConfigField("String", "API_BASE_URL", "\"$url\"")
         }
     }
+
+    // The demo and release variants share the notification fallback without full-screen intents.
+    sourceSets.getByName("demo").kotlin.srcDir("src/release/kotlin")
+    sourceSets.getByName("demo").assets.directories.add(rootProject.layout.projectDirectory.dir("callguard/model/sherpa").asFile.absolutePath)
+    listOf("release", "debug").forEach { name ->
+        sourceSets.getByName(name).kotlin.directories.add(layout.projectDirectory.dir("src/standard/kotlin").asFile.absolutePath)
+    }
+    // Free-plan ElevenLabs recordings are for non-commercial testing only. Keep release on offline system TTS.
+    sourceSets.getByName("debug").assets.srcDir("src/demo/assets")
 
     buildFeatures {
         compose = true
@@ -95,6 +129,10 @@ android {
 
 dependencies {
     implementation(project(":rules"))
+    add("demoImplementation", project(":callguard-core"))
+    add("demoImplementation", files("../callguard/libs/sherpa-onnx-2.0.4.aar"))
+    implementation(libs.jsoup)
+    implementation(libs.okhttp)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -154,6 +192,17 @@ tasks.withType<Test>().configureEach {
     inputs.dir(consentDocs).withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("hoicon.consentXml", consentXml.asFile.absolutePath)
     systemProperty("hoicon.consentDocs", consentDocs.asFile.absolutePath)
+}
+
+// Fail before packaging an APK whose "Thử ngay" button could never load the recognizer.
+val voiceAssets = rootProject.layout.projectDirectory.dir("callguard/model/sherpa/asr")
+tasks.matching { it.name == "mergeDemoAssets" }.configureEach {
+    val model = voiceAssets
+    doFirst {
+        require(listOf("encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt").all {
+            model.file(it).asFile.length() > 0
+        }) { "Prepare the Vietnamese model with bash scripts/build-safepause-apk.sh --model-only" }
+    }
 }
 
 // Release is HTTPS only: the check lives in the release buildType above (at configuration time, so it also works with the

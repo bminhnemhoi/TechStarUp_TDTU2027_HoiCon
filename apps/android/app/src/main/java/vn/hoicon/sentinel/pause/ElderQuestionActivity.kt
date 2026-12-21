@@ -6,8 +6,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
+import vn.hoicon.sentinel.CallProtection
+import vn.hoicon.sentinel.sensing.Notifications
 import vn.hoicon.sentinel.data.remote.ElderQuestion
+import vn.hoicon.sentinel.data.elder.remainingQuestionSeconds
 import vn.hoicon.sentinel.ui.ElderQuestionScreen
+import vn.hoicon.sentinel.intervention.AlertReason
+import vn.hoicon.sentinel.intervention.AutoAlerts
 import vn.hoicon.sentinel.ui.theme.HoiConTheme
 import vn.hoicon.sentinel.work.ElderAnswerScheduler
 
@@ -28,8 +34,15 @@ class ElderQuestionActivity : ComponentActivity() {
 
         val incidentId = intent.getStringExtra(EXTRA_INCIDENT_ID) ?: ""
         val questionId = intent.getStringExtra(EXTRA_QUESTION_ID) ?: "q_asked_transfer"
-        val text = intent.getStringExtra(EXTRA_TEXT) ?: "Đây là trợ lý AI HỏiCon. Bác có đang được yêu cầu chuyển tiền không ạ?"
+        val text = intent.getStringExtra(EXTRA_TEXT) ?: "Người gọi có bảo bác chuyển tiền, hoặc đọc mã số gửi về điện thoại không ạ?"
         val isDrill = intent.getBooleanExtra(EXTRA_IS_DRILL, false)
+        val expiresAt = intent.getStringExtra(EXTRA_EXPIRES_AT).orEmpty()
+        val remaining = remainingQuestionSeconds(expiresAt, System.currentTimeMillis())
+        if (remaining == 0) {
+            finish()
+            return
+        }
+        if (!CallProtection.cardVisible && incidentId.isNotBlank()) AutoAlerts.trigger(this, "question:$incidentId", AlertReason.PAUSE, isDrill)
 
         val question = ElderQuestion(
             incidentId = incidentId,
@@ -37,13 +50,22 @@ class ElderQuestionActivity : ComponentActivity() {
             text = text,
             isDrill = isDrill,
             answers = listOf("yes", "no", "unsure"),
-            expiresAt = "",
+            expiresAt = expiresAt,
         )
 
         setContent {
+            // A newly ringing call can hide the question while leaving the yes/no buttons exposed.
+            if (CallProtection.cardVisible) {
+                LaunchedEffect(Unit) {
+                    if (!answered) Notifications.showElderQuestion(this@ElderQuestionActivity, Intent(intent))
+                    finish()
+                }
+                return@setContent
+            }
             HoiConTheme {
                 ElderQuestionScreen(
                     question = question,
+                    initialRemainingSeconds = remaining,
                     onAnswerSelected = { answer ->
                         submitAnswerAndFinish(incidentId, questionId, answer)
                     },
@@ -62,6 +84,9 @@ class ElderQuestionActivity : ComponentActivity() {
         if (answered) return // bấm hai lần, hoặc hết giờ ngay sau khi bấm
         answered = true
         Speaker.stop()
+        if (answer == "yes" && incidentId.isNotBlank()) {
+            AutoAlerts.trigger(this, "question:$incidentId", AlertReason.ANSWER, intent.getBooleanExtra(EXTRA_IS_DRILL, true))
+        }
         if (incidentId.isNotBlank()) ElderAnswerScheduler.submit(applicationContext, incidentId, questionId, answer)
         finish()
     }
@@ -76,6 +101,7 @@ class ElderQuestionActivity : ComponentActivity() {
         const val EXTRA_QUESTION_ID = "vn.hoicon.extra.QUESTION_ID"
         const val EXTRA_TEXT = "vn.hoicon.extra.TEXT"
         const val EXTRA_IS_DRILL = "vn.hoicon.extra.IS_DRILL"
+        private const val EXTRA_EXPIRES_AT = "vn.hoicon.extra.EXPIRES_AT"
 
         fun createIntent(
             context: Context,
@@ -83,6 +109,7 @@ class ElderQuestionActivity : ComponentActivity() {
             questionId: String,
             text: String,
             isDrill: Boolean = false,
+            expiresAt: String = "",
         ): Intent {
             return Intent(context, ElderQuestionActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -90,6 +117,7 @@ class ElderQuestionActivity : ComponentActivity() {
                 putExtra(EXTRA_QUESTION_ID, questionId)
                 putExtra(EXTRA_TEXT, text)
                 putExtra(EXTRA_IS_DRILL, isDrill)
+                putExtra(EXTRA_EXPIRES_AT, expiresAt)
             }
         }
     }

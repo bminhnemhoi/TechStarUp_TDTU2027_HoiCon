@@ -12,7 +12,7 @@ Phase 1 — Spike + hồ sơ Vòng 1 (15/10–13/11) · G0 ĐẠT 08/10 · Gate 
 25/10 trưa: HẾT việc máy làm được (038 xong 8/8). Hồ sơ Vòng 1: pitch-sync + chấm thử judge (≈ 74/110) + kịch bản video ở `docs/proposal/` — chờ Minh sửa Word
 Rủi ro: hồ sơ Vòng 1 chưa có commit trong `docs/proposal` (còn 21 ngày) · Firebase + khóa API + VPS + token Zalo (W0-3/P0-08) chặn 001, M2, số M3 (Play Console hoãn — thử bằng APK, Tiến chốt 25/10)
 Chờ Minh: MASTER-PLAN §8 (I4, F-1, `guardian_alerts`, 110 kịch bản + nguồn, chữ đồng ý mục 12/16, Crashlytics, 14 link cũ, 15 đồng ý người giám hộ, 17 phạm vi xóa, 029 T009 tài liệu thí điểm) · Chờ Tiến: ADR-012, trần 30 ngày, push/PR, migration 0011–0015 ở prod
-Cập nhật: 25/10/2026
+21/12/2026 · #23 [mức báo người thân](../specs/062-dong-hanh-tu-dong/evidence.md) chờ cuộc gọi thật · P2-02, P2-04–09, P2-11, P2-20 · Cài đặt riêng, quay lại cố định, 126 đoạn Sarah. E7 từng dưới 3 giây trong 7 lượt máy ảo. [Đợt mới trên API 36](spikes/device-matrix.md) chỉ đạt 1/3 lượt trước khi tối ưu. E8 tối đa 3 câu trong 60 giây. [VietQR](setup/VN-SOURCES.md), [bảo vệ đường link và DNS](setup/LINK-GUARD.md), HTTPS và [Zalo giả lập](setup/ZALO-LOCAL.md). Chờ bot, nguồn số Việt Nam đã duyệt và VPS.
 <!-- /STATUS -->
 
 ## Mốc cứng
@@ -66,7 +66,7 @@ Cập nhật: 25/10/2026
 | P1-02 | Khảo sát Google Form ≥ 300 phản hồi (tác tử soạn bảng hỏi, Minh phát tán) | 20/10–08/11 | báo cáo số liệu — bảng hỏi v1: `docs/research/survey/P1-02-bang-hoi.md` (Minh dựng Google Form + phát tán) | ◐ |
 | P1-03 | Video 3 phút trên máy ảo: cuộc gọi lạ → demobank → dừng an toàn có giọng nói → cảnh báo Zalo | quay 05–08/11 | file video | ◐ 25/10 kịch bản đối chiếu sản phẩm thật: [`docs/proposal/VIDEO-V1-SCRIPT.md`](proposal/VIDEO-V1-SCRIPT.md) — người quay |
 | P1-04 | `judge` chấm thử 10/11 → sửa → **nộp 13/11** | 10–13/11 | biên nhận nộp | ☐ |
-| P1-05 | Design system: ui-ux-pro-max → `docs/DESIGN-SYSTEM.md` + `design-system/hoicon/tokens.json` (Be Vietnam Pro) | 14–22/11 | | ◐ spec [`specs/010-design-system/`](../specs/010-design-system/) (kéo sớm 15/10): **đã làm** `tokens.json` → `Tokens.kt` + `colors.xml` + `tokens.css` (26 cặp ≥ 7:1/3:1 có test), font đóng gói trong APK, E7 vẫn 10/10 trên máy ảo; **còn** FR-013 (`ux-elder-reviewer` còn 2 High về E7 ở 200% màn nhỏ ⇒ P2-05, xem Ghi chú) — chưa hoàn tất. **Wave 3 (22/10):** T028 chốt chữ E7 điều khiển từ xa (bỏ "Kẻ gian", tiêu đề ngắn) + chụp lại hc-api36/34 ⇒ đóng T027 |
+| P1-05 | Design system: ui-ux-pro-max → `docs/DESIGN-SYSTEM.md` + `design-system/hoicon/tokens.json` (Be Vietnam Pro) | 14–22/11 | | ◐ spec [`specs/010-design-system/`](../specs/010-design-system/) (kéo sớm 15/10): **đã làm** `tokens.json` → `Tokens.kt` + `colors.xml` + `tokens.css` (26 cặp ≥ 7:1/3:1 có test), font đóng gói trong APK, E7 vẫn 10/10 trên máy ảo; **còn** FR-013 (`ux-elder-reviewer` còn 2 High về E7 ở 200% màn nhỏ ⇒ P2-05, xem Ghi chú) — chưa hoàn tất. **Wave 3 (22/10):** T028 chốt chữ E7 điều khiển từ xa (bỏ "Kẻ gian", tiêu đề ngắn) + chụp lại hc-api36/34 ⇒ đóng T027 · 21/12 thêm chuyển trang và phản hồi khi nhấn trên Android, xem [kiểm thử](../specs/010-design-system/evidence.md) |
 | P1-06 | Văn bản đồng ý v1, DPIA rút gọn, quy trình thí điểm | 14–22/11 | `docs/legal/consent/`, `PRIVACY-DPIA.md`, `PILOT-PROTOCOL.md` | ◐ spec [`011-consent-legal`](../specs/011-consent-legal/) (18/10): **bản nháp** 10 văn bản (1/mục đích) + `manifest.json` (phiên bản, sha256) + `ops/consent_texts.py` + test enum↔văn bản↔sha256 (41 test, đột biến 14/14), DPIA rút gọn, PILOT-PROTOCOL; `ux-elder-reviewer` 4 Chặn (đều là `llm_processing`/`voice_input`/`pilot_research`: **hứa điều mã chưa thực thi**), 6 Cao đã sửa chữ; **chờ Minh duyệt**, người thật đọc thử, làn A đồng bộ chuỗi Android (danh sách ở `evidence.md`) |
 | P1-07 | ~60 kịch bản lừa đảo (tác tử soạn, Minh duyệt) | 14–22/11 | `data/scenarios/*.yaml` | ◐ bản nháp 60 ca (40 lừa đảo / 20 hợp lệ song sinh = 33%, 10 chèn lệnh, 3 miền, nguồn báo chí đã kiểm) + schema `scenario.v1.json` + test hợp đồng — **chờ Minh duyệt** (`draft: true`) |
 | P1-08 | ~~Kênh Play internal testing~~ ⇒ **phát APK ký bản phát hành** (Tiến chốt 25/10; Play hoãn tới khi cần link cửa hàng) | 14–22/11 | | ◐ spec [`012-release-and-hosting`](../specs/012-release-and-hosting/) (FR-011, làn A; sửa phạm vi 18/10 theo `/speckit-analyze`): bản `release` 0.3.0 có R8 + `release-gate.sh` ĐẠT cục bộ (`3129dd3`); **còn**: buildType `demo` + baseline profile (T016), đo khởi động nguội AVD (T018); **BLOCKED**: AAB đã ký lên Play internal + Google Group (T015, Play Console W0-3) |
@@ -84,6 +84,9 @@ Cập nhật: 25/10/2026
 | P2-03 | W1 | Nhận sự kiện theo lô (idempotent) + `IncidentService` state machine | ☑ spec [`021-events-incident-service`](../specs/021-events-incident-service/) (kéo sớm Đợt 5, 16/10): migration `0006`, POST /v1/events idempotent lô 1–50, IncidentService state machine với advisory lock và optimistic version, 965 tests |
 | P2-04 | W1 | Triển khai VPS (`compose.prod.yml` + Caddy) + bot Zalo thí điểm | ◐ spec [`012-release-and-hosting`](../specs/012-release-and-hosting/) (viết ngược 18/10): **hạ tầng xong và thử trên máy dev** (`compose.prod.yml`, `Caddyfile`, 2 Dockerfile, `deploy-vps.sh`, `backup-vps.sh`, `VPS-DEPLOYMENT.md`, 26 test hạ tầng, đột biến 19/19); review bảo mật 0 Critical/High, 2 Medium đã sửa (tách mạng web, timeout Caddy), 12 Low ở `evidence.md`; **BLOCKED**: VPS + tên miền + Let's Encrypt thật, bot Zalo thật + `setWebhook`, chép sao lưu ra ngoài máy, giám sát `/readyz`, áp `roles.sql`; phần Android thuộc làn A (`P1-08`) |
 | P2-05 | W2 30/11–06/12 | Lính gác v1: CallScreening, cửa sổ rủi ro (FGS), UsageStats, luật R1, E7 SafePause + TTS | ☑ spec [`022-sentinel-v1`](../specs/022-sentinel-v1/) (kéo sớm Đợt 5, 16/10): cửa sổ rủi ro 600s, luật R1 (ngân hàng) & R5 (remote control), E7 SafePause Compose + TTS offline (còn FTL máy thật) |
+| ↳ #21 | 21/12–07/01 | Màn dừng thủ công, rung và giới hạn lượt tiếp tục | ◐ [061, A1–A4](../specs/061-tro-ly-cuoc-goi/spec.md) còn đo cuộc gọi thật |
+| ↳ #23, #28 | 21/12–07/01 | Mức báo người thân, ô Cài đặt nhanh và nhận diện giọng nói | ◐ [062](../specs/062-dong-hanh-tu-dong/evidence.md) đã thử trên Redmi Android 16, chờ cuộc gọi SIM có đồng ý |
+| ↳ P2-06, P2-07 · #32 | 21/12 | Tối đa ba người nhận, báo lần lượt sau hai phút chưa xem. Phản hồi và hàng đợi báo tay | ◐ [Đã thử cục bộ](../specs/062-dong-hanh-tu-dong/evidence.md) với API v2, web và Redmi. Chờ nối màn Người nhận của Tiến và thử cuộc gọi thật |
 | P2-06 | W2 | E6 "Đang bảo vệ" + nút Hỏi con + hàng đợi gửi đi (Room) | ☑ spec [`022-sentinel-v1`](../specs/022-sentinel-v1/) (kéo sớm Đợt 5, 16/10): Room DB + Tink AEAD outbox, E6 Đang bảo vệ, nút Hỏi con, kết nối POST /v1/events |
 | P2-07 | W2 | Cảnh báo giai đoạn 1 qua Zalo (mẫu) + trang hành động `/a/[token]` + quyết định người giám hộ → **M1** | ☑ spec [`023-guardian-alert`](../specs/023-guardian-alert/) (kéo sớm Đợt 6, 16/10): cảnh báo mẫu qua Zalo (token `/a/` sinh lúc gửi, chỉ lưu SHA-256), trang `/a/[token]`, quyết định qua liên kết/JWT/Zalo 1-2 (nghi lừa đảo ⇒ `case_open`), `scripts/e2e-m1.sh` phần máy chủ (còn: p95 Zalo thật, chặng Android ↔ máy chủ) |
 | P2-08 | W3 07–13/12 | `risk_scorer` + ngân hàng câu hỏi + E8 qua FCM | ◐ spec [`024-risk-and-intervention`](../specs/024-risk-and-intervention/) (kéo sớm Đợt 7, 16/10): ngân hàng câu hỏi E8 (công khai AI), API pending-question/answers, E8 Compose + WorkManager, câu trả lời nâng mức tất định; còn: FCM thật (P0-08) + đường mở E8 trên máy |
@@ -131,6 +134,27 @@ Cập nhật: 25/10/2026
 **Gate G4 (26/02):** chạy gian 3 lần liên tiếp thành công, cảnh báo < 5 s; phát lại khi mất mạng hoạt động; có video dự phòng; reset demo < 1 phút.
 
 ## Ghi chú (ý tưởng ngoài phạm vi — không làm khi chưa có task)
+
+- **[Đề xuất #27](https://github.com/bminhnemhoi/TechStarUp_TDTU2027_HoiCon/issues/27) · 21/12/2026.**
+  Tiến phụ trách giao diện Android, Khánh phụ trách logic. Trước khi đóng băng mã ngày 06/01/2027,
+  ưu tiên đo màn dừng trên máy thật và hoàn thiện A2–A4 của [spec 061](../specs/061-tro-ly-cuoc-goi/spec.md).
+  Các ý dưới đây chờ đội chốt phạm vi và cấp mã theo [Master Plan §3](MASTER-PLAN.md).
+  - **A · Con đang ở đây.** Khánh đề xuất chỉ tính từ lúc xác định đã kết nối, bỏ qua thời gian đổ chuông.
+    Không chắc cuộc gọi còn tiếp diễn thì bỏ thời lượng. Nếu được đồng ý, bổ sung vào cùng cảnh báo
+    của [spec 062](../specs/062-dong-hanh-tu-dong/spec.md) với Minh phụ trách API và lời nhắn.
+    Mức 0 không tự gửi. Mức 1 chỉ gửi khi có dấu hiệu. Mức 2 đã gửi lúc mở thì không gửi lại khi bấm Có.
+    Không tự báo theo số phút, không gửi số hoặc âm thanh. Người thân có thể gọi lại, không cúp máy hộ.
+  - **B · Giờ nhạy cảm.** Đề xuất đầu tiên nếu còn thời gian sau A2–A4. Khánh phụ trách luật cục bộ
+    trong `:rules`, Tiến phụ trách giao diện. Mặc định tắt. Người dùng tự chọn giờ. Chỉ nhắc trên máy,
+    không đọc giao dịch, không tự báo thêm. Kiểm tra cả khung giờ qua nửa đêm và trường hợp trùng màn dừng.
+  - **C · Ba chiêu mới.** Đề nghị Minh xem xét sau chung kết. Tin có nguồn, duyệt tay và công khai AI.
+    Nếu dùng Zalo, gửi qua `messages_out`.
+  - **D · Đi cùng.** Trước chung kết, ưu tiên “Đúng cổng chưa?” cho tình huống giả mạo VNeID,
+    tận dụng danh sách tên miền và hướng dẫn đúng kênh của spec 062 §8. Khánh có thể nối logic Android
+    khi có dữ liệu đã duyệt. Để thẻ từng bước, giọng đọc và chia sẻ bước với gia đình sau chung kết.
+    Ghi phiên bản ứng dụng và ngày kiểm tra. Không dùng Accessibility hoặc thao tác thay trên VNeID.
+  - **E · Nguồn dữ liệu.** Chỉ tích hợp nTrust hoặc Chống Lừa Đảo khi đã làm rõ quyền sử dụng,
+    cập nhật và phân phối lại dữ liệu.
 
 - **(Spec 027, web người giám hộ — 16/10/2026):** (a) chọn **shadcn/ui** để dành cho 033 (dashboard nhiều thành phần); 027
   chỉ dùng Tailwind + `tokens.css`. (b) **012 (Caddy/VPS) phải che `/login/*` và `/a/*` trong log truy cập** và để `/v1/*`

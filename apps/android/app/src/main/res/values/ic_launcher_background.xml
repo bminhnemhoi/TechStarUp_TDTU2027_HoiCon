@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- brand.navy (docs/DESIGN-SYSTEM.md) -->
-    <color name="ic_launcher_background">@color/brand_navy</color>
+    <!-- SafePause · apps/web/public/brand/appicon.svg (PR 19) -->
+    <color name="ic_launcher_background">#14273F</color>
+    <color name="safepause_light">#FBF8F3</color>
+    <color name="safepause_gold">#F2A65A</color>
 </resources>

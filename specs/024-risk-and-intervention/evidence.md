@@ -1,5 +1,19 @@
 # Bằng chứng nghiệm thu Spec 024: Đánh giá rủi ro, câu hỏi nhanh E8 & tác tử can thiệp
 
+## 21/12/2026 · P2-08, P2-09 · Hỏi tiếp theo từng sự cố
+
+- Máy Android kiểm tra lại câu hỏi sau khi máy chủ nhận câu trả lời. Nếu phản hồi bị mất, lần thử lại báo câu trước
+  đã hết hạn vẫn cho phép kiểm tra câu mới. Không hiển thị lại câu cũ hay kéo dài thời hạn. Đã bổ sung kiểm thử
+  cho quyết định này. Trang trình diễn bỏ đáp án cũ khi đổi câu hỏi.
+- Máy chủ giữ hạn chung của câu đầu qua khóa `timer:ask_elder`. API giữ nguyên hợp đồng, từ chối câu đã hết hạn
+  dù worker chưa kịp chạy. Job trả lời được chống trùng theo sự cố và mã câu hỏi. Khi worker chạy lại, runtime đối
+  chiếu mã dưới khóa của sự cố để tránh lấy câu trả lời cũ điền vào câu mới.
+- Các câu trung gian do quy tắc chọn, không gọi thêm mô hình. Máy chủ chỉ giữ mã câu hỏi, đáp án và cờ đã lọc.
+  Khi ghép tóm tắt, máy chủ xét bằng chứng từ cả chuỗi. Giữ sàn rủi ro, dừng hỏi thêm khi người giám hộ đã quyết,
+  quá hạn hoặc có bằng chứng khẩn cấp. Không áp dụng đề xuất hạ sàn F-1.
+- Kiểm tra bằng PostgreSQL riêng, Zalo và FCM giả lập. Các kịch bản dùng dữ liệu hư cấu và phản hồi mô hình
+  ghi sẵn. Các kết quả này không đo độ trễ người dùng bấm nút, thời gian nhận tin thật hoặc độ chính xác ngoài thực tế.
+
 - **Ngày đo**: 16/10/2026 (rà soát độc lập, viết lại toàn bộ bản bằng chứng trước đó)
 - **Môi trường**: Linux CachyOS · Postgres dev (Docker, cổng 15432) · JBR Android Studio · AVD API 36 (`sdk_gphone64_x86_64`)
 - **Nguồn số**: máy dev + máy ảo. Không có số đo máy thật, không có FCM thật, không có LLM thật (eval dùng phản hồi ghi sẵn).

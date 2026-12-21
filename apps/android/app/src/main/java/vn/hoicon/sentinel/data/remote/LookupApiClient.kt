@@ -7,6 +7,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import vn.hoicon.rules.HashedPhone
 import vn.hoicon.sentinel.domain.lookup.UrlSanitizer
+import vn.hoicon.sentinel.domain.lookup.UrlHint
 
 enum class LookupVerdict { SAFE, WARNING, DANGEROUS, UNKNOWN }
 
@@ -19,7 +20,7 @@ data class LookupReason(val code: String, val text: String)
 
 data class LookupSource(val name: String, val type: String, val listVersion: String?, val url: String?)
 
-/** `lookup_result.v1.json`. [disclaimer] always starts with "Đây là trợ lý AI HỏiCon." (checked on parse). */
+/** `lookup_result.v1.json`. [disclaimer] must start with an approved AI disclosure, including the previous brand during migration. */
 data class LookupAnswer(
     val verificationId: String,
     val kind: LookupKind,
@@ -60,7 +61,10 @@ sealed interface LookupResult {
 interface LookupGateway {
     fun lookupPhone(accessToken: String, phone: HashedPhone, via: LookupVia, incidentId: String? = null): LookupResult
 
-    fun lookupUrl(accessToken: String, rawUrl: String, via: LookupVia, incidentId: String? = null): LookupResult
+    fun lookupUrl(
+        accessToken: String, rawUrl: String, via: LookupVia, incidentId: String? = null,
+        hint: UrlHint = UrlSanitizer.hint(rawUrl),
+    ): LookupResult
 }
 
 /**
@@ -80,9 +84,17 @@ class LookupApiClient(baseUrl: String, timeoutMs: Int = TIMEOUT_MS) : LookupGate
         )
 
     /** @return [LookupResult.Rejected] without calling the server when [rawUrl] is not a plain web link. */
-    override fun lookupUrl(accessToken: String, rawUrl: String, via: LookupVia, incidentId: String?): LookupResult {
+    override fun lookupUrl(
+        accessToken: String, rawUrl: String, via: LookupVia, incidentId: String?, hint: UrlHint,
+    ): LookupResult {
         val url = UrlSanitizer.sanitize(rawUrl) ?: return LookupResult.Rejected
-        return post(accessToken, JSONObject().put("kind", "url").put("via", via.wire).put("url", url), incidentId, LookupKind.URL)
+        val body = JSONObject().put("kind", "url").put("via", via.wire).put("url", url).put("url_hint", hint.wire)
+        val result = post(accessToken, body, incidentId, LookupKind.URL)
+        if (result is LookupResult.Done && result.answer.verdict == LookupVerdict.SAFE &&
+            (hint != UrlHint.HOMEPAGE || !url.startsWith("https://") || result.answer.isDemo ||
+                result.answer.sources.none { it.type == "registry" } || result.answer.sources.any { it.type == "threat_list" })
+        ) return LookupResult.ServerError
+        return result
     }
 
     private fun post(accessToken: String, body: JSONObject, incidentId: String?, kind: LookupKind): LookupResult {
@@ -124,7 +136,7 @@ class LookupApiClient(baseUrl: String, timeoutMs: Int = TIMEOUT_MS) : LookupGate
         // A phone number is NEVER "safe" (Spec 026 FR-004): whatever the server says, the phone shows "no information".
         val verdict = if (kind == LookupKind.PHONE && parsedVerdict == LookupVerdict.SAFE) LookupVerdict.UNKNOWN else parsedVerdict
         val confidence = json.getDouble("confidence").takeIf { it in 0.0..1.0 } ?: return null
-        val disclaimer = json.getString("disclaimer").takeIf { it.startsWith(AI_DISCLOSURE) } ?: return null
+        val disclaimer = json.getString("disclaimer").takeIf { it.startsWith(AI_DISCLOSURE) || it.startsWith(LEGACY_DISCLOSURE) } ?: return null
         LookupAnswer(
             verificationId = json.getString("verification_id").also { UUID.fromString(it) },
             kind = kind,
@@ -152,7 +164,8 @@ class LookupApiClient(baseUrl: String, timeoutMs: Int = TIMEOUT_MS) : LookupGate
     private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 
     companion object {
-        const val AI_DISCLOSURE = "Đây là trợ lý AI HỏiCon."
+        const val AI_DISCLOSURE = "Đây là trợ lý AI SafePause."
+        const val LEGACY_DISCLOSURE = "Đây là trợ lý AI HỏiCon."
         private const val TIMEOUT_MS = 10_000
         private const val MAX_REPLY = 64 * 1024
         private val LEVELS = setOf("low", "medium", "high", "critical")

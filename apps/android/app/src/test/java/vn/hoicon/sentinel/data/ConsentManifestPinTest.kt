@@ -44,7 +44,7 @@ class ConsentManifestPinTest {
         "llm_processing" to "00bd60e3e3d6f5ae03e3f55b8862c6babc733a175d839bbc49ce2343a43b2f9b",
         "voice_input" to "4729274fdcf38cb613b1dad6ea7ede7a3e54ab04b8fb044e3f47e3ee5d3bba24",
         "drills" to "6a182f00d88b4ba9121af29937032020de070919e01a5cd527a65a0aafb9bb4d",
-        "pilot_research" to "5e41d874539a9e411df7a5854634a94a4395f9a47badb80fce10b317f4bf64d9",
+        "pilot_research" to "24e23b5cc80d9a324d91aaa701a9c4f466eaec728c2038a3a5e94a01f722113b",
         "lookups" to "b94c6648f8109a4f634fcf8f2c27c7c2d5033f38ac2427cf64b62d4f3b4b8218",
     )
 

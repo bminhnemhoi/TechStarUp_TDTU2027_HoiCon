@@ -156,7 +156,7 @@ private fun DrillScaffold(
 
 /** Always first on screen and never scrolled away: icon + words, so it does not rest on colour alone. */
 @Composable
-private fun DrillBanner() {
+internal fun DrillBanner(): Unit {
     val bannerDescription = stringResource(R.string.drill_banner_desc)
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -189,7 +189,7 @@ private fun InviteBody(onListen: () -> Unit) {
     ListenControl(onListen)
     Text(stringResource(R.string.drill_ai), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = DrillFg)
     Text(stringResource(R.string.drill_invite_title), style = MaterialTheme.typography.headlineMedium, color = DrillFg, modifier = Modifier.semantics { heading() })
-    Text(stringResource(R.string.drill_invite_body), style = MaterialTheme.typography.bodyLarge, color = DrillFg)
+    Text(stringResource(R.string.drill_invite_short), style = MaterialTheme.typography.bodyLarge, color = DrillFg)
 }
 
 @Composable
@@ -254,9 +254,9 @@ private fun StoppedBody(ui: DrillUi.Stopped) {
     Text(
         stringResource(
             when (ui.reason) {
-                StopReason.UNAVAILABLE -> R.string.drill_expired_body
-                StopReason.CALL -> R.string.drill_call_body
-                StopReason.BY_PERSON -> R.string.drill_stopped_body
+                StopReason.UNAVAILABLE -> R.string.drill_expired_short
+                StopReason.CALL -> R.string.drill_call_short
+                StopReason.BY_PERSON -> R.string.drill_stopped_short
             },
         ),
         style = MaterialTheme.typography.bodyLarge,
@@ -281,11 +281,13 @@ private fun DrillCard(modifier: Modifier = Modifier, content: @Composable Column
 /** "Nghe lại" as a small control inside the text, like on the other screens. */
 @Composable
 private fun ListenControl(onClick: () -> Unit) {
+    val press = rememberPressSource()
     OutlinedButton(
+        interactionSource = press,
         onClick = onClick,
         shape = RoundedCornerShape(HoiConTokens.Size.RadiusButtonDp.dp),
         border = BorderStroke(2.dp, DrillFg),
-        modifier = Modifier.heightIn(min = TouchMin),
+        modifier = Modifier.pressMotion(press).heightIn(min = TouchMin),
     ) {
         Text(stringResource(R.string.drill_listen), style = MaterialTheme.typography.labelLarge, color = DrillFg)
     }
@@ -294,11 +296,13 @@ private fun ListenControl(onClick: () -> Unit) {
 /** A main action: `drill.fg` fill, white 24sp bold label (white on drill.fg is about 11:1), at least 72dp tall. */
 @Composable
 private fun DrillPrimary(text: String, onClick: () -> Unit) {
+    val press = rememberPressSource()
     Button(
+        interactionSource = press,
         onClick = onClick,
         shape = RoundedCornerShape(HoiConTokens.Size.RadiusButtonDp.dp),
         colors = ButtonDefaults.buttonColors(containerColor = DrillFg, contentColor = SurfaceWhite),
-        modifier = Modifier.fillMaxWidth().heightIn(min = ButtonHeight),
+        modifier = Modifier.pressMotion(press).fillMaxWidth().heightIn(min = ButtonHeight),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
@@ -306,11 +310,13 @@ private fun DrillPrimary(text: String, onClick: () -> Unit) {
 
 @Composable
 private fun DrillSecondary(text: String, onClick: () -> Unit) {
+    val press = rememberPressSource()
     OutlinedButton(
+        interactionSource = press,
         onClick = onClick,
         shape = RoundedCornerShape(HoiConTokens.Size.RadiusButtonDp.dp),
         border = BorderStroke(2.dp, DrillFg),
-        modifier = Modifier.fillMaxWidth().heightIn(min = TouchMin),
+        modifier = Modifier.pressMotion(press).fillMaxWidth().heightIn(min = TouchMin),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge, color = DrillFg, textAlign = TextAlign.Center)
     }

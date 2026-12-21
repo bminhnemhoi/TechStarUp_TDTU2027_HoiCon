@@ -58,7 +58,7 @@ import vn.hoicon.sentinel.R
 import vn.hoicon.sentinel.pause.HoldToContinue
 import vn.hoicon.sentinel.pause.PauseKind
 import vn.hoicon.sentinel.ui.theme.BrandNavy
-import vn.hoicon.sentinel.ui.theme.BrandOrange
+import vn.hoicon.sentinel.ui.theme.HoiConTokens
 import vn.hoicon.sentinel.ui.theme.HoiConTheme
 import vn.hoicon.sentinel.ui.theme.SurfaceMuted
 import vn.hoicon.sentinel.ui.theme.SurfaceWhite
@@ -130,26 +130,37 @@ fun SafePauseScreen(
                         )
                     }
                     val replay: @Composable () -> Unit = {
+                        val press = rememberPressSource()
                         OutlinedButton(
+                            interactionSource = press,
                             onClick = actions.onReplay,
                             border = BorderStroke(2.dp, BrandNavy),
-                            modifier = Modifier.heightIn(min = 64.dp),
+                            modifier = Modifier.pressMotion(press).heightIn(min = 64.dp),
                         ) {
                             Text(text = stringResource(R.string.pause_replay), fontSize = 20.sp, color = BrandNavy)
                         }
                     }
                     val levelRow: @Composable () -> Unit = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        val critical = level == RiskLevel.CRITICAL
+                        val colors = HoiConTokens.Colors
+                        val accent = if (critical) colors.RiskCriticalAccent else colors.RiskHighAccent
+                        val shape = RoundedCornerShape(HoiConTokens.Size.RadiusButtonDp.dp)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.background(if (critical) colors.RiskCriticalBg else colors.RiskHighBg, shape)
+                                .border(2.dp, accent, shape).padding(8.dp),
+                        ) {
                             Image(
-                                painter = painterResource(R.drawable.ic_stat_shield),
+                                painter = painterResource(if (critical) R.drawable.ic_risk_danger else R.drawable.ic_risk_warning),
                                 contentDescription = null,
-                                colorFilter = ColorFilter.tint(BrandOrange),
+                                colorFilter = ColorFilter.tint(accent),
                                 modifier = Modifier.size(48.dp),
                             )
                             Text(
                                 text = stringResource(
                                     if (level == RiskLevel.CRITICAL) R.string.pause_level_critical else R.string.pause_level_high,
                                 ),
+                                color = if (critical) colors.RiskCriticalFg else colors.RiskHighFg,
                                 style = if (large) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                                 modifier = Modifier.padding(start = 12.dp),
                             )
@@ -157,7 +168,11 @@ fun SafePauseScreen(
                     }
                     val title: @Composable () -> Unit = {
                         Text(
-                            text = stringResource(if (kind == PauseKind.REMOTE_CONTROL) R.string.pause_title_remote else R.string.pause_title),
+                            text = stringResource(when (kind) {
+                                PauseKind.MANUAL -> R.string.pause_title_manual
+                                PauseKind.REMOTE_CONTROL -> R.string.pause_title_remote
+                                PauseKind.FINANCIAL -> R.string.pause_title
+                            }),
                             style = MaterialTheme.typography.headlineSmall.let {
                                 // The remote-control question is twice as long as the bank one: 24sp (still ≥ 20sp) from 150% keeps it to 3 lines.
                                 if (large && kind == PauseKind.REMOTE_CONTROL) it.copy(fontSize = 24.sp, lineHeight = 30.sp)
@@ -184,7 +199,11 @@ fun SafePauseScreen(
                     }
                     val bodyText: @Composable () -> Unit = {
                         Text(
-                            text = stringResource(if (kind == PauseKind.REMOTE_CONTROL) R.string.pause_body_remote else R.string.pause_body),
+                            text = stringResource(when (kind) {
+                                PauseKind.MANUAL -> R.string.pause_body_manual
+                                PauseKind.REMOTE_CONTROL -> R.string.pause_body_remote
+                                PauseKind.FINANCIAL -> R.string.pause_body
+                            }),
                             style = MaterialTheme.typography.bodyLarge,
                         )
                     }
@@ -255,7 +274,12 @@ fun SafePauseScreen(
                     )
                 }
                 if (status == HoldToContinue.Status.ConfirmReady) {
-                    OutlinedButton(onClick = actions.onConfirm, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
+                    val press = rememberPressSource()
+                    OutlinedButton(
+                        onClick = actions.onConfirm,
+                        interactionSource = press,
+                        modifier = Modifier.pressMotion(press).fillMaxWidth().heightIn(min = 72.dp),
+                    ) {
                         Text(
                             text = stringResource(R.string.pause_confirm_button),
                             style = MaterialTheme.typography.labelLarge,
@@ -278,11 +302,13 @@ internal fun pauseStepsFirst(kind: PauseKind, large: Boolean): Boolean = large &
 /** "Về màn hình chính" for both variants: the button only goes home, so its label says exactly that (Spec 010 T030). */
 @Composable
 private fun CancelButton(onClick: () -> Unit) {
+    val press = rememberPressSource()
     OutlinedButton(
+        interactionSource = press,
         onClick = onClick,
         shape = RoundedCornerShape(36.dp),
         border = BorderStroke(2.dp, BrandNavy),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+        modifier = Modifier.pressMotion(press).fillMaxWidth().heightIn(min = 72.dp),
     ) {
         Text(
             text = stringResource(R.string.pause_cancel),
@@ -371,7 +397,7 @@ private fun HoldButton(progress: Float, actions: SafePauseActions, large: Boolea
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(start = 16.dp, top = if (large) 6.dp else 10.dp, end = 16.dp, bottom = if (large) 16.dp else 20.dp),
         ) {
-            Text(text = label, style = MaterialTheme.typography.labelLarge, color = BrandNavy, textAlign = TextAlign.Center)
+            Text(text = label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = BrandNavy, textAlign = TextAlign.Center)
             Text(
                 text = stringResource(if (large) R.string.pause_continue_hint_short else R.string.pause_continue_hint),
                 style = MaterialTheme.typography.bodyMedium,
@@ -392,12 +418,20 @@ private fun HoldButton(progress: Float, actions: SafePauseActions, large: Boolea
 @Preview(showBackground = true, locale = "vi")
 @Preview(showBackground = true, locale = "vi", fontScale = 2f, name = "Cỡ chữ 200%")
 @Composable
-private fun SafePauseScreenPreview() {
+private fun SafePauseScreenPreview(): Unit = pausePreview(RiskLevel.HIGH)
+
+@Preview(showBackground = true, locale = "vi")
+@Preview(showBackground = true, locale = "vi", fontScale = 2f)
+@Composable
+private fun CriticalPausePreview(): Unit = pausePreview(RiskLevel.CRITICAL)
+
+@Composable
+private fun pausePreview(level: RiskLevel): Unit {
     HoiConTheme {
         SafePauseScreen(
-            level = RiskLevel.HIGH,
+            level = level,
             kind = PauseKind.FINANCIAL,
-            reason = "HỏiCon nhắc vì bác đang nghe một số lạ và vừa mở ứng dụng ngân hàng.",
+            reason = "SafePause nhắc vì bác đang nghe một số lạ và vừa mở ứng dụng ngân hàng.",
             secondsLeft = 42,
             status = HoldToContinue.Status.Idle,
             statusText = "",

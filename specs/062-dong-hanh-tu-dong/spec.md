@@ -28,7 +28,7 @@ cuộc gọi lừa đảo, báo người thân có đồng ý, chống deepfake,
 | Web app cài lên màn hình chính (PWA) | **Có**, chạy trên iPhone 11 Pro Max | Kiểm tin, Khoảng dừng `/dung`, Trợ lý cuộc gọi `/goi`, người thân, Giờ vàng, diễn tập | Mọi máy | Kênh chính, giữ |
 | Phím tắt iPhone (Gõ lưng máy, Tự động hóa khi mở app ngân hàng) | **Có** | Mở `/dung` trước khi chuyển tiền, không cần mạng | iPhone | Giữ: đây là cách tự động iPhone cho phép khi chưa có app gốc |
 | App Android "Lính gác" (`apps/android`) | **Có** (HỏiCon) | Sàng lọc số gọi đến, chuỗi số lạ + app ngân hàng ⇒ lớp phủ dừng | Android | Đổi tên SafePause, thêm mục 3 (issue Khánh) |
-| Ô Cài đặt nhanh / widget Android | Chưa | Một chạm mở `/goi` hay `/dung` khi đang nghe máy | Android | Làm sau gian (Khánh) |
+| Ô Cài đặt nhanh / widget Android | Đã có hai ô, chưa có widget | “Trợ lý cuộc gọi” mở câu hỏi, “Đang bị giục” mở màn dừng | Android | [Bản gộp 0.4.1](evidence.md) |
 | Widget iPhone, Call Directory, Live Caller ID | Chưa | Cần app iOS gốc; Live Caller ID cần máy chủ tra theo số (R14 mục 3) | iPhone | Làm sau 07/01; đường dựng không cần Mac đã có (GitHub runner + Sideloadly) |
 | Lọc DNS | Chưa | Chặn tên miền **có trong danh sách** khi bấm link ở bất kỳ app nào | Android (VpnService), iPhone (hồ sơ DNS) | Mục 6, cần Minh quyết |
 | MCP `/mcp/safepause` | Thiết kế (061 B3) | Trợ lý AI khác (Claude, ChatGPT) tra tin, link qua SafePause | Người dùng trợ lý AI, đối tác | Làm sau; không phải kênh cho người lớn tuổi |
@@ -40,13 +40,14 @@ cuộc gọi lừa đảo, báo người thân có đồng ý, chống deepfake,
 | Bước | Android 16 (Lính gác) | iPhone 11 Pro Max (web app) | Thật hôm nay? |
 |---|---|---|---|
 | Chuông reo | Dịch vụ sàng lọc thấy số. Ngày đầu chỉ nói được "số lạ" hoặc "gọi từ nước ngoài", **không** nói được "lừa đảo": Việt Nam chưa có nguồn số lừa đảo công khai (R12), không thấy nhà mạng dùng STIR (R14). **Số ẩn không tới được dịch vụ sàng lọc** (R14) | iOS không cho app biết số đang gọi | Android: có. iPhone: không làm được |
-| Đang nghe | Bác chạm ô Cài đặt nhanh / nút nổi ⇒ `/goi` | Bác gõ lưng máy ⇒ `/goi` | `/goi` có. Ô Cài đặt nhanh chưa có |
+| Đang nghe | Bác chạm ô Cài đặt nhanh / nút nổi ⇒ `/goi` | Bác gõ lưng máy ⇒ `/goi` | Đã có `/goi` và ô “Trợ lý cuộc gọi” trên Android |
 | "Tôi là cán bộ an ninh mạng" | Bác chạm "Có" ở câu "Họ có nhắc tới tiền, mã số, cài ứng dụng, hay dặn giữ kín không?". Màn đỏ: câu để nói rồi cúp máy | Như Android | Có |
 | Báo người thân | Mức ≥ 1: SafePause **tự gửi** ngay lúc bác chạm "Có" (mục 3). Người thân nhận thông báo đẩy và thấy ở trang Người thân | Như Android | **Có từ hôm nay** |
 | Sắp chuyển tiền | Số lạ + mở app ngân hàng ⇒ lớp phủ dừng (Android) | Mở app ngân hàng ⇒ Phím tắt hỏi một câu ⇒ `/dung` | Có |
 | "Trang quản trị" | Người thân là người xem: trang Người thân (`/app/vong-tin-cay`), trả lời "Lừa đảo / Gọi cho tôi / Tôi biết việc này". Nhân viên SafePause chỉ thấy số gộp ở `/admin`, không thấy nội dung | | Có |
 
-Ở gian: chạy đúng bảng trên, nói rõ ô "iPhone không biết số đang gọi". Không trình diễn "nghe cuộc gọi" (mục 9).
+Ở gian: chạy đúng bảng trên, nói rõ ô "iPhone không biết số đang gọi". Từ 21/12 có thêm app Android tải từ web tự nghe
+cuộc gọi ngay trên máy (mục 9): Tiến gọi vào máy Android cài app, bật loa ngoài, xưng "cảnh sát an ninh mạng".
 
 ## 3. Mức can thiệp và đồng ý — **đã làm 21/12**
 
@@ -136,23 +137,94 @@ Việc pháp lý phải làm (R17 mục 5, TB, chưa có ý kiến luật sư):
   đổi mức rủi ro. Kết quả kiểm tin nhắc tới VNeID/BHXH thì hiện thẻ gợi ý mở mục đó (khớp `aliases` trong trình duyệt).
 - Dữ liệu cũ đi rất nhanh (EVN ra app mới 15/6/2026) ⇒ lịch kiểm lại mỗi tháng, người duyệt ký tên trong tệp.
 
-## 9. "Nghe cuộc gọi" bằng máy thứ hai — **khuyến nghị không đưa vào sản phẩm, Minh quyết**
+## 9. Nghe cuộc gọi ngay trên chính điện thoại — app Android tải từ web — **Minh quyết làm 21/12, đã có bản 0.1**
 
-Về kỹ thuật làm được: máy thứ hai đặt cạnh loa ngoài, nhận dạng tiếng Việt ngay trên máy (máy ảo Android 16 của đội:
-WER 7,2% trên 20 câu giọng tổng hợp, `docs/spikes/P1-S5-giong-noi.md`; máy thật chưa thử). Không nên vì:
-1. Trái ít nhất 5 chỗ cam kết "không nghe, không ghi âm cuộc gọi" đã nộp (R14 liệt kê đường dẫn) và luật 3 của dự án.
-2. Xử lý ngay trên máy, không lưu vẫn là "xử lý dữ liệu cá nhân" của người gọi theo Luật 91/2025; luật Việt Nam không
-   miễn trừ cho mục đích gia đình; chưa văn bản nào cho phép rõ (R14 mục 3, TB/Thấp).
-3. Dùng thật yếu: bác phải bật loa, kẻ gian thường dặn vào chỗ riêng.
-Nếu Minh vẫn muốn trình diễn: chỉ là thí nghiệm có nhãn, giọng của thành viên đội, không lưu, không vào bản phát hành
-(điều kiện ở R14 mục 3.3).
+Minh yêu cầu: một máy, không máy thứ hai, phần mềm tải từ trang web dự án (không qua CH Play/App Store).
+
+**Vì sao làm được trên Android mà không cần quyền hệ thống.** `AudioPolicyService::updateUidStates_l` (AOSP nhánh main)
+tắt tiếng micro của mọi app khi đang có cuộc gọi, **trừ** dịch vụ trợ năng đang chạy (`isA11yOnTop`) thu bằng nguồn
+`VOICE_RECOGNITION`/`HOTWORD`. Hệ thống gắn dịch vụ trợ năng với `BIND_INCLUDE_CAPABILITIES`
+(`AccessibilityServiceConnection`), nên app có quyền micro "đang dùng" kể cả khi chạy nền. Google Play cấm dùng trợ năng
+cho việc này ⇒ phát hành bằng APK trên trang `/cai-dat#app-android`. **Chưa thử trên máy thật** (chỉ đọc mã nguồn AOSP +
+máy ảo); hãng điện thoại có thể sửa AudioPolicy.
+
+**Đã làm (module `apps/android/callguard`, gói `vn.safepause.guard`, tách hẳn khỏi bản Play `:app`):**
+
+| Bước | Cách làm |
+|---|---|
+| Chuông reo, số lạ | `CallScreeningService` (vai trò sàng lọc, chỉ được gọi cho số **không** trong danh bạ). Thẻ nổi: số lạ, số nước ngoài, nhà mạng báo số giả, số bác đã đánh dấu. Chỉ giữ h1 + 3 số cuối |
+| Nghe máy | Dịch vụ trợ năng thấy `AudioManager.mode = IN_CALL` ⇒ nghe (chỉ khi đã đồng ý; mặc định chỉ số lạ; tùy chọn nghe cả danh bạ, Zalo) |
+| Nhận dạng | sherpa-onnx (Apache-2.0) chạy trên máy: cứ 3 giây chép 6 giây gần nhất (cửa sổ chồng nửa nhau) bằng Zipformer tiếng Việt `zipformer-vi-int8-2025-04-20` (Apache-2.0, ~77 MB, đọc thẳng từ assets). Không dùng bộ cắt câu VAD: chỗ ồn nó gộp câu tới 13 giây, cảnh báo chậm. Âm thanh chỉ ở bộ đệm RAM; không ghi tệp, không lưu bản chép, không gửi đi |
+| Từ khóa | `Spotter.kt`, luật tất định, 6 nhóm (xưng cơ quan, dọa bắt, đòi tiền, đòi mã, giữ bí mật, cài app). Đỏ = cụm đặc trưng (ví dụ "cảnh sát an ninh", "tài khoản an toàn") hoặc ≥ 2 nhóm, gộp qua các câu của cuộc gọi |
+| Cảnh báo | Thẻ `TYPE_ACCESSIBILITY_OVERLAY` hiện đúng cụm vừa nghe + rung + nút "Bật loa ngoài"; không che nút cúp máy |
+| Báo người thân | Mức 1: đỏ ⇒ `POST /v2/alerts {kind: pause, auto: risk}` (mức `high`); mức 2: thêm `{kind: help, auto: call}` khi nghe máy số lạ (đồng ý riêng `alert_call`, câu đẩy không nói "lừa đảo"); mức 0: nút tự bấm. Máy chủ kiểm sổ đồng ý. Thẻ chỉ nói "đã gửi" khi máy chủ nhận và vòng tin cậy có người; lỗi/phiên hết hạn thì nói rõ + nút "Thử báo lại" |
+| Đăng nhập | `POST /v2/auth/app-token` ⇒ token phiên, gửi `Authorization: Bearer` (không cookie nên không cần kiểm cùng nguồn) |
+| Sau cuộc gọi | "Đánh dấu lừa đảo" ⇒ lưu h1 trên máy; lần sau số đó gọi, thẻ chuông chuyển đỏ |
+| Đồng ý | Sổ chỉ-ghi-thêm trên máy + mục `listen_calls`, `listen_all` (đồng ý riêng, câu chữ riêng), `alert_call` trong `sp_consents` (migration 0019, văn bản `2026-12-21c`). Đổi câu chữ ⇒ tăng `LISTEN_TEXT_VERSION`, app hỏi lại |
+| An toàn bản phát hành | Khóa cứng máy chủ (chỉ bản debug sửa được), chỉ HTTPS, mô hình nằm trong APK, không sao lưu/chuyển máy, thẻ cao ≤ ½ màn hình (chữ cuộn, nút luôn hiện), thẻ đầu mỗi cuộc gọi có "Đây là trợ lý AI SafePause", thôi nghe sau 3 giờ |
+
+**Đo được (21/12/2026, `scripts/asr-keyword-bench.py`):** 6 câu lừa đảo + 6 câu đời thường đọc bằng giọng máy gTTS, làm
+méo bằng ffmpeg thành 4 kênh: sạch; điện thoại (300–3400 Hz, 8 kHz); loa ngoài vừa (thêm vang + ồn ~25 dB); loa ngoài ồn
+(vang nặng + ồn ~10 dB). sherpa-onnx: **5 đỏ / 1 vàng / 0 sót ở cả 4 kênh, 0/6 câu đời thường báo nhầm** (câu vàng chỉ có
+một nhóm dấu hiệu "cài app", đúng luật). Vosk small-vn-0.4 trước đó: 4/3/2/0 câu đỏ theo 4 kênh — lý do đổi bộ nhận dạng.
+Ghép 6 câu lừa đảo thành một cuộc gọi liền (loa ngoài ồn): cụm "cảnh sát an ninh" hiện ở cửa sổ đầu (giây thứ 3); ghép 6 câu thường: 0 cụm. Trên máy ảo API 34 (x86_64) chép một câu mất 0,1–0,3 s. Google `SpeechRecognizer` ngay trên máy không có tiếng
+Việt (lỗi 12), bản trực tuyến thì âm thanh rời máy nên không dùng. **Chưa đo với giọng người thật qua loa ngoài** — số trên
+không được dùng làm số liệu độ chính xác.
+
+**Giới hạn nói thẳng:** micro nghe rõ người gọi khi bật loa ngoài; iPhone không làm được (iOS cắt micro mọi app khi
+có cuộc gọi, Apple không cho cài app từ web ở Việt Nam); Android 13+ chặn bật trợ năng cho app cài từ tệp cho tới khi
+bác bấm "Cho phép chế độ cài đặt bị hạn chế"; APK ký bằng khóa debug tới khi có khóa phát hành (script đòi `--booth`
+mới chịu ký debug); "Buộc dừng" app trong Cài đặt làm Android tắt luôn dịch vụ trợ năng ⇒ phải bật lại.
+
+**Kiểm trên máy ảo API 34 (21/12, `emulator-5580`):** đổ chuông số lạ hư cấu ⇒ thẻ số lạ; nghe máy ⇒ `dumpsys audio`
+ghi `src:VOICE_RECOGNITION not silenced pack:vn.safepause.guard` trong `MODE_IN_CALL`; đưa câu "cảnh sát an ninh mạng…"
+vào bộ phát hiện (bản debug, vì máy ảo không có giọng người) ⇒ thẻ đỏ + lời nhắn tới vòng tin cậy (mức `high`); cúp máy ⇒
+micro dừng, thẻ sau cuộc gọi. Số lạ gọi nhỡ rồi bác gọi đi ⇒ không nghe. Gian trưng bày: `public-safepause.sh` tự dựng
+lại APK trỏ đúng link đường hầm trước khi dựng web.
+
+**Pháp lý (giữ từ R14):** nghe trên máy, không lưu vẫn là xử lý dữ liệu cá nhân của người gọi theo Luật 91/2025. Cần
+hỏi ý kiến luật sư trước thí điểm; hồ sơ thi đã nộp ghi "không nghe cuộc gọi" ⇒ phải sửa lời cam kết thành "chỉ nghe
+khi bác bật, ngay trên máy, không ghi âm, không lưu, không gửi giọng nói" (skill `pitch-sync`).
+
+### Bản gộp trên máy phát triển 0.4.1
+
+Mục tiêu cài là một SafePause dùng mã gói `vn.hoicon.sentinel.demo`, nâng cấp tại chỗ bản 0.3.0 hoặc 0.4.0
+nếu cùng khóa ký. Không đưa `:callguard` thành ứng dụng thứ hai trong APK. `:callguard-core` chia sẻ
+Sherpa-ONNX, bộ dò cụm từ và thẻ cảnh báo với bản của Minh. Bản `:app:release` không phụ thuộc thư viện này.
+
+1. Chạy `bash scripts/build-safepause-apk.sh --model-only` từ gốc repo để chuẩn bị mô hình và thư viện Android. Nếu chỉ biên dịch hoặc chạy unit test, dùng `--aar-only`.
+2. Chạy `apps/android/gradlew -p apps/android :callguard-core:testDebugUnitTest :app:testDebugUnitTest :app:assembleDemo :app:lintDemo`
+   với `-PhoiconApiBaseUrl` trỏ tới máy chủ HTTPS tin cậy đã cập nhật dữ liệu lên 0019. Dùng đúng khóa
+   của bản đã cài. APK nằm trong `apps/android/app/build/outputs/apk/demo/`. Khi dùng HTTPS riêng qua USB,
+   cấu hình chứng chỉ cục bộ nằm ngoài repo và chỉ áp dụng cho máy chủ thử.
+3. Vào **Cài đặt → Bảo vệ cuộc gọi**. Lần lượt chọn SafePause làm ứng dụng sàng lọc, cho phép micro,
+   bật dịch vụ **SafePause · Bảo vệ cuộc gọi**. Bấm **Thử ngay** để kiểm tra tại máy.
+4. Chọn một trong ba mức ở **Báo người thân khi có cuộc gọi**. Với mức **Khi có dấu hiệu lừa đảo**,
+   dùng hai tài khoản thử đã ghép. Kiểm tra không có tin lúc đổ chuông, nghe máy hoặc cảnh báo vàng.
+   Khi cảnh báo đỏ, tài khoản nhận có tối đa một lời nhắn tự động trong cùng cuộc gọi, kể cả khi mở
+   ứng dụng ngân hàng. Chế độ tự quyết chỉ cho gửi chủ động.
+5. Thử cuộc nhỡ, gọi đi và dừng nghe giữa cuộc. Kiểm tra micro đã đóng và màn hình dừng an toàn
+   vẫn hoạt động khi không có mạng. Trợ lý bấm tay vẫn dùng được cho cuộc gọi khác.
+   Chi tiết về phạm vi xử lý dữ liệu nằm ở mục 9 của `docs/PRIVACY-DPIA.md`.
+
+### Chuyển tiếp cảnh báo cho gia đình · PR #32
+
+Bản phát triển sau APK 0.4.1 cần máy chủ đã chạy `alembic upgrade head` tới 0021.
+Giữ ba mức tự báo. Mỗi lần báo tạo một lời nhắn. Máy chủ chốt tối đa ba thành viên đang nhận tin theo
+[thứ tự ưu tiên](../../docs/API.md) rồi thời điểm tham gia. Người đầu được báo ngay, người thứ hai sau ít nhất
+120 giây chưa xem, người thứ ba sau ít nhất 120 giây tiếp theo. Khi chạy lại máy chủ, xử lý từng lượt tới hạn.
+Gỡ người nhận, rút đồng ý hoặc hết hạn phải được tôn trọng cả khi cảnh báo đã tạo.
+
+Web chỉ gửi xác nhận khi phần tóm tắt đã hiện trong cửa sổ đang hoạt động liên tục một giây. Thành viên
+đã nhận mở xem hoặc trả lời thì dừng chuyển tiếp. Khách qua đường dẫn không thể làm dừng luồng này.
+Mốc 120 giây dùng cho chuyển tiếp tự động. Nút tự gọi người thân luôn sẵn dùng.
 
 ## 10. Phân việc tới 07/01/2027
 
 | Ai | Việc | Issue |
 |---|---|---|
 | Claude (đã làm 21/12) | Mục 3: mức can thiệp web + backend + test; R14–R18; spec này; dữ liệu nháp thủ tục | PR #19 |
-| Khánh | Android: mức can thiệp dùng `alert_risk`/`alert_open`; ô Cài đặt nhanh mở `/goi`; đo trên Android 16 thật (vi-VN trên máy, STIR, số ẩn, báo khi đang chia sẻ màn hình API 35) | mới |
+| Khánh | Android: mức can thiệp dùng `alert_risk`/`alert_open`; ô Cài đặt nhanh mở `/goi`; đo trên Android 16 thật (vi-VN trên máy, STIR, số ẩn, báo khi đang chia sẻ màn hình API 35) | [Đã triển khai Android, chờ máy thật](evidence.md) |
 | Tiến | Web: màn "Làm thủ tục đúng kênh"; kịch bản cuộc gọi video trong `/goi`; xem lại mức can thiệp trên điện thoại thật; tiếp #20 | mới + #20 |
 | Minh | Các quyết định ở mục 11; duyệt `procedures.vn.json` và câu trả lời giám khảo | — |
 
@@ -161,7 +233,7 @@ Ai cũng cập nhật cuối ngày ở issue theo dõi: đã làm / đang làm /
 ## 11. Cần Minh quyết
 
 1. Mức can thiệp mặc định: giữ **0** (đề xuất, theo luật đồng ý) hay gợi ý mức 1 ngay ở bước lập vòng tin cậy.
-2. Có trình diễn "trạm nghe" ở gian không (đề xuất: không).
+2. ~~Có trình diễn "trạm nghe" ở gian không~~ — Minh quyết 21/12: làm app Android nghe trên chính máy (mục 9). Còn quyết: lời cam kết mới trong hồ sơ, khóa ký phát hành APK.
 3. Bảo vệ link: có đưa hồ sơ DNS Cloudflare cho iPhone không (chặn không có nút tiếp tục, lệch luật 4); có làm
    VpnService cho Android không; ai liên hệ Chống Lừa Đảo / Quad9 để có dữ liệu `.vn` còn cập nhật.
 4. Có thuê/xin ý kiến luật sư về Điều 20 và Điều 38 Luật 91/2025 trước thí điểm 5 gia đình không; ai đứng tên bên chuyển

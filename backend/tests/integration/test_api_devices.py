@@ -9,7 +9,7 @@ from consent_support import call, item, pair_device
 from jsonschema import Draft202012Validator, FormatChecker
 from sqlalchemy import func, update
 
-from hoicon.db.models import Device
+from hoicon.db.models import Device, Family
 from hoicon.db.session import get_sessionmaker
 
 pytestmark = pytest.mark.integration
@@ -38,6 +38,16 @@ async def test_fresh_device_has_no_consents_and_matches_the_contract(device_worl
     assert device["device_id"] == paired["device_id"] and device["family_name"] == device_world.display_name
     assert (device["platform"], device["label"], device["app_version"]) == ("android", "Máy của mẹ", "0.2.0")
     assert device["rules_version"] == "r1" and device["threat_list_version"] is None
+    assert device["plan"] == "free"
+
+
+async def test_device_sees_its_current_family_plan(device_world: Any) -> None:
+    paired = await pair_device(device_world.code)
+    async with get_sessionmaker().begin() as session:
+        await session.execute(update(Family).where(Family.id == device_world.family_id).values(plan="test-plan"))
+    response = await call("GET", "/v1/devices/me", token=paired["access_token"])
+    assert response.status_code == 200
+    assert response.json()["device"]["plan"] == "test-plan"
 
 
 async def test_response_never_leaks_secrets(device_world: Any) -> None:

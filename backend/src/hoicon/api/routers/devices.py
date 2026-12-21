@@ -38,6 +38,7 @@ class DeviceInfo(BaseModel):
     family_id: str
     member_id: str
     family_name: str
+    plan: str = Field(max_length=16)
     platform: str
     label: str | None
     app_version: str
@@ -64,14 +65,14 @@ async def device_me(claims: Annotated[DeviceClaims, Depends(get_current_device)]
     async with get_sessionmaker()() as session:
         row = (
             await session.execute(
-                select(Device, Family.display_name)
+                select(Device, Family.display_name, Family.plan)
                 .join(Family, Family.id == Device.family_id)
                 .where(Device.id == claims.device_id, Device.revoked_at.is_(None))
             )
         ).one_or_none()
         if row is None:  # bị thu hồi giữa hai truy vấn
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Chưa xác thực thiết bị")
-        device, family_name = row
+        device, family_name, plan = row
         latest = (
             await session.scalars(
                 select(Consent)
@@ -86,6 +87,7 @@ async def device_me(claims: Annotated[DeviceClaims, Depends(get_current_device)]
             family_id=str(device.family_id),
             member_id=str(device.member_id),
             family_name=family_name,
+            plan=plan,
             platform=device.platform,
             label=device.label,
             app_version=device.app_version,

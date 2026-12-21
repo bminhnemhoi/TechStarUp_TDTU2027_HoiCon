@@ -1,5 +1,9 @@
 # Bằng chứng nghiệm thu Spec 012: Hạ tầng VPS (làn B)
 
+## 21/12/2026 · P2-04 trên Mac
+
+`python3 -m unittest discover -s scripts/tests -p 'test_deploy_vps.py'` đạt 33 kiểm thử. Đã kiểm tra quyền tệp kiểu BSD và sửa hai điểm không tương thích với Bash 3.2 trên macOS. Đã chạy `deploy-vps.sh --check` với cấu hình thử trên bản giải nén, cả mặc định lẫn kèm `compose.reviewed-phones.yml`. Qua proxy HTTPS cục bộ, `/readyz` trả `ok`, DB `up`, Zalo `mock`. Chưa triển khai DNS, chứng chỉ công cộng hoặc máy chủ VPS.
+
 - **Trạng thái**: hạ tầng đã dựng và thử trên máy dev (17–18/10/2026), review bảo mật độc lập xong và đã sửa Medium. **Chưa chạy trên
   VPS thật**: Let's Encrypt thật, tên miền, bot Zalo thật, chép sao lưu ra ngoài máy và phần Android (làn A) đều BLOCKED.
 - **Spec viết ngược** sau khi hạ tầng có (commit `29bd228`); các sửa sau review nằm ở nhánh `feat/w1-server`.

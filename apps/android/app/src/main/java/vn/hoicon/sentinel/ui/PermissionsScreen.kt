@@ -3,22 +3,18 @@ package vn.hoicon.sentinel.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -87,41 +83,53 @@ fun PermissionsScreen(
     deletePendingAt: String? = null,
     onDelete: (() -> Unit)? = null,
     onCancelDelete: () -> Unit = {},
+    privacyOnly: Boolean = false,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+    OnboardingScaffold(
+        modifier = modifier,
+        actions = {
+            if (onBack != null) SecondaryButton(text = stringResource(R.string.e6_back), onClick = onBack)
+        },
+        body = {
             Text(
-                text = stringResource(R.string.settings_title),
-                style = MaterialTheme.typography.displaySmall,
+                text = stringResource(if (privacyOnly) R.string.settings_title else R.string.settings_permissions),
+                style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(text = stringResource(R.string.hello_ai_disclosure), style = MaterialTheme.typography.bodyLarge)
             notice?.let { NoticePanel(text = it) }
             // A request waiting to be carried out is the first thing on this screen, with its way out right beside it.
             if (onDelete != null && deletePendingAt != null) {
                 NoticePanel(text = stringResource(R.string.delete_pending_panel, deletePendingAt))
                 SecondaryButton(text = stringResource(R.string.delete_cancel), onClick = onCancelDelete)
             }
-            Text(text = stringResource(R.string.perm_screen_intro), style = MaterialTheme.typography.bodyMedium)
-            for ((permission, row) in permissionRows()) {
+            var details by rememberSaveable { mutableStateOf(false) }
+            ListenButton(
+                text = stringResource(when {
+                    details -> R.string.hide_details
+                    privacyOnly -> R.string.settings_explain
+                    else -> R.string.perm_screen_intro
+                }),
+                onClick = { details = !details },
+            )
+            if (!privacyOnly) for ((permission, row) in permissionRows()) {
                 HorizontalDivider()
-                PermissionItem(row = row, isGranted = permission in granted, onOpen = { onOpen(permission) }, onSwitchOff = { onSwitchOff(permission) })
+                PermissionItem(
+                    row = row, isGranted = permission in granted, showDetails = details,
+                    onOpen = { onOpen(permission) }, onSwitchOff = { onSwitchOff(permission) },
+                )
             }
             if (switches.isNotEmpty()) {
                 HorizontalDivider()
-                Text(
+                if (!privacyOnly) Text(
                     text = stringResource(R.string.switch_section_title),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.semantics { heading() },
                 )
                 for ((purpose, isOn) in switches) {
-                    SwitchCard(purpose = purpose, isOn = isOn, onTurnOff = { onTurnOff(purpose) }, onTurnOn = { onTurnOn(purpose) })
+                    SwitchCard(
+                        purpose = purpose, isOn = isOn, showDetails = details,
+                        onTurnOff = { onTurnOff(purpose) }, onTurnOn = { onTurnOn(purpose) },
+                    )
                 }
             }
             if (onDelete != null && deletePendingAt == null) {
@@ -134,22 +142,20 @@ fun PermissionsScreen(
                 // Neutral navy outline, not the risk colours: this is a calm choice, not an alarm.
                 SecondaryButton(text = stringResource(R.string.delete_button), onClick = onDelete)
             }
-            if (onBack != null) {
-                HorizontalDivider()
-                SecondaryButton(text = stringResource(R.string.e6_back), onClick = onBack)
-            }
-        }
-    }
+        },
+    )
 }
 
 /** One consent without a system permission: what it is for (the first paragraph of its own consent text), its state, one button. */
 @Composable
-private fun SwitchCard(purpose: String, isOn: Boolean, onTurnOff: () -> Unit, onTurnOn: () -> Unit) {
+private fun SwitchCard(purpose: String, isOn: Boolean, showDetails: Boolean, onTurnOff: () -> Unit, onTurnOn: () -> Unit): Unit {
     val parts = rememberConsentParts(purpose)
     val stateWords = stringResource(if (isOn) R.string.perm_state_on else R.string.perm_state_off)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(text = parts.title.trimEnd('.'), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-        parts.paragraphs.firstOrNull()?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
+        if (showDetails || !isOn) {
+            parts.paragraphs.firstOrNull()?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
+        }
         Text(
             text = stringResource(if (isOn) R.string.switch_status_on else R.string.switch_status_off),
             style = MaterialTheme.typography.bodyLarge,
@@ -157,11 +163,13 @@ private fun SwitchCard(purpose: String, isOn: Boolean, onTurnOff: () -> Unit, on
             modifier = Modifier.clearAndSetSemantics { stateDescription = stateWords }, // the words, not the mark
         )
         val label = stringResource(if (isOn) R.string.switch_turn_off_for else R.string.switch_turn_on_for, stringResource(switchNoun(purpose)))
+        val press = rememberPressSource()
         OutlinedButton(
+            interactionSource = press,
             onClick = if (isOn) onTurnOff else onTurnOn,
             shape = RoundedCornerShape(32.dp),
             border = BorderStroke(2.dp, BrandNavy),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).semantics { contentDescription = label },
+            modifier = Modifier.pressMotion(press).fillMaxWidth().heightIn(min = 64.dp).semantics { contentDescription = label },
         ) {
             Text(text = stringResource(if (isOn) R.string.switch_turn_off else R.string.switch_turn_on), style = MaterialTheme.typography.labelLarge)
         }
@@ -169,7 +177,7 @@ private fun SwitchCard(purpose: String, isOn: Boolean, onTurnOff: () -> Unit, on
 }
 
 @Composable
-private fun PermissionItem(row: PermissionRow, isGranted: Boolean, onOpen: () -> Unit, onSwitchOff: () -> Unit) {
+private fun PermissionItem(row: PermissionRow, isGranted: Boolean, showDetails: Boolean, onOpen: () -> Unit, onSwitchOff: () -> Unit): Unit {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = row.title,
@@ -177,7 +185,7 @@ private fun PermissionItem(row: PermissionRow, isGranted: Boolean, onOpen: () ->
             modifier = Modifier.semantics { heading() },
         )
         val (lead, rest) = splitLead(row.why)
-        Text(text = lead, style = MaterialTheme.typography.bodyMedium)
+        if (showDetails || !isGranted) Text(text = lead, style = MaterialTheme.typography.bodyMedium)
         // Status is words with a symbol, same navy colour (brand green is only ~5:1 on white, below 7:1).
         val stateWords = stringResource(if (isGranted) R.string.perm_state_on else R.string.perm_state_off)
         Text(
@@ -191,11 +199,13 @@ private fun PermissionItem(row: PermissionRow, isGranted: Boolean, onOpen: () ->
         // paragraph so a reader at 200% reaches it before the three explanatory ones (reviewer, 22/10).
         if (!isGranted) {
             val a11yLabel = stringResource(R.string.perm_open_settings_for, row.title)
+            val press = rememberPressSource()
             OutlinedButton(
+                interactionSource = press,
                 onClick = onOpen,
                 shape = RoundedCornerShape(32.dp),
                 border = BorderStroke(2.dp, BrandNavy), // same navy edge as the other secondary buttons (reviewer: pale edge read as disabled)
-                modifier = Modifier
+                modifier = Modifier.pressMotion(press)
                     .fillMaxWidth()
                     .heightIn(min = 64.dp)
                     .semantics { contentDescription = a11yLabel },
@@ -206,11 +216,13 @@ private fun PermissionItem(row: PermissionRow, isGranted: Boolean, onOpen: () ->
         if (isGranted) {
             // Withdrawing consent is as easy as giving it: a quiet secondary button to the page that switches the item off.
             val offLabel = stringResource(R.string.perm_switch_off_for, row.title)
+            val press = rememberPressSource()
             OutlinedButton(
+                interactionSource = press,
                 onClick = onSwitchOff,
                 shape = RoundedCornerShape(32.dp),
                 border = BorderStroke(2.dp, BrandNavy),
-                modifier = Modifier
+                modifier = Modifier.pressMotion(press)
                     .fillMaxWidth()
                     .heightIn(min = 64.dp)
                     .semantics { contentDescription = offLabel },
@@ -218,7 +230,7 @@ private fun PermissionItem(row: PermissionRow, isGranted: Boolean, onOpen: () ->
                 Text(text = stringResource(R.string.perm_switch_off), style = MaterialTheme.typography.labelLarge)
             }
         }
-        if (rest.isNotEmpty()) Text(text = rest, style = MaterialTheme.typography.bodyMedium)
+        if ((showDetails || !isGranted) && rest.isNotEmpty()) Text(text = rest, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -238,10 +250,11 @@ fun PermissionStepScreen(
     val all = SensorPermission.entries
     var passed by rememberSaveable { mutableIntStateOf(0) }
     val index = (passed until all.size).firstOrNull { all[it] !in granted }
+    val stepModifier = modifier.screenMotion(index ?: all.size)
     if (index == null) {
         // Without the three sensing-chain permissions HỏiCon cannot protect: never say "ready" then (UX review).
         val missing = all.filter { ConsentLedger.purposeOf(it) != null && it !in granted }
-        OnboardingScaffold(modifier = modifier, scrollHint = true, actions = {
+        OnboardingScaffold(modifier = stepModifier, scrollHint = true, actions = {
             if (missing.isEmpty()) {
                 PrimaryButton(text = stringResource(R.string.perm_done_button), onClick = onFinish)
             } else {
@@ -273,7 +286,7 @@ fun PermissionStepScreen(
     val permission = all[index]
     val row = permissionRows().getValue(permission)
     OnboardingScaffold(
-        modifier = modifier,
+        modifier = stepModifier,
         actions = {
             PrimaryButton(text = stringResource(R.string.perm_step_enable), onClick = { onOpen(permission) })
             SecondaryButton(text = stringResource(R.string.perm_step_later), onClick = { passed = index + 1 })

@@ -1,6 +1,8 @@
 package vn.hoicon.sentinel.data.elder
 
 import android.content.Context
+import java.time.Instant
+import java.time.format.DateTimeParseException
 import vn.hoicon.sentinel.data.remote.ElderQuestion
 import vn.hoicon.sentinel.data.remote.PendingQuestionResult
 
@@ -16,6 +18,20 @@ sealed interface PollOutcome {
     data object Unauthorized : PollOutcome
 }
 
+/** Follow-up questions share the original deadline. A notification may be opened minutes later. */
+internal fun remainingQuestionSeconds(expiresAt: String, nowMs: Long): Int {
+    if (expiresAt.isEmpty()) return 60 // older intents without a server deadline
+    val deadline = try {
+        Instant.parse(expiresAt)
+    } catch (_: DateTimeParseException) {
+        return 0
+    }
+    val now = Instant.ofEpochMilli(nowMs)
+    if (deadline <= now) return 0
+    if (deadline >= now.plusSeconds(60)) return 60
+    return ((deadline.toEpochMilli() - nowMs + 999L) / 1000L).toInt()
+}
+
 /**
  * Spec 024 T013, without Firebase: right after an incident was opened by the events we sent, the phone asks the server for
  * the question the AI has for the person (`GET /v1/incidents/{id}/pending-question`) and E8 opens from the answer. The graph
@@ -29,14 +45,20 @@ class ElderQuestionPoller(
     private val pauseMs: Long = PAUSE_MS,
     private val pause: suspend (Long) -> Unit = { kotlinx.coroutines.delay(it) },
 ) {
-    suspend fun poll(incidentId: String): PollOutcome {
+    suspend fun poll(incidentId: String, previousQuestionId: String? = null): PollOutcome {
         repeat(attempts) { attempt ->
             when (val result = fetch(incidentId)) {
-                is PendingQuestionResult.Question -> return PollOutcome.Ask(result.question)
-                PendingQuestionResult.NoQuestion -> if (attempt < attempts - 1) pause(pauseMs)
+                is PendingQuestionResult.Question -> {
+                    val question = result.question
+                    if (question.incidentId != incidentId) return PollOutcome.None
+                    // A successful POST may precede the graph resuming and replacing the pending question.
+                    if (question.questionId != previousQuestionId) return PollOutcome.Ask(question)
+                }
+                PendingQuestionResult.NoQuestion -> Unit
                 PendingQuestionResult.Unauthorized -> return PollOutcome.Unauthorized
                 PendingQuestionResult.NetworkError, PendingQuestionResult.ServerError -> return PollOutcome.Retry
             }
+            if (attempt < attempts - 1) pause(pauseMs)
         }
         return PollOutcome.None
     }
@@ -65,9 +87,9 @@ class PrefsElderQuestionStore(context: Context) : ElderQuestionStore {
 }
 
 /** True the first time this question comes up; the key holds ids only (no text, nothing about the person). */
-fun ElderQuestionStore.claim(question: ElderQuestion): Boolean {
+fun ElderQuestionStore.claim(question: ElderQuestion): Boolean = synchronized(ElderQuestionStore::class.java) {
     val key = "${question.incidentId}:${question.questionId}"
-    if (lastShown == key) return false
+    if (lastShown == key) return@synchronized false
     lastShown = key
-    return true
+    true
 }

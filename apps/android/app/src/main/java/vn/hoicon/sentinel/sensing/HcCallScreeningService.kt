@@ -3,6 +3,8 @@ package vn.hoicon.sentinel.sensing
 import android.os.Build
 import android.telecom.Call
 import android.telecom.CallScreeningService
+import android.telecom.Connection
+import vn.hoicon.sentinel.CallProtection
 import vn.hoicon.rules.CallDirection
 import vn.hoicon.rules.CallSignal
 import vn.hoicon.rules.PhoneHasher
@@ -38,14 +40,30 @@ class HcCallScreeningService : CallScreeningService() {
         } else {
             -1
         }
+        if (vn.hoicon.sentinel.BuildConfig.DEBUG && direction == CallDirection.INCOMING) {
+            val plus = callDetails.handle?.schemeSpecificPart?.startsWith("+")
+            HcSpikeLog.i("lab incoming verification=$verification plus=$plus")
+        }
+        val flagged = hashed != null && (LocalLists.isFlagged(hashed.h1) || CallProtection.marked(this, hashed.h1))
+        val shown = CallProtection.screen(
+            screenedAt = now,
+            incoming = callDetails.callDirection == Call.Details.DIRECTION_INCOMING && callDetails.handle?.scheme == "tel",
+            h1 = hashed?.h1,
+            last3 = hashed?.last3,
+            foreign = callDetails.handle?.schemeSpecificPart?.let(PhoneHasher::toE164)?.startsWith("+84") == false,
+            spoofed = Build.VERSION.SDK_INT >= 30 && verification == Connection.VERIFICATION_STATUS_FAILED,
+            flagged = flagged,
+        )
+        // Incoming caller ID can be spoofed. A callback never lowers an existing risk window.
         val next = CallSignal(
             phone = hashed,
             direction = direction,
-            trusted = hashed != null && LocalLists.isTrusted(hashed.h1),
-            flagged = hashed != null && LocalLists.isFlagged(hashed.h1),
+            trusted = trustedCallback(direction, flagged, hashed != null && LocalLists.isTrusted(hashed.h1)),
+            flagged = flagged,
             startedAtMs = now,
             endedAtMs = null,
         )
+        if (!shown && direction == CallDirection.INCOMING) Notifications.showCaller(this, flagged)
         // SEC-6: fold into the window that may already be open — a later call never lowers the risk.
         val stored = CallSignalStore.load(this)
         val open = stored?.toSignal(inCallNow = false)
@@ -55,10 +73,10 @@ class HcCallScreeningService : CallScreeningService() {
         HcSpikeLog.i(
             "screened dir=${direction.wire} verification=$verification flagged=${next.flagged} " +
                 "trusted=${next.trusted} merged=${open != null && merged !== next} window_flagged=${call.flagged} " +
-                "last3=${hashed?.last3 ?: "-"} api=${Build.VERSION.SDK_INT}",
+                "api=${Build.VERSION.SDK_INT}",
         )
         if (!call.trusted) {
-            RiskWindowService.open(this)
+            RiskWindowService.open(this, if (direction == CallDirection.INCOMING && !next.trusted) now else 0L)
             // Observable window state + `risk_window_opened` event: background thread, after the window is open.
             val sentinel = SentinelServices.of(this)
             val signal = call.toSignal(inCallNow = true)
@@ -66,3 +84,6 @@ class HcCallScreeningService : CallScreeningService() {
         }
     }
 }
+
+internal fun trustedCallback(direction: CallDirection, flagged: Boolean, selected: Boolean): Boolean =
+    direction == CallDirection.OUTGOING && !flagged && selected

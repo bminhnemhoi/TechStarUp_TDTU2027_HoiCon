@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,10 +24,11 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import vn.hoicon.sentinel.R
+import vn.hoicon.sentinel.pause.PauseRequest
+import vn.hoicon.sentinel.pause.SafePauseActivity
 import vn.hoicon.sentinel.ui.theme.BrandGreen
 import vn.hoicon.sentinel.ui.theme.BrandGreenText
 import vn.hoicon.sentinel.ui.theme.HoiConTheme
@@ -51,11 +53,12 @@ data class ProtectionUiState(
     val needsRepair: Boolean = false,
     /** The person has not agreed to practice calls yet: a small link offers it (Spec 028); it disappears once agreed. */
     val drillsOffer: Boolean = false,
+    val callbackTail: String? = null,
 )
 
 /**
  * E6 "Đang bảo vệ" (Spec 022 FR-005): the home screen after pairing. Says in one word whether the person is protected,
- * which family they are connected to, and offers the two things they can do: "Hỏi con" and the permissions list.
+ * with "Hỏi con" and lookup as daily actions. The paired family and configuration live behind Settings.
  * Words and an icon always carry the state, never colour alone (docs/DESIGN-SYSTEM.md).
  */
 @Composable
@@ -67,26 +70,38 @@ fun ProtectionStatusScreen(
     onReconnect: () -> Unit = {},
     onLookup: () -> Unit = {},
     onDrills: () -> Unit = {},
-) {
+    onCallback: () -> Unit = {},
+    settingsOpen: Boolean = false,
+    onOpenSettings: () -> Unit = onPermissions,
+    onCloseSettings: () -> Unit = {},
+    onPrivacy: () -> Unit = onPermissions,
+    plan: String? = null,
+    loadingPlan: Boolean = false,
+    deletionPending: Boolean = false,
+    entrance: State<Float>? = null,
+): Unit {
+    if (settingsOpen) {
+        SettingsScreen(
+            state, plan, loadingPlan, deletionPending, onCallback, onPermissions,
+            onPrivacy, onDrills, onReconnect, onCloseSettings,
+        )
+        return
+    }
     OnboardingScaffold(
         modifier = modifier,
+        sideActions = true,
         actions = {
-            PrimaryButton(text = stringResource(R.string.e6_ask_child), onClick = onAskChild)
-            if (state.needsRepair) {
-                SecondaryButton(text = stringResource(R.string.e6_repair_button), onClick = onReconnect)
-            } else {
-                SecondaryButton(
-                    text = stringResource(if (state.missingPermissions) R.string.e6_permissions_more else R.string.e6_permissions_view),
-                    onClick = onPermissions,
-                )
-            }
+            PrimaryButton(
+                text = stringResource(R.string.e6_ask_child), onClick = onAskChild,
+                modifier = Modifier.arrive(entrance, LaunchPart.ASK),
+            )
         },
     ) {
-        Text(text = stringResource(R.string.e6_ai), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+        HomeHeader(onOpenSettings, Modifier.arrive(entrance, LaunchPart.HEADER))
         if (state.missingPermissions) {
             NoticePanel(text = stringResource(R.string.e6_title_missing))
-        } else {
-            ProtectedBadge()
+        } else if (!state.needsRepair) {
+            ProtectedBadge(Modifier.arrive(entrance, LaunchPart.BADGE))
         }
         if (state.needsRepair) {
             NoticePanel(text = stringResource(R.string.e6_repair_notice))
@@ -97,28 +112,64 @@ fun ProtectionStatusScreen(
         }
         if (state.windowOpen) {
             WindowOpenCard()
+            val context = androidx.compose.ui.platform.LocalContext.current
+            SecondaryButton(stringResource(R.string.pause_manual_action), {
+                context.startActivity(SafePauseActivity.intent(context, PauseRequest.manual()))
+            })
         }
-        Text(
-            text = stringResource(if (state.missingPermissions) R.string.e6_body_missing else R.string.e6_body_ok),
-            style = MaterialTheme.typography.bodyLarge,
+        if (state.missingPermissions && !state.needsRepair) {
+            Text(stringResource(R.string.e6_body_missing), style = MaterialTheme.typography.bodyMedium)
+        }
+        // Keep the daily check available even when the family connection needs attention.
+        ListenButton(
+            text = stringResource(R.string.e6_lookup), onClick = onLookup,
+            modifier = Modifier.fillMaxWidth().arrive(entrance, LaunchPart.LOOKUP),
         )
-        InfoCard(
-            title = stringResource(R.string.e6_family_title),
-            body = stringResource(R.string.e6_family_body, state.familyName),
-        )
-        // A small inline control, not a third action-bar button: E6 keeps its two main actions (Spec 026 FR-011).
-        ListenButton(text = stringResource(R.string.e6_lookup), onClick = onLookup, modifier = Modifier.fillMaxWidth())
-        if (state.drillsOffer) ListenButton(text = stringResource(R.string.e6_drills), onClick = onDrills, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+internal fun CallbackScreen(
+    saved: String?,
+    selected: String?,
+    error: Int?,
+    onPick: () -> Unit,
+    onConfirm: () -> Unit,
+    onRemove: () -> Unit,
+    onBack: () -> Unit,
+): Unit {
+    OnboardingScaffold(
+        actions = {
+            val label = when {
+                selected != null -> R.string.family_use
+                saved != null -> R.string.family_replace
+                else -> R.string.family_pick
+            }
+            PrimaryButton(text = stringResource(label), onClick = if (selected != null) onConfirm else onPick)
+            SecondaryButton(text = stringResource(R.string.family_back), onClick = onBack)
+        },
+    ) {
+        val title = when {
+            selected != null -> stringResource(R.string.family_confirm, selected)
+            saved != null -> stringResource(R.string.family_number, saved)
+            else -> stringResource(R.string.family_pick)
+        }
+        Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+        Text(stringResource(R.string.family_privacy), style = MaterialTheme.typography.bodyLarge)
+        if (error != null) NoticePanel(stringResource(error))
+        if (saved != null && selected == null) {
+            ListenButton(text = stringResource(R.string.family_remove), onClick = onRemove)
+        }
     }
 }
 
 /** The shield, the word "Đang bảo vệ bác" and the green card: the "all good" state, icon + words. */
 @Composable
-private fun ProtectedBadge() {
+internal fun ProtectedBadge(modifier: Modifier, label: String = stringResource(R.string.e6_title_ok)): Unit {
     val shape = RoundedCornerShape(HoiConTokens.Size.RadiusCardDp.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(shape)
             .background(RiskLowBg)
@@ -132,7 +183,7 @@ private fun ProtectedBadge() {
             modifier = Modifier.size(56.dp),
         )
         Text(
-            text = stringResource(R.string.e6_title_ok),
+            text = label,
             style = MaterialTheme.typography.headlineSmall,
             color = BrandGreenText,
             modifier = Modifier.padding(start = HoiConTokens.Size.SpaceMdDp.dp).semantics { heading() },

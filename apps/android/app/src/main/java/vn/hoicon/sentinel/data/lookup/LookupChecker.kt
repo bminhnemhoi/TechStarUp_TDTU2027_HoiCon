@@ -9,13 +9,14 @@ import vn.hoicon.sentinel.data.remote.LookupResult
 import vn.hoicon.sentinel.data.remote.LookupVia
 import vn.hoicon.sentinel.data.threat.ThreatIndexHolder
 import vn.hoicon.sentinel.domain.lookup.UrlSanitizer
+import vn.hoicon.sentinel.domain.lookup.UrlHint
 
 /** What the person typed, after it was cut down to what may leave the phone. The raw text is not kept anywhere in here. */
 sealed interface LookupInput {
     data class Phone(val phone: HashedPhone) : LookupInput
 
     /** [url] is already `scheme://host[:port]/path`; [host] is shown back to the person. */
-    data class Link(val url: String, val host: String) : LookupInput
+    data class Link(val url: String, val host: String, val hint: UrlHint = UrlHint.OTHER) : LookupInput
 
     data object Empty : LookupInput
 
@@ -36,7 +37,7 @@ sealed interface LookupInput {
             val url = UrlSanitizer.sanitize(text)
                 // A number followed by one stray letter, or inside a link host must never travel as a link.
                 ?: return if (text.substringBefore('/').count { it in '0'..'9' } >= 7) BadPhone else BadLink
-            return Link(url, host = url.substringAfter("://").substringBefore('/'))
+            return Link(url, host = url.substringAfter("://").substringBefore('/'), hint = UrlSanitizer.hint(text))
         }
     }
 }
@@ -50,7 +51,7 @@ sealed interface LookupOutcome {
     data class Offline(val kind: LookupKind, val subject: String, val possiblyListed: Boolean) : LookupOutcome
 
     /** A VietQR transfer code read on the phone only (Spec 026 FR-012): nothing was sent, nothing is claimed about the account. */
-    data class Transfer(val payeeName: String, val amountVnd: Long?) : LookupOutcome
+    data class Transfer(val payeeName: String, val amountVnd: Long?, val bank: String?, val accountTail: String) : LookupOutcome
 
     data class Notice(val reason: NoticeReason) : LookupOutcome
 }
@@ -85,7 +86,7 @@ class LookupChecker(
 
         fun call(incident: String?): LookupResult = when (input) {
             is LookupInput.Phone -> gateway.lookupPhone(token, input.phone, via, incident)
-            is LookupInput.Link -> gateway.lookupUrl(token, input.url, via, incident)
+            is LookupInput.Link -> gateway.lookupUrl(token, input.url, via, incident, input.hint)
             else -> LookupResult.Rejected
         }
 
@@ -94,7 +95,12 @@ class LookupChecker(
         // The incident ended or is not this family's: the check itself still stands, without the link to it.
         if (result is LookupResult.IncidentNotFound) result = call(null)
         return when (result) {
-            is LookupResult.Done -> LookupOutcome.Answer(kind, subject, result.answer)
+            // A fictional match is not evidence about a real caller. Never present it as a verdict.
+            is LookupResult.Done -> if (result.answer.isDemo) {
+                LookupOutcome.Notice(NoticeReason.GENERIC)
+            } else {
+                LookupOutcome.Answer(kind, subject, result.answer)
+            }
             is LookupResult.ConsentRequired -> LookupOutcome.Notice(NoticeReason.CONSENT_PENDING)
             is LookupResult.Unauthorized -> offline.also { onUnauthorized() }
             is LookupResult.RateLimited -> LookupOutcome.Notice(NoticeReason.RATE_LIMITED)

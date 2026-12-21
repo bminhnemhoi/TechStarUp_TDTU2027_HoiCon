@@ -164,6 +164,11 @@ nới trần chi), `sp_checks.ai_reason`/`feedback_correct`, `sp_alerts.category
 
 - Email tài khoản và email tổ chức để lại là dữ liệu cá nhân duy nhất ở dạng rõ. Token phiên, cookie thiết bị, mã mời, mã link: chỉ
   SHA-256. Số điện thoại, số tài khoản bị báo: chỉ HMAC + 3 số cuối. Mọi chữ qua `mask_text` trước khi ghi.
+- `0020` thêm `sp_circle_members.priority` từ 1 đến 3. Khi chưa đặt thứ tự, người tham gia trước được ưu tiên.
+- `0021` lưu trên `sp_alerts` mã thành viên đã nhận (`notified_members`), mã còn chờ (`pending_members`),
+  hạn chuyển tiếp (`next_recipient_at`) và loại tự báo (`auto_mode`). Dùng mã lần tham gia để người rời vòng rồi
+  gia nhập lại không thấy lời nhắn cũ của luồng mới. `notified_members = NULL` giữ quyền xem của các lời nhắn trước
+  nâng cấp. Các mã chuyển tiếp và mốc hẹn nội bộ không có trong tệp xuất tài khoản.
 - `sp_consents` chỉ ghi thêm (trigger `trg_sp_consents_immutable`, cho phép xóa dây chuyền khi xóa tài khoản). `sp_audit` không có khóa ngoại:
   còn lại sau khi xóa tài khoản, chỉ mang id.
 - Bất biến ở DB: `sp_alert_replies.decision = 'ok'` đòi `responder_user`; `sp_drill_runs.is_drill` luôn đúng; khách không có `excerpt_masked`;

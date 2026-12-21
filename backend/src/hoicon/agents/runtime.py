@@ -223,11 +223,17 @@ class IncidentRuntime:
 
     async def resume(self, thread_id: str, value: Any, expect: str | None = None) -> RunStatus | None:
         """Đưa `value` vào chỗ đồ thị đang chờ. Trả None nếu đồ thị không còn chờ ở `expect` (giá trị đến muộn)."""
+        question_id = value.get("question_id") if isinstance(value, dict) else None
         value = clean_resume(value)
         async with self._thread_lock(thread_id):
             snapshot = await self.graph.aget_state(self._config(thread_id))
             if not snapshot.next or (expect and expect not in snapshot.next):
                 logger.info("resume ignored: thread waits at %s, expected %s", snapshot.next, expect)
+                return None
+            # Cùng node ask_elder có thể chờ câu khác sau khi API nhận câu trả lời. So dưới khóa của thread.
+            if question_id is not None and (
+                not snapshot.interrupts or snapshot.interrupts[0].value.get("question_id") != question_id
+            ):
                 return None
             await self._set_status(thread_id, "running")  # chết giữa lượt này ⇒ recover() nhặt lại
             await self.graph.ainvoke(Command(resume=value), self._config(thread_id), durability="sync")

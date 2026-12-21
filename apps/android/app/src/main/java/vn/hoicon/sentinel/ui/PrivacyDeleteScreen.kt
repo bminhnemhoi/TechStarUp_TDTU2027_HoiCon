@@ -16,7 +16,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
-import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -36,13 +36,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.ZoneId
-import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import vn.hoicon.sentinel.R
 import vn.hoicon.sentinel.ui.theme.BrandNavy
@@ -55,6 +57,8 @@ fun deleteTimeText(epochMs: Long, zone: ZoneId = ZoneId.systemDefault()): String
 }
 
 const val HOLD_MS = 3000
+
+private enum class AccessibleDeleteStep { IDLE, WAITING, READY }
 
 /**
  * E12 "Xóa dữ liệu của gia đình" (Spec 038 FR-003): what goes, what stays, the 24-hour wait that can be cancelled, then ONE deliberate
@@ -97,10 +101,27 @@ fun PrivacyDeleteScreen(
 private fun HoldToConfirm(text: String, enabled: Boolean, onHeld: () -> Unit, onTooShort: () -> Unit) {
     val progress = remember { Animatable(0f) }
     var pressed by remember { mutableStateOf(false) }
+    var accessibleStep by remember { mutableStateOf(AccessibleDeleteStep.IDLE) }
     val currentOnHeld by rememberUpdatedState(onHeld)
+    val currentOnTooShort by rememberUpdatedState(onTooShort)
     val scope = rememberCoroutineScope()
     val shape = RoundedCornerShape(36.dp)
-    val hint = stringResource(R.string.delete_hold_a11y)
+    val accessibleState = when (accessibleStep) {
+        AccessibleDeleteStep.IDLE -> null
+        AccessibleDeleteStep.WAITING -> stringResource(R.string.delete_hold_a11y_waiting)
+        AccessibleDeleteStep.READY -> stringResource(R.string.delete_hold_a11y_ready)
+    }
+    val clickLabel = stringResource(
+        if (accessibleStep == AccessibleDeleteStep.READY) R.string.delete_hold_a11y else R.string.delete_hold_a11y_start,
+    )
+    LaunchedEffect(accessibleStep, enabled) {
+        if (!enabled) {
+            accessibleStep = AccessibleDeleteStep.IDLE
+        } else if (accessibleStep == AccessibleDeleteStep.WAITING) {
+            delay(HOLD_MS.toLong())
+            accessibleStep = AccessibleDeleteStep.READY
+        }
+    }
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -111,32 +132,50 @@ private fun HoldToConfirm(text: String, enabled: Boolean, onHeld: () -> Unit, on
             .border(2.dp, BrandNavy, shape)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
-                if (!enabled) disabled()
-                // TalkBack: double-tap and hold runs the same 3-second act as the finger does (the gesture itself cannot be heard).
-                onLongClick(label = hint) {
-                    currentOnHeld()
-                    true
+                if (accessibleState != null) {
+                    stateDescription = accessibleState
+                    liveRegion = LiveRegionMode.Polite
+                }
+                if (!enabled) {
+                    disabled()
+                } else {
+                    // An accessibility click has no hold duration. Require another activation after the wait.
+                    onClick(label = clickLabel) {
+                        if (pressed) return@onClick false
+                        when (accessibleStep) {
+                            AccessibleDeleteStep.IDLE -> accessibleStep = AccessibleDeleteStep.WAITING
+                            AccessibleDeleteStep.WAITING -> return@onClick false
+                            AccessibleDeleteStep.READY -> {
+                                accessibleStep = AccessibleDeleteStep.IDLE
+                                currentOnHeld()
+                            }
+                        }
+                        true
+                    }
                 }
             }
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 detectTapGestures(onPress = {
+                    accessibleStep = AccessibleDeleteStep.IDLE
                     pressed = true
                     var completed = false
-                    val job = scope.launch {
-                        try {
-                            progress.animateTo(1f, tween(HOLD_MS, easing = LinearEasing))
-                            completed = true
-                            currentOnHeld()
-                        } catch (_: CancellationException) {
-                            // let go early: nothing is sent
-                        }
+                    val fill = scope.launch { progress.animateTo(1f, tween(HOLD_MS, easing = LinearEasing)) }
+                    val hold = scope.launch {
+                        // The user's animation speed setting must never shorten the confirmation.
+                        delay(HOLD_MS.toLong())
+                        completed = true
+                        currentOnHeld()
                     }
-                    tryAwaitRelease()
-                    job.cancel()
-                    pressed = false
-                    scope.launch { progress.snapTo(0f) }
-                    if (!completed) onTooShort()
+                    try {
+                        tryAwaitRelease()
+                        if (!completed) currentOnTooShort()
+                    } finally {
+                        hold.cancel()
+                        fill.cancel()
+                        pressed = false
+                        scope.launch { progress.snapTo(0f) }
+                    }
                 })
             },
     ) {

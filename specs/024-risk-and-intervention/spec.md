@@ -10,6 +10,13 @@ Spec 024 hoàn thiện "bộ não tác tử can thiệp" của HỏiCon — kế
 
 Tác tử can thiệp vận hành dựa trên đồ thị trạng thái LangGraph bền vững (`IncidentRuntime`), hỗ trợ ngắt (`interrupt`) hai lần:
 1. `ask_elder`: hỏi người cao tuổi khi cần xác minh nghi vấn (có hẹn giờ 60s).
+
+   Luồng E8 dùng chung một hạn 60 giây cho cả sự cố. Cảnh báo nhanh cho người giám hộ được xếp hàng trước câu đầu.
+   Nếu cần làm rõ, máy chủ chọn tối đa hai câu tiếp theo từ cùng ngân hàng câu hỏi, mỗi mã chỉ xuất hiện một lần.
+   Nhánh hỏi tiền hoặc mã kiểm tra thêm danh xưng, sau đó làm rõ quan hệ nếu còn câu trả lời “Không rõ”.
+   Nhánh xác minh danh tính đối chiếu quan hệ và danh xưng, rồi hỏi về tiền hoặc mã khi người lạ xưng cơ quan.
+   Dừng hỏi thêm khi đã có dấu hiệu khẩn cấp, hết hạn hoặc người giám hộ đã quyết. Câu trả lời xác nhận bị
+   yêu cầu chuyển tiền hoặc đọc mã vẫn đặt mức tối thiểu `critical`. Đề xuất F-1 ở FR-012 vẫn chờ duyệt.
 2. `await_guardian`: chờ quyết định can thiệp từ người giám hộ, kèm bộ hẹn giờ tự động T1 (120s nhắc người giám hộ 1), T2 (300s chuyển người giám hộ 2), T3 (900s dừng chờ kết thúc sự cố).
 
 Đặc tả này hiện thực trọn vẹn User Story **US-05** ("Là con, tôi thấy tóm tắt AI và đánh giá rủi ro có lý do trong $\le 15\text{ s}$") và bảo vệ tính mạng / tài sản của người cao tuổi theo triết lý "LLM chỉ nâng mức rủi ro, không bao giờ hạ thấp hơn mức sàn".

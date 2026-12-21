@@ -128,7 +128,7 @@ async def test_guardian_silence_ends_as_no_response(threads: list[str]) -> None:
     threads.append(thread)
     async with IncidentRuntime.open(d) as runtime:
         await runtime.start(demo_event(is_drill=True), incident_id=thread, elder_alias="Bố", is_demo=True)
-        await runtime.resume(thread, {"answer": "unsure"}, expect="ask_elder")
+        await runtime.resume(thread, {"timeout": True}, expect="ask_elder")
         await asyncio.sleep(1.3)
         await drain(d, runtime)
         status = await runtime.status(thread)
@@ -174,7 +174,7 @@ async def test_family_id_reaches_every_guardian_message(threads: list[str]) -> N
     threads.append(thread)
     async with IncidentRuntime.open(deps()) as runtime:
         await runtime.start(demo_event(), incident_id=thread, elder_alias="Mẹ", is_demo=True, family_id=family_id)
-        await runtime.resume(thread, {"answer": "no"}, expect="ask_elder")
+        await runtime.resume(thread, {"timeout": True}, expect="ask_elder")
         values = (await runtime.graph.aget_state({"configurable": {"thread_id": thread}})).values
         await runtime.graph.checkpointer.adelete_thread(thread)
     assert values["family_id"] == family_id

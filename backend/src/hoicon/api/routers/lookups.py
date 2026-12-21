@@ -119,6 +119,7 @@ class LookupIn(BaseModel):
     h1: str | None = None
     last3: str | None = None
     url: str | None = Field(default=None, min_length=4, max_length=vs.MAX_URL_LENGTH)
+    url_hint: vs.UrlHint | None = None
     incident_id: UUID | None = None
 
     @field_validator("kind")
@@ -144,6 +145,8 @@ class LookupIn(BaseModel):
 
     @model_validator(mode="after")
     def _shape(self) -> "LookupIn":
+        if self.kind != "url" and self.url_hint is not None:
+            raise PydanticCustomError("subject_mismatch", "url_hint chỉ dành cho đường link")
         if self.kind == "phone" and (self.h1 is None or self.last3 is None or self.url is not None):
             raise PydanticCustomError("subject_mismatch", "phone cần đúng h1 và last3")
         if self.kind == "url" and (self.url is None or self.h1 is not None or self.last3 is not None):
@@ -277,7 +280,8 @@ async def post_lookup(
                     outcome = await vs.verify_phone(session, body.h1, body.last3)
                 else:
                     assert body.url is not None  # noqa: S101
-                    outcome = vs.verify_url(body.url)
+                    # Older clients silently remove credentials, query and fragment. Never elevate those to safe.
+                    outcome = vs.verify_url(body.url, hint=body.url_hint or "other")
             except vs.InvalidUrlError:
                 raise _invalid_url() from None
             except RuntimeError as exc:  # thiếu pepper: lỗi cấu hình của ta ⇒ 503, không nêu chi tiết

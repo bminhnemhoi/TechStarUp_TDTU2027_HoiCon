@@ -198,6 +198,28 @@ async def test_with_guardian_alerts_the_fast_alert_is_queued_as_before(device_wo
     assert start is not None and start.payload["guardian_alerts"] is True
 
 
+@pytest.mark.parametrize("granted", [True, False])
+async def test_android_auto_alerts_cannot_bypass_v2_through_the_event_queue(device_world: Any, granted: bool) -> None:
+    from hoicon.db.models import Member
+
+    purposes = ["core_protection"] + (["guardian_alerts"] if granted else [])
+    token, family_id, _ = await device(device_world, *purposes)
+    async with get_sessionmaker().begin() as session:
+        session.add(Member(family_id=family_id, role="guardian", guardian_rank=1))
+    batch = {"manual_alerts_only": True, "events": [make_event()]}
+    response = await call("POST", "/v1/events", token=token, json=batch)
+    assert response.status_code == 200 and response.json()["incident_opened"]
+    incident_id = response.json()["incident_id"]
+    assert await notify_jobs(incident_id) == []
+    async with get_sessionmaker()() as session:
+        start = await session.scalar(select(Job).where(Job.idempotency_key == f"{incident_id}:graph:start"))
+    assert start is not None and start.payload["guardian_alerts"] is False
+    batch["events"] = [make_event(type="ask_child_pressed")]
+    manual = await call("POST", "/v1/events", token=token, json=batch)
+    assert manual.status_code == 200 and manual.json()["incident_id"] == incident_id
+    assert len(await notify_jobs(incident_id)) == int(granted)
+
+
 async def test_withdrawing_guardian_alerts_stops_new_messages(device_world: Any) -> None:
     from hoicon.db.models import Member
 

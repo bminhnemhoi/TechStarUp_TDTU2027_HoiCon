@@ -5,6 +5,7 @@ import vn.hoicon.rules.CallDirection
 import vn.hoicon.rules.CallSignal
 import vn.hoicon.rules.HashedPhone
 import vn.hoicon.sentinel.BuildConfig
+import vn.hoicon.sentinel.data.local.TokenStorage
 import vn.hoicon.sentinel.data.threat.ThreatIndexes
 
 /**
@@ -13,7 +14,7 @@ import vn.hoicon.sentinel.data.threat.ThreatIndexes
  * @property screenedAtMs earliest start among merged calls (SEC-6: merging never shortens a call).
  * @property latestScreenedAtMs start of the most recent call (absolute window cap counts from here, SEC-9).
  * @property lastInCallAtMs last moment a call was seen ringing/active; the window ends 10 min after it.
- * @property continuedAtMs set when the user chose "Vẫn tiếp tục": no more pauses for this window.
+ * @property continuedAtMs set when the user chose "Vẫn tiếp tục": valid only for a short return to continuedPackage.
  */
 data class ScreenedCall(
     val phone: HashedPhone?,
@@ -26,6 +27,7 @@ data class ScreenedCall(
     val lastInCallAtMs: Long,
     val continuedAtMs: Long? = null,
     val continuedVia: String? = null,
+    val continuedPackage: String? = null,
 ) {
     fun toSignal(inCallNow: Boolean) = CallSignal(
         phone = phone,
@@ -76,6 +78,7 @@ object CallSignalStore {
             .putLong("last_in_call_at", call.lastInCallAtMs)
             .putLong("continued_at", call.continuedAtMs ?: 0L)
             .putString("continued_via", call.continuedVia)
+            .putString("continued_package", call.continuedPackage)
             .apply()
     }
 
@@ -98,6 +101,7 @@ object CallSignalStore {
             lastInCallAtMs = p.getLong("last_in_call_at", 0L),
             continuedAtMs = p.getLong("continued_at", 0L).takeIf { it > 0L },
             continuedVia = p.getString("continued_via", null),
+            continuedPackage = p.getString("continued_package", null),
         )
     }
 
@@ -110,8 +114,8 @@ object CallSignalStore {
 }
 
 /**
- * Local lists. Flagged = the synced k-anonymous bucket list (Spec 026, ADR-011); trusted contacts (E4) come later and
- * stay empty in prod.
+ * Local lists. Flagged = the synced k-anonymous bucket list (Spec 026, ADR-011).
+ * Only a confirmed local callback can be recognised as an outgoing trusted call.
  */
 object LocalLists {
     /**
@@ -128,6 +132,5 @@ object LocalLists {
     fun isFlagged(h1: String): Boolean =
         (BuildConfig.DEBUG && h1 in demoFlaggedH1) || ThreatIndexes.shared.current.contains(h1)
 
-    @Suppress("UNUSED_PARAMETER")
-    fun isTrusted(h1: String): Boolean = false
+    fun isTrusted(h1: String): Boolean = TokenStorage.isCallback(h1)
 }

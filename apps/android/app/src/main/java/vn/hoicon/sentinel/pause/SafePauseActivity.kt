@@ -12,6 +12,7 @@ import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
@@ -29,7 +30,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.io.File
 import vn.hoicon.rules.AppCategory
-import vn.hoicon.rules.AppForeground
 import vn.hoicon.sentinel.BuildConfig
 import vn.hoicon.sentinel.R
 import vn.hoicon.sentinel.SentinelServices
@@ -38,6 +38,9 @@ import vn.hoicon.sentinel.domain.events.RiskEventType
 import vn.hoicon.sentinel.sensing.CallSignalStore
 import vn.hoicon.sentinel.sensing.HcSpikeLog
 import vn.hoicon.sentinel.sensing.HcTiming
+import vn.hoicon.sentinel.intervention.AlertReason
+import vn.hoicon.sentinel.intervention.AutoAlerts
+import vn.hoicon.sentinel.sensing.Notifications
 import vn.hoicon.sentinel.ui.PAUSE_COUNTDOWN_SECONDS
 import vn.hoicon.sentinel.ui.SafePauseActions
 import vn.hoicon.sentinel.ui.SafePauseScreen
@@ -53,13 +56,14 @@ import vn.hoicon.sentinel.ui.theme.HoiConTheme
 class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var hold: HoldToContinue
-    private var request = PauseRequest.from(null)
+    private var request by mutableStateOf(PauseRequest.from(null))
     private var useViews = false
 
     // Calm minute: counted from the first moment E7 is visible, per request.
     private var countdownStartedAt = 0L
     private var secondsLeft by mutableIntStateOf(PAUSE_COUNTDOWN_SECONDS)
     private var shownRecorded = false
+    private var manualEpisode = 0L
 
     // View variant (debug A/B only)
     private var progressBar: View? = null
@@ -80,12 +84,14 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        HcTiming.mark("pause_create")
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         title = getString(R.string.pause_window_title) // read first by TalkBack (UX-7)
         // SEC-1: hide other apps' overlay windows while E7 is shown (API 31+, normal permission HIDE_OVERLAY_WINDOWS).
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setHideOverlayWindows(true)
         readIntent(intent)
+        manualEpisode = savedInstanceState?.getLong(MANUAL_EPISODE) ?: SystemClock.elapsedRealtimeNanos()
         hold = HoldToContinue(handler, this)
         // Debug A/B of spec 001 (SEC-7: debug only, so release never touches the disk here):
         // `adb shell run-as vn.hoicon.sentinel touch files/spike_view_pause` ⇒ the old View layout.
@@ -99,10 +105,16 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
         if (useViews) renderViews() else renderCompose()
     }
 
+    override fun onSaveInstanceState(outState: Bundle): Unit {
+        super.onSaveInstanceState(outState)
+        outState.putLong(MANUAL_EPISODE, manualEpisode)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         readIntent(intent)
+        manualEpisode = SystemClock.elapsedRealtimeNanos()
         hold.reset()
         startCountdown()
         if (useViews) bindTexts()
@@ -115,23 +127,43 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
         HcTiming.mark("pause_resumed")
         onNextFrameShown()
         if (countdownStartedAt == 0L) startCountdown() else handler.post(countdownTick)
-        // UX-7: with TalkBack on, let it read the window title before our own voice starts.
-        val touchExploration = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
-        handler.postDelayed(speakAll, if (touchExploration) TALKBACK_SPEECH_DELAY_MS else 0L)
     }
 
     /** "pause_shown" = first frame handed to the display; the `safe_pause_shown` event is queued once per pause. */
     private fun onNextFrameShown() {
-        window.decorView.viewTreeObserver.registerFrameCommitCallback {
+        val pending = request
+        val decor = window.decorView
+        // Keep asset loading, MediaPlayer and TTS binder calls out of the first layout/draw.
+        decor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                decor.viewTreeObserver.removeOnPreDrawListener(this)
+                if (pending !== request || !isVisible) return true
+                HcTiming.mark("pause_predraw")
+                handler.removeCallbacks(speakAll)
+                return true
+            }
+        })
+        decor.viewTreeObserver.registerFrameCommitCallback {
+            if (pending !== request || !isVisible) return@registerFrameCommitCallback
             val shownAt = System.currentTimeMillis()
             lastShownAtMs = shownAt
             HcTiming.mark("pause_shown", shownAt)
+            // UX-7: with TalkBack on, let it read the window title before our own voice starts.
+            val touchExploration = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
+            handler.postDelayed(speakAll, if (touchExploration) TALKBACK_SPEECH_DELAY_MS else 0L)
+            Notifications.cancelPauseFallback(this)
             if (!shownRecorded) {
                 shownRecorded = true
                 val pauseMs = if (request.appAtMs > 0) (shownAt - request.appAtMs).coerceAtLeast(0) else null
                 record(RiskEventType.SAFE_PAUSE_SHOWN, shownAt, EventTiming(pauseMs = pauseMs))
+                if (request.manual) {
+                    AutoAlerts.trigger(this, "pause:manual:$manualEpisode", AlertReason.PAUSE)
+                } else if (request.appAtMs > 0 && request.packageName != "vn.hoicon.demobank") {
+                    AutoAlerts.trigger(this, "pause:${request.appAtMs}", AlertReason.PAUSE)
+                }
             }
         }
+        decor.invalidate() // Covers a new pause arriving when the activity was already in front.
     }
 
     override fun onPause() {
@@ -212,7 +244,12 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
         val now = System.currentTimeMillis()
         HcTiming.mark("pause_continued", now)
         HcSpikeLog.i("continue_via=$via")
-        CallSignalStore.update(this) { it.copy(continuedAtMs = now, continuedVia = via) }
+        if (request.packageName.isNotBlank() && request.screenedAtMs > 0) {
+            CallSignalStore.update(this) {
+                if (it.latestScreenedAtMs != request.screenedAtMs) it
+                else it.copy(continuedAtMs = now, continuedVia = via, continuedPackage = request.packageName)
+            }
+        }
         record(RiskEventType.SAFE_PAUSE_CONTINUED, now)
         finish()
     }
@@ -345,7 +382,7 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
 
     private fun recordUnsafe(type: RiskEventType, atMs: Long, timing: EventTiming?) {
         val services = SentinelServices.of(this)
-        val call = CallSignalStore.load(this)?.toSignal(inCallNow = request.callActive)
+        val call = if (request.manual) null else CallSignalStore.load(this)?.toSignal(inCallNow = request.callActive)
         services.record(
             services.events.build(
                 type = type,
@@ -354,7 +391,7 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
                 rule = request.ruleId,
                 call = call,
                 callActive = request.callActive,
-                app = AppForeground(request.packageName, request.category, request.appAtMs),
+                app = request.eventApp,
                 timing = timing,
             ),
         )
@@ -369,10 +406,15 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     }
 
     private fun speech(): List<String> = resources.getStringArray(
-        if (request.kind == PauseKind.REMOTE_CONTROL) R.array.pause_speech_remote else R.array.pause_speech,
+        when (request.kind) {
+            PauseKind.MANUAL -> R.array.pause_speech_manual
+            PauseKind.REMOTE_CONTROL -> R.array.pause_speech_remote
+            PauseKind.FINANCIAL -> R.array.pause_speech
+        },
     ).toList()
 
     private fun reasonText(): String = when (request.kind) {
+        PauseKind.MANUAL -> getString(R.string.pause_reason_manual)
         PauseKind.REMOTE_CONTROL -> getString(
             if (request.callActive) R.string.pause_reason_remote_active else R.string.pause_reason_remote_ended,
         )
@@ -395,6 +437,7 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     }
 
     companion object {
+        private const val MANUAL_EPISODE = "manual_episode"
         private const val SPIKE_VIEW_FLAG = "spike_view_pause"
         private const val TALKBACK_SPEECH_DELAY_MS = 1_500L
         private const val COUNTDOWN_STEP_MS = 1_000L

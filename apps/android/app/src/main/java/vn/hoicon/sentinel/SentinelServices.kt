@@ -60,6 +60,7 @@ class SentinelServices private constructor(private val app: Context) {
         launch { Uuid7.generate() }
         // Load the stored threat list into memory, off the main thread, so onScreenCall only reads a volatile field.
         launch { threatSyncer.loadFromDisk() }
+        launch { TokenStorage.create(app).warmCallback() }
     }
 
     val events = EventFactory(appVersion = BuildConfig.VERSION_NAME, rulesVersion = RiskEngine.VERSION)
@@ -79,10 +80,7 @@ class SentinelServices private constructor(private val app: Context) {
             ConsentLedger.mayShareWithFamily(tokens.acceptedDisclosureVersion, tokens.recordedConsents, consentTexts(app.resources))
     }
 
-    /**
-     * "Hỏi con": queues `ask_child_pressed` for the family and opens the dialer, empty, so the person can call at once
-     * (no contacts permission: they dial the child themselves). Returns false when the phone has no dialer that opens.
-     */
+    /** Queue the family alert separately from opening the dialer with the confirmed local contact, if set. */
     fun askChild(context: Context): Boolean {
         return AskChild(
             record = {

@@ -3,6 +3,7 @@ package vn.hoicon.sentinel.sensing
 import android.app.Service
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -12,20 +13,33 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import vn.hoicon.rules.AppForeground
 import vn.hoicon.rules.CallSignal
+import vn.hoicon.rules.sameVisit
 import vn.hoicon.rules.Decision
 import vn.hoicon.rules.ForegroundTracker
 import vn.hoicon.rules.RiskEngine
 import vn.hoicon.sentinel.R
 import vn.hoicon.sentinel.SentinelServices
 import vn.hoicon.sentinel.pause.PauseRequest
+import vn.hoicon.sentinel.intervention.AlertReason
+import vn.hoicon.sentinel.intervention.AutoAlerts
+import vn.hoicon.rules.RuleId
 import vn.hoicon.sentinel.pause.SafePauseActivity
 import vn.hoicon.sentinel.pause.Speaker
 
 /**
  * Risk window (ARCHITECTURE §3, ADR-007): foreground service `specialUse` while a call with an unknown number is
- * active and up to 10 minutes after it (absolute cap [RiskEngine.MAX_WINDOW_MS]). Every second: call state +
+ * active and up to 10 minutes after it (absolute cap [RiskEngine.MAX_WINDOW_MS]). Twice per second during a call, then once per second: call state +
  * UsageStats activity events ⇒ RiskEngine ⇒ SafePauseActivity. No network, no LLM on this path.
  *
  * Two triggers: a watched app (a bank/wallet/securities app for R1, a remote-control app for R5) RESUMED inside the
@@ -37,6 +51,9 @@ import vn.hoicon.sentinel.pause.Speaker
  */
 class RiskWindowService : Service() {
     private val handler = Handler(Looper.getMainLooper())
+    // A slow first layout must not block the fallback behind it on the same main looper.
+    private val watchdog = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var pendingFallback: Job? = null
     private lateinit var callState: CallStateMonitor
     private lateinit var usage: UsageStatsManager
     private val foregroundTracker = ForegroundTracker()
@@ -53,7 +70,7 @@ class RiskWindowService : Service() {
     private val tick = object : Runnable {
         override fun run() {
             poll()
-            if (polling) handler.postDelayed(this, POLL_INTERVAL_MS)
+            if (polling) handler.postDelayed(this, if (wasInCall) ACTIVE_POLL_MS else POLL_INTERVAL_MS)
         }
     }
 
@@ -69,6 +86,7 @@ class RiskWindowService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val wantsForeground = intent?.getBooleanExtra(EXTRA_BACKGROUND, false) != true
         if (wantsForeground && !foreground) foreground = tryStartForeground()
+        callState.armAnswerPulse(intent?.getLongExtra(EXTRA_INCOMING, 0L) ?: 0L)
         HcTiming.mark(if (foreground) "window_opened" else "window_opened_bg")
         HcSpikeLog.i("window open fgs=$foreground restart=${intent == null} saw=${Settings.canDrawOverlays(this)}")
         Speaker.warmUp(this) // TTS engine binding takes 100s of ms (seconds when cold): do it before a pause is needed.
@@ -82,6 +100,7 @@ class RiskWindowService : Service() {
 
     override fun onDestroy() {
         polling = false
+        watchdog.cancel()
         handler.removeCallbacksAndMessages(null)
         callState.stop()
         if (!SafePauseActivity.isVisible) Speaker.shutdown()
@@ -135,11 +154,15 @@ class RiskWindowService : Service() {
         val newestResumeBefore = lastResumeTs
         readEvents(queriedUntilMs - LOOKBACK_MS, now)
         val resumed = newFinancialResume(newestResumeBefore)
-        if (call.continuedAtMs != null) {
-            if (resumed != null) HcSpikeLog.i("pause suppressed: user already continued in this window")
-            return
-        }
         if (resumed != null) {
+            if (call.continuedAtMs != null) {
+                if (sameVisit(call.continuedPackage, call.continuedAtMs,
+                        foregroundTracker.lastDeparture(resumed.packageName), resumed.packageName, resumed.atMs)) {
+                    handledForegroundAtMs = resumed.atMs
+                    return
+                }
+                CallSignalStore.update(this) { it.copy(continuedAtMs = null, continuedVia = null, continuedPackage = null) }
+            }
             HcTiming.mark("app_foreground", resumed.atMs)
             maybePause(sentinel.evaluator.evaluate(signal, resumed, now, inCall), resumed, inCall, trigger = "resumed")
             return
@@ -166,7 +189,7 @@ class RiskWindowService : Service() {
                 UsageEvents.Event.ACTIVITY_PAUSED, UsageEvents.Event.ACTIVITY_STOPPED -> false
                 else -> continue
             }
-            foregroundTracker.onEvent(event.packageName, resumed, event.timeStamp)
+            foregroundTracker.onEvent(event.packageName, resumed, event.timeStamp, event.eventType == UsageEvents.Event.ACTIVITY_PAUSED)
             count++
         }
         queriedUntilMs = maxOf(queriedUntilMs, toMs)
@@ -191,29 +214,54 @@ class RiskWindowService : Service() {
         if (!decision.pausesUser) return
         handledForegroundAtMs = app.atMs
         HcTiming.mark("risk_detected")
-        showPause(PauseRequest(decision.level, app.category, decision.ruleId, app.packageName, app.atMs, inCall))
+        val screenedAt = CallSignalStore.load(this)?.latestScreenedAtMs ?: 0L
+        showPause(PauseRequest(decision.level, app.category, decision.ruleId, app.packageName, app.atMs, inCall,
+            screenedAtMs = screenedAt))
+        if (decision.ruleId == RuleId.R1 && app.packageName != "vn.hoicon.demobank") {
+            AutoAlerts.trigger(this, "pause:${app.atMs}", AlertReason.FINANCIAL)
+        }
     }
 
     private fun showPause(request: PauseRequest) {
         val requestedAt = System.currentTimeMillis()
+        val delayMs = pauseFallbackDelay(request.appAtMs, requestedAt, Settings.canDrawOverlays(this))
+        scheduleFallback(request, requestedAt, delayMs)
         // Direct start from the service: allowed in the background only with "display over other apps"
         // (BAL exemption). No PendingIntent on this path (API 34+ opt-in rules).
-        startActivity(SafePauseActivity.intent(this, request))
-        handler.postDelayed({
-            if (SafePauseActivity.lastShownAtMs < requestedAt) {
-                HcTiming.mark("pause_fallback")
-                HcSpikeLog.w("SafePause not shown after $PAUSE_WATCHDOG_MS ms: heads-up + TTS fallback")
-                Notifications.showPauseFallback(this, request)
+        try {
+            startActivity(SafePauseActivity.intent(this, request))
+        } catch (e: SecurityException) {
+            HcSpikeLog.w("SafePause start denied")
+            if (delayMs > 0) scheduleFallback(request, requestedAt, 0L)
+        } catch (e: ActivityNotFoundException) {
+            HcSpikeLog.w("SafePause activity unavailable")
+            if (delayMs > 0) scheduleFallback(request, requestedAt, 0L)
+        }
+    }
+
+    private fun scheduleFallback(request: PauseRequest, requestedAt: Long, delayMs: Long): Unit {
+        pendingFallback?.cancel()
+        pendingFallback = watchdog.launch {
+            delay((requestedAt + delayMs - System.currentTimeMillis()).coerceIn(0L, delayMs))
+            if (!isActive || SafePauseActivity.lastShownAtMs >= requestedAt) return@launch
+            val service = this@RiskWindowService
+            Notifications.showPauseFallback(service, request)
+            HcTiming.mark("pause_fallback")
+            withContext(Dispatchers.Main) {
+                // The frame can have committed while NotificationManager was processing the request.
+                if (SafePauseActivity.lastShownAtMs >= requestedAt) {
+                    Notifications.cancelPauseFallback(service)
+                    return@withContext
+                }
                 val speechArray = if (request.kind == vn.hoicon.sentinel.pause.PauseKind.REMOTE_CONTROL) {
                     R.array.pause_speech_remote
                 } else {
                     R.array.pause_speech
                 }
-                val speech = resources.getStringArray(speechArray).toList() +
-                    getString(R.string.pause_fallback_speech_extra)
-                Speaker.speak(this, speech)
+                val speech = resources.getStringArray(speechArray).toList() + getString(R.string.pause_fallback_speech_extra)
+                Speaker.speak(service, speech)
             }
-        }, PAUSE_WATCHDOG_MS)
+        }
     }
 
     /** Tells the window manager when the call ends or comes back (the audio-mode signal can flicker). */
@@ -234,15 +282,16 @@ class RiskWindowService : Service() {
     }
 
     companion object {
+        private const val ACTIVE_POLL_MS = 500L
         private const val POLL_INTERVAL_MS = 1_000L
         private const val LOOKBACK_MS = 5_000L
         private const val SEED_LOOKBACK_MS = 6 * 60 * 60 * 1000L // a bank app left open for hours, screen on
-        private const val PAUSE_WATCHDOG_MS = 1_500L
+        private const val EXTRA_INCOMING = "incoming_at"
         private const val EXTRA_BACKGROUND = "background"
 
         /** Called from onScreenCall. Records whether Android lets us start the FGS from there (H3). */
-        fun open(context: Context) {
-            val intent = Intent(context, RiskWindowService::class.java)
+        fun open(context: Context, incomingAtMs: Long = 0L): Unit {
+            val intent = Intent(context, RiskWindowService::class.java).putExtra(EXTRA_INCOMING, incomingAtMs)
             try {
                 context.startForegroundService(intent)
             } catch (e: IllegalStateException) {

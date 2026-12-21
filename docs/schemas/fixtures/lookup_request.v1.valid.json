@@ -1,5 +1,12 @@
 [
   {
+    "_name": "QR trang chủ HTTPS nguyên vẹn",
+    "kind": "url",
+    "via": "qr",
+    "url": "https://tdtu.edu.vn/",
+    "url_hint": "homepage"
+  },
+  {
     "_name": "số điện thoại gõ tay",
     "kind": "phone",
     "via": "typed",
