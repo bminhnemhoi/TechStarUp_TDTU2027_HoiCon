@@ -42,6 +42,8 @@ from hoicon.config import get_settings
 from hoicon.db.session import get_engine
 from hoicon.mcp_servers import threat
 from hoicon.mcp_servers.auth import McpGuard
+from hoicon.safepause import deps as safepause_deps
+from hoicon.safepause.routers import ROUTERS as SAFEPAUSE_ROUTERS
 from hoicon.services.case_file_service import load_guidance
 from hoicon.services.runtime_service import background_worker
 
@@ -72,13 +74,18 @@ app.add_middleware(BodyLimitMiddleware)
 
 
 @app.exception_handler(RequestValidationError)
-async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
     """422 chỉ nêu VỊ TRÍ và loại lỗi, không lặp lại giá trị đã gửi (FastAPI mặc định có `input`): thân yêu cầu có thể
     mang số điện thoại thô/mã ghép bị gửi nhầm, và phản hồi có thể bị log ở proxy (CLAUDE.md luật 1)."""
+    if request.url.path.startswith(f"{safepause_deps.PREFIX}/"):
+        return safepause_deps.invalid_body(exc.errors())
     errors = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
     return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, content={"detail": errors})
 
 
+safepause_deps.install_error_handlers(app)
+for safepause_router in SAFEPAUSE_ROUTERS:  # `/v2` (spec 060); `/v1` bên dưới không đổi
+    app.include_router(safepause_router)
 app.include_router(pairing.router)
 app.include_router(consents.router)
 app.include_router(devices.router)

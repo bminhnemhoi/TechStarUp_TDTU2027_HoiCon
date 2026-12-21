@@ -1,6 +1,8 @@
 """Che/giảm thiểu PII (CLAUDE.md luật 1). Số trong file này là số hư cấu (data/fixtures/phones.json)."""
 
+import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -40,6 +42,53 @@ def test_phone_numbers_are_masked_keeping_last3(raw: str) -> None:
 def test_codes_accounts_and_ids_leave_no_digit_runs(text: str) -> None:
     masked = mask_text(text)
     assert not re.search(r"\d(?:[\s.\-_/()]*\d){3,}", masked.replace("***", "")), masked
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "mã OTP là 482913",
+        "OTP482913",
+        "OTP: 482 913",
+        "Mã OTP là 4 8 2 9 1 3",
+        "482913 la ma OTP",
+        "Mã xác thực của bạn: 48291357",
+        "Mã OTP 482913 k đưa ai nha",  # "k" là "không", không phải đơn vị tiền
+        "OTP cho giao dịch 482913 k chia sẻ",
+        "Mã OTP:\n482913\nK chia sẻ cho ai",
+        "Mã xác thực tài khoản 482913",
+        "TK của bạn: 482913 là mã OTP",
+        "tài khoản bị khóa, nhập 482913 để mở",
+        "0900000001 482913",  # mã viết liền sau số điện thoại
+        "21/12/2026 482913",
+        "12/05 482913 là mã OTP",
+        "nhập 482913 nhé",  # không có chữ nào báo trước
+    ],
+)
+def test_codes_leave_no_digit_at_all(text: str) -> None:
+    assert not re.search(r"\d", mask_text(text)), mask_text(text)
+
+
+@pytest.mark.parametrize(
+    ("text", "label"),
+    [
+        ("STK 12345678 Techcombank", "[SỐ ***678]"),
+        ("chuyển vào tài khoản ACB số 1234567", "[SỐ ***567]"),
+        ("0071000 123456", "[SỐ ***456]"),
+        ("đọc mã OTP cho tài khoản 1903567890123", "[SỐ ***123]"),
+        ("đọc mã OTP cho số 0900000001", "[SĐT ***001]"),
+        ("Không đưa mã OTP cho ai. STK: 12345678", "[SỐ ***678]"),
+    ],
+)
+def test_phones_and_accounts_still_keep_last3(text: str, label: str) -> None:
+    assert label in mask_text(text)
+
+
+def test_shared_mask_vectors(repo_root: Path) -> None:
+    """Bộ mẫu chung với `apps/web/src/lib/sp/device/mask.ts`: hai bên phải ra cùng một chữ."""
+    path = repo_root / "docs" / "schemas" / "fixtures" / "mask_vectors.json"
+    for row in json.loads(path.read_text(encoding="utf-8"))["vectors"]:
+        assert mask_text(row["input"]) == row["masked"]
 
 
 def test_email_masked_and_amounts_with_unit_kept() -> None:

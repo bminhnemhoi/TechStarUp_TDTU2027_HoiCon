@@ -5,7 +5,7 @@
 -- thái). Trigger chống sửa chỉ là hàng rào mềm với chủ bảng; quyền mới là hàng rào cứng.
 --
 -- Giải pháp: role `hoicon_app` KHÔNG sở hữu bảng nào, KHÔNG phải superuser, không có DDL:
---   * `consents`, `incident_transitions`: chỉ SELECT + INSERT (không UPDATE/DELETE/TRUNCATE, không tắt được trigger).
+--   * `consents`, `incident_transitions`, `sp_consents`, `sp_audit`: chỉ SELECT + INSERT (không UPDATE/DELETE/TRUNCATE, không tắt được trigger).
 --   * các bảng còn lại: SELECT/INSERT/UPDATE/DELETE (ứng dụng cần để chạy). `alembic_version`: không cấp.
 --   * migration vẫn chạy bằng role chủ (`hoicon` ở dev). Xóa dây chuyền (ON DELETE CASCADE) vẫn chạy được vì hành động
 --     tham chiếu thi hành với quyền của chủ bảng, và trigger của `incident_transitions` cho phép xóa do cha đã bị xóa.
@@ -39,7 +39,8 @@ DECLARE
 BEGIN
     FOR t IN
         SELECT tablename FROM pg_tables
-        WHERE schemaname = 'public' AND tablename NOT IN ('consents', 'incident_transitions', 'alembic_version')
+        WHERE schemaname = 'public'
+          AND tablename NOT IN ('consents', 'incident_transitions', 'sp_consents', 'sp_audit', 'alembic_version')
     LOOP
         EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO hoicon_app', t.tablename);
     END LOOP;
@@ -50,8 +51,10 @@ $$;
 REVOKE DELETE, TRUNCATE ON public.data_requests FROM hoicon_app;
 
 -- Sổ chỉ-ghi-thêm: thu hồi sạch mọi quyền sửa, kể cả quyền còn sót từ lần cấp trước.
-GRANT SELECT, INSERT ON public.consents, public.incident_transitions TO hoicon_app;
-REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.consents, public.incident_transitions FROM hoicon_app;
+-- `sp_consents` (SafePause): xóa tài khoản vẫn chạy được vì CASCADE thi hành bằng quyền chủ bảng. `sp_audit`: sổ thao tác quản trị.
+GRANT SELECT, INSERT ON public.consents, public.incident_transitions, public.sp_consents, public.sp_audit TO hoicon_app;
+REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
+    ON public.consents, public.incident_transitions, public.sp_consents, public.sp_audit FROM hoicon_app;
 REVOKE ALL ON public.alembic_version FROM hoicon_app;
 
 -- Bảng do migration/`setup()` tạo SAU này (bằng role chủ đang chạy script) tự có quyền thường cho app, khỏi nhớ chạy lại

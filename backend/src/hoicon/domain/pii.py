@@ -2,7 +2,8 @@
 
 - `mask_text`: mọi văn bản tự do đi ra log/LLM/tin nhắn phải qua đây. Che MỌI dãy ≥ 4 chữ số (cho phép dấu cách, chấm,
   gạch, ngoặc xen giữa) — số điện thoại, OTP, số tài khoản, CCCD, ngày sinh — trừ số tiền có đơn vị ngay sau. Che thừa
-  (năm, mã ngắn) được chấp nhận: an toàn hơn tiện.
+  (năm, mã ngắn) được chấp nhận: an toàn hơn tiện. Chỉ số điện thoại, số tài khoản và dãy dài còn 3 số cuối; dãy ngắn
+  có thể là OTP nên thành "[MÃ]", không còn chữ số nào. Web chạy cùng luật: `docs/schemas/fixtures/mask_vectors.json`.
 - `note_flags`: lời kể tự do của người cao tuổi KHÔNG được lưu hay gửi cho LLM (tên thật, địa chỉ, số đọc bằng chữ không
   che được). Máy chủ chỉ giữ vài cờ tất định rút từ đó.
 - `hmac_h1`: máy chủ chỉ lưu `HMAC(pepper[kid], h1)` + 3 số cuối, không lưu h1.
@@ -28,9 +29,18 @@ _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # một dãy số dài hơn.
 _DIGITS = re.compile(r"(?<!\d)(?:\+\s*)?\d(?:(?:[\s.\-_/()]|(?<=\d),(?=\d{3}(?!\d)))*\d){3,}(?!\d)")
 _MONEY_UNIT = re.compile(
-    r"\s*(?:đ|₫|đồng|dong|vnd|vnđ|k|nghìn|nghin|ngàn|ngan|triệu|trieu|tr|tỷ|tỉ|ty)(?!\w)", re.IGNORECASE
+    r"[^\S\n]*(?:đ|₫|đồng|dong|vnd|vnđ|k|nghìn|nghin|ngàn|ngan|triệu|trieu|tr|tỷ|tỉ|ty)(?!\w)", re.IGNORECASE
 )
 _VN_MOBILE = re.compile(r"^(?:0|84)[35789]\d{8}$")
+_CODE = r"(?:^|\W)(?:otp|pin|cvv|cvc|code|passcode|password|mật\s+khẩu|mat\s+khau|mã|ma)(?!\w)"
+_CODE_WORD = re.compile(_CODE, re.IGNORECASE)
+_CODE_FOLLOWS = re.compile(r"\W*(?:là|la|is)(?:\s+(?:your|the))?" + _CODE, re.IGNORECASE)
+_ACCOUNT_LEADS = re.compile(
+    r"(?:^|\W)(?:s?tk|ctk|tài\s*khoản|tai\s*khoan|account|acc)"
+    r"(?:\W+(?:số|so|là|la|này|nay|sau|nh|ngân\s+hàng|ngan\s+hang|\w*bank|vcb|tcb|acb|mb|bidv|vib|shb|msb|ctg))*\W*$",
+    re.IGNORECASE,
+)
+_CONTEXT = 40  # ký tự cùng câu đứng trước/sau dãy số
 _H1 = re.compile(r"[0-9a-f]{64}")  # `fullmatch`: `$` của `re` cho lọt "\n" ở cuối
 
 
@@ -48,18 +58,34 @@ def _is_plausible_money(raw: str, digits: str) -> bool:
     return True
 
 
+def _may_be_code(raw: str, digits: str, before: str, after: str) -> bool:
+    """Dãy này (hoặc nhóm cuối của nó) có thể là OTP/mã ⇒ không được để lại 3 số cuối."""
+    named = _CODE_WORD.search(before) is not None or _CODE_FOLLOWS.match(after) is not None
+    if len(digits) <= 8:
+        return named or len(digits) < 6 or _ACCOUNT_LEADS.search(before) is None
+    # Dãy dài viết liền một mã 6–8 số ở cuối ("<số điện thoại> 123456"): 3 số cuối sẽ là của mã.
+    last = len(re.split(r"\D", raw)[-1])
+    return 6 <= last <= 8 and (named or len(digits) - last >= 8)
+
+
 def mask_text(text: str) -> str:
-    """Thay email và dãy chữ số bằng nhãn; số điện thoại/số dài giữ 3 số cuối để người đọc còn đối chiếu được."""
+    """Thay email và dãy chữ số bằng nhãn; số điện thoại, số tài khoản, dãy dài giữ 3 số cuối để còn đối chiếu được.
+    OTP, mã, ngày tháng: "[MÃ]"."""
     text = _EMAIL.sub("[EMAIL]", text)
 
     def replace(match: re.Match[str]) -> str:
-        digits = re.sub(r"\D", "", match.group())
-        if _MONEY_UNIT.match(text, match.end()) and _is_plausible_money(match.group(), digits):
-            return match.group()  # "20.000.000 đồng": số tiền cần cho đánh giá, không định danh ai
+        raw, digits = match.group(), re.sub(r"\D", "", match.group())
+        before = re.split(r"[.!?]", text[max(0, match.start() - _CONTEXT) : match.start()])[-1]
+        # "OTP 123456 k đưa ai nha": "k" là "không", không phải đơn vị tiền ⇒ sau chữ "mã" thì tiền phải có dấu nhóm.
+        grouped = re.search(r"[.,]", raw) is not None or _CODE_WORD.search(before) is None
+        if grouped and _MONEY_UNIT.match(text, match.end()) and _is_plausible_money(raw, digits):
+            return raw  # "20.000.000 đồng": số tiền cần cho đánh giá, không định danh ai
 
         if _VN_MOBILE.match(digits):
             return f"[SĐT ***{digits[-3:]}]"
-        return f"[SỐ ***{digits[-3:]}]" if len(digits) >= 6 else "[MÃ]"
+        if _may_be_code(raw, digits, before, text[match.end() : match.end() + _CONTEXT]):
+            return "[MÃ]"
+        return f"[SỐ ***{digits[-3:]}]"
 
     return _DIGITS.sub(replace, text)
 
