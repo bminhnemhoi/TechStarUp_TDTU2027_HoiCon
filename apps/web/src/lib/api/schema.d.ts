@@ -2525,6 +2525,11 @@ export interface components {
         EventsBatch: {
             /** Events */
             events: components["schemas"]["RiskEventIn"][];
+            /**
+             * Manual Alerts Only
+             * @default false
+             */
+            manual_alerts_only: boolean;
         };
         /** EventsResult */
         EventsResult: {

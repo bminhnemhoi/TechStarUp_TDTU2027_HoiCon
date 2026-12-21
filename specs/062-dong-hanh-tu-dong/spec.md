@@ -152,7 +152,7 @@ Nếu Minh vẫn muốn trình diễn: chỉ là thí nghiệm có nhãn, giọn
 | Ai | Việc | Issue |
 |---|---|---|
 | Claude (đã làm 21/12) | Mục 3: mức can thiệp web + backend + test; R14–R18; spec này; dữ liệu nháp thủ tục | PR #19 |
-| Khánh | Android: mức can thiệp dùng `alert_risk`/`alert_open`; ô Cài đặt nhanh mở `/goi`; đo trên Android 16 thật (vi-VN trên máy, STIR, số ẩn, báo khi đang chia sẻ màn hình API 35) | mới |
+| Khánh | Android: mức can thiệp dùng `alert_risk`/`alert_open`; ô Cài đặt nhanh mở `/goi`; đo trên Android 16 thật (vi-VN trên máy, STIR, số ẩn, báo khi đang chia sẻ màn hình API 35) | [Đã triển khai Android, chờ máy thật](evidence.md) |
 | Tiến | Web: màn "Làm thủ tục đúng kênh"; kịch bản cuộc gọi video trong `/goi`; xem lại mức can thiệp trên điện thoại thật; tiếp #20 | mới + #20 |
 | Minh | Các quyết định ở mục 11; duyệt `procedures.vn.json` và câu trả lời giám khảo | — |
 

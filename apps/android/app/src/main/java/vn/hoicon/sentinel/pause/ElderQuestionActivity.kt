@@ -9,6 +9,8 @@ import androidx.activity.enableEdgeToEdge
 import vn.hoicon.sentinel.data.remote.ElderQuestion
 import vn.hoicon.sentinel.data.elder.remainingQuestionSeconds
 import vn.hoicon.sentinel.ui.ElderQuestionScreen
+import vn.hoicon.sentinel.intervention.AlertReason
+import vn.hoicon.sentinel.intervention.AutoAlerts
 import vn.hoicon.sentinel.ui.theme.HoiConTheme
 import vn.hoicon.sentinel.work.ElderAnswerScheduler
 
@@ -37,6 +39,7 @@ class ElderQuestionActivity : ComponentActivity() {
             finish()
             return
         }
+        if (incidentId.isNotBlank()) AutoAlerts.trigger(this, "question:$incidentId", AlertReason.PAUSE, isDrill)
 
         val question = ElderQuestion(
             incidentId = incidentId,
@@ -70,6 +73,9 @@ class ElderQuestionActivity : ComponentActivity() {
         if (answered) return // bấm hai lần, hoặc hết giờ ngay sau khi bấm
         answered = true
         Speaker.stop()
+        if (answer == "yes" && incidentId.isNotBlank()) {
+            AutoAlerts.trigger(this, "question:$incidentId", AlertReason.ANSWER, intent.getBooleanExtra(EXTRA_IS_DRILL, true))
+        }
         if (incidentId.isNotBlank()) ElderAnswerScheduler.submit(applicationContext, incidentId, questionId, answer)
         finish()
     }

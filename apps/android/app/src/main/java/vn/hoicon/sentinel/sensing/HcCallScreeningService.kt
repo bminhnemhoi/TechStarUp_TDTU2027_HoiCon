@@ -38,6 +38,10 @@ class HcCallScreeningService : CallScreeningService() {
         } else {
             -1
         }
+        if (vn.hoicon.sentinel.BuildConfig.DEBUG && direction == CallDirection.INCOMING) {
+            val plus = callDetails.handle?.schemeSpecificPart?.startsWith("+")
+            HcSpikeLog.i("lab incoming verification=$verification plus=$plus")
+        }
         val flagged = hashed != null && LocalLists.isFlagged(hashed.h1)
         // Incoming caller ID can be spoofed. A callback never lowers an existing risk window.
         val next = CallSignal(
@@ -58,7 +62,7 @@ class HcCallScreeningService : CallScreeningService() {
         HcSpikeLog.i(
             "screened dir=${direction.wire} verification=$verification flagged=${next.flagged} " +
                 "trusted=${next.trusted} merged=${open != null && merged !== next} window_flagged=${call.flagged} " +
-                "last3=${hashed?.last3 ?: "-"} api=${Build.VERSION.SDK_INT}",
+                "api=${Build.VERSION.SDK_INT}",
         )
         if (!call.trusted) {
             RiskWindowService.open(this)

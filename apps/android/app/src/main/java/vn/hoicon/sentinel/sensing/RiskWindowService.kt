@@ -30,6 +30,9 @@ import vn.hoicon.rules.RiskEngine
 import vn.hoicon.sentinel.R
 import vn.hoicon.sentinel.SentinelServices
 import vn.hoicon.sentinel.pause.PauseRequest
+import vn.hoicon.sentinel.intervention.AlertReason
+import vn.hoicon.sentinel.intervention.AutoAlerts
+import vn.hoicon.rules.RuleId
 import vn.hoicon.sentinel.pause.SafePauseActivity
 import vn.hoicon.sentinel.pause.Speaker
 
@@ -206,6 +209,9 @@ class RiskWindowService : Service() {
         handledForegroundAtMs = app.atMs
         HcTiming.mark("risk_detected")
         showPause(PauseRequest(decision.level, app.category, decision.ruleId, app.packageName, app.atMs, inCall))
+        if (decision.ruleId == RuleId.R1 && app.packageName != "vn.hoicon.demobank") {
+            AutoAlerts.trigger(this, "pause:${app.atMs}", AlertReason.FINANCIAL)
+        }
     }
 
     private fun showPause(request: PauseRequest) {

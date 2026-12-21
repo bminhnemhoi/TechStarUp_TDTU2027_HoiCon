@@ -39,6 +39,8 @@ import vn.hoicon.sentinel.domain.events.RiskEventType
 import vn.hoicon.sentinel.sensing.CallSignalStore
 import vn.hoicon.sentinel.sensing.HcSpikeLog
 import vn.hoicon.sentinel.sensing.HcTiming
+import vn.hoicon.sentinel.intervention.AlertReason
+import vn.hoicon.sentinel.intervention.AutoAlerts
 import vn.hoicon.sentinel.sensing.Notifications
 import vn.hoicon.sentinel.ui.PAUSE_COUNTDOWN_SECONDS
 import vn.hoicon.sentinel.ui.SafePauseActions
@@ -147,6 +149,9 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
                 shownRecorded = true
                 val pauseMs = if (request.appAtMs > 0) (shownAt - request.appAtMs).coerceAtLeast(0) else null
                 record(RiskEventType.SAFE_PAUSE_SHOWN, shownAt, EventTiming(pauseMs = pauseMs))
+                if (request.appAtMs > 0 && request.packageName != "vn.hoicon.demobank") {
+                    AutoAlerts.trigger(this, "pause:${request.appAtMs}", AlertReason.PAUSE)
+                }
             }
         }
         decor.invalidate() // Covers a new pause arriving when the activity was already in front.

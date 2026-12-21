@@ -71,6 +71,13 @@ Hợp đồng: `events_batch.v1.json` (+ `risk_event.v1.json`), `events_result.v
 
 **`POST /v1/events`** — cần token thiết bị. Thân `{"events": [RiskEvent × 1–50]}`, khớp CHẶT `risk_event.v1.json` (trường lạ, kể cả số điện thoại thô, là lỗi). `family_id`/`device_id` lấy từ token. Một lô = một giao dịch: lưu sự kiện (`ON CONFLICT (id) DO NOTHING` ⇒ gửi lại cả lô hoặc từng sự kiện đều vô hại), rồi mỗi sự kiện MỚI đi qua `IncidentService.correlate_event`. Trả `{"accepted", "duplicates", "incident_id", "incident_opened"}`.
 
+Spec 062 thêm trường tùy chọn `manual_alerts_only` vào **lô**, không đổi từng sự kiện. App Android mới luôn gửi
+`{"events":[…],"manual_alerts_only":true}`. Khi đó chỉ `ask_child_pressed` mới được xếp tin cho người giám hộ qua
+v1 và vẫn phải có `guardian_alerts`. Các sự kiện khác tiếp tục mở sự cố nhưng không phát cảnh báo nhanh hoặc tự báo
+qua đồ thị. Máy khách cũ bỏ trường này vẫn theo hợp đồng cũ. Triển khai máy chủ trước APK vì phiên bản cũ từ chối
+trường lạ (422). Tự báo từ Android đi qua `POST /v2/alerts`, luôn kèm `auto` và kiểm tra sổ đồng ý v2.
+
+
 | Mã | Khi nào |
 |---|---|
 | 200 | đã xử lý (kể cả khi toàn bộ là trùng: `accepted = 0`) |
