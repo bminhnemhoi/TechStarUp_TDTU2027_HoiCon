@@ -29,13 +29,20 @@ class AiDisclosureCopyTest {
         val body = Regex("""<string-array name="$name">(.*?)</string-array>""", RegexOption.DOT_MATCHES_ALL)
             .find(strings)
         assertNotNull(body, "string-array $name missing")
-        return Regex("""<item>([^<]*)</item>""").findAll(body.groupValues[1]).map { it.groupValues[1] }.toList()
+        return Regex("""<item>([^<]*)</item>""").findAll(body.groupValues[1]).map {
+            val text = it.groupValues[1]
+            if (text.startsWith("@string/")) string(text.removePrefix("@string/")) else text
+        }.toList()
     }
 
     @Test
     fun spokenPauseStartsWithWarning(): Unit {
         val speech = stringArray("pause_speech")
         assertTrue(speech.size >= 2, "pause_speech should be one item per sentence")
+        val manual = stringArray("pause_speech_manual").single()
+        assertEquals(string("lookup_dangerous_action"), manual)
+        assertTrue(manual.contains("đừng chuyển tiền") && manual.contains("đừng đọc mã"))
+        assertTrue(manual.contains(string("pause_ask_child")))
         assertEquals("Bác ơi, khoan chuyển tiền đã.", speech.first())
         assertEquals("Bác ơi, khoan cho người lạ điều khiển điện thoại.", stringArray("pause_speech_remote").first())
         for (name in listOf("pause_speech_manual", "pause_speech", "pause_speech_remote", "welcome_speech", "disclosure_speech", "lookups_consent_speech", "drills_consent_speech")) {

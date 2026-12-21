@@ -104,9 +104,7 @@
     <string name="pause_reason_manual">Bác vừa chủ động dừng lại.</string>
     <string name="pause_body_manual">Nói “Tôi đang bận, tôi sẽ tự gọi lại.” Rồi chạm Kết thúc cuộc gọi. Đừng chuyển tiền hay đọc mã.</string>
     <string-array name="pause_speech_manual">
-        <item>Bác ơi, cúp máy trước đã.</item>
-        <item>Đừng chuyển tiền hay đọc mã.</item>
-        <item>Hãy tự gọi lại số chính thức.</item>
+        <item>@string/lookup_dangerous_action</item>
     </string-array>
     <string name="caller_advice">Đừng đọc mã xác thực hay chuyển tiền theo lời người gọi.</string>
     <string name="protecting_text">Vừa có số lạ gọi. Bác hỏi con trước khi chuyển tiền nhé.</string>

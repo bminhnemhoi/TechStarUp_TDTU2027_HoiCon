@@ -27,7 +27,10 @@ def prompts() -> list[str]:
     lines: list[str] = []
     for array in resources.findall("string-array"):
         if "_speech" in array.attrib["name"]:
-            lines.extend(item.text or "" for item in array.findall("item"))
+            for item in array.findall("item"):
+                # Match Android's getStringArray when two screens share a reviewed clip.
+                text = item.text or ""
+                lines.append(strings[text.removeprefix("@string/")] if text.startswith("@string/") else text)
     lines.append(strings["pause_fallback_speech_extra"])
     for key, value in strings.items():
         if key.startswith("lookup_") and (key.endswith("_action") or key.startswith("lookup_notice_")):
