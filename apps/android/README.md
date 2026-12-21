@@ -35,6 +35,10 @@ các câu còn thiếu mà không gọi API. Sau khi duyệt lời đọc tĩnh,
 Lệnh này dùng tín dụng. Kiểm tra phát âm và ngắt câu trước khi đóng gói, xóa tệp của câu đã bỏ.
 Không dùng lời thoại, dữ liệu tra cứu hoặc thông tin cá nhân của gia đình làm đầu vào.
 
+MP3 được giữ trên máy. CI đối chiếu lời thoại với danh sách tệp đã duyệt. Khi có thư mục
+`narration`, pytest kiểm tra thêm từng bản thu. Sau khi duyệt lại toàn bộ bản thu, cập nhật danh sách từ gốc repo bằng
+`rg --files --no-ignore apps/android/app/src/demo/assets/narration -g '*.mp3' | sed 's|.*/||' | LC_ALL=C sort > backend/tests/unit/narration-clips.txt`.
+
 Âm thanh tạo bằng gói Free chỉ dành cho mục đích phi thương mại. Khi chia sẻ, ghi
 `elevenlabs.io` trong tiêu đề. Muốn phát hành thương mại cần tạo lại âm thanh với giấy phép phù hợp
 và bộ nhớ đệm mới. Xem [điều kiện của ElevenLabs](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform).
