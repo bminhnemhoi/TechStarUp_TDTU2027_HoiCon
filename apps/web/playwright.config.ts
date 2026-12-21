@@ -7,6 +7,7 @@ const PORT = 3100;
 
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: /sp-.*\.spec\.ts/, // SafePause cần API thật và WebKit: playwright.sp.config.ts
   timeout: 30_000,
   expect: { timeout: 7_500 },
   fullyParallel: true,
