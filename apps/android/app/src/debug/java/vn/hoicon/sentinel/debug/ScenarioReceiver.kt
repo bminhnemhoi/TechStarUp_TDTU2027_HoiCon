@@ -24,26 +24,7 @@ import vn.hoicon.sentinel.sensing.ScreenedCall
 class ScenarioReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            ACTION_CALL -> {
-                val now = System.currentTimeMillis()
-                HcTiming.mark("call_simulated", now)
-                CallSignalStore.save(
-                    context,
-                    ScreenedCall(
-                        phone = null,
-                        direction = CallDirection.INCOMING,
-                        verificationStatus = -1,
-                        flagged = false,
-                        trusted = false,
-                        screenedAtMs = now,
-                        lastInCallAtMs = now,
-                    ),
-                )
-                RiskWindowService.open(context)
-                val sentinel = SentinelServices.of(context)
-                val signal = CallSignalStore.load(context)?.toSignal(inCallNow = false)
-                if (signal != null) sentinel.launch { sentinel.riskWindow.onCallScreened(signal, now) }
-            }
+            ACTION_CALL -> simulateStrangerCall(context)
             // The window notices the missing call on its next tick and closes itself.
             ACTION_CLEAR -> CallSignalStore.clear(context)
             else -> HcSpikeLog.w("scenario: unknown action ${intent.action}")
@@ -54,4 +35,27 @@ class ScenarioReceiver : BroadcastReceiver() {
         const val ACTION_CALL = "vn.hoicon.debug.CALL"
         const val ACTION_CLEAR = "vn.hoicon.debug.CLEAR"
     }
+}
+
+/** Same as `vn.hoicon.debug.CALL`: a hidden-number call that just ended opens the 10-minute risk window. Debug only. */
+internal fun simulateStrangerCall(context: Context) {
+    val now = System.currentTimeMillis()
+    HcTiming.mark("call_simulated", now)
+    CallSignalStore.save(
+        context,
+        ScreenedCall(
+            phone = null,
+            direction = CallDirection.INCOMING,
+            verificationStatus = -1,
+            flagged = false,
+            trusted = false,
+            screenedAtMs = now,
+            lastInCallAtMs = now,
+        ),
+    )
+    RiskWindowService.open(context)
+    val sentinel = SentinelServices.of(context)
+    val signal = CallSignalStore.load(context)?.toSignal(inCallNow = false)
+    if (signal != null) sentinel.launch { sentinel.riskWindow.onCallScreened(signal, now) }
+    vn.hoicon.sentinel.ui.sp.SpLocal.log(context, vn.hoicon.sentinel.ui.sp.SpLocal.Kind.CALL)
 }

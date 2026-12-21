@@ -50,6 +50,22 @@ import vn.hoicon.sentinel.work.HeartbeatScheduler
 import vn.hoicon.sentinel.work.OutboxScheduler
 import vn.hoicon.sentinel.work.ThreatSyncScheduler
 
+import vn.hoicon.sentinel.intervention.InterventionActivity
+import vn.hoicon.sentinel.ui.sp.SP_PERMISSIONS
+import vn.hoicon.sentinel.ui.sp.SpDataScreen
+import vn.hoicon.sentinel.ui.sp.SpDeleteScreen
+import vn.hoicon.sentinel.ui.sp.SpHistoryScreen
+import vn.hoicon.sentinel.ui.sp.SpHomeScreen
+import vn.hoicon.sentinel.ui.sp.SpHomeState
+import vn.hoicon.sentinel.ui.sp.SpLevel
+import vn.hoicon.sentinel.ui.sp.SpLocal
+import vn.hoicon.sentinel.ui.sp.SpNumberScreen
+import vn.hoicon.sentinel.ui.sp.SpPermsManageScreen
+import vn.hoicon.sentinel.ui.sp.SpRecipientsScreen
+import vn.hoicon.sentinel.ui.sp.SpSettingsScreen
+import vn.hoicon.sentinel.ui.sp.SpSettingsState
+import vn.hoicon.sentinel.ui.sp.SpWaitScreen
+import androidx.compose.ui.res.stringResource
 /**
  * Home = E6 "Đang bảo vệ" (Spec 022). A device that is not paired yet, or has not accepted the current disclosure, is
  * sent to [OnboardingActivity] first (spec 020). Once paired, the background senders (outbox, heartbeat) are
@@ -64,7 +80,11 @@ class MainActivity : ComponentActivity() {
     private var needsRepair by mutableStateOf(false)
     private var drillsOffer by mutableStateOf(false)
     private var tokens: TokenStorage? = null
-    private enum class Page { HOME, SETTINGS, PHONE, PERMISSIONS, PRIVACY }
+    private enum class Page { HOME, SETTINGS, PHONE, PERMISSIONS, PRIVACY, RECIPIENTS, HISTORY }
+    private var historyBack = Page.HOME
+    private var recipients by mutableStateOf(emptyList<SpLocal.Recipient>())
+    private var week by mutableStateOf(emptyList<SpLocal.Event>())
+    private var level by mutableStateOf(SpLevel.MANUAL)
     private var page by mutableStateOf(Page.HOME)
     private var familyPlan by mutableStateOf<String?>(null)
     private var loadingPlan by mutableStateOf(false)
@@ -150,93 +170,90 @@ class MainActivity : ComponentActivity() {
             // Home notices stay visible immediately without disabling subsequent settings navigation.
             val urgentHome = page == Page.HOME && (needsRepair || askChildSent)
             MotionScreen(depth, enabled = !windowOpen && !urgentHome) {
-                val entrance = if (enterHome) rememberLaunchMotion(canAnimateHome()) else null
-                LaunchedEffect(page == Page.HOME, needsRepair) {
-                    if (page == Page.HOME || needsRepair) {
-                        familyPlan = null
-                        loadingPlan = false
-                    } else {
-                        loadingPlan = true
-                        familyPlan = withContext(Dispatchers.IO) {
-                            PairingApiClient(BuildConfig.API_BASE_URL).familyPlan(session.accessToken, session.familyId)
-                        }
-                        loadingPlan = false
-                    }
-                }
                 BackHandler(enabled = page != Page.HOME) {
                     when {
                         deleteScreen -> deleteScreen = false
                         pendingSwitch != null -> pendingSwitch = null
                         page == Page.PHONE -> closeCallback()
                         page == Page.SETTINGS -> page = Page.HOME
+                        page == Page.HISTORY -> page = historyBack
                         else -> page = Page.SETTINGS
                     }
                 }
                 val pending = pendingSwitch
-                if (page == Page.PHONE) {
-                    CallbackScreen(
-                        saved = callbackTail, selected = pendingNumber?.takeLast(3), error = callbackError,
-                        onPick = ::chooseCallback, onConfirm = { pendingNumber?.let(::saveCallback) },
+                val pendingDelete = deletePendingAt
+                when {
+                    page == Page.PHONE -> SpNumberScreen(
+                        saved = callbackTail, selected = pendingNumber?.takeLast(3), error = callbackError?.let { stringResource(it) },
+                        onPick = ::chooseCallback, onUse = { pendingNumber?.let(::saveCallback) },
                         onRemove = { saveCallback(null) }, onBack = ::closeCallback,
                     )
-                } else if (deleteScreen) {
-                    PrivacyDeleteScreen(
+                    deleteScreen -> SpDeleteScreen(
                         guardianNotified = switchStates[ConsentLedger.GUARDIAN_ALERTS] == true,
                         sending = deleteSending,
-                        messageRes = deleteMessage,
+                        message = deleteMessage?.let { stringResource(it) },
                         onHeld = ::sendDeleteRequest,
                         onTooShort = { deleteMessage = R.string.delete_too_short },
                         onBack = { deleteScreen = false },
                     )
-                } else if (pending != null) {
-                    ConsentSwitchScreen(
+                    pending != null -> ConsentSwitchScreen(
                         purpose = pending.first,
                         turningOff = pending.second,
                         onConfirm = { confirmSwitch(pending.first, pending.second) },
                         onBack = { pendingSwitch = null },
                     )
-                } else if (page == Page.PERMISSIONS || page == Page.PRIVACY) {
-                    val privacy = page == Page.PRIVACY
-                    PermissionsScreen(
-                        privacyOnly = privacy,
-                        granted = granted,
-                        onOpen = permissions::open,
-                        onBack = { page = Page.SETTINGS },
-                        onSwitchOff = permissions::openToDisable,
-                        switches = if (privacy) switchStates else emptyMap(),
-                        onTurnOff = { pendingSwitch = it to true },
-                        onTurnOn = ::turnOn,
-                        notice = switchNotice,
-                        deletePendingAt = deletePendingAt?.let(::deleteTimeText),
-                        onDelete = if (privacy) ({ deleteMessage = null; deleteScreen = true }) else null,
-                        onCancelDelete = ::cancelDeleteRequest,
+                    page == Page.PERMISSIONS -> SpPermsManageScreen(granted, permissions::open) { page = Page.SETTINGS }
+                    page == Page.PRIVACY && pendingDelete != null -> SpWaitScreen(
+                        executeAtMs = pendingDelete, notice = switchNotice, onCancel = ::cancelDeleteRequest, onBack = { page = Page.SETTINGS },
                     )
-                } else {
-                    ProtectionStatusScreen(
-                        entrance = entrance,
-                        state = ProtectionUiState(
-                            familyName = familyName,
-                            missingPermissions = missingCore(),
-                            windowOpen = windowOpen,
-                            askChildSent = askChildSent,
-                            dialerFailed = dialerFailed,
-                            needsRepair = needsRepair,
-                            drillsOffer = drillsOffer,
-                            callbackTail = callbackTail,
+                    page == Page.PRIVACY -> SpDataScreen(
+                        consents = switchStates,
+                        consentLabel = { stringResource(switchNoun(it)) },
+                        notice = switchNotice,
+                        onToggle = { purpose, on -> if (on) turnOn(purpose) else pendingSwitch = purpose to true },
+                        onDelete = { deleteMessage = null; deleteScreen = true },
+                        onBack = { page = Page.SETTINGS },
+                    )
+                    page == Page.RECIPIENTS -> SpRecipientsScreen(familyName, recipients, { list ->
+                        recipients = list
+                        SpLocal.saveRecipients(this@MainActivity, list)
+                    }) { page = Page.SETTINGS }
+                    page == Page.HISTORY -> SpHistoryScreen(week) { page = historyBack }
+                    page == Page.SETTINGS -> SpSettingsScreen(
+                        state = SpSettingsState(
+                            recipients = recipients.size, level = level, grantedCount = granted.count { it in SP_PERMISSIONS },
+                            callbackTail = callbackTail, listenLabel = CallProtection.settingsLabel, version = BuildConfig.VERSION_NAME,
                         ),
-                        onAskChild = ::askChild,
-                        settingsOpen = page == Page.SETTINGS,
-                        onOpenSettings = { page = Page.SETTINGS },
-                        onCloseSettings = { page = Page.HOME },
-                        plan = familyPlan,
-                        loadingPlan = loadingPlan,
-                        deletionPending = deletePendingAt != null,
-                        onCallback = { page = Page.PHONE },
+                        onBack = { page = Page.HOME },
+                        onRecipients = { page = Page.RECIPIENTS },
+                        onLevel = { startActivity(Intent(this@MainActivity, InterventionActivity::class.java)) },
+                        onListen = CallProtection.settingsLabel?.let { { CallProtection.open(this@MainActivity) } },
+                        onNumber = { page = Page.PHONE },
                         onPermissions = { switchNotice = null; page = Page.PERMISSIONS },
-                        onPrivacy = { switchNotice = null; page = Page.PRIVACY },
-                        onReconnect = ::reconnect,
-                        onLookup = { startActivity(Intent(this, LookupActivity::class.java)) },
-                        onDrills = { startActivity(Intent(this, DrillConsentActivity::class.java)) },
+                        onHistory = { historyBack = Page.SETTINGS; page = Page.HISTORY },
+                        onData = { switchNotice = null; page = Page.PRIVACY },
+                    )
+                    else -> SpHomeScreen(
+                        state = SpHomeState(
+                            familyName = familyName,
+                            granted = granted,
+                            windowOpen = windowOpen,
+                            level = level,
+                            recipients = recipients,
+                            callsWeek = week.count { it.kind == SpLocal.Kind.CALL },
+                            pausesWeek = week.count { it.kind == SpLocal.Kind.PAUSE },
+                            needsRepair = needsRepair,
+                            dialerFailed = askChildSent && dialerFailed,
+                            noNumber = askChildSent && callbackTail == null,
+                            deletePending = pendingDelete != null,
+                        ),
+                        onCall = ::askChild,
+                        onCheck = { startActivity(Intent(this@MainActivity, LookupActivity::class.java)) },
+                        onSettings = { page = Page.SETTINGS },
+                        onFix = permissions::open,
+                        onHistory = { historyBack = Page.HOME; page = Page.HISTORY },
+                        onRepair = ::reconnect,
+                        onDeleteWait = { page = Page.PRIVACY },
                     )
                 }
             }
@@ -375,6 +392,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun refresh() {
+        recipients = SpLocal.recipients(this, paired = tokens?.load() != null)
+        week = SpLocal.week(this)
+        val first = recipients.firstOrNull()?.relation
+        SpLocal.saveCallName(this, if (familyName.isNotBlank() && first != null) "$familyName · $first" else familyName.ifBlank { null })
+        level = tokens?.alertMode()?.let { m -> SpLevel.entries[m.level] } ?: SpLevel.MANUAL
         needsRepair = tokens?.needsRepair ?: false
         privacyDelete?.let { pd ->
             if (pd.serverHasPurged(System.currentTimeMillis())) return wipeAfterPurge()
@@ -406,6 +428,8 @@ class MainActivity : ComponentActivity() {
 
     /** "Hỏi con": queue `ask_child_pressed` for the family and open the dialer so the person can call at once. */
     private fun askChild() {
+        SpLocal.log(this, SpLocal.Kind.ASK)
+        week = SpLocal.week(this)
         dialerFailed = !SentinelServices.of(this).askChild(this)
         askChildSent = true
     }

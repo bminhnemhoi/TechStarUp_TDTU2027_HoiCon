@@ -224,7 +224,7 @@ internal fun noticeText(reason: NoticeReason): Int = when (reason) {
 }
 
 @Composable
-private fun subject(outcome: LookupOutcome): String {
+internal fun subject(outcome: LookupOutcome): String {
     if (outcome is LookupOutcome.Transfer) {
         val bank = outcome.bank ?: stringResource(R.string.lookup_bank_unknown)
         val destination = stringResource(R.string.lookup_transfer_destination, bank, outcome.accountTail)

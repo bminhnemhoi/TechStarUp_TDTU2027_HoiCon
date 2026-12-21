@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copy of the SafePause redesign (docs/design/safepause-app, PR #32). Neutral voice, no form of address, one concept =
+  one name ("người thân", "số lạ", "ứng dụng ngân hàng", "quyền"). The older strings.xml entries stay for the screens and
+  tests that still use them.
+-->
+<resources>
+    <string name="sp_ai">Đây là trợ lý AI SafePause.</string>
+    <string name="sp_listen">Nghe</string>
+    <string name="sp_listen_screen">Nghe đọc màn này</string>
+    <string name="sp_back">Quay lại</string>
+    <string name="sp_settings">Cài đặt</string>
+    <string name="sp_later">Để sau</string>
+    <string name="sp_done">Xong</string>
+    <string name="sp_continue">Tiếp tục</string>
+    <string name="sp_go_home">Về màn hình chính</string>
+    <string name="sp_save">Lưu</string>
+    <string name="sp_retry">Thử lại</string>
+    <string name="sp_loading">Đang xử lý…</string>
+
+    <!-- 1 Chào -->
+    <string name="sp_welcome_title">Lớp bảo vệ chủ động trước lừa đảo qua điện thoại.</string>
+    <string name="sp_welcome_body">Nhận diện cuộc gọi lạ, tạm dừng giao dịch rủi ro và thông báo người thân.</string>
+    <string name="sp_welcome_start">Bắt đầu</string>
+    <string name="sp_welcome_art">Minh họa: logo SafePause ở giữa, quanh là cuộc gọi, ngân hàng, mã OTP và người thân.</string>
+
+    <!-- 2 Kết nối người thân -->
+    <string name="sp_family_title">Kết nối người thân</string>
+    <string name="sp_family_step1">Người thân mở web SafePause, chọn Mời.</string>
+    <string name="sp_family_step2">Quét mã hiện ra, hoặc nhập mã 6 số.</string>
+    <string name="sp_family_scan">Quét mã</string>
+    <string name="sp_family_type">Nhập mã 6 số</string>
+    <string name="sp_family_code_title">Nhập mã mời</string>
+    <string name="sp_family_code_label">Mã 6 số trên web SafePause</string>
+    <string name="sp_family_connect">Kết nối</string>
+    <string name="sp_family_scan_failed">Chưa đọc được mã. Thử quét lại, hoặc nhập mã 6 số.</string>
+    <string name="sp_family_scan_unavailable">Máy này chưa quét mã được. Nhập mã 6 số.</string>
+
+    <!-- Mã mời hết hạn -->
+    <string name="sp_err_invite_title">Mã mời đã hết hạn</string>
+    <string name="sp_err_invite_why">Mã chỉ dùng được trong 10 phút.</string>
+    <string name="sp_err_invite_step1">Nhờ người thân bấm Mời lại trên web SafePause.</string>
+    <string name="sp_err_invite_step2">Quét mã mới hiện ra.</string>
+    <string name="sp_err_invite_scan">Quét mã mới</string>
+
+    <!-- Công bố -->
+    <string name="sp_disclosure_title">Trước khi bật bảo vệ</string>
+    <string name="sp_disclosure_watch">Ứng dụng biết khi có số lạ gọi và khi ứng dụng ngân hàng mở.</string>
+    <string name="sp_disclosure_send">Khi có dấu hiệu lừa đảo, người thân nhận một lời nhắn cố định.</string>
+    <string name="sp_disclosure_never">Không ghi âm, không đọc tin nhắn, danh bạ hay số dư.</string>
+    <string name="sp_disclosure_accept">Đồng ý và tiếp tục</string>
+    <string name="sp_disclosure_decline">Không đồng ý</string>
+    <string name="sp_declined_title">Chưa bật bảo vệ</string>
+    <string name="sp_declined_body">Không có đồng ý thì SafePause không canh cuộc gọi lạ. Xem lại bất cứ lúc nào.</string>
+    <string name="sp_declined_review">Xem lại</string>
+    <string name="sp_declined_close">Đóng ứng dụng</string>
+
+    <!-- 3 Mức báo -->
+    <string name="sp_level_title">Khi nào báo người thân?</string>
+    <string name="sp_level_manual">Tôi tự quyết</string>
+    <string name="sp_level_manual_body">Chỉ báo khi tự bấm nhờ giúp.</string>
+    <string name="sp_level_risk">Khi có dấu hiệu lừa đảo</string>
+    <string name="sp_level_risk_body">Tự báo khi mở ngân hàng trong hay sau cuộc gọi lạ.</string>
+    <string name="sp_level_open">Mỗi lần hiện màn nhắc</string>
+    <string name="sp_level_open_body">Báo cả khi chỉ mở màn nhắc.</string>
+    <string name="sp_level_badge">Nên chọn</string>
+    <string name="sp_level_note">Không gửi số điện thoại hay nội dung cuộc gọi.</string>
+    <string name="sp_level_account">Tài khoản web SafePause</string>
+    <string name="sp_level_account_body">Đăng nhập bằng tài khoản người thân đã tạo trên web.</string>
+    <string name="sp_level_email">Email</string>
+    <string name="sp_level_password">Mật khẩu</string>
+    <string name="sp_level_sign_in">Đăng nhập</string>
+    <string name="sp_level_disconnect">Ngắt kết nối</string>
+
+    <!-- 4 Quyền -->
+    <string name="sp_perms_title">Cần bật 5 quyền</string>
+    <string name="sp_perms_title_n">Cần bật %1$d quyền</string>
+    <string name="sp_perms_next">Bật quyền %1$d/%2$d</string>
+    <string name="sp_perms_done_title">Đang bảo vệ</string>
+    <string name="sp_perms_done_body">Đã bật đủ %1$d/%2$d quyền</string>
+    <string name="sp_perms_enter">Vào trang chính</string>
+    <string name="sp_perms_finish_anyway">Vào trang chính, bật sau</string>
+    <string name="sp_perm_on">đã bật</string>
+    <string name="sp_perm_off">chưa bật</string>
+    <string name="sp_perm_progress">Quyền %1$d trên %2$d</string>
+    <string name="sp_perm_open_settings">Mở Cài đặt</string>
+    <string name="sp_perm_tag_dialog">Hộp thoại của Android</string>
+    <string name="sp_perm_tag_settings">Trang Cài đặt</string>
+    <string name="sp_perm_dialog_note">Chữ thật có thể khác tùy hãng máy.</string>
+    <string name="sp_perm_cancel">Hủy</string>
+    <string name="sp_perm_used_for">Dùng để</string>
+
+    <string name="sp_perm_screening">Nhận biết số lạ</string>
+    <string name="sp_perm_screening_how">Trong hộp thoại, chọn Đặt làm mặc định.</string>
+    <string name="sp_perm_screening_dialog">Đặt SafePause làm ứng dụng nhận dạng người gọi và chặn tin rác mặc định?</string>
+    <string name="sp_perm_screening_allow">Đặt làm mặc định</string>
+    <string name="sp_perm_screening_for">biết số ngoài danh bạ đang gọi. Không ghi âm.</string>
+
+    <string name="sp_perm_notify">Thông báo</string>
+    <string name="sp_perm_notify_how">Trong hộp thoại, chọn Cho phép.</string>
+    <string name="sp_perm_notify_dialog">Cho phép SafePause gửi thông báo cho bạn?</string>
+    <string name="sp_perm_notify_allow">Cho phép</string>
+    <string name="sp_perm_notify_for">hiện cảnh báo và câu trả lời của người thân. Không quảng cáo.</string>
+
+    <string name="sp_perm_usage">Phát hiện ứng dụng ngân hàng</string>
+    <string name="sp_perm_usage_how">Bật công tắc cạnh SafePause, rồi bấm Quay lại.</string>
+    <string name="sp_perm_usage_page">Quyền truy cập dữ liệu sử dụng</string>
+    <string name="sp_perm_usage_for">biết ứng dụng ngân hàng mở sau cuộc gọi lạ. Không xem số dư.</string>
+
+    <string name="sp_perm_overlay">Hiện màn nhắc</string>
+    <string name="sp_perm_overlay_how">Bật công tắc cạnh SafePause, rồi bấm Quay lại.</string>
+    <string name="sp_perm_overlay_page">Hiển thị trên các ứng dụng khác</string>
+    <string name="sp_perm_overlay_for">hiện màn nhắc ngay trên ứng dụng ngân hàng. Không chặn ứng dụng.</string>
+
+    <string name="sp_perm_battery">Chạy khi tiết kiệm pin</string>
+    <string name="sp_perm_battery_how">Chọn Không hạn chế cho SafePause, rồi bấm Quay lại.</string>
+    <string name="sp_perm_battery_page">Sử dụng pin của ứng dụng</string>
+    <string name="sp_perm_battery_for">canh cuộc gọi lạ cả khi máy tiết kiệm pin. Không tốn pin khi không có cuộc gọi.</string>
+
+    <string name="sp_perm_other">Quyền khác</string>
+    <string name="sp_perm_other_how">Bấm nút bên dưới, bật quyền cho SafePause, rồi bấm Quay lại.</string>
+    <string name="sp_perm_other_for">để SafePause chạy đúng.</string>
+
+    <!-- 5 Nghe cùng -->
+    <string name="sp_listen_title">Nghe cùng cuộc gọi lạ</string>
+    <string name="sp_listen_fact1">Âm thanh không rời máy.</string>
+    <string name="sp_listen_fact2">Chỉ số ngoài danh bạ.</string>
+    <string name="sp_listen_fact3">Cần bật loa ngoài.</string>
+    <string name="sp_listen_on">Bật nghe cùng</string>
+
+    <!-- 6 Trang chính -->
+    <string name="sp_home_ok">Đang bảo vệ</string>
+    <string name="sp_home_ok_sub">%1$d/%2$d quyền bật</string>
+    <string name="sp_home_missing_one">Thiếu 1 quyền</string>
+    <string name="sp_home_missing_n">Thiếu %1$d quyền</string>
+    <string name="sp_home_window">Vừa có cuộc gọi lạ</string>
+    <string name="sp_home_window_sub">Đang canh 10 phút</string>
+    <string name="sp_home_call">Gọi người thân</string>
+    <string name="sp_home_check">Kiểm tra số, link</string>
+    <string name="sp_home_calls">số lạ gọi 7 ngày qua</string>
+    <string name="sp_home_pauses">lần đã nhắc dừng</string>
+    <string name="sp_home_stats">Xem lịch sử 7 ngày qua</string>
+    <string name="sp_home_level_manual">Chỉ báo khi tự bấm nhờ giúp</string>
+    <string name="sp_home_level_risk">Báo khi có dấu hiệu lừa đảo</string>
+    <string name="sp_home_level_open">Báo mỗi lần hiện màn nhắc</string>
+    <string name="sp_home_more">thêm %1$d người nhận sau</string>
+    <string name="sp_home_fix_off">%1$s đang tắt</string>
+    <string name="sp_home_fix_then">Số lạ gọi đến sẽ không được nhận ra.</string>
+    <string name="sp_home_fix_then_other">SafePause sẽ không nhắc đúng lúc.</string>
+    <string name="sp_home_fix">Bật lại</string>
+    <string name="sp_home_repair_title">Mất kết nối với người thân</string>
+    <string name="sp_home_repair_body">Người thân sẽ không nhận được lời nhắn.</string>
+    <string name="sp_home_repair">Kết nối lại</string>
+    <string name="sp_home_dialer_failed">Chưa mở được ứng dụng Điện thoại. Mở ứng dụng Điện thoại để gọi.</string>
+    <string name="sp_home_no_number">Chưa chọn số người thân. Chọn ở Cài đặt → Người nhận.</string>
+    <string name="sp_home_delete_pending">Đã hẹn xóa dữ liệu</string>
+
+    <!-- 7 Cuộc gọi -->
+    <string name="sp_ring_label">Cảnh báo từ SafePause</string>
+    <string name="sp_ring_title">Số lạ gọi đến</string>
+    <string name="sp_ring_body">Đừng đọc mã hay chuyển tiền theo lời người gọi.</string>
+    <string name="sp_ring_caller">Không có trong danh bạ</string>
+    <string name="sp_ring_sim">Cuộc gọi đến</string>
+    <string name="sp_assist_kicker">Trợ lý cuộc gọi</string>
+    <string name="sp_assist_title">Người gọi có nhắc tới một trong các điều này?</string>
+    <string name="sp_assist_money">Chuyển tiền</string>
+    <string name="sp_assist_otp">Mã OTP</string>
+    <string name="sp_assist_app">Cài ứng dụng</string>
+    <string name="sp_assist_secret">Giữ bí mật</string>
+    <string name="sp_assist_note">Trợ lý này không nghe cuộc gọi.</string>
+    <string name="sp_assist_yes">Có</string>
+    <string name="sp_assist_no">Không</string>
+    <string name="sp_assist_safe_title">Chưa thấy dấu hiệu lừa đảo</string>
+    <string name="sp_assist_safe_body">Nếu người gọi đổi ý và nhắc tới tiền hay mã OTP, mở lại trợ lý.</string>
+    <string name="sp_heard_live">Đang nghe cùng</string>
+    <string name="sp_hang_up">Hãy cúp máy</string>
+    <string name="sp_hang_up_heard">Nghe thấy câu hay gặp khi lừa đảo</string>
+    <string name="sp_hang_up_said">Người gọi nhắc tới điều hay gặp khi lừa đảo</string>
+    <string name="sp_say_to_caller">Nói với người gọi:</string>
+    <string name="sp_say_line">Tôi cần hỏi người nhà. Tôi sẽ tự gọi lại.</string>
+    <string name="sp_heard_stop">Dừng nghe cùng</string>
+    <string name="sp_alert_sent">Đã báo người thân theo mức đã chọn.</string>
+    <string name="sp_alert_not_sent">Mức báo đang là Tôi tự quyết: chưa báo ai.</string>
+
+    <!-- 8 Màn nhắc -->
+    <string name="sp_pause_head">Số lạ đang gọi · vừa mở ngân hàng</string>
+    <string name="sp_pause_head_ended">Vừa có cuộc gọi lạ · vừa mở ngân hàng</string>
+    <string name="sp_pause_head_remote">Số lạ đang gọi · vừa mở ứng dụng điều khiển từ xa</string>
+    <string name="sp_pause_title">Có thể là lừa đảo</string>
+    <string name="sp_pause_rule">Công an, ngân hàng không yêu cầu chuyển tiền qua điện thoại.</string>
+    <string name="sp_pause_rule_remote">Công an, ngân hàng không yêu cầu cài ứng dụng điều khiển điện thoại.</string>
+    <string name="sp_pause_password">Hỏi người gọi mật khẩu gia đình.</string>
+    <string name="sp_pause_calm">Chờ 1 phút trước khi quyết định</string>
+    <string name="sp_pause_calm_done">Đã đủ 1 phút. Gọi người thân trước khi làm tiếp.</string>
+    <string name="sp_pause_call">Gọi người thân</string>
+    <string name="sp_pause_call_named">Gọi %1$s</string>
+    <string name="sp_pause_hold">Giữ 3 giây để chuyển tiền</string>
+    <string name="sp_pause_hold_remote">Giữ 3 giây để tiếp tục</string>
+    <string name="sp_pause_holding">Giữ tiếp…</string>
+    <string name="sp_pause_hold_a11y">Vẫn chuyển tiền. Chạm hai lần và giữ để tiếp tục.</string>
+
+    <!-- 9 Đã báo / trả lời -->
+    <string name="sp_alerted_title">Đã báo người thân</string>
+    <string name="sp_alerted_title_named">Đã báo %1$s</string>
+    <string name="sp_alerted_sent">Đã gửi lời nhắn</string>
+    <string name="sp_alerted_seen">Người thân đã xem</string>
+    <string name="sp_alerted_wait">Chờ người thân trả lời</string>
+    <string name="sp_alerted_next">Chưa xem sau 2 phút: báo người tiếp theo</string>
+    <string name="sp_alerted_todo">Trong lúc chờ: không chuyển tiền, không đọc mã OTP.</string>
+    <string name="sp_reply_title">Người thân đã trả lời</string>
+    <string name="sp_reply_scam">Đây là lừa đảo. Đừng chuyển tiền.</string>
+    <string name="sp_reply_call">Gọi lại ngay.</string>
+    <string name="sp_reply_known">Tôi biết việc này.</string>
+    <string name="sp_reply_todo_scam">Việc cần làm: tắt máy với số lạ, không chuyển tiền.</string>
+    <string name="sp_reply_todo_call">Việc cần làm: gọi người thân ngay bây giờ.</string>
+    <string name="sp_reply_todo_known">Người thân biết việc này. Vẫn không đọc mã OTP cho ai.</string>
+    <string name="sp_err_send_title">Chưa gửi được cho người thân</string>
+    <string name="sp_err_send_offline">Máy đang mất mạng</string>
+    <string name="sp_err_send_auto">Có mạng lại là SafePause tự gửi.</string>
+    <string name="sp_err_send_call">Gọi điện vẫn được khi không có mạng 4G hay Wi-Fi.</string>
+    <string name="sp_err_send_retry">Thử gửi lại</string>
+
+    <!-- 10 Kiểm tra -->
+    <string name="sp_check_brand">Kiểm tra</string>
+    <string name="sp_check_label">Số điện thoại hoặc link</string>
+    <string name="sp_check_hint">Nhấn giữ ô này, chọn Dán</string>
+    <string name="sp_check_paste">Dán link</string>
+    <string name="sp_check_qr">Quét mã QR</string>
+    <string name="sp_check_note">Tin nhắn dài: kiểm tra trên web SafePause.</string>
+    <string name="sp_check_go">Kiểm tra</string>
+    <string name="sp_check_empty">Nhập hoặc dán một số điện thoại hay đường link.</string>
+    <string name="sp_result_title">Kết quả kiểm tra</string>
+    <string name="sp_result_danger">Nguy hiểm</string>
+    <string name="sp_result_danger_link">Đừng mở link này</string>
+    <string name="sp_result_danger_phone">Đừng nghe máy hay gọi lại số này</string>
+    <string name="sp_result_warn">Cần cẩn thận</string>
+    <string name="sp_result_warn_sub">Hỏi người thân trước khi làm theo</string>
+    <string name="sp_result_safe">Chưa thấy dấu hiệu lừa đảo</string>
+    <string name="sp_result_safe_sub">Vẫn không đọc mã OTP cho ai</string>
+    <string name="sp_result_unknown">Chưa kiểm tra được</string>
+    <string name="sp_result_unknown_sub">Khi không chắc, hỏi người thân trước</string>
+    <string name="sp_result_you">Bạn kiểm tra</string>
+    <string name="sp_result_official">Trang chính thức</string>
+    <string name="sp_result_sources">Nguồn</string>
+
+    <!-- 11 Cài đặt -->
+    <string name="sp_set_recipients">Người nhận</string>
+    <string name="sp_set_recipients_n">%1$d người · báo lần lượt</string>
+    <string name="sp_set_recipients_none">Chưa có ai</string>
+    <string name="sp_set_level">Khi nào báo</string>
+    <string name="sp_set_listen">Nghe cùng</string>
+    <string name="sp_set_listen_on">Đang bật</string>
+    <string name="sp_set_listen_off">Đang tắt</string>
+    <string name="sp_set_listen_na">Chỉ có ở bản tải từ web</string>
+    <string name="sp_set_perms">Quyền ứng dụng</string>
+    <string name="sp_set_perms_n">Đã bật %1$d/%2$d</string>
+    <string name="sp_set_data">Dữ liệu</string>
+    <string name="sp_set_data_sub">Xem, rút đồng ý, xóa</string>
+    <string name="sp_set_history">7 ngày qua</string>
+    <string name="sp_set_history_sub">Cuộc gọi lạ và lần nhắc dừng</string>
+    <string name="sp_set_number">Số để gọi</string>
+    <string name="sp_set_number_tail">Số cuối ··· %1$s</string>
+    <string name="sp_set_number_none">Chưa chọn</string>
+    <string name="sp_set_drills">Tập nhận biết lừa đảo</string>
+    <string name="sp_set_drills_sub">Bài tập ngắn hằng tuần</string>
+    <string name="sp_set_version">Phiên bản %1$s</string>
+
+    <!-- 12 Người nhận -->
+    <string name="sp_rcp_title">Người nhận</string>
+    <string name="sp_rcp_connected">Đã kết nối</string>
+    <string name="sp_rcp_pending">Chờ quét mã</string>
+    <string name="sp_rcp_note">Báo người 1 trước. Sau 2 phút chưa xem thì báo người tiếp theo.</string>
+    <string name="sp_rcp_add">Thêm người nhận</string>
+    <string name="sp_rcp_full">Đã đủ 3 người</string>
+    <string name="sp_rcp_up">Đưa %1$s lên trước</string>
+    <string name="sp_rcp_remove">Xóa %1$s</string>
+    <string name="sp_rcp_up_short">Lên trước</string>
+    <string name="sp_rcp_remove_short">Xóa</string>
+    <string name="sp_rcp_add_title">Thêm người nhận</string>
+    <string name="sp_rcp_name">Tên gọi</string>
+    <string name="sp_rcp_relation">Quan hệ</string>
+    <string name="sp_rcp_add_save">Thêm và gửi lời mời</string>
+    <string name="sp_rcp_name_empty">Nhập tên gọi của người thân.</string>
+    <string name="sp_rcp_pick_number">Chọn số để gọi</string>
+    <string-array name="sp_relations">
+        <item>Con</item>
+        <item>Cháu</item>
+        <item>Vợ chồng</item>
+        <item>Anh chị em</item>
+        <item>Bạn</item>
+    </string-array>
+
+    <!-- Số để gọi -->
+    <string name="sp_number_title">Số để gọi</string>
+    <string name="sp_number_body">Chọn số trong danh bạ. SafePause chỉ đọc đúng số được chọn, không đọc cả danh bạ.</string>
+    <string name="sp_number_current">Đang dùng số cuối ··· %1$s</string>
+    <string name="sp_number_selected">Đã chọn số cuối ··· %1$s</string>
+    <string name="sp_number_pick">Chọn trong danh bạ</string>
+    <string name="sp_number_use">Dùng số này</string>
+    <string name="sp_number_remove">Bỏ số này</string>
+
+    <!-- 13 Dữ liệu -->
+    <string name="sp_data_title">Dữ liệu</string>
+    <string name="sp_data_kept">Lưu trên máy</string>
+    <string name="sp_data_kept1">3 số cuối của số lạ đã gọi</string>
+    <string name="sp_data_kept2">Lần nhắc dừng, câu trả lời của người thân</string>
+    <string name="sp_data_never">Không bao giờ lưu</string>
+    <string name="sp_data_never1">Ghi âm, tin nhắn, danh bạ, số dư</string>
+    <string name="sp_data_consents">Đồng ý đã cho</string>
+    <string name="sp_data_consents_n">%1$d mục · rút lại bất cứ lúc nào</string>
+    <string name="sp_data_delete">Xóa toàn bộ dữ liệu</string>
+    <string name="sp_consents_title">Đồng ý đã cho</string>
+    <string name="sp_consents_note">Sổ đồng ý chỉ ghi thêm: rút lại là thêm một dòng mới, không xóa dòng cũ.</string>
+    <string name="sp_consent_withdraw">Rút lại</string>
+    <string name="sp_consent_give">Bật lại</string>
+    <string name="sp_consent_on">Đang bật</string>
+    <string name="sp_consent_off">Đã rút lại</string>
+    <string name="sp_delete_title">Xóa toàn bộ dữ liệu?</string>
+    <string name="sp_delete_body">SafePause hẹn xóa sau 24 giờ. Trong 24 giờ đó vẫn hủy được.</string>
+    <string name="sp_delete_guardian">Người thân sẽ nhận một lời nhắn khi dữ liệu đã xóa.</string>
+    <string name="sp_delete_hold">Giữ 3 giây để xóa</string>
+    <string name="sp_delete_holding">Giữ tiếp…</string>
+    <string name="sp_wait_title">Đã hẹn xóa dữ liệu</string>
+    <string name="sp_wait_left">Còn %1$d giờ</string>
+    <string name="sp_wait_left_min">Còn dưới 1 giờ</string>
+    <string name="sp_wait_at">Xóa lúc %1$s</string>
+    <string name="sp_wait_body">Trước giờ đó, bấm Hủy xóa để giữ lại mọi thứ. Sau giờ đó, dữ liệu xóa hẳn và người thân được báo.</string>
+    <string name="sp_wait_cancel">Hủy xóa</string>
+
+    <!-- 14 Lịch sử -->
+    <string name="sp_hist_title">7 ngày qua</string>
+    <string name="sp_hist_pause">Đã nhắc dừng</string>
+    <string name="sp_hist_pause_sub">Màn nhắc khi mở %1$s</string>
+    <string name="sp_hist_call">Số lạ ··· %1$s</string>
+    <string name="sp_hist_call_any">Số lạ</string>
+    <string name="sp_hist_call_sub">Cuộc gọi lạ</string>
+    <string name="sp_hist_ask">Đã nhờ người thân</string>
+    <string name="sp_hist_ask_sub">Bấm Gọi người thân</string>
+    <string name="sp_hist_empty">Chưa có cuộc gọi lạ nào trong 7 ngày qua.</string>
+    <string name="sp_hist_note">Chỉ lưu trên máy này, tự xóa sau 30 ngày.</string>
+
+    <!-- Xem các màn (debug) -->
+    <string name="sp_gallery_title">Xem các màn</string>
+    <string name="sp_gallery_note">Chỉ có ở bản debug. Mở thẳng màn nào cũng được, dữ liệu là mẫu.</string>
+    <string name="sp_gallery_sim">Giả lập số lạ gọi</string>
+    <string name="sp_gallery_sim_body">Mở cửa sổ 10 phút như vừa có số lạ gọi. Sau đó mở Ngân hàng Mẫu để thấy màn nhắc.</string>
+    <string name="sp_gallery_bank">Mở Ngân hàng Mẫu</string>
+    <string name="sp_gallery_sim_done">Đã mở cửa sổ 10 phút. Mở Ngân hàng Mẫu ngay.</string>
+
+    <!-- Câu đọc (giọng Phan Hưng ở bản debug, giọng Android ở bản phát hành) -->
+    <string-array name="sp_say_welcome"><item>Lớp bảo vệ chủ động trước lừa đảo qua điện thoại: nhận diện cuộc gọi lạ, tạm dừng giao dịch rủi ro và thông báo người thân. Bấm nút Bắt đầu.</item></string-array>
+    <string-array name="sp_say_family"><item>Kết nối người thân. Người thân mở trang web SafePause và chọn Mời. Bấm Quét mã, rồi đưa camera vào mã hiện ra.</item></string-array>
+    <string-array name="sp_say_disclosure"><item>Trước khi bật bảo vệ. Ứng dụng biết khi có số lạ gọi và khi ứng dụng ngân hàng mở. Không ghi âm, không đọc tin nhắn, danh bạ hay số dư.</item></string-array>
+    <string-array name="sp_say_level"><item>Chọn khi nào báo người thân. Nên chọn: khi có dấu hiệu lừa đảo. Ứng dụng không gửi số điện thoại hay nội dung cuộc gọi. Chọn xong, bấm Lưu.</item></string-array>
+    <string-array name="sp_say_perms"><item>Cần bật năm quyền để ứng dụng hoạt động. Bấm nút Bật quyền, máy sẽ mở đúng chỗ cần bật.</item></string-array>
+    <string-array name="sp_say_perm_dialog"><item>Máy sắp hiện một hộp thoại. Chọn Đặt làm mặc định. Quyền này chỉ để biết số lạ đang gọi, không ghi âm cuộc gọi.</item></string-array>
+    <string-array name="sp_say_perm_settings"><item>Máy sẽ mở trang Cài đặt. Tìm SafePause, bật công tắc bên cạnh, rồi bấm Quay lại. Ứng dụng không xem số dư tài khoản.</item></string-array>
+    <string-array name="sp_say_listen_consent"><item>Nghe cùng cuộc gọi lạ, ngay trên điện thoại này. Âm thanh không rời máy. Chỉ với số ngoài danh bạ, cần bật loa ngoài. Tắt được bất cứ lúc nào.</item></string-array>
+    <string-array name="sp_say_done"><item>Đã bật đủ năm quyền. SafePause đang bảo vệ. Bấm Vào trang chính.</item></string-array>
+    <string-array name="sp_say_home"><item>SafePause đang bảo vệ. Khi cần, bấm Gọi người thân, hoặc Kiểm tra số, link.</item></string-array>
+    <string-array name="sp_say_missing"><item>Còn thiếu quyền, nên SafePause chưa bảo vệ đủ. Bấm Bật lại để sửa.</item></string-array>
+    <string-array name="sp_say_ring"><item>Số lạ gọi đến. Đừng đọc mã hay chuyển tiền theo lời người gọi.</item></string-array>
+    <string-array name="sp_say_assist"><item>Người gọi có nhắc tới chuyển tiền, mã OTP, cài ứng dụng, hay dặn giữ bí mật không? Bấm Có hoặc Không. Trợ lý này không nghe cuộc gọi.</item></string-array>
+    <string-array name="sp_say_heard"><item>Hãy cúp máy. Người gọi vừa nói câu hay gặp khi lừa đảo. Hãy nói: Tôi cần hỏi người nhà. Tôi sẽ tự gọi lại. Rồi gọi cho người thân.</item></string-array>
+    <string-array name="sp_say_pause"><item>Có thể là lừa đảo. Số lạ đang gọi và ứng dụng ngân hàng vừa mở. Công an và ngân hàng không yêu cầu chuyển tiền qua điện thoại. Hãy gọi cho người thân trước khi quyết định.</item></string-array>
+    <string-array name="sp_say_pause_remote"><item>Có thể là lừa đảo. Số lạ đang gọi và ứng dụng điều khiển từ xa vừa mở. Công an và ngân hàng không yêu cầu cài ứng dụng điều khiển điện thoại. Hãy cúp máy và gọi cho người thân.</item></string-array>
+    <string-array name="sp_say_alerted"><item>Đã báo cho người thân. Trong lúc chờ, không chuyển tiền, không đọc mã OTP cho ai.</item></string-array>
+    <string-array name="sp_say_reply"><item>Người thân đã trả lời. Làm theo việc cần làm trên màn hình.</item></string-array>
+    <string-array name="sp_say_check"><item>Nhập hoặc dán số điện thoại, đường link vào ô trống, hoặc quét mã QR. Rồi bấm Kiểm tra.</item></string-array>
+    <string-array name="sp_say_result"><item>Kết quả kiểm tra đã có. Mức rủi ro và việc cần làm ở trên màn hình.</item></string-array>
+    <string-array name="sp_say_settings"><item>Cài đặt. Chọn người nhận, khi nào báo, nghe cùng, quyền ứng dụng, hoặc dữ liệu.</item></string-array>
+    <string-array name="sp_say_recipients"><item>Người nhận. Người số một được báo trước. Sau hai phút chưa xem thì báo người tiếp theo.</item></string-array>
+    <string-array name="sp_say_privacy"><item>Dữ liệu. Trên máy chỉ lưu ba số cuối của số lạ và các lần nhắc dừng. Không bao giờ lưu ghi âm, tin nhắn, danh bạ, số dư.</item></string-array>
+    <string-array name="sp_say_delete_wait"><item>Đã hẹn xóa dữ liệu. Trước giờ xóa, bấm Hủy xóa để giữ lại mọi thứ.</item></string-array>
+    <string-array name="sp_say_history"><item>Bảy ngày qua. Lịch sử cuộc gọi lạ và các lần nhắc dừng, chỉ lưu trên máy này.</item></string-array>
+    <string-array name="sp_say_err_invite"><item>Mã mời đã hết hạn. Nhờ người thân bấm Mời lại trên web SafePause, rồi quét mã mới.</item></string-array>
+    <string-array name="sp_say_err_send"><item>Chưa gửi được cho người thân vì máy đang mất mạng. Có mạng lại là SafePause tự gửi. Gọi điện vẫn được.</item></string-array>
+</resources>

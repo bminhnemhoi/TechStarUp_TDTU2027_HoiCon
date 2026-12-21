@@ -24,6 +24,15 @@ import vn.hoicon.sentinel.ui.PermissionStepScreen
 import vn.hoicon.sentinel.ui.ProminentDisclosureScreen
 import vn.hoicon.sentinel.ui.WelcomeScreen
 import vn.hoicon.sentinel.ui.MotionScreen
+import vn.hoicon.sentinel.ui.PairingError
+import vn.hoicon.sentinel.ui.PairingUi
+import vn.hoicon.sentinel.ui.QrScan
+import vn.hoicon.sentinel.ui.sp.SpDeclinedScreen
+import vn.hoicon.sentinel.ui.sp.SpDisclosureScreen
+import vn.hoicon.sentinel.ui.sp.SpFamilyScreen
+import vn.hoicon.sentinel.ui.sp.SpPairing
+import vn.hoicon.sentinel.ui.sp.SpPermissionFlow
+import vn.hoicon.sentinel.ui.sp.SpWelcomeScreen
 
 /**
  * First-run flow E1 Chào mừng → E2 Ghép đôi → E3 Công bố nổi bật → E4 Cấp quyền → [MainActivity].
@@ -42,18 +51,25 @@ class OnboardingActivity : ComponentActivity() {
             MotionScreen(model.step.ordinal) {
                 when (model.step) {
                     OnboardingStep.WELCOME -> {
-                        ReadAloud(OnboardingStep.WELCOME, R.array.welcome_speech)
-                        WelcomeScreen(
+                        ReadAloud(OnboardingStep.WELCOME, R.array.sp_say_welcome)
+                        SpWelcomeScreen(
                             onStart = model::start,
-                            onListen = { speak(R.array.welcome_speech) },
                             notice = if (intent.getBooleanExtra(EXTRA_PURGED, false)) stringResource(R.string.delete_done_welcome) else null,
                         )
                     }
                     OnboardingStep.PAIRING -> {
                         BackHandler(onBack = model::backToWelcome)
-                        PairingScreen(
-                            code = model.code,
-                            state = model.pairing,
+                        val failed = model.pairing as? PairingUi.Failed
+                        SpFamilyScreen(
+                            state = SpPairing(
+                                code = model.code,
+                                loading = model.pairing is PairingUi.Loading,
+                                error = failed?.let { stringResource(it.error.message) },
+                                expired = failed?.error == PairingError.INVALID,
+                            ),
+                            codeLength = 6,
+                            scanAvailable = canScan,
+                            onScan = ::scanInvite,
                             onCodeChange = model::onCodeChange,
                             onSubmit = model::submit,
                             onBack = model::backToWelcome,
@@ -61,19 +77,17 @@ class OnboardingActivity : ComponentActivity() {
                     }
                     OnboardingStep.DISCLOSURE -> {
                         BackHandler(onBack = model::declineDisclosure)
-                        ReadAloud(OnboardingStep.DISCLOSURE, R.array.disclosure_speech)
-                        ProminentDisclosureScreen(
-                            familyName = model.familyName,
+                        ReadAloud(OnboardingStep.DISCLOSURE, R.array.sp_say_disclosure)
+                        SpDisclosureScreen(
                             onAccept = { model.acceptDisclosure(resources, granted) },
                             onDecline = model::declineDisclosure,
-                            onListen = { speak(R.array.disclosure_speech) },
                         )
                     }
-                    OnboardingStep.DISCLOSURE_DECLINED -> DisclosureDeclinedScreen(
+                    OnboardingStep.DISCLOSURE_DECLINED -> SpDeclinedScreen(
                         onReview = model::reviewDisclosure,
                         onClose = ::finishAffinity,
                     )
-                    OnboardingStep.PERMISSIONS -> PermissionStepScreen(
+                    OnboardingStep.PERMISSIONS -> SpPermissionFlow(
                         granted = granted,
                         consentPending = model.consentPending,
                         onOpen = permissions::open,
@@ -81,6 +95,16 @@ class OnboardingActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    private val canScan by lazy { QrScan.available(this) }
+
+    /** The invite QR (web "Mời") carries the 6-digit code; only the digits are kept and the code submits itself. */
+    private fun scanInvite() {
+        QrScan.scan(this) { raw ->
+            val code = raw?.let { Regex("\\d{6}").find(it)?.value }
+            if (code != null) model.onCodeChange(code) else model.onCodeChange("")
         }
     }
 

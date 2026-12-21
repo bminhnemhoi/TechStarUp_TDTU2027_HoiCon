@@ -47,6 +47,8 @@ import vn.hoicon.sentinel.ui.SafePauseActions
 import vn.hoicon.sentinel.ui.SafePauseScreen
 import vn.hoicon.sentinel.ui.theme.HoiConTheme
 
+import vn.hoicon.sentinel.ui.sp.SpLocal
+import vn.hoicon.sentinel.ui.sp.SpPauseScreen
 /**
  * E7 "Khoan chuyển tiền đã" (Spec 022). Opened directly by RiskWindowService on top of the bank (or remote-control)
  * app's task (own task, never drawn as an overlay over that app). Never blocks for good: "Vẫn tiếp tục" works after a
@@ -149,6 +151,7 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
                 shownRecorded = true
                 val pauseMs = if (request.appAtMs > 0) (shownAt - request.appAtMs).coerceAtLeast(0) else null
                 record(RiskEventType.SAFE_PAUSE_SHOWN, shownAt, EventTiming(pauseMs = pauseMs))
+                handler.post { SpLocal.log(this, SpLocal.Kind.PAUSE, note = getString(appKind(request.category))) }
                 if (request.appAtMs > 0 && request.packageName != "vn.hoicon.demobank") {
                     AutoAlerts.trigger(this, "pause:${request.appAtMs}", AlertReason.PAUSE)
                 }
@@ -242,12 +245,14 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
 
     // ---- rendering -----------------------------------------------------------------------------------------
 
+    private val callName by lazy { SpLocal.callName(this) }
+
     private fun renderCompose() = setContent {
         HoiConTheme {
-            SafePauseScreen(
-                level = request.level,
-                kind = request.kind,
-                reason = reasonText(),
+            SpPauseScreen(
+                remote = request.kind == PauseKind.REMOTE_CONTROL,
+                callActive = request.callActive,
+                callName = callName,
                 secondsLeft = secondsLeft,
                 status = composeStatus,
                 statusText = statusText(composeStatus),
@@ -337,6 +342,7 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     /** "Hỏi con": queue `ask_child_pressed` for the family, then open the dialer so the person can call right away. */
     private fun askChild() {
         HcTiming.mark("ask_child_pressed")
+        SpLocal.log(this, SpLocal.Kind.ASK)
         record(RiskEventType.ASK_CHILD_PRESSED, System.currentTimeMillis())
         if (!Dialer.open(this)) Toast.makeText(applicationContext, R.string.e6_dialer_failed, Toast.LENGTH_LONG).show()
         finish()

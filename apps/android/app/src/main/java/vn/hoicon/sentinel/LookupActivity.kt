@@ -20,8 +20,12 @@ import vn.hoicon.sentinel.data.lookup.LookupOutcome
 import vn.hoicon.sentinel.pause.Speaker
 import vn.hoicon.sentinel.ui.LookupConsentScreen
 import vn.hoicon.sentinel.ui.LookupLook
-import vn.hoicon.sentinel.ui.LookupResultScreen
-import vn.hoicon.sentinel.ui.LookupScreen
+import vn.hoicon.sentinel.ui.subject
+import vn.hoicon.sentinel.ui.visibleReasons
+import vn.hoicon.sentinel.ui.sp.SpCheckScreen
+import vn.hoicon.sentinel.ui.sp.SpResultScreen
+import vn.hoicon.sentinel.ui.sp.SpVerdict
+import androidx.compose.ui.res.stringResource
 import vn.hoicon.sentinel.ui.QrScan
 import vn.hoicon.sentinel.ui.animateLinkResult
 import vn.hoicon.sentinel.ui.lookupSpeech
@@ -55,24 +59,38 @@ class LookupActivity : ComponentActivity() {
                             onListen = { speak(resources.getStringArray(R.array.lookups_consent_speech).toList()) },
                         )
                     }
-                    LookupStep.INPUT -> LookupScreen(
+                    LookupStep.INPUT -> SpCheckScreen(
                         text = model.text,
-                        error = model.error,
+                        error = model.error?.let { stringResource(it.message) },
                         checking = model.checking,
+                        canScan = canScan,
                         onTextChange = model::onTextChange,
+                        onPaste = ::paste,
+                        onScan = { QrScan.scan(this) { raw -> if (raw == null) model.scanFailed() else model.onScanned(raw) } },
                         onCheck = model::check,
                         onBack = ::finish,
-                        canScan = canScan,
-                        onScan = { QrScan.scan(this) { raw -> if (raw == null) model.scanFailed() else model.onScanned(raw) } },
-                        onPaste = ::paste,
                     )
                     LookupStep.RESULT -> model.outcome?.let { outcome ->
                         BackHandler(onBack = ::backToInput)
                         ReadAloud(outcome) { sentences(outcome) }
-                        LookupResultScreen(
-                            outcome = outcome,
-                            askChildMessage = askChildMessage,
-                            onAskChild = ::askChild,
+                        val look = LookupLook.of(outcome)
+                        val answer = outcome as? LookupOutcome.Answer
+                        SpResultScreen(
+                            verdict = when (look) {
+                                LookupLook.DANGEROUS -> SpVerdict.DANGER
+                                LookupLook.WARNING, LookupLook.OFFLINE_LISTED, LookupLook.TRANSFER -> SpVerdict.WARN
+                                LookupLook.SAFE -> SpVerdict.SAFE
+                                else -> SpVerdict.UNKNOWN
+                            },
+                            title = stringResource(look?.title ?: noticeText((outcome as LookupOutcome.Notice).reason)),
+                            advice = look?.let { stringResource(it.shortAdvice(outcome)) } ?: "",
+                            subject = subject(outcome).ifBlank { null },
+                            reasons = answer?.let { visibleReasons(it.answer.kind, it.answer.reasons.map { r -> r.text }) }.orEmpty(),
+                            sources = answer?.answer?.sources?.map { src ->
+                                if (src.type == "heuristic") stringResource(R.string.lookup_rule_source) else src.name
+                            }.orEmpty(),
+                            message = askChildMessage?.let { stringResource(it) },
+                            onCall = ::askChild,
                             onDone = ::finish,
                             onListen = { speak(sentences(outcome)) },
                             onPreview = model.previewUrl?.let { url ->
