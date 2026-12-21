@@ -1,0 +1,80 @@
+/* Token SafePause (spec 060). Viết tay; tiền tố `sp-` để không đụng token cũ của web người giám hộ (tokens.css, sinh tự động).
+   Dùng qua Tailwind: bg-sp-ink, text-sp-mute, font-serif, text-sp-lead, rounded-sp… */
+@theme static {
+  /* Mực và giấy */
+  --color-sp-ink: #14273f;
+  --color-sp-navy: #1f3a5f;
+  --color-sp-paper: #fbf8f3;
+  --color-sp-sheet: #ffffff;
+  --color-sp-sand: #f1ebe0;
+  --color-sp-line: #e4ded3;
+  --color-sp-edge: #8a8172; /* viền ô nhập: ≥ 3:1 trên giấy và trên trắng */
+  --color-sp-mute: #556072;
+  /* Trên nền mực */
+  --color-sp-on-ink: #fbf8f3;
+  --color-sp-on-ink-mute: #b9c6d6;
+  --color-sp-ink-raised: #1d3450;
+  --color-sp-ink-line: #3b5375;
+  /* Cam "dừng" */
+  --color-sp-stop: #c4561d;
+  --color-sp-stop-fill: #c2551c; /* mảng cam có chữ trắng cỡ thường: 4,56:1 (cam thương hiệu chỉ 4,47:1), mắt không thấy khác */
+  --color-sp-stop-press: #a84613;
+  --color-sp-stop-text: #843410;
+  --color-sp-stop-tint: #fbe9db;
+  --color-sp-stop-glow: #f2a65a; /* chữ cam trên nền tối */
+  /* Nghĩa */
+  --color-sp-safe: #1e7b53;
+  --color-sp-safe-text: #115a3b;
+  --color-sp-safe-tint: #e4f2ea;
+  --color-sp-warn: #a66300;
+  --color-sp-warn-text: #7a4a00;
+  --color-sp-warn-tint: #fff1d2;
+  --color-sp-danger: #dc2626;
+  --color-sp-danger-text: #991b1b;
+  --color-sp-danger-tint: #fdeae8;
+  --color-sp-drill: #7c4dba;
+  --color-sp-drill-text: #4c2a85;
+  --color-sp-drill-tint: #f2ecfb;
+  --color-sp-focus: #005fcc;
+
+  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
+
+  /* Cỡ chữ. Tiếng Việt chồng dấu nên dòng tiêu đề không xuống dưới 1.1. */
+  --text-sp-xs: 0.875rem;
+  --text-sp-xs--line-height: 1.3rem;
+  --text-sp-sm: 0.9375rem;
+  --text-sp-sm--line-height: 1.45rem;
+  --text-sp-base: 1.0625rem;
+  --text-sp-base--line-height: 1.7rem;
+  --text-sp-lead: 1.25rem;
+  --text-sp-lead--line-height: 1.9rem;
+  --text-sp-h4: 1.25rem;
+  --text-sp-h4--line-height: 1.65rem;
+  --text-sp-h4--font-weight: 700;
+  --text-sp-h3: 1.625rem;
+  --text-sp-h3--line-height: 2.05rem;
+  --text-sp-h3--font-weight: 600;
+  --text-sp-h2: clamp(1.875rem, 1.35rem + 2.2vw, 3.125rem);
+  --text-sp-h2--line-height: 1.14;
+  --text-sp-h2--font-weight: 600;
+  --text-sp-h1: clamp(2.25rem, 1.5rem + 3.2vw, 4.25rem);
+  --text-sp-h1--line-height: 1.1;
+  --text-sp-h1--font-weight: 600;
+
+  --radius-sp-sm: 0.5rem;
+  --radius-sp: 0.75rem;
+  --radius-sp-lg: 1.25rem;
+
+  --ease-sp: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-sp-sheet: 0 18px 40px -18px rgb(20 39 63 / 0.35), 0 2px 6px rgb(20 39 63 / 0.08);
+}
+
+:root {
+  --sp-fast: 150ms;
+  --sp-med: 260ms;
+  --sp-slow: 720ms;
+  /* Khe giữa hai mảng: hình của dấu tạm dừng, dùng ở mọi bố cục hai nửa */
+  --sp-gap: clamp(0.5rem, 1.1vw, 1rem);
+  --sp-gutter: clamp(1.125rem, 4vw, 3.5rem);
+  --sp-section: clamp(3.125rem, 9vw, 8.5rem);
+}

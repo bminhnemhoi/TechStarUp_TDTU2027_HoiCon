@@ -10,6 +10,8 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 RUN pnpm install --frozen-lockfile --filter @hoicon/web
 COPY apps/web apps/web
+# Luật kiểm tin, danh bạ, sổ tay cuộc gọi, bài diễn tập: đóng vào gói web để chạy trên máy người dùng (spec 060, 061).
+COPY data/safepause/*.vn.json data/safepause/
 # Rewrite `/v1/*` của Next cố định lúc build (next.config.ts). Ở prod Caddy đưa `/v1/*` thẳng tới API nên đường này chỉ là
 # dự phòng (khi chạy web riêng không qua Caddy).
 ARG HOICON_API_URL=http://backend:18000
