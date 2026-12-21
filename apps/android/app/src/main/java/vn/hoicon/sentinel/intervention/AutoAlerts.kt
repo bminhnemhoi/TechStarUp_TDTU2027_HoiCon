@@ -1,6 +1,7 @@
 package vn.hoicon.sentinel.intervention
 
 import android.content.Context
+import android.net.ConnectivityManager
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -8,10 +9,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.json.JSONException
 import vn.hoicon.sentinel.BuildConfig
+import vn.hoicon.sentinel.CallProtection
 import vn.hoicon.sentinel.SentinelServices
 import vn.hoicon.sentinel.data.local.TokenStorage
 
-/** Independent of the pause and v1 outbox. No queued retries, no sharing the device token with v2. */
+/** Automatic alerts never queue or reuse the v1 token. A manual request can wait for connectivity before its first POST. */
 internal object AutoAlerts {
     val api: AlertApi by lazy { AlertApi(BuildConfig.API_BASE_URL) }
     private val attempts = AlertOnce()
@@ -22,32 +24,59 @@ internal object AutoAlerts {
         key: String,
         reason: AlertReason,
         drill: Boolean = false,
+        manual: Boolean = false,
+        onQueued: (() -> Unit)? = null,
         result: ((Boolean) -> Unit)? = null,
     ): Unit {
+        if (drill || key.isBlank() || (manual && reason != AlertReason.VOICE)) return
         val app = context.applicationContext
+        val episode = CallProtection.activeKey ?: if (key.startsWith("pause:")) {
+            CallProtection.pauseEpisode(app) ?: key
+        } else key
         scope.launch {
             val store = TokenStorage.create(app)
-            val session = store.alertSession() ?: return@launch
-            if (drill || key.isBlank()) return@launch
+            fun failed(): Unit {
+                if (reason == AlertReason.VOICE) result?.invoke(false)
+            }
+            val session = store.alertSession() ?: return@launch failed()
             fun allowed(): Boolean =
-                store.alertSession() == session && store.alertMode().permits(reason.purpose) &&
+                store.alertSession() == session && (manual || store.alertMode().permits(reason.purpose)) &&
+                    (reason != AlertReason.VOICE || store.voiceAllowed()) &&
                     !store.needsRepair && store.pendingDeleteId == null && SentinelServices.of(app).mayShare()
-            if (!allowed()) return@launch
+            if (!allowed()) return@launch failed()
+            var posting = false
+            var claimed = false
             val sent = try {
                 val me = api.me(session)
                 val remote = AlertMode.fromMe(me)
                 // A web downgrade to risk-only must still allow a later explicit "yes" on this screen.
-                if (!remote.permits(reason.purpose)) return@launch
-                if (!allowed() || !attempts.claim(key, store.alertMode(), reason, drill)) return@launch
-                AlertApi.hasRecipient(me) && api.send(session, reason)
+                if (!manual && !remote.permits(reason.purpose)) return@launch failed()
+                if (!allowed()) return@launch failed()
+                if (!manual) {
+                    claimed = attempts.claim(episode, store.alertMode(), reason, drill)
+                    if (!claimed) {
+                        // A pause or a financial hint can reach the server before the voice warning.
+                        // Reuse its actual outcome, including an ambiguous network failure.
+                        if (reason == AlertReason.VOICE) result?.invoke(attempts.outcome(episode)?.await() == true)
+                        return@launch
+                    }
+                }
+                posting = true
+                AlertApi.hasRecipient(me) && FamilyDelivery.post(app, session, reason, manual)
             } catch (failure: AlertFailure) {
                 if (failure.status == 401 && store.alertSession() == session) store.saveAlerts(null, AlertMode.MANUAL)
                 false
             } catch (_: IOException) {
+                // A failed POST might already have reached the family. Retry only a user action blocked before it.
+                if (onQueued != null && allowed() && canQueueManual(
+                        manual, posting, app.getSystemService(ConnectivityManager::class.java).activeNetwork == null,
+                    ) &&
+                    FamilyDelivery.schedule(app, session, null)) onQueued()
                 false
             } catch (_: JSONException) {
                 false
             }
+            if (claimed) attempts.outcome(episode)?.complete(sent)
             result?.invoke(sent)
         }
     }

@@ -39,6 +39,9 @@ fun ProminentDisclosureScreen(
         // The AI sentence opens both texts; it is shown once, at the top.
         val core = rememberConsentParts(ConsentLedger.CORE_PROTECTION)
         val guardian = rememberConsentParts(ConsentLedger.GUARDIAN_ALERTS)
+        if (vn.hoicon.sentinel.CallProtection.settingsLabel != null) {
+            Text("Bảo vệ cơ bản. Nghe cuộc gọi lạ cần đồng ý riêng trong Cài đặt.")
+        }
         ConsentTextBlock(core)
         ListenButton(text = stringResource(R.string.onboarding_listen_again), onClick = onListen)
         InfoCard(guardian.title, guardian.body)

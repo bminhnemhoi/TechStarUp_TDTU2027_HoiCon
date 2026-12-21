@@ -57,6 +57,8 @@ class TokenStorageTest {
         assertFalse(trustedCallback(CallDirection.OUTGOING, flagged = false, selected = false))
         assertEquals(R.string.caller_unknown, Notifications.callerTitle(false))
         assertEquals(R.string.caller_flagged, Notifications.callerTitle(true))
+        assertEquals(R.string.caller_advice, Notifications.callerText(false))
+        assertEquals(R.string.caller_flagged_advice, Notifications.callerText(true))
     }
 
     @Test

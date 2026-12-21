@@ -1,5 +1,6 @@
 package vn.hoicon.sentinel.intervention
 
+import kotlinx.coroutines.CompletableDeferred
 import org.json.JSONObject
 
 /** Same purposes and wording version as the append-only SafePause v2 ledger. Never part of v1 pairing. */
@@ -8,7 +9,7 @@ internal enum class AlertPurpose(val wire: String, val trigger: String) {
     OPEN("alert_open", "open");
 
     companion object {
-        const val VERSION = "2026-12-21b"
+        const val VERSION = "2026-12-21c"
     }
 }
 
@@ -39,19 +40,28 @@ internal enum class AlertMode(val level: Int) {
 internal enum class AlertReason(val purpose: AlertPurpose, val message: String) {
     PAUSE(AlertPurpose.OPEN, "Mình vừa mở màn hình dừng an toàn. Hãy gọi lại cho mình nhé."),
     FINANCIAL(AlertPurpose.RISK, "Mình đang mở ứng dụng tài chính trong hoặc sau một cuộc gọi lạ. Hãy gọi lại cho mình nhé."),
+    VOICE(AlertPurpose.RISK, "Cuộc gọi có dấu hiệu lừa đảo. Hãy gọi lại cho mình ngay nhé."),
     ANSWER(AlertPurpose.RISK, "Người gọi có dấu hiệu đáng ngờ. Hãy gọi lại cho mình nhé.");
 
     fun body(): JSONObject = JSONObject().put("kind", "pause").put("auto", purpose.trigger).put("message", message)
 }
 
+/** The screening timestamp is already part of the local risk window, including after hang-up.
+ * The key is never transmitted. A second screened call has a different timestamp. */
+internal fun callEpisode(screenedAt: Long): String = "screened:$screenedAt"
+
 /** An episode is consumed before the first POST. No delayed alerts or retry after an ambiguous response. */
 internal class AlertOnce {
-    private val attempts = linkedSetOf<String>()
+    private val attempts = linkedMapOf<String, CompletableDeferred<Boolean>>()
+
+    @Synchronized
+    fun outcome(key: String): CompletableDeferred<Boolean>? = attempts[key]
 
     @Synchronized
     fun claim(key: String, mode: AlertMode, reason: AlertReason, drill: Boolean): Boolean {
-        if (key.isBlank() || drill || !mode.permits(reason.purpose) || !attempts.add(key)) return false
-        if (attempts.size > 64) attempts.remove(attempts.first())
+        if (key.isBlank() || drill || !mode.permits(reason.purpose) || key in attempts) return false
+        attempts[key] = CompletableDeferred()
+        if (attempts.size > 64) attempts.remove(attempts.keys.first())?.complete(false)
         return true
     }
 }

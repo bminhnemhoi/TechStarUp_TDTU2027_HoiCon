@@ -232,7 +232,8 @@ class InterventionActivity : ComponentActivity() {
             } else Text(getString(R.string.alert_manual_note), style = MaterialTheme.typography.bodyMedium)
             HorizontalDivider()
             if (!model.busy) {
-                SecondaryButton(getString(R.string.call_tile_add), ::addTile)
+                SecondaryButton(getString(R.string.urged_tile_add), { addTile(urgent = true) })
+                SecondaryButton(getString(R.string.call_tile_add), { addTile(urgent = false) })
                 if (model.connected) SecondaryButton(getString(R.string.alert_logout), model::disconnect)
             }
         }
@@ -261,19 +262,21 @@ class InterventionActivity : ComponentActivity() {
         }
     }
 
-    private fun addTile(): Unit {
+    private fun addTile(urgent: Boolean): Unit {
+        val help = if (urgent) R.string.urged_tile_help else R.string.call_tile_help
         if (Build.VERSION.SDK_INT < 33) {
-            model.notice = R.string.call_tile_help
+            model.notice = help
             return
         }
         getSystemService(StatusBarManager::class.java).requestAddTileService(
-            ComponentName(this, CallAssistTile::class.java), getString(R.string.call_tile),
+            ComponentName(this, if (urgent) UrgedTile::class.java else CallAssistTile::class.java),
+            getString(if (urgent) R.string.urged_tile else R.string.call_tile),
             Icon.createWithResource(this, R.drawable.ic_stat_shield), mainExecutor,
         ) { result ->
             model.notice = when (result) {
                 StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED,
-                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> R.string.call_tile_added
-                else -> R.string.call_tile_help
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> if (urgent) R.string.urged_tile_added else R.string.call_tile_added
+                else -> help
             }
         }
     }

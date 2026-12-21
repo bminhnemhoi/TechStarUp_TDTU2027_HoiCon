@@ -1,0 +1,12 @@
+[
+  {
+    "_name": "thành viên trùng nhau",
+    "_why": "một thành viên chỉ được xếp một lần",
+    "member_ids": ["f862cc3f-0294-4265-b782-f23a784a228c", "f862cc3f-0294-4265-b782-f23a784a228c"]
+  },
+  {
+    "_name": "quá ba người",
+    "_why": "tối đa ba vị trí ưu tiên",
+    "member_ids": ["f862cc3f-0294-4265-b782-f23a784a228c", "606e23e1-489d-4d52-b2ae-c5684ae46307", "b6757c00-d255-4087-b33d-98198c52083d", "e134d52b-92c7-4b1a-84c3-bf9c97437e80"]
+  }
+]

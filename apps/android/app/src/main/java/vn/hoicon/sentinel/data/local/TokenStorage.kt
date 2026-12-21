@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import java.security.KeyStore
+import java.util.UUID
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import vn.hoicon.rules.PhoneHasher
@@ -38,9 +39,12 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     fun save(session: DeviceSession): Boolean = write {
         remove(CALLBACK)
         remove(ALERT_SESSION)
+        remove(DELIVERY_BINDING)
         remove(ALERT_MODE)
         remove(ALERT_VERSION)
         remove(ALERT_PENDING)
+        remove(VOICE_CONSENT)
+        remove(VOICE_MARKED)
         putString(DEVICE_ID, session.deviceId)
         putString(FAMILY_ID, session.familyId)
         putString(MEMBER_ID, session.memberId)
@@ -65,7 +69,33 @@ class TokenStorage(private val prefs: SharedPreferences?) {
 
     fun hasValidToken(): Boolean = load() != null
 
+    internal fun voiceAllowed(): Boolean = read { getString(VOICE_CONSENT, null) } == VOICE_VERSION
+
+    internal fun allowVoice(enabled: Boolean): Boolean = write {
+        if (enabled) putString(VOICE_CONSENT, VOICE_VERSION) else {
+            remove(VOICE_CONSENT)
+            remove(DELIVERY_BINDING)
+        }
+    }
+
+    internal fun markedCallers(): Set<String> = read { getStringSet(VOICE_MARKED, null)?.toSet() }.orEmpty()
+
+    internal fun markCaller(h1: String): Boolean {
+        if (h1.isBlank()) return false
+        val marked = markedCallers() + h1
+        return write { putStringSet(VOICE_MARKED, marked) }
+    }
+
     internal fun alertSession(): String? = read { getString(ALERT_SESSION, null) }
+
+    /** Only a random handle goes to WorkManager. Old jobs cannot run for another login or pairing. */
+    internal fun deliveryBinding(session: String, create: Boolean = false): String? = synchronized(deliveryLock) {
+        if (session.isBlank() || alertSession() != session) return@synchronized null
+        val existing = read { getString(DELIVERY_BINDING, null) }
+        if (existing != null || !create) return@synchronized existing
+        val handle = UUID.randomUUID().toString()
+        handle.takeIf { write { putString(DELIVERY_BINDING, handle) } }
+    }
 
     internal fun alertMode(): AlertMode = read {
         AlertMode.local(getInt(ALERT_MODE, 0), getString(ALERT_VERSION, null))
@@ -74,6 +104,7 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     internal fun alertUpdatePending(): Boolean = read { getBoolean(ALERT_PENDING, false) } == true
 
     internal fun saveAlerts(session: String?, mode: AlertMode, pending: Boolean = false): Boolean = write {
+        if (session == null || session != alertSession() || pending) remove(DELIVERY_BINDING)
         putBoolean(ALERT_PENDING, pending && session != null)
         putString(ALERT_SESSION, session)
         putInt(ALERT_MODE, if (session == null) 0 else mode.level)
@@ -138,7 +169,10 @@ class TokenStorage(private val prefs: SharedPreferences?) {
         set(value) {
             write {
                 putBoolean(GUARDIAN_ALERTS_OFF, value)
-                if (value) remove(ALERT_MODE)
+                if (value) {
+                    remove(ALERT_MODE)
+                    remove(DELIVERY_BINDING)
+                }
             }
         }
 
@@ -146,7 +180,10 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     var pendingDeleteId: String?
         get() = read { getString(PENDING_DELETE_ID, null) }
         set(value) {
-            write { putString(PENDING_DELETE_ID, value) }
+            write {
+                putString(PENDING_DELETE_ID, value)
+                if (value != null) remove(DELIVERY_BINDING)
+            }
         }
     var pendingDeleteAfterMs: Long
         get() = read { getLong(PENDING_DELETE_AFTER, 0L) } ?: 0L
@@ -200,9 +237,14 @@ class TokenStorage(private val prefs: SharedPreferences?) {
         private const val LOOKUPS_VERSION = "lookups_version"
         private const val DRILLS_VERSION = "drills_version"
         private const val GUARDIAN_ALERTS_OFF = "guardian_alerts_off"
+        private val deliveryLock = Any()
+        private const val DELIVERY_BINDING = "delivery_binding"
         private const val ALERT_SESSION = "sp_alert_session"
         private const val ALERT_MODE = "sp_alert_mode"
         private const val ALERT_PENDING = "sp_alert_pending"
+        private const val VOICE_CONSENT = "listen_calls"
+        private const val VOICE_VERSION = "2026-12-21c"
+        private const val VOICE_MARKED = "local_marked_callers"
         private const val ALERT_VERSION = "sp_alert_version"
         private const val PENDING_DELETE_ID = "pending_delete_id"
         private const val PENDING_DELETE_AFTER = "pending_delete_after"

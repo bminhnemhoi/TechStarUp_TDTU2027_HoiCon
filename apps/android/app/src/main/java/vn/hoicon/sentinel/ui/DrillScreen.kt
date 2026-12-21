@@ -156,7 +156,7 @@ private fun DrillScaffold(
 
 /** Always first on screen and never scrolled away: icon + words, so it does not rest on colour alone. */
 @Composable
-private fun DrillBanner() {
+internal fun DrillBanner(): Unit {
     val bannerDescription = stringResource(R.string.drill_banner_desc)
     Row(
         verticalAlignment = Alignment.CenterVertically,

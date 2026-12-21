@@ -365,6 +365,43 @@
     }
    }
   },
+  "/v2/alerts/{alert_id}/seen": {
+   "post": {
+    "tags": [
+     "safepause: hỏi người thân"
+    ],
+    "summary": "Mark Seen",
+    "description": "Chỉ người đã tới lượt mới dừng được lần báo tiếp theo. GET không thay đổi trạng thái.",
+    "operationId": "mark_seen_v2_alerts__alert_id__seen_post",
+    "parameters": [
+     {
+      "name": "alert_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Alert Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/v2/alerts/{alert_id}/reply": {
    "post": {
     "tags": [
@@ -583,6 +620,48 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/auth/app-token": {
+   "post": {
+    "tags": [
+     "safepause: tài khoản"
+    ],
+    "summary": "App Token",
+    "description": "App SafePause trên Android (spec 062): cùng tài khoản, nhận token phiên trong thân trả về để gửi lại bằng\n`Authorization: Bearer`. Không đặt cookie nên không cần kiểm cùng nguồn; hạn mức, khóa sai mật khẩu như `/login`.",
+    "operationId": "app_token_v2_auth_app_token_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppToken"
         }
        }
       }
@@ -863,6 +942,48 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/circle/recipient-order": {
+   "put": {
+    "tags": [
+     "safepause: vòng tin cậy"
+    ],
+    "summary": "Set Recipient Order",
+    "description": "Đổi thứ tự trong vòng của chính mình, giữ nguyên quyền nhận tin của từng người.",
+    "operationId": "set_recipient_order_v2_circle_recipient_order_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RecipientOrder"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecipientOrder"
         }
        }
       }
@@ -4931,7 +5052,8 @@
         "type": "string",
         "enum": [
          "risk",
-         "open"
+         "open",
+         "call"
         ]
        },
        {
@@ -4939,7 +5061,7 @@
        }
       ],
       "title": "Auto",
-      "description": "Máy tự gửi theo mức can thiệp: `risk` cần đồng ý alert_risk, `open` cần alert_open. Không dùng khi diễn tập."
+      "description": "Máy tự gửi theo mức can thiệp: `risk` cần đồng ý alert_risk, `open` cần alert_open, `call` (app Android, vừa nghe máy số lạ) cần alert_call. Không dùng khi diễn tập."
      }
     },
     "type": "object",
@@ -5156,6 +5278,24 @@
      "category"
     ],
     "title": "App"
+   },
+   "AppToken": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "title": "Token"
+     },
+     "me": {
+      "$ref": "#/components/schemas/Me"
+     }
+    },
+    "type": "object",
+    "required": [
+     "token",
+     "me"
+    ],
+    "title": "AppToken",
+    "description": "`/v2/auth/app-token`: token phiên cho app điện thoại, gửi lại bằng `Authorization: Bearer` (spec 062)."
    },
    "Bank": {
     "properties": {
@@ -6322,6 +6462,18 @@
      "alert_open": {
       "type": "boolean",
       "title": "Alert Open"
+     },
+     "alert_call": {
+      "type": "boolean",
+      "title": "Alert Call"
+     },
+     "listen_calls": {
+      "type": "boolean",
+      "title": "Listen Calls"
+     },
+     "listen_all": {
+      "type": "boolean",
+      "title": "Listen All"
      }
     },
     "type": "object",
@@ -6330,7 +6482,10 @@
      "history",
      "push",
      "alert_risk",
-     "alert_open"
+     "alert_open",
+     "alert_call",
+     "listen_calls",
+     "listen_all"
     ],
     "title": "Consents"
    },
@@ -6390,6 +6545,39 @@
        }
       ],
       "title": "Alert Open"
+     },
+     "alert_call": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Alert Call"
+     },
+     "listen_calls": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Listen Calls"
+     },
+     "listen_all": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Listen All"
      }
     },
     "type": "object",
@@ -8961,6 +9149,19 @@
      "can_receive": {
       "type": "boolean",
       "title": "Can Receive"
+     },
+     "priority": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 3.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Priority"
      }
     },
     "type": "object",
@@ -9669,6 +9870,26 @@
      "execute_after"
     ],
     "title": "ReceiptOut"
+   },
+   "RecipientOrder": {
+    "properties": {
+     "member_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "title": "Member Ids"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "member_ids"
+    ],
+    "title": "RecipientOrder"
    },
    "RegisterIn": {
     "properties": {

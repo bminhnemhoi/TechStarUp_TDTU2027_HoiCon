@@ -9,7 +9,8 @@ import vn.hoicon.sentinel.sensing.HcSpikeLog
 import vn.hoicon.sentinel.sensing.HcTiming
 
 /** Older API responses prefix the question with an introduction already covered by the visual AI label. */
-internal fun directPrompt(text: String): String = text.removePrefix(LookupApiClient.AI_DISCLOSURE).trimStart()
+internal fun directPrompt(text: String): String = text.removePrefix(LookupApiClient.AI_DISCLOSURE)
+    .removePrefix(LookupApiClient.LEGACY_DISCLOSURE).trimStart()
 
 /**
  * On-device Vietnamese TTS for the safe pause (no network on the critical path). Process-wide so the risk window
@@ -38,6 +39,7 @@ object Speaker {
     }
 
     fun speak(context: Context, sentences: List<String>) {
+        if (vn.hoicon.sentinel.CallProtection.listening) return
         stop()
         val prompts = sentences.map(::directPrompt).filter { it.isNotBlank() }
         if (prompts.isEmpty()) return
@@ -104,6 +106,7 @@ object Speaker {
         .maxWithOrNull(compareBy<Voice>({ it.quality }, { -it.latency }))
 
     private fun speakNow(sentences: List<String>) {
+        if (vn.hoicon.sentinel.CallProtection.listening) return
         val engine = tts ?: return
         if (offlineVoice == null) {
             HcTiming.mark("tts_unavailable")

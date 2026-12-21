@@ -102,6 +102,9 @@ internal fun SettingsScreen(
             )
             SettingsItem(stringResource(R.string.settings_privacy), onOpen = onPrivacy)
             val context = LocalContext.current
+            vn.hoicon.sentinel.CallProtection.settingsLabel?.let { label ->
+                SettingsItem(label, onOpen = { vn.hoicon.sentinel.CallProtection.open(context) })
+            }
             SettingsItem(stringResource(R.string.alert_settings), onOpen = {
                 context.startActivity(Intent(context, InterventionActivity::class.java))
             })

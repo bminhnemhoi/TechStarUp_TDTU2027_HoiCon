@@ -35,6 +35,7 @@ from hoicon.safepause.schemas import (
     PausePatch,
     PushIn,
     PushKey,
+    RecipientOrder,
     UnsubscribeIn,
 )
 from hoicon.safepause.services import accounts, consents, push
@@ -126,6 +127,29 @@ async def _my_member(session: AsyncSession, user: SpUser, member_id: UUID) -> tu
     return row[0], row[1]
 
 
+@router.put("/circle/recipient-order", response_model=RecipientOrder)
+async def set_recipient_order(body: RecipientOrder, user: CurrentUser) -> RecipientOrder:
+    """Đổi thứ tự trong vòng của chính mình, giữ nguyên quyền nhận tin của từng người."""
+    async with get_sessionmaker().begin() as session:
+        circle = await accounts.get_circle(session, user)
+        members = list(
+            await session.execute(
+                select(SpCircleMember, SpUser.status)
+                .join(SpUser, SpUser.id == SpCircleMember.user_id)
+                .where(SpCircleMember.circle_id == circle.id, SpCircleMember.left_at.is_(None))
+                .order_by(SpCircleMember.id)
+                .with_for_update(of=SpCircleMember)
+            )
+        )
+        ranks = {member_id: rank for rank, member_id in enumerate(body.member_ids, 1)}
+        eligible = {member.id for member, state in members if member.can_receive and state == "active"}
+        if not ranks.keys() <= eligible:
+            raise ApiError(409, "recipient_changed", "Danh sách người nhận đã thay đổi. Hãy tải lại.")
+        for member, _ in members:
+            member.priority = ranks.get(member.id)
+    return body
+
+
 @router.patch("/circle/members/{member_id}", response_model=Member)
 async def update_member(member_id: UUID, body: MemberPatch, user: CurrentUser) -> dict[str, Any]:
     async with get_sessionmaker().begin() as session:
@@ -134,11 +158,14 @@ async def update_member(member_id: UUID, body: MemberPatch, user: CurrentUser) -
             member.relation = mask_text(body.relation)[:30]
         if body.can_receive is not None:
             member.can_receive = body.can_receive
+            if not body.can_receive:
+                member.priority = None
         return {
             "id": member.id,
             "display_name": person.display_name,
             "relation": member.relation,
-            "can_receive": member.can_receive,
+            "can_receive": member.can_receive and person.status == "active",
+            "priority": member.priority,
         }
 
 
@@ -157,7 +184,7 @@ async def remove_member(member_id: UUID, user: CurrentUser) -> None:
                     (SpCircleMember.circle_id == theirs) & (SpCircleMember.user_id == user.id),
                 ),
             )
-            .values(left_at=deps.now())
+            .values(left_at=deps.now(), priority=None)
         )
 
 

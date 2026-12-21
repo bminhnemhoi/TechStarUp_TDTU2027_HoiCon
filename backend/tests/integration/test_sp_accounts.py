@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 from typing import Any
+from uuid import UUID
 
 import pytest
 from sp_support import PASSWORD, SpWorld
@@ -10,7 +11,7 @@ from sqlalchemy.exc import DBAPIError
 
 from hoicon.db.session import get_engine, get_sessionmaker
 from hoicon.safepause.models import SpAudit, SpBase, SpConsent, SpSession, SpUser
-from hoicon.safepause.services import accounts
+from hoicon.safepause.services import accounts, consents
 
 pytestmark = pytest.mark.integration
 
@@ -34,6 +35,9 @@ async def test_register_login_logout(sp: SpWorld) -> None:
         "push": False,
         "alert_risk": False,
         "alert_open": False,
+        "alert_call": False,
+        "listen_calls": False,
+        "listen_all": False,
     }
     assert me["circle"]["members"] == [] and me["unread_alerts"] == 0
     cookie = made.headers["set-cookie"]
@@ -52,6 +56,53 @@ async def test_register_login_logout(sp: SpWorld) -> None:
     assert (await browser.get("/me")).status_code == 401  # token cũ hết dùng được, không chỉ xóa cookie
     assert (await browser.post("/auth/login", {"email": email, "password": PASSWORD})).status_code == 200
     assert (await browser.get("/me")).json()["id"] == me["id"]
+
+
+async def test_phone_app_signs_in_with_a_bearer_token(sp: SpWorld) -> None:
+    """Spec 062: app Android nhận token trong thân, gửi lại bằng Bearer; không cookie, không cần Origin."""
+    web = await sp.user()
+    app = sp.browser()
+    no_origin = {"origin": "", "sec-fetch-site": ""}
+    wrong = await app.post("/auth/app-token", {"email": web.email, "password": "sai-mat-khau-1"}, no_origin)
+    assert (wrong.status_code, wrong.json()["code"]) == (401, "bad_credentials")
+    made = await app.post("/auth/app-token", {"email": web.email, "password": PASSWORD}, no_origin)
+    assert made.status_code == 200 and "set-cookie" not in made.headers
+    token, me = made.json()["token"], made.json()["me"]
+    assert me["id"] == web.me["id"] and me["consents"]["alert_risk"] is False
+
+    bearer = {"authorization": f"Bearer {token}"} | no_origin
+    got = await app.http.get("/v2/me", headers=bearer)
+    assert got.status_code == 200 and got.json()["id"] == me["id"]
+    sent = await app.http.post("/v2/alerts", json={"kind": "pause", "message": "Thử"}, headers=bearer)
+    assert sent.status_code == 201, sent.text  # lệnh ghi bằng Bearer không bị chặn vì thiếu Origin
+    auto = await app.http.post("/v2/alerts", json={"kind": "pause", "auto": "risk"}, headers=bearer)
+    assert (auto.status_code, auto.json()["code"]) == (403, "no_consent")  # máy chủ vẫn đọc sổ đồng ý
+    call = {"kind": "help", "auto": "call", "message": "Mình đang nghe máy số lạ …123"}
+    assert (await app.http.post("/v2/alerts", json=call, headers=bearer)).status_code == 403  # alert_call riêng
+
+    # app Android ghi đồng ý nghe cuộc gọi và mức báo vào sổ (chỉ ghi thêm), không đụng alert_open của nút dừng web
+    choices = {"listen_calls": True, "alert_risk": True, "alert_call": True}
+    patched = await app.http.patch("/v2/me", json={"consents": choices}, headers=bearer)
+    assert patched.status_code == 200, patched.text
+    assert patched.json()["consents"] | choices == patched.json()["consents"]
+    assert patched.json()["consents"]["alert_open"] is False and patched.json()["consents"]["listen_all"] is False
+    assert (await app.http.post("/v2/alerts", json=call, headers=bearer)).status_code == 201
+    risk = await app.http.post(
+        "/v2/alerts", json={"kind": "pause", "auto": "risk", "message": "«chuyển tiền»"}, headers=bearer
+    )
+    assert risk.status_code == 201
+    shown = (await app.http.get(f"/v2/alerts/{risk.json()['id']}", headers=bearer)).json()
+    assert shown["level"] == "high"  # luật trên máy đã thấy nhiều dấu hiệu, không hiện "Chưa đủ để kết luận"
+    async with get_sessionmaker()() as session:
+        rows = await session.scalars(
+            select(SpConsent.purpose).where(SpConsent.user_id == UUID(me["id"]), SpConsent.version == consents.VERSION)
+        )
+        assert {"listen_calls", "alert_risk", "alert_call"} <= set(rows)
+
+    assert (await app.http.post("/v2/auth/logout", headers=bearer)).status_code == 204
+    assert (await app.http.get("/v2/me", headers=bearer)).status_code == 401
+    assert (await app.http.get("/v2/me", headers={"authorization": "Bearer khong-hop-le"})).status_code == 401
+    assert (await web.get("/me")).status_code == 200  # phiên trình duyệt không bị ảnh hưởng
 
 
 @pytest.mark.parametrize(
