@@ -269,6 +269,9 @@ Cụ thể hóa thêm so với đặc tả:
 |---|---|
 | `POST /v2/checks` | nhận `ai: false` ("chỉ dùng luật"); sự kiện `rules` có `id: null`, `ai.reason: "pending"`; hỏng giữa luồng ⇒ sự kiện `error` `{detail, code}` |
 | `ai.reason` | `pending` · `quota` · `consent` · `rules_only` · `not_needed` · `not_configured` · `budget` · `timeout` · `unavailable` · `null` |
+| `PUT /v2/circle/recipient-order` | Chủ vòng gửi [tối đa 3 mã thành viên](schemas/recipient_order.v2.json) đang được phép nhận. Mã phải khác nhau. `[]` đặt lại theo ngày tham gia. Thành viên không hợp lệ trả 409. `GET /v2/me` trả `priority` từ 1 đến 3 hoặc `null`. |
+| `POST /v2/alerts/{alert_id}/seen` | Trả 204 khi thành viên đã tới lượt mở cảnh báo. Gọi lại được, không cần thân yêu cầu. Người gửi và người chưa tới lượt nhận 404. Tải danh sách, xem qua liên kết công khai hay trả lời ẩn danh đều không xác nhận đã xem. |
+| Cảnh báo vòng tin cậy v2 · PR #32 | Chọn tối đa 3 thành viên theo ưu tiên rồi ngày tham gia. Báo người đầu ngay. Sau mỗi 120 giây, chỉ báo người kế tiếp nếu chưa thành viên nào được báo xác nhận xem hay trả lời. Tiếp tục kiểm tra quyền nhận và đồng ý tự gửi. Thay đổi thứ tự áp dụng từ cảnh báo tiếp theo. |
 | `POST /v2/alerts` (spec 061) | nhận `is_drill` (mặc định `false`); `AlertOut`, `SharedAlert` trả `is_drill`. `true` ⇒ không gắn vòng tin cậy, không đẩy thông báo kể cả khi có người trả lời, lời nhắn mở đầu bằng "[DIỄN TẬP] Không có chuyện thật." |
 | `GET /v2/shared/{token}`, `GET /v2/invites/{code}` | hết hạn ⇒ 410 `expired`; sai mã ⇒ 404 |
 | `GET /v2/shared/{token}` · `POST …/reply` | người cầm link: mọi `replies[].note` = `null`; câu của thành viên có `responder_label` = quan hệ hoặc "Người trong vòng tin cậy" (không tên thật). Trả lời qua link tối đa 3/lời nhắn, tổng 20 ⇒ 409 `too_many_replies`. Người gửi xem `GET /v2/alerts/{id}` vẫn thấy đủ |

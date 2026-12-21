@@ -207,6 +207,18 @@ Sherpa-ONNX, bộ dò cụm từ và thẻ cảnh báo với bản của Minh. B
    vẫn hoạt động khi không có mạng. Trợ lý bấm tay vẫn dùng được cho cuộc gọi khác.
    Chi tiết về phạm vi xử lý dữ liệu nằm ở mục 9 của `docs/PRIVACY-DPIA.md`.
 
+### Chuyển tiếp cảnh báo cho gia đình · PR #32
+
+Bản phát triển sau APK 0.4.1 cần máy chủ đã chạy `alembic upgrade head` tới 0021.
+Giữ ba mức tự báo. Mỗi lần báo tạo một lời nhắn. Máy chủ chốt tối đa ba thành viên đang nhận tin theo
+[thứ tự ưu tiên](../../docs/API.md) rồi thời điểm tham gia. Người đầu được báo ngay, người thứ hai sau ít nhất
+120 giây chưa xem, người thứ ba sau ít nhất 120 giây tiếp theo. Khi chạy lại máy chủ, xử lý từng lượt tới hạn.
+Gỡ người nhận, rút đồng ý hoặc hết hạn phải được tôn trọng cả khi cảnh báo đã tạo.
+
+Web chỉ gửi xác nhận khi phần tóm tắt đã hiện trong cửa sổ đang hoạt động liên tục một giây. Thành viên
+đã nhận mở xem hoặc trả lời thì dừng chuyển tiếp. Khách qua đường dẫn không thể làm dừng luồng này.
+Mốc 120 giây dùng cho chuyển tiếp tự động. Nút tự gọi người thân luôn sẵn dùng.
+
 ## 10. Phân việc tới 07/01/2027
 
 | Ai | Việc | Issue |

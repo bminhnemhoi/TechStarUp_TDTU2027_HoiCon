@@ -108,28 +108,34 @@ async def get_circle(session: AsyncSession, user: SpUser) -> SpCircle:
 
 async def members_of(session: AsyncSession, circle_id: uuid.UUID) -> list[dict[str, Any]]:
     rows = await session.execute(
-        select(SpCircleMember, SpUser.display_name)
+        select(SpCircleMember, SpUser.display_name, SpUser.status)
         .join(SpUser, SpUser.id == SpCircleMember.user_id)
         .where(SpCircleMember.circle_id == circle_id, SpCircleMember.left_at.is_(None))
-        .order_by(SpCircleMember.created_at)
+        .order_by(SpCircleMember.priority.asc().nulls_last(), SpCircleMember.created_at, SpCircleMember.id)
     )
     return [
-        {"id": member.id, "display_name": name, "relation": member.relation, "can_receive": member.can_receive}
-        for member, name in rows
+        {
+            "id": member.id,
+            "display_name": name,
+            "relation": member.relation,
+            "can_receive": member.can_receive and state == "active",
+            "priority": member.priority,
+        }
+        for member, name, state in rows
     ]
 
 
 async def me(session: AsyncSession, user: SpUser) -> dict[str, Any]:
     circle = await get_circle(session, user)
     choices = await consents.current(session, user.id)
-    answered = select(SpAlertReply.alert_id).where(SpAlertReply.responder_user == user.id)
+    answered = select(SpAlertReply.alert_id).where(SpAlertReply.responder_user.is_not(None))
     unread = await session.scalar(
         select(func.count())
         .select_from(SpAlert)
         .where(
             circles_of(user.id),
             SpAlert.from_user != user.id,
-            SpAlert.status == "open",
+            SpAlert.status != "expired",
             SpAlert.expires_at > datetime.now(UTC),
             SpAlert.id.not_in(answered),
         )
@@ -160,6 +166,8 @@ async def set_history(session: AsyncSession, user: SpUser, enabled: bool) -> Non
 # Không xuất băm token, băm mật khẩu, khóa thông báo đẩy: không giúp gì cho người dùng, lộ ra thì hại.
 _SECRET_COLUMNS = {"password_hash", "token_hash", "share_token_hash", "endpoint", "p256dh", "auth", "device_hash"}
 _SECRET_COLUMNS |= {"from_device_hash", "value_hash"}
+# Internal delivery state references other members, not the sender's account data.
+_SECRET_COLUMNS |= {"notified_members", "pending_members", "next_recipient_at"}
 
 
 def _plain(value: Any) -> Any:

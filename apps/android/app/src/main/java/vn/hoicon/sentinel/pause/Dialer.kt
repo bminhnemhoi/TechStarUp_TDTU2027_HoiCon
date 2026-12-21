@@ -49,9 +49,14 @@ class AskChild(private val record: () -> Unit, private val dial: () -> Boolean) 
 class AskChildActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?): Unit {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null && !SentinelServices.of(this).askChild(this)) {
-            Toast.makeText(this, R.string.e6_dialer_failed, Toast.LENGTH_LONG).show()
+        if (savedInstanceState == null) {
+            val opened = if (intent.action == DIAL_ONLY) Dialer.open(this) else SentinelServices.of(this).askChild(this)
+            if (!opened) Toast.makeText(this, R.string.e6_dialer_failed, Toast.LENGTH_LONG).show()
         }
         finish()
+    }
+
+    companion object {
+        const val DIAL_ONLY = "vn.hoicon.sentinel.DIAL_ONLY"
     }
 }

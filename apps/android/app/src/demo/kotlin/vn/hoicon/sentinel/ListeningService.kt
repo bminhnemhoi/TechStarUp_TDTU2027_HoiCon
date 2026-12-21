@@ -40,6 +40,7 @@ class ListeningService : AccessibilityService() {
         var audioStatus: String? = null
         var sent: Boolean? = null
         var sending = false
+        var queued = false
     }
 
     internal val store: TokenStorage by lazy { TokenStorage.create(this) }
@@ -173,9 +174,11 @@ class ListeningService : AccessibilityService() {
     }
 
     private fun send(call: Session, manual: Boolean): Unit {
-        if (session !== call || call.sending || call.sent == true) return
+        if (session !== call || call.sending || call.queued || call.sent == true) return
         call.sending = true
-        AutoAlerts.trigger(this, call.id, AlertReason.VOICE, manual = manual) { sent ->
+        AutoAlerts.trigger(this, call.id, AlertReason.VOICE, manual = manual,
+            onQueued = { main.post { if (session === call) call.queued = true } },
+        ) { sent ->
             main.post {
                 if (session === call) {
                     call.sending = false
@@ -197,6 +200,7 @@ class ListeningService : AccessibilityService() {
             val high = call.cues.level == Level.HIGH
             val status = when {
                 call.sent == true -> "Đã báo người thân."
+                call.queued -> getString(R.string.family_send_wait)
                 call.sent == false -> "Chưa báo được. Hãy gọi người thân."
                 call.sending -> "Đang báo người thân…"
                 else -> null

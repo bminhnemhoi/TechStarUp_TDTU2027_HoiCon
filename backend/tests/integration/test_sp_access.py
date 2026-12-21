@@ -68,6 +68,7 @@ CELLS = [
     Cell("POST", "/v2/checks/{check_id}/feedback", {"correct": False}, guest=True),
     Cell("DELETE", "/v2/checks/{check_id}", guest=True),
     Cell("GET", "/v2/alerts/{alert_id}", guest=True),
+    Cell("POST", "/v2/alerts/{alert_id}/seen"),
     Cell("POST", "/v2/alerts/{alert_id}/reply", {"decision": "ok"}),
     Cell("PATCH", "/v2/circle/members/{member_id}", {"can_receive": False}),
     Cell("DELETE", "/v2/circle/members/{member_id}"),

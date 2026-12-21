@@ -38,6 +38,24 @@
 
 Chờ người gọi đã đồng ý cho A1, #23 và #28. Cần đo rung khi vừa nhấc máy, 10 lượt mở Ngân hàng Mẫu, ba lượt đọc kịch bản và một cuộc bình thường, thẻ sau khi cúp máy và tin đến tài khoản người thân thử.
 
+## Đường gửi tin cục bộ và PR #32 · 21/12/2026
+
+Hai lượt kiểm thử độc lập trên Redmi Android 16 dùng APK thử riêng, tệp âm thanh tổng hợp và hai tài khoản
+giả qua HTTPS trên USB. Micro bị từ chối. Dịch vụ Zalo giả lập, không đăng ký đẩy thật. Đã xóa hai tài khoản
+sau mỗi lượt và gỡ hai gói thử. Bản cài chính 0.4.1 giữ nguyên.
+
+| Phép thử | Quan sát |
+|---|---|
+| Lượt đầu, 17,347 giây | Mức 0 không gửi. Ba lần nhận diện đỏ, mỗi lần gọi lại với cùng mã cuộc gọi, tạo đúng ba lời nhắn. Từ kích hoạt đến kiểm tra hộp thư, gồm gọi lặp, lần lượt 668, 659, 659 ms. |
+| Lượt sau, 18,669 giây | Lưu và đọc thứ tự người nhận. Ba lượt đỏ mất 771, 767, 703 ms theo cùng phép đo. Tài khoản nhận xác nhận đã xem và trả lời “lừa đảo”. Android bên gửi đọc đúng phản hồi. |
+| Chống gửi thừa | Không thêm lời nhắn khi diễn tập, rút đồng ý nghe trên máy hoặc tắt tự báo trên máy chủ. Mức 2 mở màn dừng rồi báo đỏ cùng lần chỉ thêm một tin. |
+| Hàng đợi | Lượt sau tạo trực tiếp một tác vụ báo tay. Khi có mạng, người nhận nhận thêm đúng một tin cố định, tổng cộng năm tin. Không tắt mạng điện thoại. Điều kiện mất mạng, hết hạn và không gửi lại sau POST được kiểm tra riêng bằng unit test. |
+| Máy chủ PostgreSQL, 0021 | Kiểm tra mốc 120 giây bằng đồng hồ cơ sở dữ liệu. Đưa mốc đến hạn sớm trong dữ liệu thử để đo hai tiến trình cùng chạy, tiếp tục sau khởi động lại, chặn người chưa tới lượt, loại người bị tắt, hết hạn và rút đồng ý. |
+| Web | Hai bài kiểm thử hồ sơ Android trên Chromium đạt. Trang nền không xác nhận đã xem, khi hiện trên màn hình mới xác nhận. Phản hồi qua link công khai không ngăn thành viên nhận tin. |
+
+Thời gian trên đo đường gửi và đọc lại qua USB, không bao gồm nhận dạng cuộc gọi thật hay thông báo đẩy
+qua Internet. Chưa thử thông báo trên màn khóa với quyền thật, chưa nối màn chọn thứ tự trên nhánh của Tiến.
+
 ## Nguồn của PR #22
 
 - [AI-Number-Blocklist tại 6f4f4ab](https://github.com/Shalom-Karr/AI-Number-Blocklist/tree/6f4f4abaafe026e9b3b8909b2325041f4e8ddb39) không khai báo giấy phép tại mốc kiểm tra. Đếm trong bộ nhớ 44.191 số khác nhau đúng dạng E.164, 44.169 số mang mã +1 (khu vực NANP, bao gồm Mỹ và Canada), 0 số +84. Chỉ là tín hiệu cuộc gọi tự động, không kết luận lừa đảo. Chưa xác lập quyền sử dụng thương mại hay phân phối lại. Cấu hình `HOICON_AUTOMATED_CALLS_ENABLED=false` khi triển khai cho tới khi làm rõ quyền. Cấu hình mặc định hiện có vẫn bật nguồn.

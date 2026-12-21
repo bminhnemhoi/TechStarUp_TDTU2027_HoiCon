@@ -94,6 +94,9 @@ async def test_link_holders_see_no_private_note_or_real_name(sp: SpWorld) -> Non
     await sp.link(mother, son)  # quan hệ "Con trai"
     await sp.link(mother, aunt, "")  # không ghi quan hệ
     alert, link = await ask(mother, kind="pause")
+    # Let both members receive it before either replies. Public viewers still see neither private note.
+    await change(SpAlert, alert["id"], next_recipient_at=datetime.now(UTC) - GONE)
+    assert await notify.advance_due()
     for who, body in (
         (son, {"decision": "call_me", "note": "Con ở nhà riêng, tối con qua"}),
         (aunt, {"decision": "scam", "note": "Dì đang ở quê"}),
@@ -189,6 +192,156 @@ async def test_circle_is_two_way_and_members_can_say_ok(sp: SpWorld) -> None:
     assert (await mother.delete(f"/circle/members/{member}")).status_code == 204
     assert (await son.get("/me")).json()["circle"]["members"] == []  # gỡ cả hai chiều
     assert (await son.get(f"/alerts/{alert['id']}")).status_code == 404
+
+
+async def test_recipient_order_is_private_and_rejects_ineligible_members(sp: SpWorld) -> None:
+    owner, a, b, c = [await sp.user(label) for label in ("Chủ vòng", "Một", "Hai", "Ba")]
+    for person in (a, b, c):
+        await sp.link(owner, person)
+    members = (await owner.get("/me")).json()["circle"]["members"]
+    first, second, third = [member["id"] for member in members]
+    ordering = [third, first, second]
+    route = "/circle/recipient-order"
+
+    for _ in range(2):
+        response = await owner.send("PUT", route, {"member_ids": ordering})
+        assert response.status_code == 200 and response.json() == {"member_ids": ordering}
+    assert (await a.send("PUT", route, {"member_ids": ordering})).status_code == 409
+    for invalid in ([first, first], [*ordering, first]):
+        assert (await owner.send("PUT", route, {"member_ids": invalid})).status_code == 422
+    saved = (await owner.get("/me")).json()["circle"]["members"]
+    assert [member["id"] for member in saved] == ordering
+    assert [member["priority"] for member in saved] == [1, 2, 3]
+    assert all(member["can_receive"] for member in saved)
+
+    assert (await owner.patch(f"/circle/members/{first}", {"can_receive": False})).status_code == 200
+    assert (await owner.send("PUT", route, {"member_ids": ordering})).status_code == 409
+    changed = (await owner.get("/me")).json()["circle"]["members"]
+    assert [member["id"] for member in changed if member["priority"]] == [third, second]
+    assert (await owner.delete(f"/circle/members/{second}")).status_code == 204
+    assert (await owner.send("PUT", route, {"member_ids": [second]})).status_code == 409
+    assert (await owner.send("PUT", route, {"member_ids": []})).status_code == 200
+    cleared = (await owner.get("/me")).json()["circle"]["members"]
+    assert all(member["priority"] is None for member in cleared)
+    assert {member["id"] for member in cleared if not member["can_receive"]} == {first}
+    await change(SpUser, c.me["id"], status="blocked")
+    assert (await owner.send("PUT", route, {"member_ids": [third]})).status_code == 409
+    assert not any(m["can_receive"] for m in (await owner.get("/me")).json()["circle"]["members"])
+
+
+async def test_handoffs_one_at_a_time(sp: SpWorld, monkeypatch: pytest.MonkeyPatch) -> None:
+    owner, a, b, c, extra = [await sp.user(label) for label in ("Chủ vòng", "Một", "Hai", "Ba", "Bốn")]
+    await change(SpUser, owner.me["id"], plan="family")
+    for person in (a, b, c, extra):
+        await sp.link(owner, person)
+    ids = [m["id"] for m in (await owner.get("/me")).json()["circle"]["members"]]
+    assert (
+        await owner.send("PUT", "/circle/recipient-order", {"member_ids": [ids[2], ids[0], ids[1]]})
+    ).status_code == 200
+    pushed: list[list[UUID]] = []
+
+    async def record(people: list[UUID], **message: Any) -> int:
+        pushed.append(people)
+        return 1
+
+    monkeypatch.setattr(push, "send_to", record)
+    made, _ = await ask(owner)
+    path = f"/alerts/{made['id']}"
+    assert pushed == [[UUID(c.me["id"])]]
+    assert (await c.get(path)).status_code == 200
+    assert not await notify.advance_due()
+    async with get_sessionmaker()() as session:
+        alert = await session.get_one(SpAlert, made["id"])
+        assert alert.next_recipient_at == alert.created_at + timedelta(seconds=120)
+    assert (await owner.post(f"{path}/seen", {})).status_code == 404
+    for waiting in (a, b, extra):
+        assert (await waiting.get(path)).status_code == 404
+        assert not (await waiting.get("/alerts")).json()["items"]
+        assert (await waiting.get("/me")).json()["unread_alerts"] == 0
+        assert (await waiting.post(f"{path}/seen", {})).status_code == 404
+        assert (await waiting.post(f"{path}/reply", {"decision": "scam"})).status_code == 404
+
+    # Changing the next order must not restart an active alert, even with simultaneous workers.
+    assert (await owner.send("PUT", "/circle/recipient-order", {"member_ids": []})).status_code == 200
+    for who in (a, b):
+        await change(SpAlert, made["id"], next_recipient_at=datetime.now(UTC) - GONE)
+        assert sum(await asyncio.gather(notify.advance_due(), notify.advance_due())) == 1
+        assert (await who.get(path)).status_code == 200
+        assert not await notify.advance_due()
+    assert pushed == [[UUID(person.me["id"])] for person in (c, a, b)]
+    assert (await extra.get(path)).status_code == 404
+    async with get_sessionmaker()() as session:
+        sent = await session.get_one(SpAlert, made["id"])
+        assert sent.next_recipient_at is None and sent.pending_members is None
+
+
+async def test_persisted_handoff_resumes_after_restart(sp: SpWorld) -> None:
+    owner, first, next_user = [await sp.user(label) for label in ("Chủ vòng", "Một", "Hai")]
+    await sp.link(owner, first)
+    await sp.link(owner, next_user)
+    made, _ = await ask(owner)
+    await change(SpAlert, made["id"], next_recipient_at=datetime.now(UTC) - GONE)
+    user_id = UUID(next_user.me["id"])
+    stream = notify.hub.open(user_id)
+    try:
+        async with notify.handoffs(enabled=True):
+            event, body = await asyncio.wait_for(stream.get(), timeout=5)
+            assert event == "alert" and body["id"] == made["id"]
+            assert (await next_user.get(f"/alerts/{made['id']}")).status_code == 200
+        assert not await notify.advance_due()
+    finally:
+        notify.hub.close(user_id, stream)
+
+
+async def test_member_stops_handoffs_but_a_link_cannot(sp: SpWorld) -> None:
+    owner, first, other = [await sp.user(label) for label in ("Chủ vòng", "Một", "Hai")]
+    await sp.link(owner, first)
+    await sp.link(owner, other)
+    for action in ("seen", "reply"):
+        made, _ = await ask(owner)
+        path = f"/alerts/{made['id']}"
+        if action == "seen":
+            for _ in range(2):
+                assert (await first.post(f"{path}/seen", {})).status_code == 204
+        else:
+            assert (await first.post(f"{path}/reply", {"decision": "call_me"})).status_code == 200
+        async with get_sessionmaker()() as session:
+            alert = await session.get_one(SpAlert, made["id"])
+            assert alert.pending_members is None and alert.next_recipient_at is None
+        assert (await other.get(path)).status_code == 404
+    made, link = await ask(owner)
+    response = await sp.browser().post(f"{link}/reply", {"decision": "scam", "responder_label": "Khách"})
+    assert response.status_code == 200
+    await change(SpAlert, made["id"], next_recipient_at=datetime.now(UTC) - GONE)
+    assert await notify.advance_due()
+    assert (await other.get("/me")).json()["unread_alerts"] == 1
+    assert (await other.get(f"/alerts/{made['id']}")).status_code == 200
+
+
+async def test_handoffs_recheck_consent_expiration_and_membership(sp: SpWorld) -> None:
+    owner, a, b, c = [await sp.user(label) for label in ("Chủ vòng", "Một", "Hai", "Ba")]
+    for person in (a, b, c):
+        await sp.link(owner, person)
+    assert (await owner.patch("/me", {"consents": {"alert_risk": True}})).status_code == 200
+    automatic, _ = await ask(owner, auto="risk")
+    assert (await owner.patch("/me", {"consents": {"alert_risk": False}})).status_code == 200
+    assert (await owner.patch("/me", {"consents": {"alert_risk": True}})).status_code == 200
+    async with get_sessionmaker()() as session:
+        alert = await session.get_one(SpAlert, automatic["id"])
+        assert alert.pending_members is None and alert.next_recipient_at is None
+
+    past = datetime.now(UTC) - GONE
+    expired, _ = await ask(owner)
+    await change(SpAlert, expired["id"], next_recipient_at=past, expires_at=past)
+    assert await notify.advance_due()
+    assert (await b.get(f"/alerts/{expired['id']}")).status_code == 404
+    sent, _ = await ask(owner)
+    middle = (await owner.get("/me")).json()["circle"]["members"][1]["id"]
+    assert (await owner.patch(f"/circle/members/{middle}", {"can_receive": False})).status_code == 200
+    await change(SpAlert, sent["id"], next_recipient_at=past)
+    assert await notify.advance_due()
+    assert (await b.get(f"/alerts/{sent['id']}")).status_code == 404
+    assert (await c.get(f"/alerts/{sent['id']}")).status_code == 200
 
 
 async def test_invites(sp: SpWorld) -> None:

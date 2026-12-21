@@ -45,6 +45,7 @@ from hoicon.mcp_servers import threat
 from hoicon.mcp_servers.auth import McpGuard
 from hoicon.safepause import deps as safepause_deps
 from hoicon.safepause.routers import ROUTERS as SAFEPAUSE_ROUTERS
+from hoicon.safepause.services.notify import handoffs
 from hoicon.services.case_file_service import load_guidance
 from hoicon.services.phone_feeds import background_phones
 from hoicon.services.runtime_service import background_worker
@@ -71,6 +72,7 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     async with (
         threat.mcp.session_manager.run(),
         background_worker(settings.run_worker),
+        handoffs(settings.env.strip().lower() not in {"test", "ci"}),
         local_poll(settings),
         background_feeds(feeds_enabled, settings.url_feed_dir),
         background_phones(settings.env, settings.automated_calls_enabled, settings.reviewed_phones_path),

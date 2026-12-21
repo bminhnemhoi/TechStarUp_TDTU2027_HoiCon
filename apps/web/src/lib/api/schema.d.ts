@@ -95,6 +95,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v2/alerts/{alert_id}/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Seen
+         * @description Chỉ người đã tới lượt mới dừng được lần báo tiếp theo. GET không thay đổi trạng thái.
+         */
+        post: operations["mark_seen_v2_alerts__alert_id__seen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v2/alerts/{alert_id}/reply": {
         parameters: {
             query?: never;
@@ -328,6 +348,26 @@ export interface paths {
          * @description `relation`: người nhận lời là gì của người mời ("Con trai"). Bấm lại lần nữa thì không đổi gì.
          */
         post: operations["accept_invite_v2_invites__code__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v2/circle/recipient-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Recipient Order
+         * @description Đổi thứ tự trong vòng của chính mình, giữ nguyên quyền nhận tin của từng người.
+         */
+        put: operations["set_recipient_order_v2_circle_recipient_order_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3205,6 +3245,8 @@ export interface components {
             relation: string | null;
             /** Can Receive */
             can_receive: boolean;
+            /** Priority */
+            priority?: number | null;
         };
         /** MemberPatch */
         MemberPatch: {
@@ -3531,6 +3573,11 @@ export interface components {
              * Format: date-time
              */
             execute_after: string;
+        };
+        /** RecipientOrder */
+        RecipientOrder: {
+            /** Member Ids */
+            member_ids: string[];
         };
         /** RegisterIn */
         RegisterIn: {
@@ -4269,6 +4316,35 @@ export interface operations {
             };
         };
     };
+    mark_seen_v2_alerts__alert_id__seen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     reply_as_member_v2_alerts__alert_id__reply_post: {
         parameters: {
             query?: never;
@@ -4695,6 +4771,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_recipient_order_v2_circle_recipient_order_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipientOrder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipientOrder"];
                 };
             };
             /** @description Validation Error */
