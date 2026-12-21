@@ -12,6 +12,7 @@ import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
@@ -38,6 +39,7 @@ import vn.hoicon.sentinel.domain.events.RiskEventType
 import vn.hoicon.sentinel.sensing.CallSignalStore
 import vn.hoicon.sentinel.sensing.HcSpikeLog
 import vn.hoicon.sentinel.sensing.HcTiming
+import vn.hoicon.sentinel.sensing.Notifications
 import vn.hoicon.sentinel.ui.PAUSE_COUNTDOWN_SECONDS
 import vn.hoicon.sentinel.ui.SafePauseActions
 import vn.hoicon.sentinel.ui.SafePauseScreen
@@ -53,7 +55,7 @@ import vn.hoicon.sentinel.ui.theme.HoiConTheme
 class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var hold: HoldToContinue
-    private var request = PauseRequest.from(null)
+    private var request by mutableStateOf(PauseRequest.from(null))
     private var useViews = false
 
     // Calm minute: counted from the first moment E7 is visible, per request.
@@ -80,6 +82,7 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        HcTiming.mark("pause_create")
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         title = getString(R.string.pause_window_title) // read first by TalkBack (UX-7)
@@ -115,23 +118,38 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
         HcTiming.mark("pause_resumed")
         onNextFrameShown()
         if (countdownStartedAt == 0L) startCountdown() else handler.post(countdownTick)
-        // UX-7: with TalkBack on, let it read the window title before our own voice starts.
-        val touchExploration = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
-        handler.postDelayed(speakAll, if (touchExploration) TALKBACK_SPEECH_DELAY_MS else 0L)
     }
 
     /** "pause_shown" = first frame handed to the display; the `safe_pause_shown` event is queued once per pause. */
     private fun onNextFrameShown() {
-        window.decorView.viewTreeObserver.registerFrameCommitCallback {
+        val pending = request
+        val decor = window.decorView
+        // Keep asset loading, MediaPlayer and TTS binder calls out of the first layout/draw.
+        decor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                decor.viewTreeObserver.removeOnPreDrawListener(this)
+                if (pending !== request || !isVisible) return true
+                HcTiming.mark("pause_predraw")
+                handler.removeCallbacks(speakAll)
+                // UX-7: with TalkBack on, let it read the window title before our own voice starts.
+                val touchExploration = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
+                handler.postDelayed(speakAll, if (touchExploration) TALKBACK_SPEECH_DELAY_MS else 0L)
+                return true
+            }
+        })
+        decor.viewTreeObserver.registerFrameCommitCallback {
+            if (pending !== request || !isVisible) return@registerFrameCommitCallback
             val shownAt = System.currentTimeMillis()
             lastShownAtMs = shownAt
             HcTiming.mark("pause_shown", shownAt)
+            Notifications.cancelPauseFallback(this)
             if (!shownRecorded) {
                 shownRecorded = true
                 val pauseMs = if (request.appAtMs > 0) (shownAt - request.appAtMs).coerceAtLeast(0) else null
                 record(RiskEventType.SAFE_PAUSE_SHOWN, shownAt, EventTiming(pauseMs = pauseMs))
             }
         }
+        decor.invalidate() // Covers a new pause arriving when the activity was already in front.
     }
 
     override fun onPause() {

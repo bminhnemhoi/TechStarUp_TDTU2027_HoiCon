@@ -4,7 +4,7 @@
 
 <!-- BEGIN-TEXT -->
 Giúp HỏiCon làm tốt hơn
-HỏiCon đang được dùng thử cùng một nhóm nhỏ. HỏiCon xin phép ghi lại một số thông tin để biết ứng dụng có giúp được bác không.
+HỏiCon mời bác tham gia nghiên cứu cùng một nhóm nhỏ. Bác có đồng ý cho HỏiCon ghi lại một số thông tin để biết ứng dụng có giúp được bác không?
 Đó là: ứng dụng có chạy ổn không, bác còn bật các quyền bảo vệ không, và các buổi tập có giúp bác nhận ra lừa đảo dễ hơn không.
 HỏiCon không ghi nội dung cuộc gọi hay tin nhắn. Khi báo cáo, các con số được gộp chung nhiều người, không có tên bác.
 Bác muốn rút hay xóa thông tin, bác nhờ người đã hướng dẫn bác cài HỏiCon. Bác chưa đồng ý cũng không sao.

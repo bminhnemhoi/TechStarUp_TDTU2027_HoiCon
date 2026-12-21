@@ -35,6 +35,7 @@ build/
 local.properties
 *.apk
 *.aab
+/apps/android/app/src/demo/assets/narration/*.mp3
 .cxx/
 .externalNativeBuild/
 captures/

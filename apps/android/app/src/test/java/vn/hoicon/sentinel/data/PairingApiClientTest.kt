@@ -58,6 +58,22 @@ class PairingApiClientTest {
 
     private fun validResponse(): String = fixture("pair_response.v1.valid.json").getJSONObject(0).also { it.remove("_name") }.toString()
 
+    @Test
+    fun settingsReadThePlanOnlyForThePairedFamily(): Unit {
+        val client = serve(200, """{"device":{"family_id":"family-a","plan":"free"}}""")
+        assertEquals("free", client.familyPlan("test-token", "family-a"))
+        assertEquals("GET", seen?.method)
+        assertEquals("/v1/devices/me", seen?.path)
+        assertEquals("Bearer test-token", seen?.auth)
+        assertNull(client.familyPlan("test-token", "family-b"))
+    }
+
+    @Test
+    fun missingPlanDoesNotDefaultToFree(): Unit {
+        val client = serve(200, """{"device":{"family_id":"family-a"}}""")
+        assertNull(client.familyPlan("test-token", "family-a"))
+    }
+
     private fun pair(client: PairingApiClient, code: String = "123456") =
         client.pair(code, appVersion = "0.1.0-debug", rulesVersion = "0.1.0-s1", deviceLabel = "Pixel 8")
 

@@ -6476,6 +6476,11 @@
       "type": "string",
       "title": "Family Name"
      },
+     "plan": {
+      "type": "string",
+      "maxLength": 16,
+      "title": "Plan"
+     },
      "platform": {
       "type": "string",
       "title": "Platform"
@@ -6527,6 +6532,7 @@
      "family_id",
      "member_id",
      "family_name",
+     "plan",
      "platform",
      "label",
      "app_version",
@@ -8688,6 +8694,16 @@
       ],
       "title": "Url"
      },
+     "url_hint": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/UrlHint"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "incident_id": {
       "anyOf": [
        {
@@ -10840,6 +10856,15 @@
      "endpoint"
     ],
     "title": "UnsubscribeIn"
+   },
+   "UrlHint": {
+    "type": "string",
+    "enum": [
+     "homepage",
+     "authority",
+     "download",
+     "other"
+    ]
    },
    "UserPatch": {
     "properties": {

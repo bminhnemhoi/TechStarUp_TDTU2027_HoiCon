@@ -23,7 +23,7 @@ import vn.hoicon.sentinel.ui.PairingScreen
 import vn.hoicon.sentinel.ui.PermissionStepScreen
 import vn.hoicon.sentinel.ui.ProminentDisclosureScreen
 import vn.hoicon.sentinel.ui.WelcomeScreen
-import vn.hoicon.sentinel.ui.theme.HoiConTheme
+import vn.hoicon.sentinel.ui.MotionScreen
 
 /**
  * First-run flow E1 Chào mừng → E2 Ghép đôi → E3 Công bố nổi bật → E4 Cấp quyền → [MainActivity].
@@ -39,7 +39,7 @@ class OnboardingActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            HoiConTheme {
+            MotionScreen(model.step.ordinal) {
                 when (model.step) {
                     OnboardingStep.WELCOME -> {
                         ReadAloud(OnboardingStep.WELCOME, R.array.welcome_speech)

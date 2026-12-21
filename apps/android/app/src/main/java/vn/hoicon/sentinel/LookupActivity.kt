@@ -1,6 +1,8 @@
 package vn.hoicon.sentinel
 
 import android.content.ClipboardManager
+import android.content.Intent
+import vn.hoicon.sentinel.linkguard.ReadOnlyActivity
 import android.os.Bundle
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
@@ -21,7 +23,10 @@ import vn.hoicon.sentinel.ui.LookupLook
 import vn.hoicon.sentinel.ui.LookupResultScreen
 import vn.hoicon.sentinel.ui.LookupScreen
 import vn.hoicon.sentinel.ui.QrScan
-import vn.hoicon.sentinel.ui.theme.HoiConTheme
+import vn.hoicon.sentinel.ui.animateLinkResult
+import vn.hoicon.sentinel.ui.lookupSpeech
+import vn.hoicon.sentinel.ui.noticeText
+import vn.hoicon.sentinel.ui.MotionScreen
 
 /**
  * E10 "Kiểm tra số hay đường link" (Spec 026). Opened from E6 only ([MainActivity] has already made sure the device is
@@ -38,7 +43,9 @@ class LookupActivity : ComponentActivity() {
         enableEdgeToEdge()
         model.incidentId = intent.getStringExtra(EXTRA_INCIDENT_ID)
         setContent {
-            HoiConTheme {
+            // Warnings, calls and transfers must be at full contrast on the first frame.
+            val animate = model.step != LookupStep.RESULT || model.outcome?.let(::animateLinkResult) == true
+            MotionScreen(model.step.ordinal, enabled = animate) {
                 when (model.step) {
                     LookupStep.CONSENT -> {
                         ReadAloud(LookupStep.CONSENT) { resources.getStringArray(R.array.lookups_consent_speech).toList() }
@@ -68,6 +75,12 @@ class LookupActivity : ComponentActivity() {
                             onAskChild = ::askChild,
                             onDone = ::finish,
                             onListen = { speak(sentences(outcome)) },
+                            onPreview = model.previewUrl?.let { url ->
+                                {
+                                    Speaker.stop()
+                                    startActivity(Intent(this, ReadOnlyActivity::class.java).putExtra(ReadOnlyActivity.IntentKey, url))
+                                }
+                            },
                         )
                     }
                 }
@@ -86,17 +99,17 @@ class LookupActivity : ComponentActivity() {
         model.backToInput()
     }
 
-    /** "Hỏi con": the same as on E6: tell the family, open the empty dialer. */
+    /** "Hỏi con": the same as on E6: tell the family and open the dialer. */
     private fun askChild() {
         val opened = SentinelServices.of(this).askChild(this)
         askChildMessage = if (opened) R.string.e6_ask_child_sent else R.string.e6_dialer_failed
     }
 
-    /** The AI disclosure first, then the verdict and what to do, exactly the words on the screen. */
+    /** Read the verdict and advice, or the reason a verdict was unavailable. */
     private fun sentences(outcome: LookupOutcome): List<String> {
-        val disclosure = (outcome as? LookupOutcome.Answer)?.answer?.disclaimer ?: getString(R.string.lookup_offline_ai)
-        val look = LookupLook.of(outcome) ?: return listOf(disclosure)
-        return listOf(disclosure, getString(look.title), getString(look.action))
+        if (outcome is LookupOutcome.Notice) return listOf(getString(noticeText(outcome.reason)))
+        val look = LookupLook.of(outcome) ?: return emptyList()
+        return lookupSpeech(getString(look.title), getString(look.actionFor(outcome)))
     }
 
     private fun speak(sentences: List<String>) = Speaker.speak(this, sentences)

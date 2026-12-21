@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     zalo_webhook_secret: SecretStr | None = None
     # `mock` (mặc định, CI/không token) | `live` (gọi Zalo thật; thiếu token ⇒ lỗi khi khởi động, không rơi về mock).
     zalo_mode: Literal["mock", "live"] = "mock"
+    zalo_local_poll: bool = False
     # Spec 033 FR-002: cổng bật `/v1/sim/*` và `/v1/eval/*` (mô phỏng cho BGK). Mặc định TẮT; compose.prod không đặt.
     sim_enabled: bool = False
     # Spec 050 T017: khóa HMAC RIÊNG của mã tham gia gian (>= 32 ký tự), tách khỏi khóa ký JWT. Ngoài dev mà bật
@@ -84,6 +85,11 @@ class Settings(BaseSettings):
     # Số bit đầu của h1 trong ảnh chụp danh sách đe dọa phát xuống máy (spec 026, ADR-011): 22 ⇒ ≈ 86 số di động mỗi
     # bucket. Nâng lên 23–24 khi tỉ lệ khớp nhầm N/2^bits vượt 0,25%; hạ xuống làm máy khớp nhầm nhiều hơn.
     threat_bucket_bits: int = Field(default=22, ge=16, le=24)
+    url_feeds_enabled: bool = True
+    automated_calls_enabled: bool = True
+    reviewed_phones_path: Path | None = None
+    url_feed_dir: Path = Path.home() / ".cache" / "hoicon" / "url-feeds"
+
     # --- SafePause (spec 060) ---
     # Trần chi LLM/ngày RIÊNG của SafePause: trang công khai bị dội không được làm cạn ngân sách của đồ thị sự cố.
     sp_llm_daily_budget_usd: float = 2.0

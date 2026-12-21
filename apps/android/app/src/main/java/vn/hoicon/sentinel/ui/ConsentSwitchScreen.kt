@@ -23,8 +23,8 @@ fun ConsentSwitchScreen(purpose: String, turningOff: Boolean, onConfirm: () -> U
         actions = {
             // Turning protection off: the safe answer ("Quay lại") is the solid button; turning something on: the confirmation is.
             if (turningOff) {
-                PrimaryButton(text = stringResource(R.string.switch_off_back), onClick = onBack)
                 SecondaryButton(text = stringResource(R.string.switch_off_confirm), onClick = onConfirm)
+                PrimaryButton(text = stringResource(R.string.switch_off_back), onClick = onBack)
             } else {
                 PrimaryButton(text = stringResource(R.string.switch_on_confirm), onClick = onConfirm)
                 SecondaryButton(text = stringResource(R.string.switch_off_back), onClick = onBack)

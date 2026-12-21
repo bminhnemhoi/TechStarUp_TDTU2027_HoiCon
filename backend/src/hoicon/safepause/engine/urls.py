@@ -413,7 +413,7 @@ async def inspect(session: AsyncSession, links: list[str]) -> LinkReport:
     facts: dict[str, tuple[bool, bool, bool]] = {}
     for link in links[:MAX_LINKS]:
         try:
-            host, plain_http, downloadable, userinfo = _inspect_url(link)
+            host, plain_http, downloadable, userinfo, _ = _inspect_url(link)
         except InvalidUrlError:
             continue
         host = host.removeprefix("www.") if host.count(".") > 1 else host

@@ -7,6 +7,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import vn.hoicon.rules.HashedPhone
 import vn.hoicon.sentinel.domain.lookup.UrlSanitizer
+import vn.hoicon.sentinel.domain.lookup.UrlHint
 
 enum class LookupVerdict { SAFE, WARNING, DANGEROUS, UNKNOWN }
 
@@ -60,7 +61,10 @@ sealed interface LookupResult {
 interface LookupGateway {
     fun lookupPhone(accessToken: String, phone: HashedPhone, via: LookupVia, incidentId: String? = null): LookupResult
 
-    fun lookupUrl(accessToken: String, rawUrl: String, via: LookupVia, incidentId: String? = null): LookupResult
+    fun lookupUrl(
+        accessToken: String, rawUrl: String, via: LookupVia, incidentId: String? = null,
+        hint: UrlHint = UrlSanitizer.hint(rawUrl),
+    ): LookupResult
 }
 
 /**
@@ -80,9 +84,17 @@ class LookupApiClient(baseUrl: String, timeoutMs: Int = TIMEOUT_MS) : LookupGate
         )
 
     /** @return [LookupResult.Rejected] without calling the server when [rawUrl] is not a plain web link. */
-    override fun lookupUrl(accessToken: String, rawUrl: String, via: LookupVia, incidentId: String?): LookupResult {
+    override fun lookupUrl(
+        accessToken: String, rawUrl: String, via: LookupVia, incidentId: String?, hint: UrlHint,
+    ): LookupResult {
         val url = UrlSanitizer.sanitize(rawUrl) ?: return LookupResult.Rejected
-        return post(accessToken, JSONObject().put("kind", "url").put("via", via.wire).put("url", url), incidentId, LookupKind.URL)
+        val body = JSONObject().put("kind", "url").put("via", via.wire).put("url", url).put("url_hint", hint.wire)
+        val result = post(accessToken, body, incidentId, LookupKind.URL)
+        if (result is LookupResult.Done && result.answer.verdict == LookupVerdict.SAFE &&
+            (hint != UrlHint.HOMEPAGE || !url.startsWith("https://") || result.answer.isDemo ||
+                result.answer.sources.none { it.type == "registry" } || result.answer.sources.any { it.type == "threat_list" })
+        ) return LookupResult.ServerError
+        return result
     }
 
     private fun post(accessToken: String, body: JSONObject, incidentId: String?, kind: LookupKind): LookupResult {

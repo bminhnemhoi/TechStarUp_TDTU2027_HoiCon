@@ -7,6 +7,11 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import vn.hoicon.sentinel.data.local.DeviceSession
 import vn.hoicon.sentinel.data.local.TokenStorage
+import vn.hoicon.rules.PhoneHasher
+import vn.hoicon.rules.CallDirection
+import vn.hoicon.sentinel.sensing.trustedCallback
+import vn.hoicon.sentinel.sensing.Notifications
+import vn.hoicon.sentinel.R
 
 class TokenStorageTest {
     private val session = DeviceSession(
@@ -17,6 +22,42 @@ class TokenStorageTest {
         accessToken = "sample-device-access-token",
         refreshToken = "sample-device-refresh-token",
     )
+
+    @Test
+    fun callbackIsScopedToThePairingAndRejectsInvalidReplacement(): Unit {
+        val prefs = FakePrefs()
+        val storage = TokenStorage(prefs)
+        val sample = "+12025550123"
+        val hash = PhoneHasher.h1(sample)
+        assertFalse(storage.setCallback(sample))
+        assertTrue(storage.save(session))
+        assertTrue(storage.setCallback("+1 (202) 555-0123"))
+        assertTrue(TokenStorage.isCallback(hash))
+        assertFalse(storage.setCallback("*123#"))
+        assertFalse(storage.setCallback("tel:+12025550123,9"))
+        assertEquals(sample, TokenStorage(prefs).callbackNumber())
+        assertTrue(storage.setCallback(null))
+        assertFalse(TokenStorage.isCallback(hash))
+        assertNull(storage.callbackNumber())
+        assertTrue(storage.setCallback(sample))
+        storage.save(session.copy(familyId = "other"))
+        assertNull(storage.callbackNumber())
+        assertFalse(TokenStorage.isCallback(hash))
+        storage.setCallback(sample)
+        storage.clear()
+        assertNull(storage.callbackNumber())
+        assertFalse(TokenStorage.isCallback(hash))
+    }
+
+    @Test
+    fun callbackCannotBypassAnIncomingOrFlaggedCall(): Unit {
+        assertTrue(trustedCallback(CallDirection.OUTGOING, flagged = false, selected = true))
+        assertFalse(trustedCallback(CallDirection.INCOMING, flagged = false, selected = true))
+        assertFalse(trustedCallback(CallDirection.OUTGOING, flagged = true, selected = true))
+        assertFalse(trustedCallback(CallDirection.OUTGOING, flagged = false, selected = false))
+        assertEquals(R.string.caller_unknown, Notifications.callerTitle(false))
+        assertEquals(R.string.caller_flagged, Notifications.callerTitle(true))
+    }
 
     @Test
     fun freshDeviceIsNotPaired() {

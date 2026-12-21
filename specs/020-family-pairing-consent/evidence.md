@@ -1,5 +1,9 @@
 # Bằng chứng nghiệm thu: Spec 020 — Ghép đôi gia đình & Sổ đồng ý bất biến (Family Pairing & Consent Ledger)
 
+## 21/12/2026 · Gói gia đình trong Cài đặt
+
+`GET /v1/devices/me` lấy `plan` bằng cùng phép nối gia đình với thiết bị đã xác thực. Không nhận mã gia đình từ người tra cứu. Đã chạy 13 kiểm thử hợp đồng và tích hợp của thiết bị, gồm trường hợp đổi gói sau khi ghép. Trường này chỉ dùng để hiển thị. Máy chủ cũ có thể bỏ qua trường này.
+
 **Spec**: `specs/020-family-pairing-consent/spec.md` · **Mã ROADMAP**: P2-01 + P2-02 · **Nhánh tích hợp**: `tien-collab-dev` · **Ngày**: 16/10/2026
 
 ## Tiêu chí thành công (SC) ↔ số đo

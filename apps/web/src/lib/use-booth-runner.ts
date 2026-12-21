@@ -164,7 +164,12 @@ export function useBoothRunner(options: { fast?: boolean; autoplay?: boolean; ha
       }
       if (tAlert === null && next.guardian_messages.length > 0) tAlert = elapsed();
       // Giữ câu hỏi trên màn sau khi bác trả lời (người xem còn đọc được câu hỏi cùng đáp án).
-      show({ run: next, ...(steps ? { steps } : {}), ...(next.pending_question ? { question: next.pending_question.text } : {}) });
+      const question = next.pending_question;
+      show({
+        run: next,
+        ...(steps ? { steps } : {}),
+        ...(question ? { question: question.text, ...(question.question_id !== answeredQuestion ? { answered: null } : {}) } : {}),
+      });
     };
     consume(run, null);
 

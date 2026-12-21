@@ -1,5 +1,12 @@
 # Công việc Spec 026: Tác tử xác minh, tra cứu E10 & danh sách đe dọa trên máy
 
+### Bổ sung P2-11 · 21/12/2026
+
+- [x] Nhận link HTTP(S) qua VIEW và SEND, chọn trình duyệt cũ để mở trang, không tự gửi link đến máy chủ.
+- [x] Bổ sung bộ lọc DNS, kiểm tra danh sách trước khi thay thế, hiển thị số lần kiểm tra và chặn trong phiên.
+- [x] Xem riêng văn bản HTTPS cho kết quả chưa xác định, từ chối chuyển hướng, biểu mẫu và đích nội bộ.
+- [ ] Đánh giá phát hành trên Google Play, rà soát vai trò mặc định và VPN trên các hãng ngoài máy đã thử.
+
 ## Cách chạy
 
 - **Chạy một mạch.** Giai đoạn 0 làm ở checkout chính và merge trước. Sau đó làn B (`../hoicon-wt/server`) và làn A
@@ -243,3 +250,15 @@
   Không đổi hành vi.
   · Verify: `grep -rnE "(\+?84|0)[35789][0-9]{8}|(\+?84|0)[35789][0-9][ .-]?[0-9]{3}[ .-]?[0-9]{3,4}|\(0[0-9]{2}\) ?[0-9]{4}" apps/android/app/src/main apps/android/rules/src/main apps/android/demobank/src/main`
   không còn kết quả; `$GRADLE :rules:test :app:testDebugUnitTest`
+
+- [x] T033 [B] [FR-004] Tải danh sách URL và tên miền miễn phí độc lập với yêu cầu, kiểm thử nguồn,
+  thời hạn, lỗi mạng và phản hồi `/v1/lookups` cho nhập tay và QR.
+  - Verify: `$PYTEST tests/unit/test_url_feeds.py tests/integration/test_api_lookups.py`.
+
+- [x] T034 [AB] [FR-004, FR-011, FR-012] Kiểm tra tính nguyên vẹn của trang chủ trước khi bỏ dữ liệu riêng tư,
+  ưu tiên cảnh báo, xác minh trang chủ theo danh mục, hiển thị nguồn và phân biệt trạng thái chưa đủ dữ liệu.
+  - Verify: `$PYTEST tests/unit/test_verification_rules.py tests/integration/test_api_lookups.py`,
+    `$GRADLE :rules:test :app:testDebugUnitTest`.
+
+- [x] T035 [A] [FR-011] Rút gọn nội dung tra cứu, giữ lời khuyên phù hợp với từng mức, cho phép xem lại lý do
+  và nguồn. Kiểm thử `LookupDisclosureTest` cho URL, số điện thoại và mất kết nối.

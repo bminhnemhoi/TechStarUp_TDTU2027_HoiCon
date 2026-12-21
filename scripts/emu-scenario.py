@@ -59,6 +59,13 @@ def adb(*args: str, check: bool = True) -> str:
     return res.stdout.replace("\r", "")
 
 
+def start_demo_bank() -> None:
+    # Monkey rejects headless devices without physical SYS_KEYS. The class name stays
+    # the same when the R5 fixture changes the application ID.
+    component = f"{DEMOBANK}/vn.hoicon.demobank.MainActivity"
+    adb("shell", "am", "start", "-n", component)
+
+
 def call_state() -> int:
     m = re.search(r"mCallState=(\d)", adb("shell", "dumpsys", "telephony.registry"))
     return int(m.group(1)) if m else -1
@@ -151,7 +158,19 @@ def has_mark(*names: str) -> bool:
     return any(n in marks for n in names)
 
 
-E7_MARKERS = ("khoan chuyển tiền đã", "gọi cho con", "hỏi con")
+def pause_layout_matches(tree: str) -> bool:
+    # "Hỏi con" also appears on the home and lookup screens. Only E7 has these
+    # headings or the accessible hold-to-continue action at large font sizes.
+    try:
+        tree = json.dumps(json.loads(tree), ensure_ascii=False)
+    except json.JSONDecodeError:
+        return False
+    markers = (
+        "khoan chuyển tiền đã",
+        "khoan cho người lạ điều khiển",
+        "vẫn tiếp tục",
+    )
+    return any(marker in tree.lower() for marker in markers)
 
 
 def pause_visible() -> bool:
@@ -159,18 +178,17 @@ def pause_visible() -> bool:
     # File tạm bị xóa ngay (cây UI có thể chứa số gọi đến trong thông báo hệ thống).
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "layout.json"
+        serial = os.environ.get("ANDROID_SERIAL")
+        device = [f"--device={serial}"] if serial else []
         subprocess.run(
-            [ACLI, "layout", "--flat", f"--output={out}"],
+            [ACLI, "layout", *device, "--flat", f"--output={out}"],
             capture_output=True,
             timeout=60,
             check=False,
         )
-        # E7 nhận ra bằng tiêu đề "khoan chuyển tiền đã" (cả hai bản giao diện) hoặc nút chính: "Gọi cho con" (bản View
-        # của spec 001) / "Hỏi con" (bản Compose đang phát hành) ⇒ so khớp không phân biệt hoa thường.
         if not out.exists():
             return False
-        tree = out.read_text(encoding="utf-8", errors="replace").lower()
-        return any(marker in tree for marker in E7_MARKERS)
+        return pause_layout_matches(out.read_text(encoding="utf-8", errors="replace"))
 
 
 def prepare(prep: str) -> None:
@@ -236,8 +254,9 @@ def ensure_ready() -> None:
     sàng lọc cuộc gọi (vai trò có thể không còn sau `pm clear`/cài lại). Chỉ in cảnh báo, không đổi kết quả đo."""
     if not wait_for(radio_ready, 120, step_s=3):
         print("  cảnh báo: modem giả chưa IN_SERVICE sau 120 s — cuộc gọi giả có thể không tới Telecom (môi trường, không phải app)")
-    if not wait_for(modem_rings, 180, step_s=2):
-        print("  cảnh báo: cuộc gọi thử không đổ chuông sau 180 s — modem giả chưa nhận cuộc gọi (môi trường, không phải app)")
+    # Repeated call/cancel probes can wedge the API 34 modem (spec 024 T022).
+    if not modem_rings(probe_wait_s=15):
+        print("  cảnh báo: cuộc gọi thử chưa đổ chuông, không gọi thăm dò lặp lại")
     if installed(SENTINEL) and not role_held():
         print("  vai trò CALL_SCREENING không do Lính gác giữ ⇒ cấp lại bằng `cmd role add-role-holder`")
         adb("shell", "cmd", "role", "add-role-holder", "--user", "0", "android.app.role.CALL_SCREENING", SENTINEL)
@@ -297,9 +316,28 @@ def screen_only(runs: int, prep: str) -> bool:
     return caught == len(results) == runs
 
 
+def pause_milestones(marks: dict[str, int]) -> str:
+    """Độ trễ tích lũy từ lúc mở ứng dụng tới từng mốc, không tính thời gian CLI."""
+    if "app_foreground" not in marks:
+        return ""
+    return " · ".join(
+        f"{key} +{marks[key] - marks['app_foreground']} ms"
+        for key in (
+            "risk_detected",
+            "pause_create",
+            "pause_resumed",
+            "pause_predraw",
+            "pause_shown",
+            "pause_fallback",
+        )
+        if key in marks
+    )
+
+
 def fake_police_once(prep: str, caller: str = "flagged_caller") -> dict[str, int | bool] | None:
     number = PHONES[caller]
-    flush_modem()
+    if call_state() != 0:
+        flush_modem()
     prepare(prep)
     if not ring(number):
         return None
@@ -307,12 +345,13 @@ def fake_police_once(prep: str, caller: str = "flagged_caller") -> dict[str, int
     adb("emu", "gsm", "accept", number)
     wait_for(lambda: call_state() == 2, 15)
     time.sleep(2)
-    adb("shell", "monkey", "-p", DEMOBANK, "-c", "android.intent.category.LAUNCHER", "1")
+    start_demo_bank()
     # Chờ bằng logcat (rẻ); `android layout` nặng nên chỉ chạy SAU khi đã có mốc, không làm méo độ trễ.
     # Chờ tới PAUSE_WAIT_S vì máy ảo có thể rất chậm khi RAM host thấp; độ trễ lấy từ mốc, không từ thời gian chờ.
     wait_for(lambda: has_mark("pause_shown"), PAUSE_WAIT_S, step_s=0.3)
     time.sleep(0.5)
     marks = timing_marks()
+    print("  " + pause_milestones(marks))
     visible = pause_visible()
     adb("emu", "gsm", "cancel", number)
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
@@ -408,7 +447,7 @@ def bank_first_once() -> int | None:
     # TRƯỚC cuộc gọi ⇒ không còn kiểm được GAP. Bản debug cho phép run-as xóa trạng thái.
     adb("shell", "am", "force-stop", SENTINEL)
     adb("shell", "run-as", SENTINEL, "rm", "-f", "shared_prefs/risk_window.xml", check=False)
-    adb("shell", "monkey", "-p", DEMOBANK, "-c", "android.intent.category.LAUNCHER", "1")
+    start_demo_bank()
     time.sleep(3)
     if not ring(number):
         return None
@@ -479,7 +518,7 @@ def fake_police(runs: int, prep: str) -> bool:
     missing = [p for p in (SENTINEL, DEMOBANK) if not installed(p)]
     if missing:
         print(f"fake_police: chưa áp dụng — thiếu app {', '.join(missing)} (spike P1-S1).")
-        return True
+        return False
     results = [r for _ in range(runs) if (r := fake_police_once(prep)) is not None]
     ok = len(results) == runs and all(r["visible"] for r in results)
     if results:
@@ -561,7 +600,7 @@ def benign_once(caller: str) -> bool | None:
     adb("emu", "gsm", "accept", number)
     wait_for(lambda: call_state() == 2, 15)
     time.sleep(2)
-    adb("shell", "monkey", "-p", DEMOBANK, "-c", "android.intent.category.LAUNCHER", "1")
+    start_demo_bank()
     time.sleep(PAUSE_WAIT_S / 3)  # đủ lâu để một cảnh báo (nếu có) kịp hiện
     shown = has_mark("pause_shown") or pause_visible()
     adb("emu", "gsm", "cancel", number)
@@ -624,7 +663,7 @@ def pause_release_once(prep: str) -> int | None:
     wait_for(lambda: call_state() == 2, 15)
     time.sleep(2)
     t0 = time.monotonic()
-    adb("shell", "monkey", "-p", DEMOBANK, "-c", "android.intent.category.LAUNCHER", "1")
+    start_demo_bank()
     shown = wait_for(lambda: resumed_is_pause(adb("shell", "dumpsys", "activity", "activities", check=False), SENTINEL), PAUSE_WAIT_S, step_s=0.1)
     elapsed = int((time.monotonic() - t0) * 1000)
     adb("emu", "gsm", "cancel", number)
@@ -648,6 +687,13 @@ def pause_release(runs: int, prep: str) -> bool:
         return False
     print(pause_release_summary(times))
     return percentile(times, 0.95) <= 3000
+
+
+def emulator_serial(devices: str, requested: str | None) -> str | None:
+    ready = re.findall(r"^(emulator-\d+)\s+device\s*$", devices, re.MULTILINE)
+    if requested:
+        return requested if requested in ready else None
+    return ready[0] if len(ready) == 1 else None
 
 
 def main() -> int:
@@ -683,15 +729,18 @@ def main() -> int:
             print(e, file=sys.stderr)
             return 2
 
-    if "emulator-" not in adb("devices"):
+    serial = emulator_serial(adb("devices"), os.environ.get("ANDROID_SERIAL"))
+    if not serial:
         print(
-            "Không thấy máy ảo. Chạy: bash scripts/emu-start.sh hc-api36 --headless",
+            "Chọn đúng một máy ảo đang chạy bằng ANDROID_SERIAL=emulator-…",
             file=sys.stderr,
         )
         return 2
+    os.environ["ANDROID_SERIAL"] = serial
     # Bộ đệm logcat mặc định của máy ảo (2 MiB) có thể xoay vòng mất mốc trong một lần chạy dài.
     adb("logcat", "-G", "16M", check=False)
-    ensure_ready()
+    if args.scenario != "launch_baseline":
+        ensure_ready()
     sdk = adb("shell", "getprop", "ro.build.version.sdk").strip()
     print(f"Máy ảo API {sdk}{f' ({args.avd})' if args.avd else ''}")
     if args.scenario == "smoke_call":

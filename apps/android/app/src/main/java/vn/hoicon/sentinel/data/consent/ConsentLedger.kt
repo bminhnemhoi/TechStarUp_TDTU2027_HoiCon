@@ -31,7 +31,11 @@ object ConsentLedger {
     const val DISCLOSURE_VERSION = GUARDIAN_ALERTS_VERSION
 
     /** The version of one purpose's current text, as in manifest.json. */
-    fun versionOf(purpose: String): String = if (purpose == GUARDIAN_ALERTS) GUARDIAN_ALERTS_VERSION else VERSION
+    fun versionOf(purpose: String): String = when (purpose) {
+        GUARDIAN_ALERTS -> GUARDIAN_ALERTS_VERSION
+        PILOT_RESEARCH -> "2026.12-v4"
+        else -> VERSION
+    }
 
     /** The E3 prominent disclosure itself. */
     const val CORE_PROTECTION = "core_protection"

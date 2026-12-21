@@ -64,7 +64,9 @@ Mọi tỷ lệ trên do `scripts/tests/test_design_tokens.py` đo bằng công 
 - Cỡ chữ (sp; web quy đổi 1sp = 1/16 rem, web không có luật sp): `display` 36/44 · `headline` 28/36 · `title` 24/32 ·
   `body_large` 22/32 · `body` 20/28 · `button` 24/30 đậm 700. Chữ luôn dùng `sp` để theo cỡ chữ hệ thống (dùng được ở 200%).
 - Kích thước: vùng chạm tối thiểu **64dp**; khoảng cách 4/8/12/16/24/32dp; bo góc nút 16dp, thẻ 20dp.
-- Chuyển động: 150/250 ms; khi bật "giảm chuyển động" của hệ thống ⇒ 0 ms (web: `prefers-reduced-motion`).
+- Chuyển động dùng 150/250 ms và về 0 ms khi hệ thống giảm chuyển động (web dùng `prefers-reduced-motion`).
+  Android thu hình nút đến 97,5% trong 150 ms, giữ nguyên vùng chạm. Trang mới trượt tối đa 24 dp trong 250 ms
+  giữa các bước Compose. Cảnh báo, kết quả tra cứu và các thao tác nhấn giữ không chờ hiệu ứng.
 - **Chế độ tối: không làm ở v1** (app người cao tuổi chỉ nền sáng). Ngoài phạm vi: component library dùng chung, trang xem token,
   token cho `:demobank` (app ngân hàng giả cố ý không mang thương hiệu HỏiCon).
 

@@ -16,6 +16,7 @@ import vn.hoicon.sentinel.data.remote.LookupResult
 import vn.hoicon.sentinel.data.remote.LookupVerdict
 import vn.hoicon.sentinel.data.remote.LookupVia
 import vn.hoicon.sentinel.data.threat.ThreatIndexHolder
+import vn.hoicon.sentinel.domain.lookup.UrlHint
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
@@ -40,7 +41,7 @@ class LookupCheckerTest {
         override fun lookupPhone(accessToken: String, phone: HashedPhone, via: LookupVia, incidentId: String?): LookupResult {
             incidents += incidentId; vias += via; return results.removeAt(0)
         }
-        override fun lookupUrl(accessToken: String, rawUrl: String, via: LookupVia, incidentId: String?): LookupResult {
+        override fun lookupUrl(accessToken: String, rawUrl: String, via: LookupVia, incidentId: String?, hint: UrlHint): LookupResult {
             incidents += incidentId; vias += via; return results.removeAt(0)
         }
     }
@@ -86,6 +87,22 @@ class LookupCheckerTest {
         val gateway = FakeGateway(mutableListOf(LookupResult.Done(answer(LookupKind.URL, LookupVerdict.UNKNOWN))))
         checker(gateway).check(LookupInput.parse("https://chinhphu-mau.vn/x"), via = LookupVia.QR)
         assertEquals(listOf(LookupVia.QR), gateway.vias)
+    }
+
+    @Test
+    fun redactedLinksCannotGainHomepageStatus(): Unit {
+        val cases = mapOf(
+            "https://tdtu.edu.vn/" to UrlHint.HOMEPAGE,
+            "https://tdtu.edu.vn/?next=another" to UrlHint.OTHER,
+            "https://tdtu.edu.vn/#fragment" to UrlHint.OTHER,
+            "https://tdtu.edu.vn/?file=install%2Eapk" to UrlHint.DOWNLOAD,
+            "https://other.example@tdtu.edu.vn/" to UrlHint.AUTHORITY,
+        )
+        for ((raw, hint) in cases) {
+            val link = assertIs<LookupInput.Link>(LookupInput.parse(raw))
+            assertEquals("https://tdtu.edu.vn/", link.url)
+            assertEquals(hint, link.hint)
+        }
     }
 
     @Test

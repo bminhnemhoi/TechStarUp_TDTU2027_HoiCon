@@ -5,7 +5,11 @@
 # Quyền tệp biến phải là 600/400 (chỉ chủ đọc được); ngược lại in lỗi ra stderr và trả mã khác 0.
 envfile_check_mode() {
   local mode
-  mode=$(stat -c '%a' "$ENV_FILE")
+  if [[ "$OSTYPE" == darwin* ]]; then
+    mode=$(stat -f '%Lp' "$ENV_FILE") || return 1
+  else
+    mode=$(stat -c '%a' "$ENV_FILE") || return 1
+  fi
   case "$mode" in
     600 | 400) return 0 ;;
     *)

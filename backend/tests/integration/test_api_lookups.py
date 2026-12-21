@@ -26,7 +26,7 @@ from hoicon.db.models import Consent, Family, Incident, Job, Member, ThreatIndic
 from hoicon.db.session import get_sessionmaker
 from hoicon.domain.pii import hmac_h1
 from hoicon.ops import threat_list
-from hoicon.services import consent_gate
+from hoicon.services import consent_gate, url_feeds
 
 pytestmark = pytest.mark.integration
 
@@ -215,6 +215,49 @@ async def test_apk_link_is_dangerous(consented: World) -> None:
     assert valid_result(body) == []
     assert (body["kind"], body["verdict"], body["reasons"][0]["code"]) == ("url", "dangerous", "app_download")
     assert body["sources"] == [{"name": "Quy tắc HỏiCon: app_download", "type": "heuristic"}]
+
+
+@pytest.mark.parametrize("via", ["typed", "qr"])
+async def test_official_home_needs_intact_input_and_never_overrides_hazards(consented: World, via: str) -> None:
+    for changes, expected in [
+        ({"url_hint": "homepage"}, "safe"),
+        ({"url_hint": "authority"}, "warning"),
+        ({"url_hint": "download"}, "dangerous"),
+        ({}, "unknown"),
+    ]:
+        data = url_body("https://tdtu.edu.vn/", via=via, **changes)
+        response = await post(consented.device_token, data)
+        assert response.status_code == 200
+        body = response.json()
+        assert valid_result(body) == []
+        assert body["verdict"] == expected
+        assert "tdtu.edu.vn" not in response.text
+        assert not body["is_demo"]
+        if expected == "safe":
+            assert body["sources"][0]["type"] == "registry"
+
+
+@pytest.mark.parametrize("via", ["typed", "qr"])
+async def test_url_feed_evidence_is_private_and_raises_level(
+    consented: World, monkeypatch: pytest.MonkeyPatch, via: str
+) -> None:
+    link = "https://shared.example/private-page"
+    data = "phish_id,url,phish_detail_url,submission_time,verified,verification_time,online,target\n"
+    data += "".join(f"{i},{link}{i},,now,yes,now,yes,test\n" for i in range(1000))
+    snap = url_feeds.parse(url_feeds.PHISHTANK, data.encode())
+    monkeypatch.setattr(url_feeds, "_snapshots", {url_feeds.PHISHTANK: snap})
+    request = url_body(link + "5", via=via, incident_id=str(consented.incident_id))
+    resp = await post(consented.device_token, request)
+    assert resp.status_code == 200
+    body = resp.json()
+    assert valid_result(body) == []
+    assert (body["verdict"], body["incident_level"]) == ("dangerous", "critical")
+    assert body["reasons"][0]["code"] == "phishing_url"
+    assert body["sources"] == [{"name": "PhishTank", "type": "threat_list", "list_version": snap.version}]
+    (row,) = await verifications(consented.family_id)
+    assert (row.via, row.sources, row.list_version) == (via, body["sources"], snap.version)
+    assert "shared.example" not in resp.text and "private-page" not in resp.text
+    assert (await post(consented.device_token, url_body(link + "other"))).json()["verdict"] == "unknown"
 
 
 async def test_a_lookup_is_recorded_without_any_identifier(consented: World) -> None:

@@ -8,7 +8,9 @@ import vn.hoicon.sentinel.data.remote.HeartbeatStatus
 import vn.hoicon.sentinel.data.remote.PairingApiClient
 import vn.hoicon.sentinel.domain.JsonSchemaLite
 import vn.hoicon.sentinel.sensing.SensorPermission
+import vn.hoicon.sentinel.work.shouldRetryHeartbeat
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -19,6 +21,14 @@ import kotlin.test.assertTrue
 class HeartbeatContractTest {
     private val dir = File(checkNotNull(System.getProperty("hoicon.schemasDir")))
     private val schema = JSONObject(File(dir, "heartbeat.v1.json").readText())
+
+    @Test
+    fun aLongOutageReturnsToThePeriodicScheduleAfterThreeRetries(): Unit {
+        assertTrue(shouldRetryHeartbeat(0))
+        assertTrue(shouldRetryHeartbeat(2))
+        assertFalse(shouldRetryHeartbeat(3))
+        assertFalse(shouldRetryHeartbeat(20))
+    }
 
     private fun fixtures(name: String): List<JSONObject> {
         val array = JSONArray(File(dir, "fixtures/$name").readText())

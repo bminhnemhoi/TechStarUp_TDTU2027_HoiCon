@@ -4,6 +4,9 @@
 
 | Quyền / API | Mục đích | Khai báo Play | Trạng thái |
 |---|---|---|---|
+| `ACCESS_NETWORK_STATE` | Phát hiện VPN đang hoạt động và DNS riêng trước khi bật bộ lọc | Quyền thường | P2-11 |
+| `BIND_VPN_SERVICE` trên service, `specialUse` | Chỉ hệ thống có quyền kết nối tới VPN. Tuyến DNS ảo duy nhất. Người dùng chọn bật, có thông báo và cách tắt | Kiểm tra [chính sách VPN](https://support.google.com/googleplay/android-developer/answer/12564964) và khai báo loại dịch vụ, mục đích, đồng ý trước khi phát hành | Chỉ thử APK cục bộ |
+| `ROLE_BROWSER`, `VIEW`, `SEND` | Người dùng tự chọn HỏiCon xử lý link và chuyển tiếp cho trình duyệt có sẵn. Đích là trình duyệt đã chọn, không chuyển tiếp Intent gốc | Chưa đánh giá đủ [yêu cầu vai trò trình duyệt](https://source.android.com/docs/core/permissions/android-roles) trên mọi OEM | Chỉ thử APK cục bộ |
 | Vai trò `CALL_SCREENING` | biết cuộc gọi từ **số lạ** (hệ thống chỉ gọi `onScreenCall` cho số không có trong danh bạ), gắn nhãn số bị gắn cờ | — (vai trò người dùng cấp) | **đang dùng** (P1-S1) |
 | ~~`READ_PHONE_STATE`~~ | ~~trạng thái cuộc gọi~~ | — | **không dùng** — `AudioManager.mode` đủ (ADR-007) |
 | `PACKAGE_USAGE_STATS` (quyền đặc biệt) | biết app tài chính lên tiền cảnh **chỉ trong cửa sổ rủi ro ≤ 10 phút** | giải trình trong Data safety + mô tả trong app | **đang dùng** |

@@ -3,6 +3,7 @@ package vn.hoicon.sentinel.domain
 import org.junit.Test
 import vn.hoicon.sentinel.domain.qr.VietQr
 import vn.hoicon.sentinel.domain.qr.VietQrParser
+import vn.hoicon.sentinel.domain.qr.bankForBin
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -26,9 +27,36 @@ class VietQrParserTest {
 
     @Test
     fun readsThePayeeAndTheAmount() {
-        assertEquals(VietQr("NGUYEN VAN MAU", 150_000L), VietQrParser.parse(withAmount))
-        assertEquals(VietQr("TRAN THI MAU", null), VietQrParser.parse(noAmount))
-        assertEquals(VietQr("TRAN THI MAU", null), VietQrParser.parse("  $noAmount\n"))
+        assertEquals(VietQr("NGUYEN VAN MAU", 150_000L, "970403", "789"), VietQrParser.parse(withAmount))
+        assertEquals(VietQr("TRAN THI MAU", null, "970403", "789"), VietQrParser.parse(noAmount))
+        assertEquals(VietQr("TRAN THI MAU", null, "970403", "789"), VietQrParser.parse("  $noAmount\n"))
+    }
+
+    private fun corrected(text: String): String = text.dropLast(4).let { it + VietQrParser.crc16(it) }
+
+    @Test
+    fun readsNamelessTransfersWithoutLeakingTheAccount(): Unit {
+        val code = corrected(withAmount.replace("5914NGUYEN VAN MAU", ""))
+        val parsed = requireNotNull(VietQrParser.parse(code))
+        assertEquals("", parsed.payeeName)
+        assertEquals("789", parsed.accountTail)
+        assertFalse(parsed.toString().contains("0123456789"))
+    }
+
+    @Test
+    fun rejectsWrongCurrencyCountryServiceAndMalformedBeneficiaryEvenWithValidChecksum(): Unit {
+        for ((before, after) in listOf("5303704" to "5303840", "5802VN" to "5802US",
+            "QRIBFTTA" to "QRIBFTTC", "970403" to "97040+", "011001" to "011101", "06150000" to "06+50000")) {
+            assertNull(VietQrParser.parse(corrected(withAmount.replace(before, after))))
+        }
+    }
+
+    @Test
+    fun bankLookupRequiresOneUniqueMatch(): Unit {
+        val rows = arrayOf("111111|A", "222222|B", "222222|C")
+        assertEquals("A", bankForBin("111111", rows))
+        assertNull(bankForBin("222222", rows))
+        assertNull(bankForBin("333333", rows))
     }
 
     @Test

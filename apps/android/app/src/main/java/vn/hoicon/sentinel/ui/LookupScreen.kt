@@ -64,8 +64,8 @@ fun LookupConsentScreen(
 }
 
 /**
- * E10 "Kiểm tra số hay đường link": one box for a phone number or a pasted link, one main button. The box and its
- * message stay pinned above the keyboard (only the intro scrolls), so nothing is lost at 200% text. The raw text lives
+ * E10 "Kiểm tra số hay đường link": one box for a phone number or a pasted link, one main button. The field, errors
+ * and input options scroll together at 200% text while the check action stays visible. The raw text lives
  * only in [text]; the model hashes or cuts it on "Kiểm tra" and clears it.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -84,21 +84,7 @@ fun LookupScreen(
 ) {
     OnboardingScaffold(
         modifier = modifier,
-        pinned = {
-            // Only the box and its message stay above the keyboard. The keyboard opens when the person touches the box, so the
-            // title, the hint and "Quay lại" are all in view on arrival (at 200% text an open keyboard hid them).
-            OutlinedTextField(
-                value = text,
-                onValueChange = onTextChange,
-                singleLine = true,
-                label = { Text(text = stringResource(R.string.lookup_field_label), style = MaterialTheme.typography.bodyMedium) },
-                textStyle = MaterialTheme.typography.bodyLarge,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { onCheck() }),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-            )
-            if (error != null) NoticePanel(text = stringResource(error.message))
-        },
+        sideActions = true,
         actions = {
             PrimaryButton(
                 text = stringResource(if (checking) R.string.lookup_checking else R.string.lookup_check),
@@ -115,7 +101,17 @@ fun LookupScreen(
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.semantics { heading() },
         )
-        Text(text = stringResource(R.string.lookup_hint), style = MaterialTheme.typography.bodyLarge)
+        OutlinedTextField(
+            value = text,
+            onValueChange = onTextChange,
+            singleLine = true,
+            label = { Text(text = stringResource(R.string.lookup_field_label), style = MaterialTheme.typography.bodyMedium) },
+            textStyle = MaterialTheme.typography.bodyLarge,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onCheck() }),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+        )
+        if (error != null) NoticePanel(text = stringResource(error.message))
         // Small inline controls, not action-bar buttons: the screen keeps its one main action. No scanner without Play services.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ListenButton(text = stringResource(R.string.lookup_paste), onClick = onPaste)

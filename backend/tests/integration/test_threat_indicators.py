@@ -1,5 +1,6 @@
 """Spec 003 US1: danh sách đe dọa nằm trong Postgres dạng HMAC (ADR-006) — nạp idempotent, tra cứu, không có h1."""
 
+import asyncio
 import hashlib
 import json
 import time
@@ -18,6 +19,7 @@ from hoicon.domain.pii import hmac_h1
 from hoicon.domain.threat_bucket import bucket24, decrypt_bucket
 from hoicon.mcp_servers.threat import lookup_h1
 from hoicon.ops import threat_list
+from hoicon.services import phone_feeds, threat_list_service
 
 pytestmark = pytest.mark.integration
 
@@ -48,6 +50,27 @@ async def clean(require_db: None, fake_pepper: None, fake_data_key: None) -> Asy
 async def rows() -> list[ThreatIndicator]:
     async with get_sessionmaker()() as session:
         return list(await session.scalars(select(ThreatIndicator).where(ThreatIndicator.list_version == VERSION)))
+
+
+async def test_reviewed_file_publishes_after_commit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    changed = asyncio.Event()
+    invalidate = threat_list_service.reset_cache
+
+    def observe() -> None:
+        invalidate()
+        changed.set()
+
+    monkeypatch.setattr(threat_list_service, "reset_cache", observe)
+    path = tmp_path / "phones.json"
+    expiry = (datetime.now(UTC) + timedelta(days=1)).isoformat()
+    path.write_text(json.dumps(seed_doc(indicator("reviewed", expires_at=expiry), is_demo=False)))
+    async with phone_feeds.background_phones("dev", enabled=False, path=path):
+        await asyncio.wait_for(changed.wait(), timeout=10)
+        hit = await lookup_h1(get_sessionmaker(), fake_h1("reviewed"))
+        assert hit.verdict == "flagged" and hit.source == "fixture"
+        (row,) = await rows()
+        assert not row.is_demo and row.value_hmac == hmac_h1(fake_h1("reviewed"))[1]
+        assert row.bucket_enc
 
 
 async def test_load_is_idempotent_and_stores_only_the_hmac() -> None:

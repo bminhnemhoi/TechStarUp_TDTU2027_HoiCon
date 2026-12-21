@@ -1,18 +1,17 @@
 package vn.hoicon.sentinel.sensing
 
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.ui.graphics.toArgb
 import vn.hoicon.sentinel.DrillActivity
 import vn.hoicon.sentinel.MainActivity
 import vn.hoicon.sentinel.R
+import vn.hoicon.sentinel.pause.AskChildActivity
 import vn.hoicon.sentinel.pause.PauseRequest
 import vn.hoicon.sentinel.pause.SafePauseActivity
 import vn.hoicon.sentinel.ui.theme.HoiConTokens
@@ -31,6 +30,8 @@ object Notifications {
     // Channel importance can't be raised after creation: the LOW channel of the first spike build is replaced.
     private const val OLD_CHANNEL_PROTECTING = "protecting"
     private const val CHANNEL_PROTECTING = "protecting_v2"
+    private const val CHANNEL_CALLER = "caller_warning"
+    private const val ID_CALLER = 5
     private const val CHANNEL_PAUSE = "safe_pause"
     private const val CHANNEL_DRILLS = "drills"
 
@@ -60,8 +61,40 @@ object Notifications {
             context.getString(R.string.channel_drills),
             NotificationManager.IMPORTANCE_DEFAULT,
         )
-        manager.createNotificationChannels(listOf(protecting, pause, drills))
+        val caller = NotificationChannel(
+            CHANNEL_CALLER, context.getString(R.string.channel_caller), NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            setSound(null, null)
+            enableVibration(false)
+        }
+        manager.createNotificationChannels(listOf(protecting, pause, drills, caller))
     }
+
+    /** A brief label for this incoming call only. A local bucket hit still needs exact verification. */
+    fun showCaller(context: Context, flagged: Boolean): Unit {
+        try {
+            ensureChannels(context)
+            val open = PendingIntent.getActivity(
+                context, ID_CALLER, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+            )
+            val label = Notification.Builder(context, CHANNEL_CALLER)
+                .setSmallIcon(R.drawable.ic_stat_shield)
+                .setContentTitle(context.getString(callerTitle(flagged)))
+                .setContentText(context.getString(R.string.caller_advice))
+                .setSubText(context.getString(R.string.notif_ai_subtext))
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(open)
+                .setTimeoutAfter(30_000L)
+                .setAutoCancel(true)
+                .build()
+            manager(context).notify(ID_CALLER, label)
+        } catch (_: SecurityException) {
+            HcSpikeLog.w("caller label unavailable")
+        }
+    }
+
+    internal fun callerTitle(flagged: Boolean): Int =
+        if (flagged) R.string.caller_flagged else R.string.caller_unknown
 
     /** Ongoing notification of the risk-window FGS: shown at once, not after the 10 s FGS delay. */
     fun protecting(context: Context): Notification {
@@ -91,19 +124,16 @@ object Notifications {
             .build()
     }
 
-    /**
-     * P1-S2 experiment (ADR-008): only the debug manifest declares USE_FULL_SCREEN_INTENT (Play grants it to calling
-     * and alarm apps only on Android 14+). Even when allowed, an unlocked device gets a heads-up, not the activity.
-     */
-    private fun canUseFullScreenIntent(context: Context): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            manager(context).canUseFullScreenIntent()
-        } else {
-            context.checkSelfPermission(Manifest.permission.USE_FULL_SCREEN_INTENT) == PackageManager.PERMISSION_GRANTED
-        }
-
     /** Fallback when the background activity start was blocked (no "display over other apps"): heads-up + tap. */
     fun showPauseFallback(context: Context, request: PauseRequest) {
+        try {
+            postPauseFallback(context, request)
+        } catch (e: SecurityException) {
+            HcSpikeLog.w("fallback notification refused (POST_NOTIFICATIONS?)", e)
+        }
+    }
+
+    private fun postPauseFallback(context: Context, request: PauseRequest): Unit {
         ensureChannels(context)
         val tap = PendingIntent.getActivity(
             context,
@@ -111,11 +141,11 @@ object Notifications {
             SafePauseActivity.intent(context, request),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        // Spike: the action opens the dialer, like the E7 button. P2-06 replaces it with the "Hỏi con" flow.
+        // Resolve the current destination at tap time, never include a number in a pending intent.
         val callChild = PendingIntent.getActivity(
             context,
             2,
-            Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            Intent(context, AskChildActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = Notification.Builder(context, CHANNEL_PAUSE)
@@ -126,17 +156,22 @@ object Notifications {
             .setSubText(context.getString(R.string.notif_ai_subtext))
             .setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(tap)
-            .apply { if (canUseFullScreenIntent(context)) setFullScreenIntent(tap, true) }
+            .withPauseFullScreenIntent(context, tap)
+            .setTimeoutAfter(60_000L)
             .addAction(
                 Notification.Action.Builder(null, context.getString(R.string.pause_call_child), callChild).build(),
             )
             .setAutoCancel(true)
             .build()
-        HcSpikeLog.i("fallback notification fsi=${canUseFullScreenIntent(context)}")
+        HcSpikeLog.i("fallback notification fsi=${notification.fullScreenIntent != null}")
+        manager(context).notify(ID_PAUSE_FALLBACK, notification)
+    }
+
+    fun cancelPauseFallback(context: Context): Unit {
         try {
-            manager(context).notify(ID_PAUSE_FALLBACK, notification)
+            manager(context).cancel(ID_PAUSE_FALLBACK)
         } catch (e: SecurityException) {
-            HcSpikeLog.w("fallback notification refused (POST_NOTIFICATIONS?)", e)
+            HcSpikeLog.w("cannot clear fallback notification", e)
         }
     }
 

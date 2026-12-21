@@ -7,14 +7,17 @@ Lý do: "nguồn dẫn" phải là dữ kiện có thật (tên danh sách, phi�
 | phone   | trong danh sách, confidence ≥ 0,70                              | dangerous | critical     |
 | phone   | trong danh sách, confidence < 0,70                              | warning   | high         |
 | phone   | không có trong danh sách                                         | unknown   | —            |
+| url     | URL khớp chính xác PhishTank                                     | dangerous | critical     |
 | url     | đường dẫn kết thúc .apk/.xapk/.apks/.exe/.bat/.scr               | dangerous | critical     |
+| url     | host khớp chính xác PhishDestroy                                 | warning   | high         |
 | url     | host là địa chỉ IP / punycode (xn--) / link rút gọn               | warning   | high         |
 | url     | có "tên:mật khẩu@" trước host (cách che đích thật của link)       | warning   | high         |
-| url     | host nhắc tên ngân hàng hoặc cơ quan nhà nước                     | warning   | high         |
+| url     | trang chủ HTTPS khớp danh mục và không có cảnh báo               | safe      | —            |
+| url     | host lạ nhắc tên ngân hàng hoặc cơ quan nhà nước                  | warning   | high         |
 | url     | scheme http (không TLS)                                           | warning   | high         |
 | url     | còn lại                                                           | unknown   | —            |
 
-`safe` CHỈ dành cho khớp sổ đăng ký chính thức (chưa có ở v1) ⇒ dịch vụ này KHÔNG BAO GIỜ trả `safe`.
+`safe` chỉ xác nhận địa chỉ trang chủ, không xác nhận nội dung, người gửi hay giao dịch.
 
 Riêng tư: số điện thoại vào đây ở dạng h1 (máy băm), chủ thể được lưu là `HMAC(pepper[kid], h1)`. Với URL chỉ giữ
 tên máy chủ (IDNA, chữ thường) trong bộ nhớ của request; chỉ lưu `HMAC(pepper, SHA-256("hoicon:url:v1:" + host))`.
@@ -26,7 +29,7 @@ import ipaddress
 import re
 import uuid
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import unquote, urlsplit
 
 from sqlalchemy import or_, select, update
@@ -37,6 +40,7 @@ from hoicon.db.ids import new_id
 from hoicon.db.models import Device, Verification
 from hoicon.domain.pii import hmac_h1
 from hoicon.mcp_servers.threat import NO_LIST_VERSION, ThreatVerdict, lookup_h1
+from hoicon.services import phone_feeds, url_feeds
 
 DISCLAIMER = (
     "Đây là trợ lý AI HỏiCon. Kết quả chỉ để tham khảo, không thay cho ý kiến của con cháu hay cơ quan chức năng."
@@ -46,9 +50,38 @@ URL_STRONG_CONFIDENCE = 0.9
 URL_WEAK_CONFIDENCE = 0.6
 MAX_URL_LENGTH = 2048
 LIST_NAME = "Danh sách cảnh báo HỏiCon"
+type UrlHint = Literal["homepage", "authority", "download", "other"]
+
+# Checked against each institution's own HTTPS homepage. No wildcard or inherited trust for other pages.
+REGISTRY_VERSION = "2026-12-21"
+OFFICIAL_HOMES = {
+    # Exact public-service homepages only. Source and review date in docs/setup/VN-SOURCES.md.
+    "vneid.gov.vn": "VNeID",
+    "dichvucong.gov.vn": "Cổng Dịch vụ công Quốc gia",
+    "nospam.vncert.vn": "Hệ thống phòng chống cuộc gọi rác",
+    "chinhphu.vn": "Cổng Thông tin điện tử Chính phủ",
+    "bocongan.gov.vn": "Bộ Công an",
+    "tdtu.edu.vn": "Trường Đại học Tôn Đức Thắng",
+    "www.tdtu.edu.vn": "Trường Đại học Tôn Đức Thắng",
+    "www.vietcombank.com.vn": "Vietcombank",
+    "vietcombank.com.vn": "Vietcombank",
+    "www.agribank.com.vn": "Agribank",
+    "bidv.com.vn": "BIDV",
+    "www.bidv.com.vn": "BIDV",
+    "www.vietinbank.vn": "VietinBank",
+    "www.mbbank.com.vn": "MB Bank",
+    "techcombank.com": "Techcombank",
+    "google.com": "Google",
+    "www.google.com": "Google",
+}
 
 # Mã lý do → câu tiếng Việt, giọng ấm áp, có hành động cụ thể, không gây hoảng sợ (không cụm nào trong PANIC_PHRASES).
 REASONS: dict[str, str] = {
+    "automated_call": "Cộng đồng ghi nhận cuộc gọi tự động từ số này. Chưa xác định có lừa đảo hay không.",
+    "official_home": (
+        "Địa chỉ này khớp trang chủ chính thức. HỏiCon chưa xác minh người gửi đường link "
+        "hay yêu cầu chuyển tiền của họ."
+    ),
     "listed_high": (
         "Số này nằm trong danh sách cảnh báo lừa đảo của HỏiCon. Xin đừng chuyển tiền hay đọc mã OTP; "
         "hãy gọi hỏi con hoặc người thân trước nhé."
@@ -60,6 +93,13 @@ REASONS: dict[str, str] = {
     "not_listed": (
         "Số này chưa có trong danh sách cảnh báo của HỏiCon. "
         "Điều đó chưa có nghĩa là an toàn, vẫn nên hỏi con trước khi chuyển tiền."
+    ),
+    "phishing_url": (
+        "Đường link này có trong danh sách trang giả mạo đã được xác minh. "
+        "Bác đừng mở link hay nhập thông tin, hãy gọi hỏi con trước nhé."
+    ),
+    "phishing_host": (
+        "Tên trang web này có trong danh sách cảnh báo. Bác hãy hỏi con trước khi mở link hoặc chuyển tiền nhé."
     ),
     "app_download": (
         "Đường link này dẫn tới tệp cài ứng dụng ngoài kho chính thức. Xin đừng tải hay cài, hãy hỏi con trước nhé."
@@ -187,7 +227,19 @@ async def verify_phone(session: AsyncSession, h1: str, last3: str) -> Outcome:
     if not _LAST3.fullmatch(last3):
         raise ValueError("last3 phải đúng 3 chữ số")
     threat = await lookup_h1(session, h1)  # h1 sai định dạng ⇒ ValueError ở đây
-    return Outcome(decision=decide_phone(threat), subject=hmac_h1(h1), last3=last3)
+    decision = decide_phone(threat)
+    # A report of automated calling is not evidence of fraud. Never change the risk floor or the offline list.
+    if threat.verdict == "unknown" and (version := phone_feeds.automated_version(h1)):
+        decision = Decision(
+            kind="phone",
+            verdict="unknown",
+            confidence=0.0,
+            code="automated_call",
+            floor=None,
+            sources=({"name": phone_feeds.AUTOMATED.name, "type": "threat_list", "list_version": version},),
+            list_version=version,
+        )
+    return Outcome(decision=decision, subject=hmac_h1(h1), last3=last3)
 
 
 def _is_ip_like(host: str) -> bool:
@@ -218,8 +270,8 @@ def _normalise_host(raw: str | None) -> str:
     return host
 
 
-def _inspect_url(url: str) -> tuple[str, bool, bool, bool]:
-    """(host đã chuẩn hóa, http thuần, tệp cài đặt, có userinfo). Mọi phần khác của URL bị bỏ ở đây.
+def _inspect_url(url: str) -> tuple[str, bool, bool, bool, bytes | None]:
+    """(host đã chuẩn hóa, http thuần, tệp cài đặt, có userinfo, khóa đối chiếu tạm). Bỏ URL sau khi phân tích.
 
     Trình duyệt coi `\\` như `/` (WHATWG) còn `urlsplit` thì không: đổi trước khi tách để host ta xét trùng host
     người dùng thực sự được đưa tới (`https://bit.ly\\@x.org` đi tới bit.ly, không phải x.org)."""
@@ -238,10 +290,26 @@ def _inspect_url(url: str) -> tuple[str, bool, bool, bool]:
         raise InvalidUrlError("đường link không hợp lệ")
     host = _normalise_host(raw_host)
     target = unquote(f"{parts.path}?{parts.query}").lower()
-    return host, scheme == "http", _DOWNLOAD.search(target) is not None, "@" in parts.netloc
+    return (
+        host,
+        scheme == "http",
+        _DOWNLOAD.search(target) is not None,
+        "@" in parts.netloc,
+        url_feeds.url_key(parts, host),
+    )
 
 
 def _brand_in(host: str) -> bool:
+    # Impersonators insert separators into the service name, or append a second domain.
+    # Subdomains of the reference hosts remain unverified, not automatically branded as spoofs.
+    compact = host.replace("-", "").replace(".", "")
+    for official, keyword in (
+        ("vneid.gov.vn", "vneid"),
+        ("dichvucong.gov.vn", "dichvucong"),
+        ("nospam.vncert.vn", "nospamvncert"),
+    ):
+        if keyword in compact and host != official and not host.endswith("." + official):
+            return True
     tokens = [t for t in re.split(r"[.\-_]", host) if t]
     for keyword in BRAND_KEYWORDS:
         if len(keyword) >= 4:
@@ -255,9 +323,16 @@ def _brand_in(host: str) -> bool:
     return False
 
 
-def _url_decision(host: str, plain_http: bool, downloadable: bool, userinfo: bool) -> Decision:
-    if downloadable:
+def _url_decision(
+    host: str, plain_http: bool, downloadable: bool, userinfo: bool, key: bytes | None, *, homepage: bool = False
+) -> Decision:
+    hits = url_feeds.match(host, key)
+    if any(hit["name"] == url_feeds.PHISHTANK.name for hit in hits):
+        verdict, floor, code, confidence = "dangerous", "critical", "phishing_url", URL_STRONG_CONFIDENCE
+    elif downloadable:
         verdict, floor, code, confidence = "dangerous", "critical", "app_download", URL_STRONG_CONFIDENCE
+    elif hits:
+        verdict, floor, code, confidence = "warning", "high", "phishing_host", URL_WEAK_CONFIDENCE
     elif _is_ip_like(host):
         verdict, floor, code, confidence = "warning", "high", "ip_host", URL_WEAK_CONFIDENCE
     elif any(label.startswith("xn--") for label in host.split(".")):
@@ -266,27 +341,44 @@ def _url_decision(host: str, plain_http: bool, downloadable: bool, userinfo: boo
         verdict, floor, code, confidence = "warning", "high", "shortener", URL_WEAK_CONFIDENCE
     elif userinfo:
         verdict, floor, code, confidence = "warning", "high", "userinfo", URL_WEAK_CONFIDENCE
-    elif _brand_in(host):
+    elif homepage and host in OFFICIAL_HOMES:
+        return Decision(
+            kind="url",
+            verdict="safe",
+            confidence=1.0,
+            code="official_home",
+            floor=None,
+            sources=({"name": OFFICIAL_HOMES[host], "type": "registry", "list_version": REGISTRY_VERSION},),
+        )
+    elif host not in OFFICIAL_HOMES and _brand_in(host):
         verdict, floor, code, confidence = "warning", "high", "brand_lookalike", URL_WEAK_CONFIDENCE
     elif plain_http:
         verdict, floor, code, confidence = "warning", "high", "no_tls", URL_WEAK_CONFIDENCE
     else:
         verdict, floor, code, confidence = "unknown", None, "no_signal", 0.0
+    sources = hits
+    if code not in {"phishing_host", "phishing_url"}:
+        sources = ({"name": f"Quy tắc HỏiCon: {code}", "type": "heuristic"}, *hits)
     return Decision(
         kind="url",
         verdict=verdict,
         confidence=confidence,
         code=code,
         floor=floor,
-        sources=({"name": f"Quy tắc HỏiCon: {code}", "type": "heuristic"},),
+        sources=sources,
+        list_version=hits[0]["list_version"] if hits else None,
     )
 
 
-def verify_url(url: str) -> Outcome:
+def verify_url(url: str, *, hint: UrlHint = "homepage") -> Outcome:
     """Phân tích URL tại chỗ (không I/O) ⇒ kết luận + `HMAC(pepper, SHA-256("hoicon:url:v1:" + host))`."""
-    host, plain_http, downloadable, userinfo = _inspect_url(url)
+    host, plain_http, downloadable, userinfo, key = _inspect_url(url)
     digest = hashlib.sha256(b"hoicon:url:v1:" + host.encode("ascii")).hexdigest()
-    return Outcome(decision=_url_decision(host, plain_http, downloadable, userinfo), subject=hmac_h1(digest))
+    homepage = hint == "homepage" and url.isascii() and url.lower() in {f"https://{host}", f"https://{host}/"}
+    decision = _url_decision(
+        host, plain_http, downloadable or hint == "download", userinfo or hint == "authority", key, homepage=homepage
+    )
+    return Outcome(decision=decision, subject=hmac_h1(digest))
 
 
 async def record(

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- https://api.vietqr.io/v2/banks · 2026-12-21 · keep duplicates to detect shared BINs. -->
+<resources>
+    <string-array name="vietqr_banks" translatable="false">
+        <item>168999|CUBHCM</item>
+        <item>422589|CIMB</item>
+        <item>458761|HSBC</item>
+        <item>533948|Citibank</item>
+        <item>546034|CAKE</item>
+        <item>546035|Ubank</item>
+        <item>555666|BIDC</item>
+        <item>668888|KBank</item>
+        <item>796500|DBSBank</item>
+        <item>801011|Nonghyup</item>
+        <item>963326|TNEX</item>
+        <item>963388|Timo</item>
+        <item>963666|BNP HCM</item>
+        <item>963668|BNP HN</item>
+        <item>963669|ICBC</item>
+        <item>963686|ESUN</item>
+        <item>963688|BOCHK</item>
+        <item>970400|SaigonBank</item>
+        <item>970403|Sacombank</item>
+        <item>970405|Agribank</item>
+        <item>970406|Vikki</item>
+        <item>970407|Techcombank</item>
+        <item>970408|GPBank</item>
+        <item>970409|BacABank</item>
+        <item>970410|StandardChartered</item>
+        <item>970412|PVcomBank</item>
+        <item>970414|MBV</item>
+        <item>970415|VietinBank</item>
+        <item>970416|ACB</item>
+        <item>970418|BIDV</item>
+        <item>970419|NCB</item>
+        <item>970421|VRB</item>
+        <item>970422|MBBank</item>
+        <item>970423|TPBank</item>
+        <item>970424|ShinhanBank</item>
+        <item>970425|ABBANK</item>
+        <item>970426|MSB</item>
+        <item>970427|VietABank</item>
+        <item>970428|NamABank</item>
+        <item>970429|SCB</item>
+        <item>970430|PGBank</item>
+        <item>970431|Eximbank</item>
+        <item>970432|VPBank</item>
+        <item>970433|VietBank</item>
+        <item>970434|IndovinaBank</item>
+        <item>970436|Vietcombank</item>
+        <item>970437|HDBank</item>
+        <item>970438|BaoVietBank</item>
+        <item>970439|PublicBank</item>
+        <item>970440|SeABank</item>
+        <item>970441|VIB</item>
+        <item>970442|HongLeong</item>
+        <item>970443|SHB</item>
+        <item>970444|CBBank</item>
+        <item>970446|COOPBANK</item>
+        <item>970448|OCB</item>
+        <item>970449|LPBank</item>
+        <item>970452|KienLongBank</item>
+        <item>970454|VietCapitalBank</item>
+        <item>970455|IBKHN</item>
+        <item>970456|IBKHCM</item>
+        <item>970457|Woori</item>
+        <item>970458|UnitedOverseas</item>
+        <item>970462|KookminHN</item>
+        <item>970463|KookminHCM</item>
+        <item>970465|BSP</item>
+        <item>970466|KEBHanaHCM</item>
+        <item>970467|KEBHANAHN</item>
+        <item>971005|ViettelMoney</item>
+        <item>971011|VNPTMoney</item>
+        <item>971022|BaoKim</item>
+        <item>971022|ViCasso</item>
+        <item>971025|MoMo</item>
+        <item>971032|MVAS</item>
+        <item>971101|ZaloPay</item>
+        <item>971133|PVcomBank Pay</item>
+        <item>977777|MAFC</item>
+        <item>999888|VBSP</item>
+    </string-array>
+</resources>

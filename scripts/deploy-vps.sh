@@ -88,7 +88,8 @@ need HOICON_ACME_EMAIL '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' "email 
 # Chỉ ký tự an toàn: Compose đọc tệp theo quy tắc dotenv nên `$`, `#` hay khoảng trắng làm giá trị bị cắt/nội suy âm thầm
 # (review bảo mật 012 L-7), còn script này kiểm giá trị thô và sẽ cho qua.
 need HOICON_DEVICE_JWT_SECRET '^[A-Za-z0-9_-]{32,}$' "≥ 32 ký tự chữ/số/_/- (sinh: openssl rand -hex 32)"
-need HOICON_ZALO_WEBHOOK_SECRET '^[A-Za-z0-9_-]{8,256}$' "8–256 ký tự chữ/số/_/-, đúng giá trị đã đặt khi setWebhook"
+# BSD regex limits a single repetition to 255. Keep the same 8–256 character range.
+need HOICON_ZALO_WEBHOOK_SECRET '^[A-Za-z0-9_-][A-Za-z0-9_-]{7,255}$' "8–256 ký tự chữ/số/_/-, đúng giá trị đã đặt khi setWebhook"
 need HOICON_ZALO_BOT_TOKEN '^[A-Za-z0-9_:.-]{8,}$' "token bot Zalo thật, chỉ chữ/số/_/-/:/. (docs/setup/ACCOUNTS.md)"
 
 # Pepper, khóa dữ liệu, khóa sao lưu: hex 64 ký tự, đúng `kid` đang dùng; compose luôn đòi khóa 1.
@@ -104,17 +105,22 @@ if [ "$pepper_kid" != 1 ]; then need "HOICON_PHONE_PEPPER_${pepper_kid}" "$HEX64
 need "HOICON_BACKUP_KEY_${backup_kid}" "$HEX64" "khóa sao lưu RIÊNG, hex 64 ký tự"
 
 # Mỗi khóa một mục đích: dùng chung một giá trị cho hai việc làm mất ý nghĩa của việc tách khóa.
-declare -A seen=()
+# Indexed arrays work on the Bash shipped with macOS as well as on the VPS.
+seen_names=()
+seen_values=()
 for name in HOICON_PHONE_PEPPER_1 HOICON_DATA_KEY_1 "HOICON_BACKUP_KEY_${backup_kid}" HOICON_DEVICE_JWT_SECRET; do
   v=$(get "$name")
   [ -n "$v" ] || continue
-  if [ -n "${seen[$v]:-}" ]; then
-    errors+=("$name trùng giá trị với ${seen[$v]}: mỗi khóa phải sinh riêng")
-  else
-    seen[$v]=$name
-  fi
+  for ((i = 0; i < ${#seen_names[@]}; i++)); do
+    if [[ "${seen_values[i]}" == "$v" ]]; then
+      errors+=("$name trùng giá trị với ${seen_names[i]}: mỗi khóa phải sinh riêng")
+      break
+    fi
+  done
+  seen_names+=("$name")
+  seen_values+=("$v")
 done
-unset seen v
+unset seen_names seen_values v
 
 env_value=$(get HOICON_ENV)
 if [ -n "$env_value" ] && [ "$env_value" != prod ]; then

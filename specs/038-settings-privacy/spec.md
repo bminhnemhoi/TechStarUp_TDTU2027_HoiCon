@@ -21,6 +21,7 @@ phát hiện (GAP-REPORT 23/10): E12 không spec nào sở hữu. Soạn 25/10/2
   giữ theo luật — DATA-MODEL §6; ≤ 72 giờ; con cháu được báo một tin **nếu** bác còn bật `guardian_alerts`) ⇒ **giữ 3 giây** để xác nhận (cùng mẫu nút "tiếp tục" của E7) ⇒
   `POST /v1/data-requests` (thân `data_request.v1`) ⇒ máy chủ ghi `data_requests(kind='delete', requested_via='app')` + xếp `purge_family`
   (dùng lại 034) ⇒ app xóa token + dữ liệu cục bộ (Room, outbox, DataStore) ⇒ về E1 với câu "Đã gửi yêu cầu xóa. Xong trong 72 giờ."
+  Với trình đọc màn hình, lần kích hoạt đầu bắt đầu đợi 3 giây. Sau khi app báo sẵn sàng, bác kích hoạt lại nút để gửi yêu cầu.
 - **(FR-004)** *[B-api]* `POST /v1/data-requests`: xác thực thiết bị; chỉ thiết bị của người được bảo vệ (`role='protected'`); lũy đẳng (yêu cầu
   `pending` đang có ⇒ trả lại nó, 200); hạn mức 3/ngày/thiết bị; được phép **cả khi đã rút đồng ý** (không qua `consent_gate`). Một tin Zalo
   cho người giám hộ hạng 1 qua `messages_out` **chỉ khi `guardian_alerts` còn hiệu lực** (đồng ý lúc gửi — 037 FR-002; đã rút ⇒ không gửi gì) (mẫu soạn sẵn, mở đầu "Đây là trợ lý AI HỏiCon", luật 6), gửi **trước** khi purge xóa kênh.

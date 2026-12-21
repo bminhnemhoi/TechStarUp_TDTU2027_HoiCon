@@ -14,7 +14,7 @@ import re
 import secrets
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -181,14 +181,14 @@ async def test_pending_question_then_answer_resumes_graph(asked: Asked) -> None:
     for _ in range(2):  # bấm hai lần ⇒ vẫn một job
         resp = await call("POST", f"{url}/answers", token=asked.token, json=answer)
         assert resp.status_code == 200 and resp.json()["status"] == "accepted", resp.text
-    resume = await job(f"{asked.incident}:elder_answer")
+    resume = await job(f"{asked.incident}:elder_answer:{asked.question_id}")
     assert resume is not None
     flags = resume.payload["value"].pop("note_flags")
-    assert resume.payload["value"] == {"answer": "no"}  # chỉ enum + cờ bool, không văn bản tự do
+    assert resume.payload["value"] == {"answer": "no", "question_id": asked.question_id}
     assert flags["mentions_transfer"] is True and not any(v for k, v in flags.items() if k != "mentions_transfer")
     assert (await asked.runtime.status(asked.incident)).waiting_for == "ask_elder"  # chưa chạy trong request
 
-    await run_job(asked, f"{asked.incident}:elder_answer")
+    await run_job(asked, resume.idempotency_key)
     status = await asked.runtime.status(asked.incident)
     assert status.waiting_for == "await_guardian" and status.level in ("high", "critical")
     assert (await call("GET", f"{url}/pending-question", token=asked.token)).status_code == 404
@@ -197,8 +197,57 @@ async def test_pending_question_then_answer_resumes_graph(asked: Asked) -> None:
 
 
 async def answer_and_wait_guardian(a: Asked) -> None:
-    await a.runtime.resume(a.incident, {"answer": "unsure"}, expect="ask_elder")
+    await run_job(a, f"{a.incident}:timer:ask_elder")
     assert (await a.runtime.status(a.incident)).waiting_for == "await_guardian"
+
+
+async def test_three_questions_share_one_deadline_and_reject_late_replays(asked: Asked) -> None:
+    url = f"/v1/incidents/{asked.incident}"
+    deadline = (await job(f"{asked.incident}:timer:ask_elder")).run_at
+    keys: list[str] = []
+    for question_id, answer in (("q_know_caller", "no"), ("q_caller_authority", "yes"), ("q_asked_transfer", "yes")):
+        pending = (await call("GET", f"{url}/pending-question", token=asked.token)).json()
+        QUESTION.validate(pending)
+        assert pending["question_id"] == question_id and datetime.fromisoformat(pending["expires_at"]) == deadline
+        assert await job(f"{asked.incident}:fcm:ask_elder:{question_id}") is not None
+        if keys:
+            await run_job(asked, keys[0])  # worker dừng sau resume, chạy lại job cũ khi đã sang câu khác
+            status = await asked.runtime.status(asked.incident)
+            assert status.interrupt["question_id"] == question_id
+        body = {"question_id": question_id, "answer": answer}
+        resp = await call("POST", f"{url}/answers", token=asked.token, json=body)
+        assert resp.json()["status"] == "accepted"
+        keys.append(f"{asked.incident}:elder_answer:{question_id}")
+        await run_job(asked, keys[-1])
+        resp = await call("POST", f"{url}/answers", token=asked.token, json=body)
+        assert resp.json()["status"] == "expired"
+    status = await asked.runtime.status(asked.incident)
+    assert status.waiting_for == "await_guardian" and status.level == "critical"
+    assert (await incident_row(asked.incident)).level == "critical"
+
+
+async def test_deadline_closes_pending_and_answers_even_if_timer_job_is_late(asked: Asked) -> None:
+    url = f"/v1/incidents/{asked.incident}"
+    async with get_sessionmaker().begin() as session:
+        timer = await session.scalar(select(Job).where(Job.idempotency_key == f"{asked.incident}:timer:ask_elder"))
+        timer.run_at = datetime.now(UTC) - timedelta(seconds=1)
+    assert (await call("GET", f"{url}/pending-question", token=asked.token)).status_code == 404
+    body = {"question_id": asked.question_id, "answer": "no"}
+    assert (await call("POST", f"{url}/answers", token=asked.token, json=body)).json()["status"] == "expired"
+    await answer_and_wait_guardian(asked)
+
+
+async def test_guardian_decision_while_answer_queued_suppresses_next_question(asked: Asked) -> None:
+    url = f"/v1/incidents/{asked.incident}"
+    body = {"question_id": asked.question_id, "answer": "unsure"}
+    assert (await call("POST", f"{url}/answers", token=asked.token, json=body)).json()["status"] == "accepted"
+    async with get_sessionmaker().begin() as session:
+        incident = await session.get(Incident, asked.incident)
+        await apply_guardian_decision(session, incident, "safe", "action_link")
+    await run_job(asked, f"{asked.incident}:elder_answer:{asked.question_id}")
+    assert (await asked.runtime.status(asked.incident)).outcome == "resolved_safe"
+    assert await job(f"{asked.incident}:msg:detail") is None
+    assert await job(f"{asked.incident}:fcm:ask_elder:q_caller_authority") is None
 
 
 async def test_guardian_decision_outside_graph_stops_reminders(asked: Asked) -> None:

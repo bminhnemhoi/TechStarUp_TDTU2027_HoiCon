@@ -130,10 +130,12 @@ fun SafePauseScreen(
                         )
                     }
                     val replay: @Composable () -> Unit = {
+                        val press = rememberPressSource()
                         OutlinedButton(
+                            interactionSource = press,
                             onClick = actions.onReplay,
                             border = BorderStroke(2.dp, BrandNavy),
-                            modifier = Modifier.heightIn(min = 64.dp),
+                            modifier = Modifier.pressMotion(press).heightIn(min = 64.dp),
                         ) {
                             Text(text = stringResource(R.string.pause_replay), fontSize = 20.sp, color = BrandNavy)
                         }
@@ -255,7 +257,12 @@ fun SafePauseScreen(
                     )
                 }
                 if (status == HoldToContinue.Status.ConfirmReady) {
-                    OutlinedButton(onClick = actions.onConfirm, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
+                    val press = rememberPressSource()
+                    OutlinedButton(
+                        onClick = actions.onConfirm,
+                        interactionSource = press,
+                        modifier = Modifier.pressMotion(press).fillMaxWidth().heightIn(min = 72.dp),
+                    ) {
                         Text(
                             text = stringResource(R.string.pause_confirm_button),
                             style = MaterialTheme.typography.labelLarge,
@@ -278,11 +285,13 @@ internal fun pauseStepsFirst(kind: PauseKind, large: Boolean): Boolean = large &
 /** "Về màn hình chính" for both variants: the button only goes home, so its label says exactly that (Spec 010 T030). */
 @Composable
 private fun CancelButton(onClick: () -> Unit) {
+    val press = rememberPressSource()
     OutlinedButton(
+        interactionSource = press,
         onClick = onClick,
         shape = RoundedCornerShape(36.dp),
         border = BorderStroke(2.dp, BrandNavy),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+        modifier = Modifier.pressMotion(press).fillMaxWidth().heightIn(min = 72.dp),
     ) {
         Text(
             text = stringResource(R.string.pause_cancel),

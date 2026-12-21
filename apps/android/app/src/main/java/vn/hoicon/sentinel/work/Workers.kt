@@ -22,6 +22,7 @@ import vn.hoicon.sentinel.data.drill.DrillCheck
 import vn.hoicon.sentinel.data.elder.ElderQuestionPoller
 import vn.hoicon.sentinel.data.elder.PollOutcome
 import vn.hoicon.sentinel.data.elder.PrefsElderQuestionStore
+import vn.hoicon.sentinel.data.elder.remainingQuestionSeconds
 import vn.hoicon.sentinel.data.elder.claim
 import vn.hoicon.sentinel.data.drill.DrillInvitation
 import vn.hoicon.sentinel.data.drill.PrefsDrillStore
@@ -119,7 +120,7 @@ class HeartbeatWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 permissionState = SensorPermission.entries.associate { it.name.lowercase() to (it in granted) },
             )
             when (PairingApiClient(BuildConfig.API_BASE_URL).sendHeartbeat(session.accessToken, status)) {
-                HeartbeatResult.NetworkError, HeartbeatResult.ServerError -> Result.retry()
+                HeartbeatResult.NetworkError, HeartbeatResult.ServerError -> retryOrResumePeriodicSchedule()
                 HeartbeatResult.Unauthorized -> {
                     TokenStorage.create(applicationContext).needsRepair = true
                     Result.success()
@@ -135,9 +136,15 @@ class HeartbeatWorker(context: Context, params: WorkerParameters) : CoroutineWor
         }
     } catch (e: Exception) {
         if (e is kotlin.coroutines.cancellation.CancellationException) throw e
-        Result.retry()
+        retryOrResumePeriodicSchedule()
     }
+
+    private fun retryOrResumePeriodicSchedule(): Result =
+        if (shouldRetryHeartbeat(runAttemptCount)) Result.retry() else Result.success()
 }
+
+// After brief retries, resume the normal interval instead of carrying an ever-growing backoff through a long outage.
+internal fun shouldRetryHeartbeat(runAttemptCount: Int): Boolean = runAttemptCount < 3
 
 /**
  * Spec 028 FR-008: after a good heartbeat, ask whether the family scheduled a practice drill. Whatever happens here (no
@@ -172,9 +179,9 @@ object HeartbeatScheduler {
     fun schedule(context: Context) {
         val request = PeriodicWorkRequestBuilder<HeartbeatWorker>(15, TimeUnit.MINUTES)
             .setConstraints(needsNetwork)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 60, TimeUnit.SECONDS)
+            .setBackoffCriteria(BackoffPolicy.LINEAR, 60, TimeUnit.SECONDS)
             .build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, request)
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 }
 
@@ -245,6 +252,9 @@ class ElderAnswerWorker(context: Context, params: WorkerParameters) : CoroutineW
             val result = ElderApiClient(BuildConfig.API_BASE_URL)
                 .submitAnswer(session.accessToken, incidentId, ElderAnswer(questionId, answer))
             if (result is ElderAnswerResult.Unauthorized) TokenStorage.create(applicationContext).needsRepair = true
+            if (shouldPollAfterAnswer(result, answer, runAttemptCount)) {
+                ElderQuestionScheduler.pull(applicationContext, incidentId, questionId)
+            }
             if (elderAnswerNeedsRetry(result)) Result.retry() else Result.success()
         }
     } catch (e: Exception) {
@@ -259,12 +269,16 @@ class ElderAnswerWorker(context: Context, params: WorkerParameters) : CoroutineW
     }
 }
 
+/** A lost response can leave the server on the next question when WorkManager retries the old answer. */
+internal fun shouldPollAfterAnswer(result: ElderAnswerResult, answer: String, attemptsBefore: Int): Boolean =
+    answer != "timeout" && (result is ElderAnswerResult.Accepted || (attemptsBefore > 0 && result is ElderAnswerResult.Expired))
+
 /** Only transport failures are worth another try; every answer the server understood is final. */
 fun elderAnswerNeedsRetry(result: ElderAnswerResult): Boolean =
     result is ElderAnswerResult.NetworkError || result is ElderAnswerResult.ServerError
 
 object ElderAnswerScheduler {
-    /** KEEP: the first button pressed for an incident wins; a second tap (or the timeout) does not overwrite it. */
+    /** KEEP: the first button pressed for a question wins; later questions use different work ids. */
     fun submit(context: Context, incidentId: String, questionId: String, answer: String) {
         val request = OneTimeWorkRequestBuilder<ElderAnswerWorker>()
             .setInputData(
@@ -278,7 +292,7 @@ object ElderAnswerScheduler {
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_SECONDS, TimeUnit.SECONDS)
             .build()
         WorkManager.getInstance(context)
-            .enqueueUniqueWork("hoicon-elder-answer-$incidentId", ExistingWorkPolicy.KEEP, request)
+            .enqueueUniqueWork("hoicon-elder-answer-$incidentId-$questionId", ExistingWorkPolicy.KEEP, request)
     }
 
     private const val BACKOFF_SECONDS = 10L
@@ -383,11 +397,16 @@ class ElderQuestionWorker(context: Context, params: WorkerParameters) : Coroutin
             Result.success()
         } else {
             val api = ElderApiClient(BuildConfig.API_BASE_URL)
-            when (val outcome = ElderQuestionPoller({ api.getPendingQuestion(session.accessToken, it) }).poll(incidentId)) {
+            val poller = ElderQuestionPoller({ api.getPendingQuestion(session.accessToken, it) })
+            when (val outcome = poller.poll(incidentId, inputData.getString(PREVIOUS_QUESTION))) {
                 is PollOutcome.Ask -> {
                     val q = outcome.question
-                    if (PrefsElderQuestionStore(applicationContext).claim(q)) {
-                        val open = ElderQuestionActivity.createIntent(applicationContext, q.incidentId, q.questionId, q.text, q.isDrill)
+                    if (remainingQuestionSeconds(q.expiresAt, System.currentTimeMillis()) > 0 &&
+                        SentinelServices.of(applicationContext).mayShare() &&
+                        TokenStorage.create(applicationContext).load()?.accessToken == session.accessToken &&
+                        PrefsElderQuestionStore(applicationContext).claim(q)
+                    ) {
+                        val open = ElderQuestionActivity.createIntent(applicationContext, q.incidentId, q.questionId, q.text, q.isDrill, q.expiresAt)
                         // Without "display over other apps" Android blocks an activity started from the background: the question then comes as a
                         // high-priority notification (the existing channel, no new permission: CLAUDE.md rule 3) and opens E8 when touched.
                         when (elderQuestionOpenMode(android.provider.Settings.canDrawOverlays(applicationContext))) {
@@ -412,6 +431,7 @@ class ElderQuestionWorker(context: Context, params: WorkerParameters) : Coroutin
 
     companion object {
         const val INCIDENT_ID = "incident_id"
+        const val PREVIOUS_QUESTION = "previous_question"
     }
 }
 
@@ -421,13 +441,14 @@ fun elderQuestionOpenMode(canDrawOverlays: Boolean): ElderQuestionOpen =
     if (canDrawOverlays) ElderQuestionOpen.ACTIVITY else ElderQuestionOpen.NOTIFICATION
 
 object ElderQuestionScheduler {
-    /** KEEP per incident: the same incident reported by several batches is asked about once at a time. */
-    fun pull(context: Context, incidentId: String) {
+    /** A follow-up may arrive before the worker showing the previous question has finished. */
+    fun pull(context: Context, incidentId: String, previousQuestionId: String? = null): Unit {
+        val key = "hoicon-elder-question-$incidentId" + (previousQuestionId?.let { "-$it" } ?: "")
         val request = OneTimeWorkRequestBuilder<ElderQuestionWorker>()
-            .setInputData(workDataOf(ElderQuestionWorker.INCIDENT_ID to incidentId))
+            .setInputData(workDataOf(ElderQuestionWorker.INCIDENT_ID to incidentId, ElderQuestionWorker.PREVIOUS_QUESTION to previousQuestionId))
             .setConstraints(needsNetwork)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork("hoicon-elder-question-$incidentId", ExistingWorkPolicy.KEEP, request)
+        WorkManager.getInstance(context).enqueueUniqueWork(key, ExistingWorkPolicy.KEEP, request)
     }
 }

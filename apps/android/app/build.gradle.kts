@@ -1,7 +1,28 @@
+import groovy.json.JsonSlurper
+import java.net.URI
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+// Share the reviewed catalog, without trusting arbitrary subdomains or non-homepage URLs.
+val catalogFile = layout.projectDirectory.file("../../../data/safepause/official_domains.vn.json")
+val catalog = JsonSlurper().parseText(providers.fileContents(catalogFile).asText.get())
+val reviewedHomes: String = run {
+    require(catalog is Map<*, *>)
+    val domains = catalog["domains"]
+    require(domains is List<*> && domains.isNotEmpty())
+    domains.flatMap { entry ->
+        require(entry is Map<*, *>)
+        val domain = entry["domain"]
+        val source = entry["source_url"]
+        require(domain is String && domain.matches(Regex("[a-z0-9.-]+")) && source is String)
+        val url = URI(source)
+        require(url.scheme == "https" && (url.host == domain || url.host == "www.$domain"))
+        listOf(domain, url.host)
+    }.distinct().joinToString(",")
 }
 
 android {
@@ -14,6 +35,7 @@ android {
         targetSdk = 36
         versionCode = 3
         versionName = "0.3.0"
+        buildConfigField("String", "REVIEWED_HOME_HOSTS", "\"$reviewedHomes\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -74,7 +96,7 @@ android {
             releaseSigning?.let { signingConfig = it }
         }
         // Bản dựng cho video và gian trưng bày (spec 012 T016): giống release (R8, BuildConfig.DEBUG = false) nhưng cài song song
-        // được (".demo"), nhãn "HỏiCon (demo)" (src/demo/res) và địa chỉ máy chủ demo qua -PhoiconApiBaseUrl (https).
+        // được (".demo"), nhãn "HỏiCon" và địa chỉ máy chủ qua -PhoiconApiBaseUrl (https).
         create("demo") {
             initWith(getByName("release"))
             applicationIdSuffix = ".demo"
@@ -86,6 +108,11 @@ android {
         }
     }
 
+    // The demo and release variants share the notification fallback without full-screen intents.
+    sourceSets.getByName("demo").kotlin.srcDir("src/release/kotlin")
+    // Free-plan ElevenLabs recordings are for non-commercial testing only. Keep release on offline system TTS.
+    sourceSets.getByName("debug").assets.srcDir("src/demo/assets")
+
     buildFeatures {
         compose = true
         // BuildConfig.DEBUG gates spike diagnostics (HC_TIMING/HC_SPIKE logs, demo h1, UI A/B switch) out of release.
@@ -95,6 +122,8 @@ android {
 
 dependencies {
     implementation(project(":rules"))
+    implementation(libs.jsoup)
+    implementation(libs.okhttp)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

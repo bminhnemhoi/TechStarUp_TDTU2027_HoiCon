@@ -28,7 +28,7 @@ class SettingsCopyTest {
 
     @Test
     fun cancellingSaysThePersonIsStillProtected() {
-        assertEquals("Đã hủy yêu cầu xóa. HỏiCon vẫn bảo vệ bác.", string("delete_cancelled"))
+        assertEquals("Đã hủy yêu cầu xóa. Bác vẫn được bảo vệ.", string("delete_cancelled"))
     }
 
     @Test

@@ -2247,6 +2247,8 @@ export interface components {
             member_id: string;
             /** Family Name */
             family_name: string;
+            /** Plan */
+            plan: string;
             /** Platform */
             platform: string;
             /** Label */
@@ -3069,6 +3071,7 @@ export interface components {
             last3?: string | null;
             /** Url */
             url?: string | null;
+            url_hint?: components["schemas"]["UrlHint"] | null;
             /** Incident Id */
             incident_id?: string | null;
         };
@@ -3920,6 +3923,8 @@ export interface components {
             /** Endpoint */
             endpoint: string;
         };
+        /** @enum {string} */
+        UrlHint: "homepage" | "authority" | "download" | "other";
         /** UserPatch */
         UserPatch: {
             /** Status */
