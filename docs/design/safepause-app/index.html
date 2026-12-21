@@ -275,10 +275,9 @@ body{background:#EDE3DB;color:#2A2230;font-family:"Be Vietnam Pro",system-ui,san
 
 
 /* ================= Chữ ký chuyển động: hai nửa khiên khép lại ================= */
-.hello{height:214px;padding:4px 6px;background:linear-gradient(135deg,#FFE3D3 0%,#FFF1E6 45%,#DDF3EC 100%);box-shadow:inset 0 0 0 1.5px #F2D3C2}
+.hello{height:214px;padding:4px 6px;background:#0A4F46}
 .hello::before,.hello::after{content:none}
 .mg{display:block;width:100%;height:100%;overflow:visible}
-.mg *{transform-box:fill-box;transform-origin:center}
 
 /* Logo trong chữ */
 .ai svg,.brand svg,.kicker svg{color:var(--teal)}
@@ -451,29 +450,16 @@ html.big .dock.duo{flex-direction:column}
           </div>
           <div class="stage hello" aria-hidden="true">
             <svg class="mg" viewBox="0 0 300 200">
-              <defs>
-                <linearGradient id="wTile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#127A6B"/><stop offset="1" stop-color="#06322C"/></linearGradient>
-                <linearGradient id="wL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE15A"/><stop offset="1" stop-color="#FF8A4F"/></linearGradient>
-                <linearGradient id="wR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDFB"/><stop offset="1" stop-color="#9FEBD3"/></linearGradient>
-                <filter id="wSh" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0A4F46" flood-opacity=".35"/></filter>
-                <filter id="wSh2" x="-60%" y="-60%" width="220%" height="240%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#7A3A1E" flood-opacity=".18"/></filter>
-              </defs>
-              <circle cx="150" cy="100" r="86" fill="#FFFDFB" fill-opacity=".55"/>
-              <circle cx="150" cy="100" r="64" fill="#FFFDFB" fill-opacity=".7"/>
-              <path d="M76 100H100M200 100H224" stroke="#0A4F46" stroke-opacity=".35" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 8"/>
-              <g filter="url(#wSh2)"><circle cx="48" cy="100" r="28" fill="#FFFDFB"/></g>
-              <circle cx="48" cy="100" r="20" fill="#FFE4DB"/>
-              <use href="#i-incoming" x="35" y="87" width="26" height="26" style="color:#C2410C"/>
-              <g filter="url(#wSh2)"><circle cx="252" cy="100" r="28" fill="#FFFDFB"/></g>
-              <circle cx="252" cy="100" r="20" fill="#FFF3C4"/>
-              <path d="M252 111s-11-6.4-11-14.2a6 6 0 0 1 11-3.1 6 6 0 0 1 11 3.1c0 7.8-11 14.2-11 14.2Z" fill="#0A4F46"/>
-              <g filter="url(#wSh)"><rect x="104" y="54" width="92" height="92" rx="28" fill="url(#wTile)"/></g>
-              <rect x="105.5" y="55.5" width="89" height="89" rx="26.5" fill="none" stroke="#FFFDFB" stroke-opacity=".18"/>
-              <g transform="translate(115.44 64.36) scale(1.08)"><path d="M9 14A6 6 0 0 1 15 8H24.5A3.5 3.5 0 0 1 28 11.5V54.5A3 3 0 0 1 23.6 57.1C15 52.6 9 43.2 9 31Z" fill="url(#wL)"/><path d="M55 14A6 6 0 0 0 49 8H39.5A3.5 3.5 0 0 0 36 11.5V54.5A3 3 0 0 0 40.4 57.1C49 52.6 55 43.2 55 31Z" fill="url(#wR)"/></g>
-              <g filter="url(#wSh2)"><circle cx="192" cy="58" r="13" fill="#FFE15A"/></g>
-              <path d="M186 58l4 4 7.5-7.5" fill="none" stroke="#06322C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <use href="#i-star" x="96" y="26" width="14" height="14" style="color:#FF6E4F"/>
-              <use href="#i-star" x="212" y="150" width="12" height="12" style="color:#0F6E62"/>
+              <circle cx="52" cy="100" r="44" fill="#FFF3E9"/>
+              <use href="#i-incoming" x="32" y="80" width="40" height="40" style="color:#E0481F"/>
+              <g transform="translate(84.2 41.9) scale(1.760)"><path d="M9 14A6 6 0 0 1 15 8H24.5A3.5 3.5 0 0 1 28 11.5V54.5A3 3 0 0 1 23.6 57.1C15 52.6 9 43.2 9 31Z" fill="#FFE15A"/><path d="M55 14A6 6 0 0 0 49 8H39.5A3.5 3.5 0 0 0 36 11.5V54.5A3 3 0 0 0 40.4 57.1C49 52.6 55 43.2 55 31Z" fill="#7FE0C4"/></g>
+              <rect x="190" y="56" width="104" height="88" rx="44" fill="#B9A6FF"/>
+              <path d="M242 118s-16-9.4-16-21a8.5 8.5 0 0 1 16-4.2 8.5 8.5 0 0 1 16 4.2c0 11.6-16 21-16 21Z" fill="#06322C"/>
+              <g transform="rotate(-12 262 146)"><g fill="#FF6E4F"><circle cx="277.0" cy="146.0" r="9.5"/><circle cx="272.6" cy="156.6" r="9.5"/><circle cx="262.0" cy="161.0" r="9.5"/><circle cx="251.4" cy="156.6" r="9.5"/><circle cx="247.0" cy="146.0" r="9.5"/><circle cx="251.4" cy="135.4" r="9.5"/><circle cx="262.0" cy="131.0" r="9.5"/><circle cx="272.6" cy="135.4" r="9.5"/><circle cx="262" cy="146" r="17"/></g>
+              <path d="M254 146l5.5 5.5 10.5-10.5" fill="none" stroke="#FFF3E9" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+              <circle cx="24" cy="34" r="6" fill="#FF6E4F"/>
+              <circle cx="168" cy="166" r="5" fill="#FFF3E9"/>
+              <rect x="196" y="24" width="34" height="12" rx="6" fill="#FFE15A"/>
             </svg>
           </div>
           <p class="ai"><svg aria-hidden="true"><use href="#i-mark"/></svg>Đây là trợ lý AI SafePause.</p>
@@ -484,7 +470,7 @@ html.big .dock.duo{flex-direction:column}
           <button class="btn btn-main" type="button">Bắt đầu</button>
         </div>
       </div></div>
-      <p class="cap"><i>Lần đầu mở app</i><b>Chào.</b> Hình tĩnh kể đúng luồng của app: cuộc gọi lạ → SafePause dừng lại → người thân. Theo kiểu màn chào của các app bảo mật (Google Play Protect, Bitwarden): một biểu tượng chính như icon app, nền sáng, ít chi tiết. Vẽ bằng vector nên lên Android là một VectorDrawable, nhẹ và nét ở mọi cỡ màn.</p>
+      <p class="cap"><i>Lần đầu mở app</i><b>Chào.</b> Hình tĩnh kể đúng luồng của app: cuộc gọi lạ → SafePause dừng lại → người thân. Học bố cục khối hình phẳng màu tương phản của Mathical (Awwwards Honorable Mention): cuộc gọi lạ → logo hai nửa khiên → người thân → dấu an toàn. Vẽ bằng vector nên lên Android là một VectorDrawable, nhẹ và nét ở mọi cỡ màn.</p>
     </div>
 
     <div class="cell">

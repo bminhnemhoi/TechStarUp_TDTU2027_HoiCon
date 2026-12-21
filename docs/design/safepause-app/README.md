@@ -29,8 +29,8 @@ nào phải cuộn; nút "Cỡ chữ 200%" để thử chữ to. Mỗi màn có 
 - Tối đa 3 người nhận cảnh báo, báo **lần lượt** (người 1 trước, 2 phút chưa xem thì tự báo người 2, rồi người 3).
 - Hai số "số lạ gọi tuần này" và "lần đã nhắc dừng": đếm và lưu trên máy, không gửi đi, về 0 mỗi thứ Hai.
 - Chỉ làm giao diện sáng ở bản này.
-- Không dùng ảnh người thật trong app. Màn chào là hình tĩnh kiểu màn chào app bảo mật (Google Play Protect, Bitwarden):
-  icon SafePause ở giữa, cuộc gọi lạ bên trái, người thân bên phải. Vẽ bằng vector, lên Android là một VectorDrawable.
+- Không dùng ảnh người thật trong app. Màn chào là hình tĩnh ghép từ khối hình phẳng màu tương phản, học
+  bố cục của Mathical (Awwwards Honorable Mention): cuộc gọi lạ, logo hai nửa khiên, người thân, dấu an toàn. Vẽ bằng vector, lên Android là một VectorDrawable.
   Tiêu đề: "Lớp bảo vệ chủ động trước lừa đảo qua điện thoại".
   Người thân hiện bằng chữ cái đầu vì app không đọc danh bạ.
 - Giọng đọc chọn **Hoài My**: giọng người Việt gốc, nữ, chậm và rõ. Hai giọng ElevenLabs đã thử là giọng gốc tiếng
