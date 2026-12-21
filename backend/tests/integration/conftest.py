@@ -3,6 +3,7 @@ import secrets
 from collections.abc import AsyncGenerator, AsyncIterator, Iterator
 from dataclasses import dataclass, field
 from datetime import timedelta
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -154,7 +155,7 @@ class ZaloWorld:
         kid, user_hmac = hmac_zalo(self.bot_id, user_id)
         payload: dict[str, Any] = {
             "bot_id": self.bot_id,
-            "message_id": message_id or f"fixture-msg-{new_id().hex[:12]}",
+            "message_id": message_id or f"fixture-msg-{new_id().hex[-12:]}",
             "user_hmac": user_hmac,
             "hmac_kid": kid,
             "chat_enc": encrypt_chat_id(f"chat-of-{user_id}", user_hmac),
@@ -200,7 +201,7 @@ async def zalo_world(require_db: None, zalo_env: None) -> AsyncGenerator[ZaloWor
     from hoicon.channels.guardian import ChannelDeps
     from hoicon.channels.zalo import MockZaloClient
 
-    bot_id = f"test-{new_id().hex[:12]}"
+    bot_id = f"test-{new_id().hex[-12:]}"
     # Hạn mức nhỏ để test ngưỡng 80%/95% chỉ cần vài dòng: 20 ⇒ cảnh báo ở 16, giữ tin không khẩn ở 19.
     settings = get_settings().model_copy(update={"zalo_bot_id": bot_id, "zalo_monthly_quota": 20})
     family = Family(display_name="Gia đình mẫu", region="nam", is_demo=True)
@@ -349,3 +350,34 @@ async def trace_world(require_db: None, monkeypatch: pytest.MonkeyPatch) -> Asyn
         await purge_family(ids[tag]["family"])
     trace_service._reset_slots()
     get_settings.cache_clear()
+
+
+# --- SafePause (spec 060) -------------------------------------------------------------------------------------------
+
+
+@pytest.fixture
+async def sp(require_db: None, service_keys: None, monkeypatch: pytest.MonkeyPatch) -> AsyncGenerator[Any]:
+    """Thế giới SafePause: khóa GIẢ, không gọi mạng ngoài (RDAP, đẩy), không có Claude trừ khi test gán `sp.claude`."""
+    from sp_support import SpWorld
+
+    from hoicon.agents.llm_router import LlmRouter
+    from hoicon.ops.threat_domains import load_official
+    from hoicon.safepause import deps, llm
+    from hoicon.safepause.engine import urls
+
+    monkeypatch.setenv("HOICON_SP_RDAP_ENABLED", "false")
+    monkeypatch.setenv("HOICON_VAPID_PUBLIC_KEY", "")
+    get_settings.cache_clear()
+    deps.reset_limits()
+    world = SpWorld()
+
+    def router() -> LlmRouter:
+        model = get_settings().llm_fast_model
+        return LlmRouter(world.claude, model, Decimal(1000), get_sessionmaker(), llm._spent_today)
+
+    monkeypatch.setattr(llm, "get_router", router)
+    await load_official(get_sessionmaker())
+    urls.reset_cache()
+    yield world
+    await world.clean()
+    deps.reset_limits()

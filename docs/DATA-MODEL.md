@@ -155,3 +155,23 @@ theo lô ≤ 1.000 dòng, mỗi lô một giao dịch, lũy đẳng; `python -m 
 xóa checkpoint, xóa mọi dữ liệu nghiệp vụ của gia đình, rồi **ẩn danh** `members` (bí danh `[đã xóa]`, HMAC Zalo và bản mã
 định danh = NULL) và `families` (`display_name = [đã xóa]`); `deleted_at` đánh dấu tombstone. `consents` giữ nguyên vì
 FK RESTRICT và luật. Mục tiêu hoàn tất ≤ 72 giờ (thực tế: ngay khi worker nhận job).
+
+## 7. SafePause (spec 060–061, migration `0016`–`0017` — đã có)
+
+Cột chính của từng bảng: `specs/060-safepause-app/spec.md` mục 5; nguồn thật là `backend/src/hoicon/safepause/models.py`. Thêm so với
+đặc tả: `sp_domain_ages` (cache ngày lập tên miền, tra qua RDAP), `sp_llm_spend` (sổ chi LLM theo ngày, tách khỏi `sp_checks` để xóa lịch sử không
+nới trần chi), `sp_checks.ai_reason`/`feedback_correct`, `sp_alerts.category`, `sp_incidents.bank_id`/`category`, `sp_drill_runs.device_hash`.
+
+- Email tài khoản và email tổ chức để lại là dữ liệu cá nhân duy nhất ở dạng rõ. Token phiên, cookie thiết bị, mã mời, mã link: chỉ
+  SHA-256. Số điện thoại, số tài khoản bị báo: chỉ HMAC + 3 số cuối. Mọi chữ qua `mask_text` trước khi ghi.
+- `sp_consents` chỉ ghi thêm (trigger `trg_sp_consents_immutable`, cho phép xóa dây chuyền khi xóa tài khoản). `sp_audit` không có khóa ngoại:
+  còn lại sau khi xóa tài khoản, chỉ mang id.
+- Bất biến ở DB: `sp_alert_replies.decision = 'ok'` đòi `responder_user`; `sp_drill_runs.is_drill` luôn đúng; khách không có `excerpt_masked`;
+  `sp_alerts.is_drill` (`0017`) không bao giờ đi cùng `circle_id`. Hạ cấp `0017` xóa lời nhắn diễn tập trước khi bỏ cột.
+- `mask_text`: OTP, mã, ngày tháng thành `[MÃ]`, không còn chữ số nào; chỉ số điện thoại, số tài khoản và dãy dài giữ 3 số cuối.
+- Xóa tài khoản = xóa `sp_users`, mọi bảng con `ON DELETE CASCADE`. Tắt lịch sử = xóa các lượt kiểm đã lưu.
+
+Hạn lưu (`safepause/services/cleanup.py`, chạy trong job `retention` hằng ngày và `python -m hoicon.ops.data retention`): `sp_checks` 30 ngày ·
+`sp_alerts` 30 ngày sau khi link hết hạn (24 giờ) · `sp_drill_runs` 90 ngày, của khách 1 ngày · `sp_reports` bị từ chối 90 ngày · `sp_pause_events`,
+`sp_incidents`, `sp_leads` 12 tháng · `sp_sessions`, `sp_invites` tới lúc hết hạn · `sp_domain_ages` 30 ngày · `threat_domains` đánh dấu
+`active = false` khi nguồn gỡ, không xóa.

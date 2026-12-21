@@ -11,7 +11,8 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-import hoicon.db.models  # noqa: F401  — đăng ký mọi bảng vào Base.metadata
+import hoicon.db.models  # đăng ký mọi bảng vào Base.metadata
+import hoicon.safepause.models  # noqa: F401  — bảng sp_*, threat_domains, official_domains (spec 060)
 from hoicon.config import get_settings
 from hoicon.db.base import Base
 

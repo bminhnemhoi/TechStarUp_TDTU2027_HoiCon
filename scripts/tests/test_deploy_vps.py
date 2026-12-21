@@ -5,6 +5,7 @@ và `docker compose config` để đọc cấu hình đã nội suy. Bỏ qua n�
 """
 
 import json
+import re
 import secrets
 import shutil
 import subprocess
@@ -265,8 +266,27 @@ class CaddyfileInvariants(unittest.TestCase):
         self.assertNotIn("write ", self.text.split("timeouts {", 1)[1].split("}", 1)[0])  # SSE giữ kết nối dài
 
     def test_token_redaction_also_covers_double_slash_and_location(self) -> None:  # review 012 L-1
-        self.assertIn('^(/+(?:login|a|join|v1/action)/)', self.text)  # 050 T017: cả /join/<mã> của gian
+        self.assertIn('(^/+(?:login|a|join|x|moi|v1/action|v2/shared|v2/invites)/|', self.text)  # 050 T017, spec 060
         self.assertIn("resp_headers>Location delete", self.text)
+
+    def test_invite_code_in_the_return_address_is_redacted(self) -> None:
+        # Web chuyển `/moi/<mã>` sang `/dang-ky?tiep=%2Fmoi%2F<mã>` (kèm `&_rsc=`): mã nằm trong chuỗi truy vấn.
+        (line,) = [line for line in self.text.splitlines() if "request>uri" in line]  # một trường chỉ một luật
+        pattern = re.search(r'regexp "([^"]+)"', line).group(1)  # type: ignore[union-attr]
+        for uri in (
+            "/dang-ky?tiep=%2Fmoi%2FABCD2345",
+            "/dang-nhap?tiep=%2fMOI%2fABCD2345&_rsc=1a2b",
+            "/dang-ky?_rsc=1a2b&tiep=/moi/ABCD2345",
+            "/dang-nhap?tiep=%2Fx%2FABCD2345",
+            "/moi/ABCD2345?tiep=%2Fmoi%2FABCD2345",
+        ):
+            self.assertNotIn("ABCD2345", re.sub(pattern, r"\1REDACTED", uri), uri)
+        cases = {
+            "/dang-ky?tiep=%2Fmoi%2FAB&_rsc=1": "/dang-ky?tiep=%2Fmoi%2FREDACTED&_rsc=1",
+            "/dang-ky?tiep=%2Fgia": None,  # chỗ khác không chứa mã: giữ nguyên
+        }
+        for uri, expected in cases.items():
+            self.assertEqual(re.sub(pattern, r"\1REDACTED", uri), expected or uri)
 
     def test_port_80_is_declared_so_it_gets_the_timeouts_too(self) -> None:
         self.assertIn("http://{$HOICON_DOMAIN} {", self.text)

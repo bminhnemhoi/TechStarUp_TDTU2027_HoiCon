@@ -168,7 +168,7 @@ def test_every_route_with_an_id_is_in_the_matrix_or_exempt() -> None:
     }
     missing: list[str] = []
     for path, ops in app.openapi()["paths"].items():
-        if "{" not in path:
+        if "{" not in path or path.startswith("/v2/"):  # `/v2` có ma trận và phép kiểm đủ mặt riêng: test_sp_access
             continue
         for method in ops:
             key = (method.upper(), path)

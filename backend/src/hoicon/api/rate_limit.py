@@ -16,8 +16,11 @@ class SlidingWindowLimit:
     def reset(self) -> None:
         self._hits.clear()
 
-    def retry_after(self, key: UUID, now: float | None = None) -> int | None:
-        """Ghi nhận một lần gọi ⇒ số giây phải đợi nếu đã quá hạn mức, None nếu được nhận."""
+    def forget(self, key: UUID) -> None:
+        self._hits.pop(key, None)
+
+    def retry_after(self, key: UUID, now: float | None = None, *, record: bool = True) -> int | None:
+        """Ghi nhận một lần gọi ⇒ số giây phải đợi nếu đã quá hạn mức, None nếu được nhận. `record=False`: chỉ hỏi."""
         moment = time.monotonic() if now is None else now
         if key not in self._hits and len(self._hits) >= self.max_tracked:
             for stale in [k for k, w in self._hits.items() if not w or moment - w[-1] >= self.window_s]:
@@ -29,5 +32,8 @@ class SlidingWindowLimit:
             window.popleft()
         if len(window) >= self.limit:
             return max(1, int(self.window_s - (moment - window[0])))
-        window.append(moment)
+        if record:
+            window.append(moment)
+        elif not window:
+            del self._hits[key]
         return None

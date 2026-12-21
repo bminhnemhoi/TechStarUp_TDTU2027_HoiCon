@@ -27,7 +27,7 @@ FIXTURES = Path(__file__).resolve().parents[3] / "docs" / "schemas" / "fixtures"
 def update(text: str = "1", *, message_id: str | None = None, user: str = "fixture-user-0001") -> dict[str, Any]:
     base = next(u for u in json.loads(FIXTURES.read_text(encoding="utf-8")) if u["_name"] == "text_reply_1")
     base = {k: v for k, v in base.items() if k != "_name"}
-    base["result"]["message"].update({"text": text, "message_id": message_id or f"fixture-msg-{new_id().hex[:12]}"})
+    base["result"]["message"].update({"text": text, "message_id": message_id or f"fixture-msg-{new_id().hex[-12:]}"})
     base["result"]["message"]["from"]["id"] = user
     base["result"]["message"]["chat"]["id"] = f"chat-of-{user}"
     return base

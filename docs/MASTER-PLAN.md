@@ -173,6 +173,13 @@ Làn: **A** = Android · **B** = backend/AI/web · **H** = hồ sơ, vận hành
 | **050-booth-mode** | P4-02: `/booth`, `/join/[code]`, `/demo/console`, phát lại khi mất mạng, reset demo < 1' | A+B | Gate G4: chạy 3 lần liên tiếp, cảnh báo < 5 s |
 | H-4 | P4-01/03/04: sửa theo BGK, slide 10', tổng duyệt 3 lần với `judge` | H | — |
 
+### Đợt 7 — SafePause dùng được ngay trên iPhone và Android (từ 21/12/2026, Minh giao)
+| Spec | Nội dung | Làn | AC chính |
+|---|---|---|---|
+| **060-safepause-app** | Web app cài được: hỏi nhanh có nguồn, hỏi người thân bằng link, khoảng dừng không cần mạng, phím tắt iOS, trang công khai, tài khoản, quản trị (`/v2`, không đổi hành vi `/v1`) | B | SC-1…SC-9 trong spec |
+| **061-tro-ly-cuoc-goi** | Trợ lý trong cuộc gọi lừa đảo: `/goi`, hai phím tắt iPhone, màn dừng Android, nhờ người thân, `/demo` cho giám khảo tự trải nghiệm, MCP công khai chỉ đọc (bổ sung 060) | A+B | SC-1…SC-9 trong spec |
+| **062-dong-hanh-tu-dong** | Đồng hành tự động: mức can thiệp có đồng ý (tự báo người thân), luồng cuộc gọi trung thực, bảo vệ link bằng DNS, xác minh cuộc gọi video, thủ tục công đúng kênh (bổ sung 060, 061; căn cứ R14–R18) | A+B | Mục 3 đã làm; mục 6–9 chờ quyết |
+
 **Danh sách cắt:** giữ thứ tự ROADMAP (trừ B2 nếu được duyệt). **Không bao giờ cắt:** sổ đồng ý, công khai AI, che PII,
 dừng an toàn, đường cảnh báo, trace, eval ≥ 100 ca.
 

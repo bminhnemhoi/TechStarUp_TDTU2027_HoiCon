@@ -21,6 +21,7 @@ from sqlalchemy import text
 from hoicon.db.models import Base
 from hoicon.db.session import get_sessionmaker
 from hoicon.ops import consent_texts
+from hoicon.safepause import models as _safepause_models  # noqa: F401  (đăng ký bảng sp_* vào Base.metadata)
 from hoicon.services.retention_service import RETENTION
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -67,6 +68,43 @@ DATA_MAP: dict[str, tuple[str, str, str]] = {
         "chỉ mã phiên ngẫu nhiên, không PII",
     ),
     "risk_events": ("sự kiện rủi ro từ thiết bị", "risk_events", "HMAC + 3 số cuối của số gọi, không số thô"),
+    "official_domains": ("sổ trang chính thức", "theo phiên bản danh sách", "không có PII"),
+    "sp_alert_replies": ("người thân trả lời lời nhờ", "theo lời nhờ (CASCADE)", "tên tự xưng, ghi chú đã che"),
+    "sp_alerts": ("nhờ người thân xem giúp", "link 24 giờ; dòng xóa sau 30 ngày", "chữ đã che; băm cookie thiết bị"),
+    "sp_audit": ("sổ thao tác quản trị, chỉ ghi thêm", "giữ (vết kiểm toán)", "chỉ id tài khoản"),
+    "sp_checks": ("một lượt kiểm", "30 ngày", "chữ đã che (khách: không lưu chữ); băm cookie thiết bị"),
+    "sp_circle_members": ("người trong vòng tin cậy", "đến khi xóa tài khoản", "quan hệ do người dùng đặt"),
+    "sp_circles": ("vòng tin cậy", "đến khi xóa tài khoản", "tên vòng do người dùng đặt"),
+    "sp_consents": ("sổ đồng ý SafePause, chỉ ghi thêm", "đến khi xóa tài khoản", "không có PII"),
+    "sp_domain_ages": ("ngày lập tên miền (RDAP)", "30 ngày", "không có PII"),
+    "sp_drill_runs": (
+        "lượt diễn tập",
+        "90 ngày; khách 1 ngày",
+        "chữ đã che; khách và người tắt lịch sử: xong bài là bỏ chữ; luôn is_drill",
+    ),
+    "sp_incidents": ("giờ vàng: việc cần làm, đơn nháp", "365 ngày", "số tiền, giờ; đơn đã che, ô định danh trống"),
+    "sp_invites": ("lời mời vào vòng tin cậy", "7 ngày", "chỉ SHA-256 của mã"),
+    "sp_leads": ("tổ chức để lại liên hệ", "365 ngày", "tên người liên hệ, email công việc (họ tự gửi, có đồng ý)"),
+    "sp_llm_spend": ("sổ chi phí AI theo ngày", "giữ", "không có PII"),
+    "sp_orders": ("đăng ký giữ chỗ gói Gia đình", "đến khi xóa tài khoản", "không có PII ngoài id tài khoản"),
+    "sp_pause_events": ("thống kê khoảng dừng", "365 ngày", "không có PII ngoài id tài khoản"),
+    "sp_push_subs": (
+        "địa chỉ thông báo đẩy của trình duyệt",
+        "đến khi tắt thông báo",
+        "địa chỉ và khóa của trình duyệt",
+    ),
+    "sp_reports": (
+        "tố giác và báo kết luận sai",
+        "từ chối: 90 ngày; duyệt: giữ",
+        "chỉ HMAC + 3 số cuối; ghi chú đã che",
+    ),
+    "sp_sessions": ("phiên đăng nhập web", "30 ngày", "chỉ SHA-256 của token, loại máy"),
+    "sp_users": (
+        "tài khoản SafePause",
+        "đến khi người dùng xóa",
+        "email dạng rõ (duy nhất), tên hiển thị, băm mật khẩu",
+    ),
+    "threat_domains": ("danh sách tên miền lừa đảo", "theo phiên bản danh sách", "không có PII"),
     "threat_indicators": ("danh sách số/đường dẫn lừa đảo", "theo phiên bản danh sách", "chỉ HMAC + 3 số cuối"),
     "trusted_contacts": ("liên hệ tin cậy (không cảnh báo)", "đến khi xóa gia đình (ẩn danh)", "chỉ HMAC + 3 số cuối"),
     "verifications": ("kết quả tra cứu số/đường dẫn", "verifications", "chỉ HMAC + 3 số cuối"),
@@ -111,7 +149,7 @@ def scan_phones(roots: tuple[str, ...] = SOURCE_ROOTS, base: Path = ROOT) -> lis
             for number, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
                 line = SPACED_DIGITS.sub("", line)  # số viết cách bằng dấu cách hoặc dấu chấm vẫn là số điện thoại
                 if any(not FICTIONAL.match(m.group(0)) for m in PHONE.finditer(line)):
-                    hits.append(f"{path.relative_to(base)}:{number}")
+                    hits.append(f"{path.relative_to(base).as_posix()}:{number}")
     return hits
 
 

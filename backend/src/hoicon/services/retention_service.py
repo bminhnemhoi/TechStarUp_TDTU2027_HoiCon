@@ -34,6 +34,7 @@ from hoicon.db.models import (
     Verification,
 )
 from hoicon.jobs.queue import enqueue
+from hoicon.safepause.services.cleanup import purge as purge_safepause
 
 logger = logging.getLogger(__name__)
 
@@ -280,6 +281,7 @@ async def run_retention(
         report["verifications"] = await purge_verifications(sessions, now=moment, dry_run=dry_run)
     if has_drills:
         report["drills"] = await purge_drills(sessions, now=moment, dry_run=dry_run)
+    report |= await purge_safepause(sessions, now=moment, dry_run=dry_run)
     verb = "sẽ xử lý" if dry_run else "đã xử lý"
     logger.info("retention %s: %s", verb, ", ".join(f"{kind}={count}" for kind, count in report.items()))
     return report
