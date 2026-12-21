@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -44,7 +45,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import vn.hoicon.sentinel.R
 import vn.hoicon.sentinel.data.remote.ElderQuestion
+import vn.hoicon.sentinel.pause.directPrompt
 import vn.hoicon.sentinel.ui.theme.HoiConTokens
 
 /** The answers E8 draws: [main] are the two solid buttons (at most two main actions per screen, CLAUDE.md rule 15), [quiet] the text button. */
@@ -83,8 +86,9 @@ fun ElderQuestionScreen(
         onTimeout()
     }
 
-    LaunchedEffect(key1 = question.text) {
-        onSpeakRequested(question.text)
+    val prompt = directPrompt(question.text)
+    LaunchedEffect(key1 = prompt) {
+        onSpeakRequested(prompt)
     }
 
     Surface(
@@ -128,8 +132,9 @@ fun ElderQuestionScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Nội dung câu hỏi E8
+                Text(text = stringResource(R.string.lookup_ai), fontSize = 16.sp)
                 Text(
-                    text = question.text,
+                    text = prompt,
                     fontSize = 24.sp,
                     lineHeight = 34.sp,
                     fontWeight = FontWeight.Bold,
@@ -143,9 +148,11 @@ fun ElderQuestionScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Nút nghe lại câu hỏi bằng giọng đọc TTS
+                val press = rememberPressSource()
                 OutlinedButton(
-                    onClick = { onSpeakRequested(question.text) },
-                    modifier = Modifier.heightIn(min = 64.dp),
+                    interactionSource = press,
+                    onClick = { onSpeakRequested(prompt) },
+                    modifier = Modifier.pressMotion(press).heightIn(min = 64.dp),
                     shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(2.dp, HoiConTokens.Colors.BrandNavy),
                 ) {
@@ -174,9 +181,11 @@ fun ElderQuestionScreen(
                 verticalArrangement = Arrangement.spacedBy(20.dp), // trembling hands: a neighbour is not 12 dp away
             ) {
                 // Nút CÓ
+                val yesPress = rememberPressSource()
                 if ("yes" in layout.main) Button(
+                    interactionSource = yesPress,
                     onClick = { onAnswerSelected("yes") },
-                    modifier = Modifier
+                    modifier = Modifier.pressMotion(yesPress)
                         .fillMaxWidth()
                         .heightIn(min = 68.dp)
                         .semantics {
@@ -197,9 +206,11 @@ fun ElderQuestionScreen(
                 }
 
                 // Nút KHÔNG
+                val noPress = rememberPressSource()
                 if ("no" in layout.main) Button(
+                    interactionSource = noPress,
                     onClick = { onAnswerSelected("no") },
-                    modifier = Modifier
+                    modifier = Modifier.pressMotion(noPress)
                         .fillMaxWidth()
                         .heightIn(min = 68.dp)
                         .semantics {
@@ -221,9 +232,11 @@ fun ElderQuestionScreen(
 
                 // Nút KHÔNG RÕ: nút chữ phụ (không viền đặc, không nền) — luật 15: tối đa 2 hành động chính mỗi màn.
                 if (layout.quiet != null) {
+                    val press = rememberPressSource()
                     TextButton(
+                        interactionSource = press,
                         onClick = { onAnswerSelected("unsure") },
-                        modifier = Modifier
+                        modifier = Modifier.pressMotion(press)
                             .fillMaxWidth()
                             .heightIn(min = 64.dp)
                             .semantics {

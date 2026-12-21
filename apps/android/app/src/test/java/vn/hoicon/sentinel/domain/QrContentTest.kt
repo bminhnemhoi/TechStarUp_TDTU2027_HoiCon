@@ -13,6 +13,8 @@ class QrContentTest {
     fun aLinkIsCheckedLikeATypedLink() {
         assertEquals(QrContent.Link("https://chinhphu-mau.vn/abc"), QrContent.classify(" https://chinhphu-mau.vn/abc\n"))
         assertIs<QrContent.Link>(QrContent.classify("HTTP://mau.example/x"))
+        assertEquals(QrContent.Link("tdtu.edu.vn"), QrContent.classify("tdtu.edu.vn"))
+        assertEquals(QrContent.Unreadable, QrContent.classify("mail@example.org"))
     }
 
     @Test

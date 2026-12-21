@@ -44,13 +44,20 @@ fun ProminentDisclosureScreen(
         InfoCard(guardian.title, guardian.body)
         if (familyName.isNotBlank()) {
             Text(
-                text = stringResource(R.string.disclosure_connected, familyName),
+                text = connectionText(familyName, R.string.disclosure_connected),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
             )
         }
         Text(text = stringResource(R.string.disclosure_next), style = MaterialTheme.typography.bodyMedium)
     }
+}
+
+/** Keep actual family names. A local setup label is not the name of a relative. */
+@Composable
+internal fun connectionText(name: String, @androidx.annotation.StringRes template: Int): String {
+    val setupLabel = name.trim().lowercase() in setOf("hỏicon thử trên điện thoại", "gia đình demo", "hỏicon demo")
+    return if (setupLabel || name.isBlank()) stringResource(R.string.connected_family) else stringResource(template, name)
 }
 
 /** After "Chưa đồng ý": calm, no pressure, one way back and one way out. */

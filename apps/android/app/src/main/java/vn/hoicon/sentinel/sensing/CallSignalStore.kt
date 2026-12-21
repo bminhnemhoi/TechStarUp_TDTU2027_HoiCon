@@ -5,6 +5,7 @@ import vn.hoicon.rules.CallDirection
 import vn.hoicon.rules.CallSignal
 import vn.hoicon.rules.HashedPhone
 import vn.hoicon.sentinel.BuildConfig
+import vn.hoicon.sentinel.data.local.TokenStorage
 import vn.hoicon.sentinel.data.threat.ThreatIndexes
 
 /**
@@ -110,8 +111,8 @@ object CallSignalStore {
 }
 
 /**
- * Local lists. Flagged = the synced k-anonymous bucket list (Spec 026, ADR-011); trusted contacts (E4) come later and
- * stay empty in prod.
+ * Local lists. Flagged = the synced k-anonymous bucket list (Spec 026, ADR-011).
+ * Only a confirmed local callback can be recognised as an outgoing trusted call.
  */
 object LocalLists {
     /**
@@ -128,6 +129,5 @@ object LocalLists {
     fun isFlagged(h1: String): Boolean =
         (BuildConfig.DEBUG && h1 in demoFlaggedH1) || ThreatIndexes.shared.current.contains(h1)
 
-    @Suppress("UNUSED_PARAMETER")
-    fun isTrusted(h1: String): Boolean = false
+    fun isTrusted(h1: String): Boolean = TokenStorage.isCallback(h1)
 }

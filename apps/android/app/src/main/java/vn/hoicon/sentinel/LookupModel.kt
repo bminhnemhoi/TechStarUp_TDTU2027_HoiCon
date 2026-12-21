@@ -64,7 +64,12 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
 
     fun onTextChange(value: String) {
         if (checking) return
-        text = value.take(MAX_INPUT)
+        if (value.length > MAX_INPUT) {
+            text = ""
+            error = LookupError.LINK
+            return
+        }
+        text = value
         error = null
     }
 
@@ -131,6 +136,7 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
 
     fun backToInput() {
         outcome = null
+        lastSpoken = null
         step = LookupStep.INPUT
     }
 

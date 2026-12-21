@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything fits within the central 192dp of the system's 288dp icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp" android:height="192dp"
+    android:viewportWidth="288" android:viewportHeight="288">
+    <group android:name="halo" android:pivotX="144" android:pivotY="144">
+        <path android:fillColor="@color/surface_white" android:fillAlpha="0.05"
+            android:pathData="M144,51 A93,93 0,1 1,144 237 A93,93 0,1 1,144 51 Z" />
+        <path android:fillColor="@color/surface_white" android:fillAlpha="0.08"
+            android:strokeColor="@color/surface_white" android:strokeAlpha="0.24" android:strokeWidth="1.5"
+            android:pathData="M144,71 A73,73 0,1 1,144 217 A73,73 0,1 1,144 71 Z" />
+    </group>
+    <group android:name="shield" android:pivotX="144" android:pivotY="144">
+        <path android:fillColor="@color/surface_white"
+            android:pathData="M144,94 L186,110 V140 C186,166 169,185 144,194 C119,185 102,166 102,140 V110 Z" />
+        <path android:fillColor="@color/brand_navy" android:fillAlpha="0.08"
+            android:pathData="M144,94 L186,110 V140 C186,166 169,185 144,194 Z" />
+        <path android:name="check" android:strokeColor="@color/brand_navy"
+            android:strokeWidth="10" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M124,144 L138,158 L165,128" />
+    </group>
+</vector>

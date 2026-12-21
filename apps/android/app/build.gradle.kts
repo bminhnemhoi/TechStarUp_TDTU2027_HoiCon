@@ -74,7 +74,7 @@ android {
             releaseSigning?.let { signingConfig = it }
         }
         // Bản dựng cho video và gian trưng bày (spec 012 T016): giống release (R8, BuildConfig.DEBUG = false) nhưng cài song song
-        // được (".demo"), nhãn "HỏiCon (demo)" (src/demo/res) và địa chỉ máy chủ demo qua -PhoiconApiBaseUrl (https).
+        // được (".demo"), nhãn "HỏiCon" và địa chỉ máy chủ qua -PhoiconApiBaseUrl (https).
         create("demo") {
             initWith(getByName("release"))
             applicationIdSuffix = ".demo"
@@ -85,6 +85,11 @@ android {
             buildConfigField("String", "API_BASE_URL", "\"$url\"")
         }
     }
+
+    // The demo and release variants share the notification fallback without full-screen intents.
+    sourceSets.getByName("demo").kotlin.srcDir("src/release/kotlin")
+    // Free-plan ElevenLabs recordings are for non-commercial testing only. Keep release on offline system TTS.
+    sourceSets.getByName("debug").assets.srcDir("src/demo/assets")
 
     buildFeatures {
         compose = true

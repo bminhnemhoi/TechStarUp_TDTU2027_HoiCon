@@ -115,6 +115,7 @@
         android:theme="@style/Theme.HoiCon">
         <activity
             android:name=".MainActivity"
+            android:theme="@style/Theme.HoiCon.Launch"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -135,14 +136,17 @@
         <!-- Đồng ý tập nhận biết lừa đảo (spec 028): chỉ mở từ E6 trong app, không nhận intent ngoài. -->
         <activity
             android:name=".DrillConsentActivity"
+            android:theme="@style/Theme.HoiCon.Detail"
             android:exported="false" />
 
         <!-- E10 Kiểm tra số hay đường link (spec 026): chỉ mở từ E6 trong app, không nhận intent ngoài. -->
         <activity
             android:name=".LookupActivity"
+            android:theme="@style/Theme.HoiCon.Detail"
             android:exported="false" />
 
         <!-- Task riêng (taskAffinity rỗng): nằm trên task của app ngân hàng, không chen vào task đó. -->
+        <activity android:name=".pause.AskChildActivity" android:exported="false" android:excludeFromRecents="true" />
         <activity
             android:name=".pause.SafePauseActivity"
             android:excludeFromRecents="true"

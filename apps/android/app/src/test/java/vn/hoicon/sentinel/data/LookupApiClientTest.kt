@@ -34,6 +34,7 @@ class LookupApiClientTest {
     fun stop() = server?.stop(0) ?: Unit
 
     private fun serve(status: Int, reply: String = "", headers: Map<String, String> = emptyMap()): LookupApiClient {
+        server?.stop(0)
         val s = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         s.createContext("/") { ex ->
             calls++
@@ -92,7 +93,8 @@ class LookupApiClientTest {
         val client = serve(200, result(kind = "url", verdict = "warning"))
         val out = client.lookupUrl("tok", "HTTPS://user:secretpass@Bit.LY/abc?token=SECRET#frag", LookupVia.TYPED)
         val body = JSONObject(seen!!.body)
-        assertEquals(setOf("kind", "via", "url"), body.keys().asSequence().toSet())
+        assertEquals(setOf("kind", "via", "url", "url_hint"), body.keys().asSequence().toSet())
+        assertEquals("authority", body.getString("url_hint"))
         assertEquals("https://bit.ly/abc", body.getString("url"))
         for (leak in listOf("secretpass", "SECRET", "frag", "user")) assertFalse(leak in seen!!.body, "$leak leaked")
         assertIs<LookupResult.Done>(out)
@@ -123,7 +125,11 @@ class LookupApiClientTest {
 
     @Test
     fun aLinkCanBeSafe() {
-        val out = serve(200, result(kind = "url", verdict = "safe")).lookupUrl("t", "https://example.org", LookupVia.TYPED)
+        val official = result(kind = "url", verdict = "safe").replace("threat_list", "registry")
+        val out = serve(200, official).lookupUrl("t", "https://example.org", LookupVia.TYPED)
+        assertEquals("homepage", JSONObject(seen!!.body).getString("url_hint"))
+        assertIs<LookupResult.ServerError>(serve(200, official).lookupUrl("t", "https://example.org/?next=x", LookupVia.QR))
+        assertIs<LookupResult.ServerError>(serve(200, result(kind = "url", verdict = "safe")).lookupUrl("t", "https://example.org", LookupVia.QR))
         assertIs<LookupResult.Done>(out)
         assertEquals(LookupVerdict.SAFE, out.answer.verdict)
     }
