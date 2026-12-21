@@ -2,7 +2,6 @@ package vn.hoicon.sentinel
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -10,7 +9,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -42,6 +40,9 @@ import vn.hoicon.sentinel.ui.sp.SpWelcomeScreen
 class OnboardingActivity : ComponentActivity() {
     private val model: OnboardingModel by viewModels()
     private var granted by mutableStateOf(emptySet<SensorPermission>())
+
+    /** Why the last scan gave no invite code (scanner could not open, or the code held no 6 digits); null = nothing to say. */
+    private var scanProblem by mutableStateOf<ScanProblem?>(null)
     private val permissions = PermissionOpener(this, onChanged = ::refresh)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,7 +52,7 @@ class OnboardingActivity : ComponentActivity() {
             MotionScreen(model.step.ordinal) {
                 when (model.step) {
                     OnboardingStep.WELCOME -> {
-                        ReadAloud(OnboardingStep.WELCOME, R.array.sp_say_welcome)
+                        StopSpeechOnLeave(OnboardingStep.WELCOME)
                         SpWelcomeScreen(
                             onStart = model::start,
                             notice = if (intent.getBooleanExtra(EXTRA_PURGED, false)) stringResource(R.string.delete_done_welcome) else null,
@@ -66,18 +67,19 @@ class OnboardingActivity : ComponentActivity() {
                                 loading = model.pairing is PairingUi.Loading,
                                 error = failed?.let { stringResource(it.error.message) },
                                 expired = failed?.error == PairingError.INVALID,
+                                scanError = scanProblem?.let { stringResource(it.message) },
                             ),
                             codeLength = 6,
                             scanAvailable = canScan,
                             onScan = ::scanInvite,
-                            onCodeChange = model::onCodeChange,
+                            onCodeChange = { scanProblem = null; model.onCodeChange(it) },
                             onSubmit = model::submit,
                             onBack = model::backToWelcome,
                         )
                     }
                     OnboardingStep.DISCLOSURE -> {
                         BackHandler(onBack = model::declineDisclosure)
-                        ReadAloud(OnboardingStep.DISCLOSURE, R.array.sp_say_disclosure)
+                        StopSpeechOnLeave(OnboardingStep.DISCLOSURE)
                         SpDisclosureScreen(
                             onAccept = { model.acceptDisclosure(resources, granted) },
                             onDecline = model::declineDisclosure,
@@ -102,9 +104,15 @@ class OnboardingActivity : ComponentActivity() {
 
     /** The invite QR (web "Mời") carries the 6-digit code; only the digits are kept and the code submits itself. */
     private fun scanInvite() {
+        scanProblem = null
         QrScan.scan(this) { raw ->
             val code = raw?.let { Regex("\\d{6}").find(it)?.value }
-            if (code != null) model.onCodeChange(code) else model.onCodeChange("")
+            scanProblem = when {
+                raw == null -> ScanProblem.UNAVAILABLE
+                code == null -> ScanProblem.NOT_INVITE
+                else -> null
+            }
+            model.onCodeChange(code ?: "")
         }
     }
 
@@ -119,18 +127,12 @@ class OnboardingActivity : ComponentActivity() {
         if (model.step == OnboardingStep.PERMISSIONS) model.syncConsents(resources, granted)
     }
 
-    private fun speak(array: Int) = Speaker.speak(this, resources.getStringArray(array).toList())
-
+    /**
+     * Nothing is read aloud on its own when the app opens (Tiến, 22/12/2026): the person taps "Nghe" to hear a screen.
+     * Leaving a step still cuts off whatever "Nghe" started there.
+     */
     @Composable
-    private fun ReadAloud(step: OnboardingStep, array: Int) {
-        LaunchedEffect(step) {
-            // TalkBack users already hear the screen; two voices at once is worse than one.
-            val screenReader = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
-            if (!screenReader && model.lastSpokenStep != step) {
-                model.lastSpokenStep = step
-                speak(array)
-            }
-        }
+    private fun StopSpeechOnLeave(step: OnboardingStep) {
         DisposableEffect(step) { onDispose { Speaker.stop() } }
     }
 
@@ -143,4 +145,10 @@ class OnboardingActivity : ComponentActivity() {
         /** Set when the server purged the family's data after an E12 delete request: E1 says so. */
         const val EXTRA_PURGED = "purged"
     }
+}
+
+/** A scan that ended without an invite code. [UNAVAILABLE]: Google's scanner did not open (e.g. its module is not downloaded). */
+private enum class ScanProblem(val message: Int) {
+    UNAVAILABLE(R.string.sp_family_scan_unavailable),
+    NOT_INVITE(R.string.sp_family_scan_failed),
 }

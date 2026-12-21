@@ -41,9 +41,6 @@ class OnboardingModel(app: Application) : AndroidViewModel(app) {
     var consentPending by mutableStateOf(false)
         private set
 
-    /** The step whose text was already read aloud (rotation or a font-scale change recreates the activity). */
-    var lastSpokenStep: OnboardingStep? = null
-
     fun start() {
         step = OnboardingStep.PAIRING
     }

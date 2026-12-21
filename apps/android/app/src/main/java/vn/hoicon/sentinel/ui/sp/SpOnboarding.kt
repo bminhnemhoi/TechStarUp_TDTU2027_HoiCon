@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -69,8 +70,11 @@ fun SpWelcomeScreen(onStart: () -> Unit, notice: String? = null) {
 
 // ================================================================= 2 Kết nối người thân
 
-/** What the pairing step shows. [error] is the localized sentence of a failed attempt, [expired] = the code is no longer valid. */
-data class SpPairing(val code: String, val loading: Boolean, val error: String?, val expired: Boolean)
+/**
+ * What the pairing step shows. [error] is the localized sentence of a failed attempt, [expired] = the code is no longer valid,
+ * [scanError] = why the last scan gave no code (the screen then switches to typing the 6 digits).
+ */
+data class SpPairing(val code: String, val loading: Boolean, val error: String?, val expired: Boolean, val scanError: String? = null)
 
 @Composable
 fun SpFamilyScreen(
@@ -83,6 +87,7 @@ fun SpFamilyScreen(
     onBack: () -> Unit,
 ) {
     var typing by rememberSaveable { mutableStateOf(!scanAvailable) }
+    LaunchedEffect(state.scanError) { if (state.scanError != null) typing = true }
     if (state.expired && !typing) {
         SpErrInviteScreen(onScan = if (scanAvailable) onScan else ({ typing = true }), onLater = onBack)
         return
@@ -125,8 +130,9 @@ fun SpFamilyScreen(
             SpCenter { SpQrArt() }
         }
         SpHowTo(listOf(stringResource(R.string.sp_family_step1), stringResource(R.string.sp_family_step2)))
-        if (state.error != null) {
-            Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { SpNotice(state.error) }
+        val notice = state.error ?: state.scanError
+        if (notice != null) {
+            Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { SpNotice(notice) }
         }
     }
 }
@@ -215,6 +221,9 @@ fun SpLevelScreen(
     message: String?,
     onBack: (() -> Unit)?,
     step: Int? = 3,
+    saveText: String? = null,
+    status: String? = null,
+    extras: List<Pair<String, () -> Unit>> = emptyList(),
 ) {
     val say = spSay(R.array.sp_say_level)
     SpScreen(
@@ -222,13 +231,15 @@ fun SpLevelScreen(
             if (onBack != null) SpNavBar(stringResource(R.string.sp_set_level), onBack, stringResource(R.string.sp_back), say)
             else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { SpSteps(step ?: 3, 4, Modifier.weight(1f)); SpListenPill(say) }
         },
-        dock = { SpButton(stringResource(if (busy) R.string.sp_loading else R.string.sp_save), onSave, enabled = !busy) },
+        dock = { SpButton(if (busy) stringResource(R.string.sp_loading) else saveText ?: stringResource(R.string.sp_save), onSave, enabled = !busy) },
         gap = 14.dp,
     ) {
         if (onBack == null) SpH2(stringResource(R.string.sp_level_title))
+        if (status != null) SpPurpose(status, SpIcon.CheckShield)
+        if (message != null) SpNotice(message)
         SpLevelOptions(selected, onSelect)
         SpNote(stringResource(R.string.sp_level_note), SpIcon.Lock)
-        if (message != null) SpNotice(message)
+        if (!busy) extras.forEach { (label, action) -> SpButton(label, action, kind = SpKind.Alt) }
     }
 }
 
