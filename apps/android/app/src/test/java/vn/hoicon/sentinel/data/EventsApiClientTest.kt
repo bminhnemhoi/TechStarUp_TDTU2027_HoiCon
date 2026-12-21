@@ -50,7 +50,9 @@ class EventsApiClientTest {
         val request = checkNotNull(seen)
         assertEquals("/v1/events", request.path)
         assertEquals("Bearer device-jwt", request.auth)
-        val sent = JSONObject(request.body).getJSONArray("events")
+        val body = JSONObject(request.body)
+        assertTrue(body.getBoolean("manual_alerts_only"))
+        val sent = body.getJSONArray("events")
         assertEquals(batch.map { it.getString("id") }, List(sent.length()) { sent.getJSONObject(it).getString("id") })
     }
 

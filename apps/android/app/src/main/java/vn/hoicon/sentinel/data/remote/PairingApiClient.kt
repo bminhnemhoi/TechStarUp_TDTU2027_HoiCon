@@ -168,7 +168,8 @@ class PairingApiClient(
     override fun sendEvents(accessToken: String, events: List<JSONObject>): EventsResult {
         if (events.isEmpty()) return EventsResult.Accepted
         require(events.size <= MAX_EVENTS_PER_BATCH) { "at most $MAX_EVENTS_PER_BATCH events per batch" }
-        val body = JSONObject().put("events", JSONArray(events))
+        // Automatic alerts use only /v2 with purpose-specific consent. Preserve an explicit request for help.
+        val body = JSONObject().put("events", JSONArray(events)).put("manual_alerts_only", true)
         val reply = try {
             post("/v1/events", body, bearer = accessToken)
         } catch (_: IOException) {

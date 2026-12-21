@@ -1,0 +1,57 @@
+package vn.hoicon.sentinel.intervention
+
+import org.json.JSONObject
+
+/** Same purposes and wording version as the append-only SafePause v2 ledger. Never part of v1 pairing. */
+internal enum class AlertPurpose(val wire: String, val trigger: String) {
+    RISK("alert_risk", "risk"),
+    OPEN("alert_open", "open");
+
+    companion object {
+        const val VERSION = "2026-12-21b"
+    }
+}
+
+internal enum class AlertMode(val level: Int) {
+    MANUAL(0), RISK(1), OPEN(2);
+
+    fun permits(purpose: AlertPurpose): Boolean = when (purpose) {
+        AlertPurpose.RISK -> this != MANUAL
+        AlertPurpose.OPEN -> this == OPEN
+    }
+
+    fun patch(): JSONObject = JSONObject().put("consents", JSONObject().apply {
+        for (purpose in AlertPurpose.entries) put(purpose.wire, permits(purpose))
+    })
+
+    companion object {
+        fun local(level: Int, version: String?): AlertMode =
+            entries.firstOrNull { it.level == level && version == AlertPurpose.VERSION } ?: MANUAL
+
+        fun fromMe(me: JSONObject): AlertMode {
+            val consents = me.optJSONObject("consents") ?: return MANUAL
+            if (consents.opt(AlertPurpose.RISK.wire) != true) return MANUAL
+            return if (consents.opt(AlertPurpose.OPEN.wire) == true) OPEN else RISK
+        }
+    }
+}
+
+internal enum class AlertReason(val purpose: AlertPurpose, val message: String) {
+    PAUSE(AlertPurpose.OPEN, "Mình vừa mở màn hình dừng an toàn. Hãy gọi lại cho mình nhé."),
+    FINANCIAL(AlertPurpose.RISK, "Mình đang mở ứng dụng tài chính trong hoặc sau một cuộc gọi lạ. Hãy gọi lại cho mình nhé."),
+    ANSWER(AlertPurpose.RISK, "Người gọi có dấu hiệu đáng ngờ. Hãy gọi lại cho mình nhé.");
+
+    fun body(): JSONObject = JSONObject().put("kind", "pause").put("auto", purpose.trigger).put("message", message)
+}
+
+/** An episode is consumed before the first POST. No delayed alerts or retry after an ambiguous response. */
+internal class AlertOnce {
+    private val attempts = linkedSetOf<String>()
+
+    @Synchronized
+    fun claim(key: String, mode: AlertMode, reason: AlertReason, drill: Boolean): Boolean {
+        if (key.isBlank() || drill || !mode.permits(reason.purpose) || !attempts.add(key)) return false
+        if (attempts.size > 64) attempts.remove(attempts.first())
+        return true
+    }
+}

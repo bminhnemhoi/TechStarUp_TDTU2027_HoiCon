@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import android.content.Intent
 import vn.hoicon.sentinel.linkguard.GuardSettingsActivity
+import vn.hoicon.sentinel.intervention.InterventionActivity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -101,6 +102,9 @@ internal fun SettingsScreen(
             )
             SettingsItem(stringResource(R.string.settings_privacy), onOpen = onPrivacy)
             val context = LocalContext.current
+            SettingsItem(stringResource(R.string.alert_settings), onOpen = {
+                context.startActivity(Intent(context, InterventionActivity::class.java))
+            })
             SettingsItem(stringResource(R.string.guard_title), onOpen = {
                 context.startActivity(Intent(context, GuardSettingsActivity::class.java))
             })

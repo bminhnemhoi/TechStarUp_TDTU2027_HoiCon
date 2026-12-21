@@ -199,6 +199,29 @@ Câu nói với giám khảo: "SafePause không nghe cuộc gọi. Từ khóa tr
 6. Nếu trạm nghe được duyệt: trễ từ câu nói tới thẻ; số lần bắt đúng 8 cụm từ trên 20 lượt đọc qua loa; số lần báo nhầm trên 10 cuộc nói chuyện thường của người trong đội.
 7. iPhone: các mục của spec 061 mục 12 (nút nổi trên màn gọi, menu khi mở app).
 
+### Nhật ký #23 ngày 21/12/2026
+
+**Đã thử một phần trên Redmi chạy Android 16 qua USB.** Bản đo cài riêng, không thay vai trò sàng lọc cuộc gọi của bản đang dùng. Mở được trợ lý từ ô Cài đặt nhanh. Chưa thực hiện cuộc gọi thật.
+
+| Hạng mục | Máy ảo API 36 | Redmi Android 16 |
+|---|---|---|
+| Nhận giọng tại chỗ | AVD này không có dịch vụ trên máy | Có dịch vụ nhưng `checkRecognitionSupport` không liệt kê `vi-VN` đã cài. Chưa xác nhận nhận dạng ngoại tuyến, không đo WER, không thu âm |
+| Xác thực số | Cuộc gọi giả lập trả `verification=0`, `plus=false` | Chưa đo với nhà mạng. Cần ghi trạng thái và có/không dấu cộng theo mục 2, không ghi số |
+| Số ẩn | Chưa có phép đo hợp lệ | Chưa có cuộc gọi thử để xác nhận callback và cửa sổ rủi ro |
+| Quay/chia sẻ | Trạng thái ban đầu `screen_visible=false` | Ghi nhận ban đầu `false`. USB ngắt ở bước chọn cửa sổ. Chưa xác nhận chuyển false → true → false hoặc kiểm thử Meet, Zalo |
+
+Dùng bản **debug** trên máy thử từ API 35, đã chọn SafePause làm ứng dụng sàng lọc cuộc gọi.
+Chỉ đọc hai dòng trạng thái sau. Không chuyển toàn bộ log hay ảnh chụp sang báo cáo.
+
+```sh
+adb -s "$SERIAL" shell am start -n vn.hoicon.sentinel/.debug.CallLabActivity
+adb -s "$SERIAL" logcat -T 1 -s HC_SPIKE:I | rg 'lab incoming|lab screen_visible'
+```
+
+Màn đo chỉ truy vấn khả năng của hệ thống và trạng thái hiển thị. Không xin micro, không gọi
+`startListening`, không đọc nội dung màn hình. Quyền phát hiện quay màn hình chỉ có ở debug.
+[Chi tiết các tình huống đã chạy](../../specs/062-dong-hanh-tu-dong/evidence.md).
+
 ## 10. Nguồn
 
 1. https://developer.android.com/media/platform/sharing-audio-input

@@ -75,6 +75,8 @@ class EventsBatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     events: list[RiskEventIn] = Field(min_length=1, max_length=MAX_BATCH)
+    # Spec 062. Only restrict legacy notifications, never grant consent.
+    manual_alerts_only: bool = False
 
 
 class EventsResult(BaseModel):
@@ -237,6 +239,7 @@ async def ingest_events(
     guardian_alerts: bool = True,
     sim: bool = False,
     defer_graph: bool = False,
+    manual_alerts_only: bool = False,
 ) -> Ingested:
     """Ghi lô sự kiện + mở/liên kết sự cố + cảnh báo nhanh + xếp job `start_graph`, MỘT giao dịch. Dùng chung cho
     `POST /v1/events` và `POST /v1/sim/runs` (spec 033 FR-005: mô phỏng đi cùng đường với máy thật). `defer_graph`:
@@ -272,16 +275,15 @@ async def ingest_events(
                 if result is not None:
                     incident_id, opened = result.incident.id, opened or result.opened
                     if result.incident.level in ("high", "critical"):
-                        if guardian_alerts:  # chưa đồng ý báo người giám hộ ⇒ nhận sự kiện nhưng không gửi Zalo
+                        notify = guardian_alerts and (not manual_alerts_only or event.type == "ask_child_pressed")
+                        if notify:  # chưa đồng ý báo người giám hộ ⇒ nhận sự kiện nhưng không gửi Zalo
                             await AlertService.trigger_guardian_fast_alert(
                                 session, incident=result.incident, event=event, sim=sim
                             )
                         if defer_graph:
                             pending.append((result.incident, event))
                         else:
-                            await _start_graph(
-                                session, result.incident, event, guardian_alerts=guardian_alerts, sim=sim
-                            )
+                            await _start_graph(session, result.incident, event, guardian_alerts=notify, sim=sim)
             accepted = len(fresh)
     except OperationalError as exc:
         if not isinstance(exc.orig, LockNotAvailable):
@@ -312,6 +314,7 @@ async def post_events(batch: EventsBatch, claims: Annotated[DeviceClaims, Depend
             family_id=claims.family_id,
             member_id=claims.member_id,
             guardian_alerts=consent.guardian_alerts,
+            manual_alerts_only=batch.manual_alerts_only,
         )
     except _Unavailable as exc:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=exc.detail, headers=exc.headers) from None

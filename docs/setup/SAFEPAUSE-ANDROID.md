@@ -1,5 +1,25 @@
 # Đối chiếu SafePause trên Android ngày 21/12/2026
 
+## Báo người thân khi có cuộc gọi (#23)
+
+1. Cập nhật máy chủ **trước** app. Chạy migration đến ít nhất `0018`. Máy chủ cần nhận
+   [lô sự kiện mới](../API.md) và phục vụ `/v2` tại gốc cùng máy chủ. Thêm đúng origin HTTPS của API
+   vào `HOICON_WEB_ORIGINS` để nhận yêu cầu ghi của Android. Đặt `-PhoiconApiBaseUrl` theo máy chủ đó.
+2. Trên web, thêm người thân có quyền nhận tin. Trên app, ghép đôi và cho phép báo người thân.
+   Mở **Cài đặt → Báo người thân khi có cuộc gọi**. Mặc định là **Tôi tự quyết**.
+3. Chọn một mức tự báo và đăng nhập bằng tài khoản SafePause của người được bảo vệ nếu được hỏi.
+   Xác nhận bằng **Đồng ý và lưu**. Kiểm tra đúng vòng người thân trên web vì tài khoản này độc lập với
+   mã ghép đôi thiết bị. App không lưu mật khẩu. Đăng nhập riêng chưa bật tự báo.
+4. Chọn **Thêm nút vào Cài đặt nhanh**. Nếu máy yêu cầu, kéo bảng xuống, chọn chỉnh sửa và thêm
+   **Trợ lý cuộc gọi**. Câu hỏi và hướng dẫn dùng được khi mất mạng. Việc gửi tin cần có mạng.
+5. Muốn tắt, chọn **Tôi tự quyết → Tắt tự báo**. Khi ngoại tuyến, máy dừng ngay. Khi có mạng, lưu lại để
+   cập nhật trên web. Ngắt kết nối chỉ tắt trên máy này. Hạ mức trên web chặn gửi vượt mức ở máy chủ.
+   Nếu phiên hết hạn, đăng nhập và xác nhận lại.
+
+Xem [kết quả kiểm thử và phạm vi nguồn](../../specs/062-dong-hanh-tu-dong/evidence.md).
+
+## Đối chiếu trước Issue #23
+
 Đã đối chiếu 15 nhánh trên origin với `35109ac`. Không có thay đổi Android trên nhánh khác kể từ tổ tiên chung. Bản Android mới nằm ở `f2d84a2`.
 
 | Nhánh | Mốc | Nội dung liên quan |

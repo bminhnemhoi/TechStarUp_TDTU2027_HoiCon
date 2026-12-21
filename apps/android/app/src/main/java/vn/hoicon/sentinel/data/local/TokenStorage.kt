@@ -7,6 +7,8 @@ import java.security.KeyStore
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import vn.hoicon.rules.PhoneHasher
+import vn.hoicon.sentinel.intervention.AlertMode
+import vn.hoicon.sentinel.intervention.AlertPurpose
 
 /** What `POST /v1/pair` returns (docs/schemas/pair_response.v1.json), minus the token type and expiry. */
 data class DeviceSession(
@@ -35,6 +37,10 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     /** @return false when the session could not be written (the caller must not treat the device as paired). */
     fun save(session: DeviceSession): Boolean = write {
         remove(CALLBACK)
+        remove(ALERT_SESSION)
+        remove(ALERT_MODE)
+        remove(ALERT_VERSION)
+        remove(ALERT_PENDING)
         putString(DEVICE_ID, session.deviceId)
         putString(FAMILY_ID, session.familyId)
         putString(MEMBER_ID, session.memberId)
@@ -58,6 +64,21 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     }
 
     fun hasValidToken(): Boolean = load() != null
+
+    internal fun alertSession(): String? = read { getString(ALERT_SESSION, null) }
+
+    internal fun alertMode(): AlertMode = read {
+        AlertMode.local(getInt(ALERT_MODE, 0), getString(ALERT_VERSION, null))
+    } ?: AlertMode.MANUAL
+
+    internal fun alertUpdatePending(): Boolean = read { getBoolean(ALERT_PENDING, false) } == true
+
+    internal fun saveAlerts(session: String?, mode: AlertMode, pending: Boolean = false): Boolean = write {
+        putBoolean(ALERT_PENDING, pending && session != null)
+        putString(ALERT_SESSION, session)
+        putInt(ALERT_MODE, if (session == null) 0 else mode.level)
+        putString(ALERT_VERSION, AlertPurpose.VERSION)
+    }
 
     // Only the encrypted, device-private session file holds the confirmed callback destination.
     // No contact name, contact URI or phone number is put in the event queue or sent to the API.
@@ -115,7 +136,10 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     var guardianAlertsOff: Boolean
         get() = read { getBoolean(GUARDIAN_ALERTS_OFF, false) } ?: false
         set(value) {
-            write { putBoolean(GUARDIAN_ALERTS_OFF, value) }
+            write {
+                putBoolean(GUARDIAN_ALERTS_OFF, value)
+                if (value) remove(ALERT_MODE)
+            }
         }
 
     /** The E12 delete request that was sent and can still be cancelled (spec 038 FR-006): its id and when the server starts purging. */
@@ -176,6 +200,10 @@ class TokenStorage(private val prefs: SharedPreferences?) {
         private const val LOOKUPS_VERSION = "lookups_version"
         private const val DRILLS_VERSION = "drills_version"
         private const val GUARDIAN_ALERTS_OFF = "guardian_alerts_off"
+        private const val ALERT_SESSION = "sp_alert_session"
+        private const val ALERT_MODE = "sp_alert_mode"
+        private const val ALERT_PENDING = "sp_alert_pending"
+        private const val ALERT_VERSION = "sp_alert_version"
         private const val PENDING_DELETE_ID = "pending_delete_id"
         private const val PENDING_DELETE_AFTER = "pending_delete_after"
         private const val RECORDED_CONSENTS = "recorded_consents"

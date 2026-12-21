@@ -7193,6 +7193,11 @@
       "maxItems": 50,
       "minItems": 1,
       "title": "Events"
+     },
+     "manual_alerts_only": {
+      "type": "boolean",
+      "title": "Manual Alerts Only",
+      "default": false
      }
     },
     "additionalProperties": false,
