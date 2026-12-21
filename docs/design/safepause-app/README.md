@@ -13,7 +13,7 @@ nào phải cuộn; nút "Cỡ chữ 200%" để thử chữ to. Mỗi màn có 
 
 | Nhóm | Màn |
 |---|---|
-| Lần đầu mở | Chào (motion graphic) · Kết nối người thân · Mức báo · Danh sách quyền · Quyền có hộp thoại · Quyền trong Cài đặt · Nghe cùng (tùy chọn) · Bật xong |
+| Lần đầu mở | Chào · Kết nối người thân · Mức báo · Danh sách quyền · Quyền có hộp thoại · Quyền trong Cài đặt · Nghe cùng (tùy chọn) · Bật xong |
 | Hằng ngày | Trang chính · Thiếu quyền |
 | Khi số lạ gọi | Cảnh báo lúc đổ chuông · Trợ lý cuộc gọi · Nghe cùng phát hiện dấu hiệu |
 | Lúc mở ngân hàng | Màn nhắc · Đã báo người thân · Người thân trả lời |
@@ -29,8 +29,9 @@ nào phải cuộn; nút "Cỡ chữ 200%" để thử chữ to. Mỗi màn có 
 - Tối đa 3 người nhận cảnh báo, báo **lần lượt** (người 1 trước, 2 phút chưa xem thì tự báo người 2, rồi người 3).
 - Hai số "số lạ gọi tuần này" và "lần đã nhắc dừng": đếm và lưu trên máy, không gửi đi, về 0 mỗi thứ Hai.
 - Chỉ làm giao diện sáng ở bản này.
-- Không dùng ảnh người thật trong app: màn chào là motion graphic riêng (số lạ gọi, đồng tiền bay đi, hai nửa khiên
-  khép lại chặn tiền, một đường nối tới người thân). Hai nửa khiên là logo, dùng lại ở màn "Bật xong" và trang chính.
+- Không dùng ảnh người thật trong app. Màn chào là hình tĩnh kiểu màn chào app bảo mật (Google Play Protect, Bitwarden):
+  icon SafePause ở giữa, cuộc gọi lạ bên trái, người thân bên phải. Vẽ bằng vector, lên Android là một VectorDrawable.
+  Tiêu đề: "Lớp bảo vệ chủ động trước lừa đảo qua điện thoại".
   Người thân hiện bằng chữ cái đầu vì app không đọc danh bạ.
 - Giọng đọc chọn **Hoài My**: giọng người Việt gốc, nữ, chậm và rõ. Hai giọng ElevenLabs đã thử là giọng gốc tiếng
   Anh; danh sách giọng Việt của ElevenLabs không lấy được qua proxy nên chưa so được.
