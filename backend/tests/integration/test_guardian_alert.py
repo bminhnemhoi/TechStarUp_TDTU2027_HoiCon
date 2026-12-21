@@ -133,6 +133,19 @@ async def state_of(incident_id: UUID) -> Incident:
 # --- FR-003: xếp cảnh báo, token chỉ sinh lúc gửi ------------------------------------------------------------------
 
 
+async def test_local_poll_never_sends_to_a_different_bot(world: dict[str, Any]) -> None:
+    incident = await new_incident(world, state="detected")
+    async with get_sessionmaker().begin() as session:
+        assert await AlertService.trigger_guardian_fast_alert(session, incident=incident)
+    job = await fast_alert_job(incident.id)
+    assert job is not None
+    client = MockZaloClient()
+    settings = get_settings().model_copy(update={"zalo_local_poll": True, "zalo_bot_id": "new-local-bot"})
+    deps = ChannelDeps(get_sessionmaker(), client, settings)
+    assert await send_to_guardian(deps, job.payload) == "fallback_required"
+    assert not client.sent
+
+
 async def test_fast_alert_job_never_carries_a_raw_token(world: dict[str, Any]) -> None:
     incident = await new_incident(world, state="detected")
     async with get_sessionmaker().begin() as session:

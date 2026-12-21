@@ -1,5 +1,12 @@
 # Evidence 038 — Cài đặt & quyền riêng tư (E12)
 
+## 21/12/2026 · E6 và E12 trên điện thoại Android 16
+
+- [Trang chính](../../docs/spikes/shots/settings-20261221/home.png) có nút bánh răng kèm chữ **Cài đặt**. Bấm vào mở [danh mục](../../docs/spikes/shots/settings-20261221/menu.png). Gói hiển thị **Miễn phí** từ API. Chưa chọn số gọi lại.
+- Đã mở [Số người thân](../../docs/spikes/shots/settings-20261221/phone.png), [Quyền trên điện thoại](../../docs/spikes/shots/settings-20261221/permissions.png), [Quyền riêng tư và dữ liệu](../../docs/spikes/shots/settings-20261221/privacy.png) rồi quay lại. Không thay đổi quyền bảo vệ, không chọn liên hệ hoặc yêu cầu xóa.
+- Đã kiểm tra [trang chính 200%](../../docs/spikes/shots/settings-20261221/largeHome.png) và [Cài đặt 200%](../../docs/spikes/shots/settings-20261221/largeMenu.png). Khi thiếu chiều ngang, cả nút bánh răng và chữ cùng xuống hàng. Khôi phục cỡ chữ 100%. Chưa kiểm thử TalkBack.
+- 81 kiểm thử luật và 311 kiểm thử ứng dụng đạt. Lint debug và demo đều 0 lỗi, 18 cảnh báo. Hai kiểm thử mới xác minh gói thuộc đúng gia đình và máy chủ cũ không trả gói sẽ không bị hiểu là miễn phí.
+
 
 ## Bảng tiêu chí (tổng hợp 25/10/2026 từ các mục dưới; nguồn: máy ảo hc-api36 + DB dev `hoicon_android` — máy ảo ≠ máy thật)
 

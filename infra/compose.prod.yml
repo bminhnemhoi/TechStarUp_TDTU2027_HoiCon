@@ -59,6 +59,10 @@ services:
       # Cố định, KHÔNG đọc từ infra/.env.prod: quên/gõ sai không làm prod chạy ở chế độ dev (spec 034 FR-006).
       HOICON_ENV: prod
       HOICON_RUN_WORKER: "true"
+      HOICON_URL_FEEDS_ENABLED: ${HOICON_URL_FEEDS_ENABLED:-true}
+      HOICON_URL_FEED_DIR: /tmp/hoicon-url-feeds
+      HOICON_AUTOMATED_CALLS_ENABLED: ${HOICON_AUTOMATED_CALLS_ENABLED:-true}
+      HOICON_ZALO_LOCAL_POLL: "false"
       HOICON_ZALO_MODE: live
       HOICON_WEB_BASE_URL: https://${HOICON_DOMAIN:?Thiếu HOICON_DOMAIN trong infra/.env.prod}
       HOICON_DATABASE_URL: postgresql+psycopg://hoicon:${POSTGRES_PASSWORD}@postgres:5432/hoicon

@@ -58,7 +58,10 @@ async def open_incident(world: Any, rt: Any, threads: list[str], *, is_drill: bo
         is_demo=True,
         family_id=str(world.family.id),
     )
-    await rt.resume(incident, {"answer": "no"}, expect="ask_elder")
+    for _ in range(3):
+        if (await rt.status(incident)).waiting_for != "ask_elder":
+            break
+        await rt.resume(incident, {"answer": "no"}, expect="ask_elder")
     await deliver_pending(world, incident)
     assert (await rt.status(incident)).waiting_for == "await_guardian"
     return incident

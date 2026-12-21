@@ -29,19 +29,20 @@ from uuid import UUID
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from hoicon.agents import texts
 from hoicon.agents.llm_router import LlmResult, LlmRouter, load_prompt
 from hoicon.channels.fcm import notify_elder_fcm
 from hoicon.config import Settings
-from hoicon.db.models import AgentRun, AgentStep, Incident, Verification
+from hoicon.db.models import AgentRun, AgentStep, Incident, Job, Verification
 from hoicon.domain.risk import RiskLevel, raise_only
 from hoicon.jobs.queue import cancel_prefix, enqueue
 from hoicon.services import case_file_service, consent_gate
 from hoicon.services.incident_service import (
     GRAPH_OUTCOMES,
+    GUARDIAN_DECIDABLE,
     IncidentNotFoundError,
     IncidentService,
     close_from_graph,
@@ -124,6 +125,7 @@ class IncidentState(TypedDict, total=False):
     threat: dict[str, Any]
     question_id: str | None
     elder_answer: dict[str, Any] | None
+    elder_answers: list[dict[str, Any]]
     action: str
     guardian_stage: int
     guardian_decision: str | None
@@ -141,14 +143,17 @@ _UNSAFE_SUMMARY = re.compile(
 _FINANCE_APPS = ("bank", "wallet", "securities")
 
 
+def _answers(state: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Checkpoint cũ chỉ có câu vừa trả lời."""
+    return state.get("elder_answers") or ([state["elder_answer"]] if state.get("elder_answer") else [])
+
+
 def _note_flag(state: Mapping[str, Any], *names: str) -> bool:
-    flags = (state.get("elder_answer") or {}).get("note_flags") or {}
-    return any(flags.get(n) is True for n in names)
+    return any((ans.get("note_flags") or {}).get(n) is True for ans in _answers(state) for n in names)
 
 
 def _answered(state: Mapping[str, Any], question: str, *values: str) -> bool:
-    ans = state.get("elder_answer") or {}
-    return ans.get("question_id") == question and ans.get("answer") in values
+    return any(a.get("question_id") == question and a.get("answer") in values for a in _answers(state))
 
 
 def _brief_conditions(state: Mapping[str, Any], level: RiskLevel) -> dict[str, bool]:
@@ -219,6 +224,28 @@ _ANSWER_FLOOR: dict[tuple[str, str], RiskLevel] = {
     ("q_know_caller", "no"): RiskLevel.HIGH,
 }
 DECIDED = "decided"  # người giám hộ đã quyết ngoài đồ thị; kết quả thật nằm ở `incidents.state`
+
+
+def follow_up(answers: list[dict[str, Any]], level: RiskLevel) -> str | None:
+    """Hỏi tiếp tất định, không lặp câu, không đợi thêm khi có dấu hiệu khẩn cấp."""
+    if not answers or len(answers) >= 3 or level == RiskLevel.CRITICAL:
+        return None
+    if any(a["answer"] == "timeout" or any((a.get("note_flags") or {}).values()) for a in answers):
+        return None
+    replies = {a["question_id"]: a["answer"] for a in answers}
+    if replies.get("q_asked_transfer") == "yes":
+        return None
+    # Nhánh tiền/mã (cũng là mặc định khi mất LLM): xác minh danh xưng, làm rõ người gọi nếu còn phân vân.
+    if "q_asked_transfer" in replies:
+        if "q_caller_authority" not in replies:
+            return "q_caller_authority"
+        return "q_know_caller" if "unsure" in replies.values() else None
+    # Nhánh danh tính: đối chiếu danh xưng và quan hệ. Khi xác nhận người lạ xưng cơ quan, hỏi gấp về tiền/mã.
+    if "q_caller_authority" not in replies:
+        return "q_caller_authority"
+    if "q_know_caller" not in replies:
+        return "q_know_caller"
+    return "q_asked_transfer" if replies["q_caller_authority"] == "yes" and replies["q_know_caller"] == "no" else None
 
 
 def _incident_uuid(state: IncidentState) -> UUID | None:
@@ -348,6 +375,7 @@ def build_graph(deps: Deps) -> StateGraph:
             "caller_in_contacts": (event.get("caller") or {}).get("in_contacts"),
             "threat_verdict": state.get("threat", {}).get("verdict"),
             "elder_answer": state.get("elder_answer"),
+            "elder_answers": _answers(state),
             "is_drill": state["is_drill"],
         }
 
@@ -381,6 +409,12 @@ def build_graph(deps: Deps) -> StateGraph:
         elder_ans = state.get("elder_answer")
         answered = elder_ans is not None
         forced_level = _ANSWER_FLOOR.get((elder_ans.get("question_id"), elder_ans.get("answer"))) if elder_ans else None
+        # Các lượt trung gian không phát sinh thêm lời gọi LLM.
+        level = raise_only(floor, RiskLevel(state["level"]), forced_level)
+        follow = follow_up(_answers(state), level)
+        if follow and await can_follow_up(state, level):
+            await step(state, "risk_scorer", started, {"level": level, "question": follow})
+            return {"level": level.value, "question_id": follow}
         fallback = RiskAssessment(
             level=(forced_level or RiskLevel(state["level"])).value,
             tactic="unknown",
@@ -401,10 +435,36 @@ def build_graph(deps: Deps) -> StateGraph:
         )
         assessed = llm.output
         level = raise_only(floor, RiskLevel(state["level"]), RiskLevel(assessed.level), forced_level)
-        question = None if answered or assessed.ask_question == "none" else assessed.ask_question
+        question = (
+            None if answered or assessed.ask_question == "none" or await decided(state) else assessed.ask_question
+        )
         output = {"level": level, "tactic": assessed.tactic, "question": question, "llm_level": assessed.level}
         await step(state, "risk_scorer", started, output, llm)
         return {"level": level.value, "tactic": assessed.tactic, "reasons": assessed.reasons, "question_id": question}
+
+    async def can_follow_up(state: IncidentState, level: RiskLevel) -> bool:
+        """Cả lượt E8 dùng chung hạn của câu đầu. Không hỏi tiếp sau quyết định hoặc bằng chứng khẩn cấp."""
+        async with deps.sessions.begin() as session:
+            if not await session.scalar(
+                select(Job.run_at > func.now()).where(Job.idempotency_key == f"{state['incident_id']}:timer:ask_elder")
+            ):
+                return False
+            incident_id = _incident_uuid(state)
+            if incident_id is None:
+                return True
+            if await session.scalar(
+                select(Verification.id)
+                .where(Verification.incident_id == incident_id, Verification.verdict == "dangerous")
+                .limit(1)
+            ):
+                return False
+            if level is RiskLevel.NONE:
+                return await decided_state(session, incident_id) is None
+            try:
+                stored = await IncidentService.raise_level(session, incident_id, level, "elder_follow_up")
+            except IncidentNotFoundError:
+                return True  # demo không gắn với sự cố trong DB
+            return stored.state in GUARDIAN_DECIDABLE and stored.level != RiskLevel.CRITICAL
 
     async def ask_elder(state: IncidentState) -> dict[str, Any]:
         # Chạy lại từ đầu khi resume ⇒ mọi thứ trước interrupt() phải idempotent (job có khóa).
@@ -424,7 +484,7 @@ def build_graph(deps: Deps) -> StateGraph:
         if answer.get("note_flags"):
             elder_answer["note_flags"] = answer["note_flags"]
         await step(state, "ask_elder", started, elder_answer)
-        return {"elder_answer": elder_answer}
+        return {"elder_answer": elder_answer, "elder_answers": [*_answers(state), elder_answer]}
 
     async def verification(state: IncidentState) -> dict[str, Any]:
         """Tất định: `level = max(state.level, sàn từ các kết luận xác minh của sự cố)`, ghi xuyên `incidents.level` (cả
@@ -494,9 +554,10 @@ def build_graph(deps: Deps) -> StateGraph:
             return {"guardian_decision": DECIDED}
         level = RiskLevel(state["level"])
         # Không còn câu mẫu tự do: fallback cũng chỉ là bộ điểm mặc định (ADR-012), câu ghép từ `BRIEF_POINT_VI`.
+        evidence = ("asked_transfer_or_code", "caller_claims_authority", "elder_unsure_of_caller")
         fallback = GuardianBrief(
-            # `GuardianBrief` đòi ≥ 1 mã: sự cố không có điểm nào ⇒ mã nhận định, `brief_points` lọc lại thành rỗng.
-            points=brief_points(state, level, []) or ["common_scam_pattern"],  # type: ignore[arg-type]
+            # Ghép dấu hiệu từ mọi lượt kể cả khi không có đồng ý dùng LLM.
+            points=brief_points(state, level, evidence) or ["common_scam_pattern"],  # type: ignore[arg-type]
             action="call_and_stay_on_line" if level == RiskLevel.CRITICAL else "call_now",
         )
         # Chỉ siêu dữ liệu + enum; cách xưng hô thật không gửi cho LLM (chỗ giữ "{alias}" được thay sau).
@@ -505,6 +566,7 @@ def build_graph(deps: Deps) -> StateGraph:
             "level": level.value,
             "tactic": state.get("tactic"),
             "elder_answer": state.get("elder_answer"),
+            "elder_answers": _answers(state),
             "is_drill": state["is_drill"],
         }
         llm = await deps.router.structured(

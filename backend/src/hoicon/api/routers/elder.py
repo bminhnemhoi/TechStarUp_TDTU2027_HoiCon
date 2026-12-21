@@ -14,7 +14,7 @@ from uuid import UUID
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from hoicon.agents import texts
 from hoicon.agents.runtime import RunStatus, clean_resume
@@ -22,7 +22,7 @@ from hoicon.api.auth import DeviceClaims, get_current_device
 from hoicon.db.models import Incident, Job
 from hoicon.db.session import get_sessionmaker
 from hoicon.jobs.queue import enqueue
-from hoicon.services.incident_service import TERMINAL
+from hoicon.services.incident_service import GUARDIAN_DECIDABLE
 from hoicon.services.runtime_service import ensure_runtime
 
 logger = logging.getLogger(__name__)
@@ -88,7 +88,11 @@ async def _waiting_question(incident_id: UUID) -> dict[str, Any] | None:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=BUSY, headers={"Retry-After": "2"}) from None
     if run.waiting_for != "ask_elder" or not run.interrupt:
         return None
-    return run.interrupt
+    async with get_sessionmaker()() as session:
+        expires_at = await session.scalar(
+            select(Job.run_at).where(Job.idempotency_key == f"{incident_id}:timer:ask_elder", Job.run_at > func.now())
+        )
+    return {**run.interrupt, "expires_at": expires_at} if expires_at is not None else None
 
 
 def resume_value(answer_in: ElderAnswerIn) -> dict[str, Any]:
@@ -97,7 +101,7 @@ def resume_value(answer_in: ElderAnswerIn) -> dict[str, Any]:
     raw: dict[str, Any] = ({"timeout": True} if answer_in.answer == "timeout" else {"answer": answer_in.answer}) | (
         {"note_flags": answer_in.note_flags.model_dump()} if answer_in.note_flags else {}
     )
-    return clean_resume(raw)
+    return {**clean_resume(raw), "question_id": answer_in.question_id}
 
 
 @router.post("/incidents/{incident_id}/answers", response_model=ElderAnswerResult)
@@ -106,14 +110,14 @@ async def submit_elder_answer(
 ) -> ElderAnswerResult:
     """Nhận câu trả lời E8. Đồ thị không còn chờ câu này (đã quá hạn, đã trả lời) ⇒ `expired`."""
     incident = await _own_incident(incident_id, claims)
-    if incident.state in TERMINAL:
+    if incident.state not in GUARDIAN_DECIDABLE:
         return ElderAnswerResult(status="already_resolved", incident_id=incident_id, level=incident.level)
     waiting = await _waiting_question(incident_id)
     if waiting is None or waiting.get("question_id") != answer_in.question_id:
         return ElderAnswerResult(status="expired", incident_id=incident_id, level=incident.level)
     payload = {"thread_id": str(incident_id), "expect": "ask_elder", "value": resume_value(answer_in)}
-    async with get_sessionmaker().begin() as session:  # bấm hai lần ⇒ một job (khóa theo sự cố)
-        await enqueue(session, "graph_resume", payload, key=f"{incident_id}:elder_answer")
+    async with get_sessionmaker().begin() as session:  # bấm hai lần ⇒ một job theo cặp sự cố + câu hỏi
+        await enqueue(session, "graph_resume", payload, key=f"{incident_id}:elder_answer:{answer_in.question_id}")
     logger.info("elder_answer: incident=%s answer=%s", incident_id, answer_in.answer)
     return ElderAnswerResult(status="accepted", incident_id=incident_id, level=incident.level)
 
@@ -124,16 +128,10 @@ async def get_pending_question(
 ) -> PendingQuestionOut:
     """Câu hỏi E8 đang chờ (app kéo khi nhận FCM, hoặc tự hỏi khi FCM chậm/mất mạng). Không có ⇒ 404."""
     incident = await _own_incident(incident_id, claims)
-    if incident.state in TERMINAL:
+    if incident.state not in GUARDIAN_DECIDABLE:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=NO_QUESTION)
     waiting = await _waiting_question(incident_id)
     if waiting is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=NO_QUESTION)
-    async with get_sessionmaker()() as session:  # hạn trả lời = mốc của bộ hẹn giờ `ask_elder` (đặt trước interrupt)
-        expires_at = await session.scalar(
-            select(Job.run_at).where(Job.idempotency_key == f"{incident_id}:timer:ask_elder")
-        )
-    if expires_at is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=NO_QUESTION)
     question_id = waiting["question_id"]
     return PendingQuestionOut(
@@ -142,5 +140,5 @@ async def get_pending_question(
         text=texts.question_for_elder(question_id, incident.is_drill),
         is_drill=incident.is_drill,
         answers=list(texts.ANSWERS),
-        expires_at=expires_at,
+        expires_at=waiting["expires_at"],
     )

@@ -126,6 +126,14 @@ object Notifications {
 
     /** Fallback when the background activity start was blocked (no "display over other apps"): heads-up + tap. */
     fun showPauseFallback(context: Context, request: PauseRequest) {
+        try {
+            postPauseFallback(context, request)
+        } catch (e: SecurityException) {
+            HcSpikeLog.w("fallback notification refused (POST_NOTIFICATIONS?)", e)
+        }
+    }
+
+    private fun postPauseFallback(context: Context, request: PauseRequest): Unit {
         ensureChannels(context)
         val tap = PendingIntent.getActivity(
             context,
@@ -149,16 +157,21 @@ object Notifications {
             .setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(tap)
             .withPauseFullScreenIntent(context, tap)
+            .setTimeoutAfter(60_000L)
             .addAction(
                 Notification.Action.Builder(null, context.getString(R.string.pause_call_child), callChild).build(),
             )
             .setAutoCancel(true)
             .build()
         HcSpikeLog.i("fallback notification fsi=${notification.fullScreenIntent != null}")
+        manager(context).notify(ID_PAUSE_FALLBACK, notification)
+    }
+
+    fun cancelPauseFallback(context: Context): Unit {
         try {
-            manager(context).notify(ID_PAUSE_FALLBACK, notification)
+            manager(context).cancel(ID_PAUSE_FALLBACK)
         } catch (e: SecurityException) {
-            HcSpikeLog.w("fallback notification refused (POST_NOTIFICATIONS?)", e)
+            HcSpikeLog.w("cannot clear fallback notification", e)
         }
     }
 

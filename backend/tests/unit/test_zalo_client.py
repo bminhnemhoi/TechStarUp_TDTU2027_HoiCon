@@ -3,11 +3,13 @@
 import json
 import logging
 import traceback
+from unittest.mock import AsyncMock
 
 import httpx
 import pytest
 from pydantic import SecretStr
 
+from hoicon.channels import zalo_poll
 from hoicon.channels.zalo import (
     LiveZaloClient,
     MockZaloClient,
@@ -30,6 +32,63 @@ def _live(handler: httpx.MockTransport | None = None, **kwargs: object) -> LiveZ
 
 def _ok(request: httpx.Request) -> httpx.Response:
     return httpx.Response(200, json={"ok": True, "result": {"message_id": "fixture-msg-9", "date": 1750316131602}})
+
+
+async def test_local_reply_uses_same_queue_without_disclosing_sender(monkeypatch: pytest.MonkeyPatch) -> None:
+    def reply(request: httpx.Request) -> httpx.Response:
+        assert request.url.path.endswith("/getUpdates")
+        assert json.loads(request.content) == {"timeout": 30}
+        return httpx.Response(
+            200,
+            json={
+                "ok": True,
+                "result": {
+                    "event_name": "message.text.received",
+                    "message": {
+                        "message_id": "msg-test",
+                        "from": {"id": "user-test"},
+                        "chat": {"id": "chat-test", "chat_type": "PRIVATE"},
+                        "text": "2",
+                    },
+                },
+            },
+        )
+
+    from hoicon.config import get_settings
+
+    monkeypatch.setenv("HOICON_PHONE_PEPPER_1", "11" * 32)
+    monkeypatch.setenv("HOICON_DATA_KEY_1", "aa" * 32)
+    get_settings.cache_clear()
+    queue = AsyncMock()
+    monkeypatch.setattr(zalo_poll, "enqueue", queue)
+    monkeypatch.setattr(zalo_poll, "get_sessionmaker", object)
+    try:
+        await zalo_poll.poll_once(_live(httpx.MockTransport(reply)), "dev-bot")
+    finally:
+        get_settings.cache_clear()
+    queue.assert_awaited_once()
+    assert queue.await_args.kwargs["key"] == "zalo:dev-bot:msg-test"
+    payload = queue.await_args.args[2]
+    assert payload["choice"] == "2"
+    assert "chat-test" not in str(payload) and "user-test" not in str(payload)
+
+
+async def test_polling_requires_explicit_local_live_mode_and_never_replaces_webhook(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    info = AsyncMock(return_value={"url": "https://example.org"})
+    monkeypatch.setattr(LiveZaloClient, "get_webhook_info", info)
+    async with zalo_poll.local_poll(_settings()):
+        info.assert_not_called()
+    settings = _settings(env="dev", zalo_local_poll=True, zalo_mode="live", zalo_bot_token=SecretStr(TOKEN))
+    for overrides in ({"env": "prod"}, {"sim_enabled": True}, {"run_worker": False}, {"zalo_mode": "mock"}):
+        with pytest.raises(RuntimeError):
+            async with zalo_poll.local_poll(settings.model_copy(update=overrides)):
+                pytest.fail("polling unexpectedly started")
+    info.assert_not_called()
+    with pytest.raises(RuntimeError, match="webhook"):
+        async with zalo_poll.local_poll(settings):
+            pytest.fail("must not replace an existing webhook")
 
 
 async def test_live_sends_to_token_url_and_parses_result() -> None:

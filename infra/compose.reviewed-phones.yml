@@ -1,0 +1,10 @@
+# Optional override for a trusted, locally staged threat_seed.v1 file. Replace it atomically on the host.
+services:
+  backend:
+    environment:
+      HOICON_REVIEWED_PHONES_PATH: /run/hoicon-reviewed/phones.json
+    volumes:
+      - type: bind
+        source: ${HOICON_REVIEWED_DIR:?Choose a private directory containing only phones.json}
+        target: /run/hoicon-reviewed
+        read_only: true

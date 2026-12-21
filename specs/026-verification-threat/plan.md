@@ -143,12 +143,15 @@ onScreenCall ─ PhoneHasher.hash ─► ThreatBucketIndex.contains(bucket(h1)) 
 | phone | `lookup_h1` = flagged, `confidence ≥ 0,70` | `dangerous` | `critical` | `listed_high` |
 | phone | flagged, `confidence < 0,70` | `warning` | `high` | `listed_low` |
 | phone | unknown | `unknown` | — | `not_listed` ("chưa có trong danh sách cảnh báo — vẫn hỏi con trước khi chuyển tiền") |
+| url | URL khớp chính xác bản PhishTank còn hạn | `dangerous` | `critical` | `phishing_url` |
 | url | đường dẫn kết thúc bằng `.apk`, `.xapk`, `.apks`, `.exe`, `.bat`, `.scr` | `dangerous` | `critical` | `app_download` |
+| url | tên máy chủ khớp chính xác PhishDestroy Primary còn hạn | `warning` | `high` | `phishing_host` |
 | url | host là địa chỉ IP, hoặc có `xn--` (punycode), hoặc thuộc danh sách rút gọn link (`bit.ly`, `tinyurl.com`, `t.ly`, `shorturl.at`, `is.gd`, `cutt.ly`, `rb.gy`) | `warning` | `high` | `ip_host` / `punycode` / `shortener` |
-| url | host chứa từ khóa tên ngân hàng hoặc cơ quan (lấy từ `bank_apps.vn.json` + danh sách cố định `congan`, `bocongan`, `thue`, `evn`, `baohiem`, `toaan`) | `warning` | `high` | `brand_lookalike` ("HỏiCon không xác nhận được đây là trang chính thức") |
+| url | có thông tin đăng nhập | `warning` | `high` | `userinfo` |
+| url | `url_hint=homepage` và khớp tuyệt đối trang chủ HTTPS trong `OFFICIAL_HOMES` | `safe` | — | `official_home` |
+| url | host ngoài danh mục chứa từ khóa tên ngân hàng hoặc cơ quan (lấy từ `bank_apps.vn.json` + danh sách cố định `congan`, `bocongan`, `thue`, `evn`, `baohiem`, `toaan`) | `warning` | `high` | `brand_lookalike` ("HỏiCon không xác nhận được đây là trang chính thức") |
 | url | scheme `http` (không TLS) | `warning` | `high` | `no_tls` |
 | url | còn lại | `unknown` | — | `no_signal` |
-| bất kỳ | — | `safe` | — | chỉ khi khớp sổ đăng ký chính thức (chưa có ở v1 ⇒ không bao giờ phát ra) |
 
 - `confidence` của URL là cố định theo quy tắc (0,9 / 0,6).
 - `sources` ghi `{"name": "<ThreatIndicator.source>", "type": "threat_list", "list_version": "…"}` hoặc

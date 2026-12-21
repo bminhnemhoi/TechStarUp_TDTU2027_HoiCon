@@ -1,5 +1,23 @@
 # Triển khai HỏiCon lên VPS (spec 012, P2-04)
 
+Chưa có VPS có thể [thử Zalo trên Mac](ZALO-LOCAL.md). Bản triển khai dùng webhook, luôn tắt polling.
+
+### Nguồn số điện thoại tùy chọn
+
+Biến `HOICON_AUTOMATED_CALLS_ENABLED` bật mặc định. [AI Number Blocklist](https://github.com/Shalom-Karr/AI-Number-Blocklist) chỉ bổ sung thông tin về cuộc gọi tự động khi tra cứu, không kết luận lừa đảo. Làm mới mỗi 12 giờ và ngừng dùng dữ liệu sau 48 giờ. Đặt biến thành `false` để tắt.
+
+Để nạp nguồn Việt Nam đã được phép sử dụng và kiểm duyệt, đặt riêng một tệp `phones.json` theo [threat_seed.v1](../schemas/threat_seed.v1.json) trong thư mục mà UID 10001 có thể đọc. Không đưa số thô vào tệp hoặc Git. Đặt `is_demo=false`, mỗi mục có `h1`, `source`, `confidence` và `expires_at` kèm múi giờ trong 30 ngày tới. Tối đa 50.000 mục và 8 MiB. Xuất cả hai biến sau trong phiên shell dùng để kiểm tra và triển khai.
+
+```bash
+export HOICON_REVIEWED_DIR=/srv/hoicon-reviewed
+export HOICON_COMPOSE_OVERRIDE=infra/compose.reviewed-phones.yml
+bash scripts/deploy-vps.sh --check
+```
+
+Thay tệp nguyên khối. Máy chủ kiểm tra thay đổi mỗi 5 phút, thêm hoặc cập nhật theo giao dịch. Bỏ một dòng khỏi tệp không thu hồi ngay chỉ báo cũ. Dùng thao tác gỡ của hệ thống khi cần rút trước hạn. Bỏ cả hai biến nếu chưa có nguồn duyệt.
+
+## Thành phần
+
 Hướng dẫn vận hành **một VPS chạy Docker**: Postgres + backend (API và worker trong một tiến trình, ADR-002) + web người
 giám hộ + Caddy lo HTTPS. Tệp liên quan:
 

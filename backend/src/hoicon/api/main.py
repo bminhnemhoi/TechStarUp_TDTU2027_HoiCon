@@ -38,12 +38,15 @@ from hoicon.api.routers import (
     sim,
 )
 from hoicon.channels.zalo import mock_allowed
+from hoicon.channels.zalo_poll import local_poll
 from hoicon.config import get_settings
 from hoicon.db.session import get_engine
 from hoicon.mcp_servers import threat
 from hoicon.mcp_servers.auth import McpGuard
 from hoicon.services.case_file_service import load_guidance
+from hoicon.services.phone_feeds import background_phones
 from hoicon.services.runtime_service import background_worker
+from hoicon.services.url_feeds import background_feeds
 
 logger = logging.getLogger(__name__)
 READYZ_TIMEOUT_S = 6
@@ -62,7 +65,14 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
             "Ở máy chủ thật hãy đặt HOICON_ENV=prod.",
             settings.env,
         )
-    async with threat.mcp.session_manager.run(), background_worker(settings.run_worker):
+    feeds_enabled = settings.url_feeds_enabled and settings.env.strip().lower() not in {"test", "ci"}
+    async with (
+        threat.mcp.session_manager.run(),
+        background_worker(settings.run_worker),
+        local_poll(settings),
+        background_feeds(feeds_enabled, settings.url_feed_dir),
+        background_phones(settings.env, settings.automated_calls_enabled, settings.reviewed_phones_path),
+    ):
         yield
 
 

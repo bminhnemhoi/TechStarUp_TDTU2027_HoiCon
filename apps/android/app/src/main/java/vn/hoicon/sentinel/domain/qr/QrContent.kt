@@ -23,6 +23,7 @@ sealed interface QrContent {
             val text = raw?.trim().orEmpty()
             if (text.isEmpty()) return Unreadable
             VietQrParser.parse(text)?.let { return Transfer(it) }
+            if (VietQrParser.looksLikeEmv(text)) return Unreadable
             if (text.startsWith("tel:", ignoreCase = true)) return text.substring(4).takeIf { it.isNotBlank() }?.let(::Phone) ?: Unreadable
             if (WEB.containsMatchIn(text)) return Link(text)
             // Some QR generators encode only the web address, without a scheme.

@@ -12,7 +12,7 @@ Phase 1 — Spike + hồ sơ Vòng 1 (15/10–13/11) · G0 ĐẠT 08/10 · Gate 
 25/10 trưa: HẾT việc máy làm được (038 xong 8/8). Hồ sơ Vòng 1: pitch-sync + chấm thử judge (≈ 74/110) + kịch bản video ở `docs/proposal/` — chờ Minh sửa Word
 Rủi ro: hồ sơ Vòng 1 chưa có commit trong `docs/proposal` (còn 21 ngày) · Firebase + khóa API + VPS + token Zalo (W0-3/P0-08) chặn 001, M2, số M3 (Play Console hoãn — thử bằng APK, Tiến chốt 25/10)
 Chờ Minh: MASTER-PLAN §8 (I4, F-1, `guardian_alerts`, 110 kịch bản + nguồn, chữ đồng ý mục 12/16, Crashlytics, 14 link cũ, 15 đồng ý người giám hộ, 17 phạm vi xóa, 029 T009 tài liệu thí điểm) · Chờ Tiến: ADR-012, trần 30 ngày, push/PR, migration 0011–0015 ở prod
-20/12/2026: sửa QR và lời tra cứu (P2-11), giới hạn thử lại heartbeat (P2-14), xác nhận xóa qua trợ năng (P2-20). APK demo build thành công, 382 bài kiểm thử Android đạt và lint không có lỗi.
+21/12/2026 · P2-02, P2-04–09, P2-11, P2-20 · Cài đặt riêng, 126 đoạn Sarah, E7 dưới 3 giây trong 7 lượt máy ảo đủ quyền. E8 tối đa 3 câu trong 60 giây. [VietQR và nguồn Việt Nam](setup/VN-SOURCES.md). HTTPS và [Zalo giả lập](setup/ZALO-LOCAL.md) trên Mac. Chờ kiểm tra máy thật, bot, nguồn số Việt Nam đã duyệt và VPS.
 <!-- /STATUS -->
 
 ## Mốc cứng

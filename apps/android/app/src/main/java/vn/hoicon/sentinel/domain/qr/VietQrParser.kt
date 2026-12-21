@@ -2,9 +2,13 @@ package vn.hoicon.sentinel.domain.qr
 
 /**
  * What a VietQR transfer code says, read ON THE PHONE (Spec 026 FR-012): nothing here is ever sent to the server.
- * The account number is deliberately NOT kept: it is personal data and the person only needs the payee's name.
+ * Only the last three digits remain after parsing. The encoded name is a label, never proof of ownership.
  */
-data class VietQr(val payeeName: String, val amountVnd: Long?)
+data class VietQr(val payeeName: String, val amountVnd: Long?, val bankBin: String, val accountTail: String)
+
+/** Multiple institutions can share one BIN. Never guess which of them owns the account. */
+internal fun bankForBin(bin: String, directory: Array<String>): String? =
+    directory.singleOrNull { it.startsWith("$bin|") }?.substringAfter('|')?.takeIf { it.isNotBlank() }
 
 /**
  * Parser for EMVCo merchant-presented QR (the format behind VietQR): a run of `tag(2) length(2) value` fields, the last
@@ -18,13 +22,21 @@ object VietQrParser {
     /** @return null when [payload] is not a well-formed VietQR transfer code. */
     fun parse(payload: String): VietQr? {
         val text = payload.trim()
-        if (text.length < 24 || !text.startsWith("000201") || !crcMatches(text)) return null
+        if (text.length !in 24..4096 || !text.startsWith("000201") || !crcMatches(text)) return null
         val fields = readFields(text) ?: return null
+        if (fields["53"] != "704" || fields["58"] != "VN") return null
         val account = readFields(fields["38"] ?: return null) ?: return null
-        if (account["00"] != GUID) return null
-        val name = fields["59"]?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        val amount = fields["54"]?.let { it.toLongOrNull()?.takeIf { v -> v > 0 } ?: return null }
-        return VietQr(payeeName = name, amountVnd = amount)
+        if (account["00"] != GUID || account["02"] != "QRIBFTTA") return null
+        val beneficiary = readFields(account["01"] ?: return null) ?: return null
+        val bin = beneficiary["00"]?.takeIf { it.matches(Regex("[0-9]{6}")) } ?: return null
+        val number = beneficiary["01"]?.takeIf { it.matches(Regex("[0-9]{4,19}")) } ?: return null
+        // Names can be missing, or untrusted instructions disguised as a payee.
+        val name = fields["59"]?.trim()?.takeIf { it.matches(Regex("""[\p{L}\p{M} .'-]{1,25}""")) }.orEmpty()
+        val amount = fields["54"]?.let {
+            if (!it.matches(Regex("""[0-9]{1,13}(?:\.0{1,2})?"""))) return null
+            it.substringBefore('.').toLong().takeIf { v -> v > 0 } ?: return null
+        }
+        return VietQr(name, amount, bin, number.takeLast(3))
     }
 
     /** True when the text looks like an EMV payload at all (so the caller can say "not a code I understand"). */
@@ -36,7 +48,7 @@ object VietQrParser {
         while (i < text.length) {
             if (i + 4 > text.length) return null
             val tag = text.substring(i, i + 2)
-            val length = text.substring(i + 2, i + 4).toIntOrNull()?.takeIf { it >= 0 } ?: return null
+            val length = text.substring(i + 2, i + 4).takeIf { s -> s.all { it in '0'..'9' } }?.toInt() ?: return null
             if (!tag.all { it in '0'..'9' } || i + 4 + length > text.length) return null
             if (out.put(tag, text.substring(i + 4, i + 4 + length)) != null) return null // a repeated tag is not valid
             i += 4 + length

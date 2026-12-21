@@ -51,7 +51,7 @@ sealed interface LookupOutcome {
     data class Offline(val kind: LookupKind, val subject: String, val possiblyListed: Boolean) : LookupOutcome
 
     /** A VietQR transfer code read on the phone only (Spec 026 FR-012): nothing was sent, nothing is claimed about the account. */
-    data class Transfer(val payeeName: String, val amountVnd: Long?) : LookupOutcome
+    data class Transfer(val payeeName: String, val amountVnd: Long?, val bank: String?, val accountTail: String) : LookupOutcome
 
     data class Notice(val reason: NoticeReason) : LookupOutcome
 }

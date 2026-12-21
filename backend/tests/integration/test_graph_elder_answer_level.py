@@ -16,7 +16,7 @@ async def test_elder_answer_that_raises_the_level_is_written_back_to_the_inciden
         status = await runtime.resume(
             thread, {"answer": "yes"}, expect="ask_elder"
         )  # "đang bị bảo chuyển tiền" ⇒ critical
-        assert status.level == "critical"
+        assert status.level == "critical" and status.waiting_for == "await_guardian"
     row = await incident_row(world.incident)
     assert (row.level, row.rule_floor) == ("critical", "high")  # mức sàn không đổi, chỉ mức hiện hành nâng
     assert await steps(str(world.incident), "risk_scorer")  # vẫn có vết ở trace
@@ -36,3 +36,17 @@ async def test_elder_answer_never_lowers_the_incident_level(world: World) -> Non
         await start(runtime, world, thread)
         await runtime.resume(thread, {"answer": "unsure"}, expect="ask_elder")
     assert (await incident_row(world.incident)).level == "high"  # LLM nói low cũng không hạ dưới mức hiện có
+
+
+@pytest.mark.parametrize("second,third", [("no", False), ("unsure", True)])
+async def test_transfer_followups_are_bounded_and_adaptive(world: World, second: str, third: bool) -> None:  # noqa: F811
+    async with running(world, Client(ask="q_asked_transfer")) as (runtime, thread):
+        await start(runtime, world, thread)
+        status = await runtime.resume(thread, {"answer": "no"}, expect="ask_elder")
+        assert status.interrupt["question_id"] == "q_caller_authority"
+        status = await runtime.resume(thread, {"answer": second}, expect="ask_elder")
+        if third:
+            assert status.interrupt["question_id"] == "q_know_caller"
+            status = await runtime.resume(thread, {"answer": "unsure"}, expect="ask_elder")
+        assert status.waiting_for == "await_guardian"
+        assert len(await steps(thread, "ask_elder")) == (3 if third else 2)

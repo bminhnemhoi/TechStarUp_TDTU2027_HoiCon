@@ -26,6 +26,7 @@
         "family_id": { "type": "string", "format": "uuid" },
         "member_id": { "type": "string", "format": "uuid" },
         "family_name": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "plan": { "type": "string", "maxLength": 16, "description": "Gói hiện tại của gia đình đã ghép với thiết bị." },
         "platform": { "type": "string", "enum": ["android", "ios", "web"] },
         "label": { "type": ["string", "null"], "maxLength": 64 },
         "app_version": { "type": "string", "minLength": 1, "maxLength": 32 },

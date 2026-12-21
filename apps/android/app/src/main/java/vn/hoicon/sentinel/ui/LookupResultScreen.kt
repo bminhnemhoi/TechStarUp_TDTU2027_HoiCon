@@ -214,9 +214,11 @@ internal fun noticeText(reason: NoticeReason): Int = when (reason) {
 @Composable
 private fun subject(outcome: LookupOutcome): String {
     if (outcome is LookupOutcome.Transfer) {
-        val payee = stringResource(R.string.lookup_transfer_payee, outcome.payeeName)
+        val bank = outcome.bank ?: stringResource(R.string.lookup_bank_unknown)
+        val destination = stringResource(R.string.lookup_transfer_destination, bank, outcome.accountTail)
+        val payee = outcome.payeeName.takeIf { it.isNotBlank() }?.let { stringResource(R.string.lookup_transfer_payee, it) }
         val amount = outcome.amountVnd?.let { stringResource(R.string.lookup_transfer_amount, "%,d".format(java.util.Locale.GERMANY, it)) }
-        return listOfNotNull(payee, amount).joinToString("\n")
+        return listOfNotNull(destination, amount, payee).joinToString("\n")
     }
     val (kind, label) = when (outcome) {
         is LookupOutcome.Answer -> outcome.kind to outcome.subject

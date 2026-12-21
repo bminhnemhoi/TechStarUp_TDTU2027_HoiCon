@@ -1,5 +1,20 @@
 # Bằng chứng nghiệm thu Spec 026: Tác tử xác minh, tra cứu E10 & danh sách đe dọa trên máy
 
+## 21/12/2026 · P2-11
+
+Kiểm tra giao diện API 34 bằng mã hư cấu từ `VietQrParserTest`, truyền vào `LookupModel.onScanned` trong bản debug tạm.
+Ảnh ở cỡ chữ 100% và 200% hiển thị đúng ngân hàng, ba số cuối, số tiền và tên ghi trên mã. Ở 200%, cuộn để xem
+lời nhắc và hai nút Nghe lại, Chi tiết. Hỏi con và Xong luôn hiện. Lượt này chưa kiểm tra camera hay máy thật.
+Các kết quả trên Android 16 bên dưới là kết quả của bản trước.
+
+Đợt kiểm thử bổ sung dùng danh mục [nguồn Việt Nam](../../docs/setup/VN-SOURCES.md). Kiểm thử bao gồm mã không có tên, trùng BIN, sai loại dịch vụ, sai tiền tệ, quốc gia hoặc cấu trúc dù CRC đúng, không giữ số đầy đủ và nhận diện giả mạo tên miền dịch vụ công. Chưa có dữ liệu kết luận chủ tài khoản hoặc tài khoản lừa đảo.
+
+Qua HTTPS cục bộ trên điện thoại thật Android 16, `https://tdtu.edu.vn/` hiện đúng trang chủ chính thức, `https://abc.invalid/` chưa đủ dữ liệu, `http://abc.invalid/` đáng ngờ, `https://abc.invalid/app.apk` nguy hiểm. Số hư cấu `unknown_caller` trả về chưa có thông tin. Các ca này nhập qua ô kiểm tra, chưa kiểm tra bằng camera. Khi gõ `example`, bàn phím tiếng Việt đã thêm dấu, dịch vụ nhận tên miền Punycode và cảnh báo ký tự lạ. Không tự sửa lại tên miền trong app.
+
+Kiểm thử tích hợp tệp đã duyệt trên cơ sở dữ liệu thử riêng xác nhận tra được chỉ báo sau khi ghi và lưu HMAC, bucket mã hóa. Khi chạy song song với build trên Mac, lượt đo p95 144,69 ms vượt ngưỡng 100 ms. Đo độc lập lại với 200 lượt truy vấn được 4,46 ms. Đây là thời gian tra cứu DB, không tính thời gian truyền giữa các máy.
+
+Kiểm tra tại Mac ghi nhận 44.191 mục hợp lệ từ AI Number Blocklist, không có đầu +84 ở lần lấy này. Khi tra cứu thủ công, kết quả khớp cuộc gọi tự động vẫn là `unknown`. Không dùng nguồn này để tự gắn cờ cuộc gọi hay khẳng định số an toàn. Tách riêng [nguồn đã kiểm duyệt](../../docs/setup/VPS-DEPLOYMENT.md) để đưa chỉ báo vào tập đồng bộ của Android. Chưa có nguồn Việt Nam thật đã được duyệt.
+
 - **Trạng thái (18/10/2026)**: Làn B (server, T001–T019) và Làn A (Android, T020–T027) đã xong và đã gộp vào `tien-collab-dev`;
   18/10 Làn A được đối chiếu lại với mã, hoàn thiện (màn đồng ý hiện đủ câu đã băm, sửa 2 vòng review UX) và đo trên AVD
   `hc-api36` nối backend thật (mục "Làn A Android" bên dưới). Giai đoạn Z: T028 đã chạy cả `hc-api36` và `hc-api34`; T029–T031
@@ -111,7 +126,7 @@ phần cuộn của màn đồng ý (thẻ 2–3); màn lỗi/hết lượt.
 ## Còn mở (không đánh ☑)
 
 - Số đo trên máy thật cho E10 và cho `onScreenCall` với bucket.
-- Sổ đăng ký tên miền/tổng đài chính thức: nguồn để kết luận `safe`. Cần dữ liệu đã kiểm và Minh duyệt.
+- Duyệt mở rộng danh mục ngoài 14 địa chỉ trang chủ đã đối chiếu. Chưa áp dụng kết luận xanh cho tổng đài.
 - Tra cứu số tài khoản (`kind=account`): chưa có nguồn dữ liệu.
 - Trạng thái `verifying`/`rescore` chưa được dùng; phải sửa `decided_state` trước.
 
@@ -128,3 +143,56 @@ phần cuộn của màn đồng ý (thẻ 2–3); màn lỗi/hết lượt.
 ## Lượt 9 — T031 phần [A] (làn A, 24/10/2026)
 
 - gradlew :rules:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug (nhánh feat/w9-android, 685ce92) xanh; gitleaks apps/android/app/src + apps/android/rules/src sạch; `docs/schemas` vẫn 1 dương tính giả đã biết (sha256 chuỗi rỗng trong fixture `device_me.v1.invalid.json`, `--redact`); `check-spec-trace` 25 spec 0 lỗi. Cùng phần B ở lượt 8 ⇒ **T031 ĐẠT, tick.** (ROADMAP do Opus.)
+
+## P2-11 · T033 · 20/12/2026
+
+- Máy chủ demo trên Mac nạp và đọc lại từ đĩa 41.398 khóa URL PhishTank (bản `0d09acb4ccdb7e5a`)
+  và 244.012 tên miền PhishDestroy Primary (bản `d1b08d8ab0924906`). Đây là số mục toàn cầu tại lần tải thử.
+  Không mở trang nào trong danh sách. Sau khi khởi động lại, `/readyz` trả 200, DB hoạt động, Zalo giả lập.
+- 10 kiểm thử nguồn đạt. 202 kiểm thử quy tắc xác minh, API tra cứu, đồ thị xác minh và hợp đồng đạt trên
+  PostgreSQL thử nghiệm riêng. Dữ liệu hư cấu bao gồm link nhập tay và QR, kiểm tra nguồn và phiên bản,
+  nâng mức sự cố, lỗi tải, dữ liệu cũ, bản lưu hỏng và tắt đồng bộ. Hook `guard-privacy` đạt trên 4 tệp mã sản phẩm.
+- Đo riêng `verify_url` khi hai danh sách nằm trong RAM, 100 lượt làm nóng và 10.000 URL hư cấu khác nhau
+  không khớp danh sách. p95 trên Mac là 0,0413 ms. Phép đo không bao gồm mạng, DB hay hiển thị trên Android.
+- Toàn bộ backend có 3.019 bài đạt và 1 bài lỗi ở lần chạy đầu. Bài kiểm tra khôi phục cần ít nhất
+  ba khối trong bản sao lưu, nhưng DB thử chỉ tạo được hai. Thêm tạm 3 MiB dữ liệu ngẫu nhiên vào DB thử,
+  chạy lại nguyên tệp `tests/integration/test_backup_restore.py` được 39/39 đạt, đã xóa mẫu tạm.
+  Không sửa mã sao lưu hoặc bài kiểm thử đó. Ruff kiểm tra và định dạng đều đạt.
+
+## P2-11 · T034 · Đối chiếu trang chủ và kiểm tra trên Android ngày 20/12/2026
+
+Điện thoại Android 16 đã cài đè APK mới. Đối chiếu ảnh màn hình với kết quả trên máy chủ cho bốn lượt nhập
+tay. Cả bốn lượt đều có `is_demo=false`. Hai địa chỉ đầu dùng tên miền dành cho ví dụ và được phân loại
+bằng quy tắc, không phải bằng cách gắn nhãn trước cho các địa chỉ đó.
+
+| Đầu vào | Kết luận | Bằng chứng |
+|---|---|---|
+| `https://files.example/update.apk` | Đỏ, nguy hiểm | Đường dẫn kết thúc bằng đuôi tệp cài đặt |
+| `https://vietcombank-xacthuc.example/` | Cam, đáng ngờ | Tên miền lạ có tên ngân hàng |
+| `https://tdtu.edu.vn/` | Xanh, đúng trang chủ | Nguồn Trường Đại học Tôn Đức Thắng |
+| `https://example.com/` | Xám, chưa đủ dữ liệu | Không có tín hiệu kết luận |
+
+- Đã chạy 210 kiểm thử Python và 385 kiểm thử Android. Lint không báo lỗi, mỗi cấu hình còn 17 cảnh báo.
+- Đã kiểm tra QR bằng bộ giải mã độc lập, kiểm thử bộ phân loại Android và API với `via=qr`.
+  Chưa đưa bốn mã vào camera vật lý của điện thoại.
+- Danh mục được đối chiếu từ trang chủ HTTPS của từng đơn vị. Khi cập nhật, mở riêng từng địa chỉ,
+  kiểm tra lại chủ thể và đích chuyển hướng, cập nhật `REGISTRY_VERSION` rồi chạy kiểm thử. Không suy rộng ra tên miền con.
+- Trang chủ khớp chỉ xác nhận địa chỉ. Cảnh báo danh sách, tệp cài đặt và thông tin đăng nhập được ưu tiên.
+  Địa chỉ có tham số hoặc mảnh không được chuyển thành trang chủ hợp lệ sau khi lược bỏ dữ liệu.
+
+### Nguồn danh mục
+
+- [Cổng Thông tin điện tử Chính phủ · chinhphu.vn](https://chinhphu.vn/)
+- [Bộ Công an · bocongan.gov.vn](https://bocongan.gov.vn/)
+- [Trường Đại học Tôn Đức Thắng · tdtu.edu.vn](https://tdtu.edu.vn/)
+- [Trường Đại học Tôn Đức Thắng · www.tdtu.edu.vn](https://www.tdtu.edu.vn/)
+- [Vietcombank · www.vietcombank.com.vn](https://www.vietcombank.com.vn/)
+- [Vietcombank · vietcombank.com.vn](https://vietcombank.com.vn/)
+- [Agribank · www.agribank.com.vn](https://www.agribank.com.vn/)
+- [BIDV · bidv.com.vn](https://bidv.com.vn/)
+- [BIDV · www.bidv.com.vn](https://www.bidv.com.vn/)
+- [VietinBank · www.vietinbank.vn](https://www.vietinbank.vn/)
+- [MB Bank · www.mbbank.com.vn](https://www.mbbank.com.vn/)
+- [Techcombank · techcombank.com](https://techcombank.com/)
+- [Google · google.com](https://google.com/)
+- [Google · www.google.com](https://www.google.com/)

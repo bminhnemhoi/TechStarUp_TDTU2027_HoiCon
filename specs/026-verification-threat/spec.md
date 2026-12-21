@@ -22,7 +22,7 @@ US-06: "Là mẹ/con, tôi tra cứu một số/link/QR đáng ngờ — E10, c�
 | Trạng thái `verifying` / `rescore` | Có trong `IncidentService.ALLOWED` nhưng `decided_state` coi mọi trạng thái ngoài `detected/assessing/awaiting_guardian` là "đã quyết" | Chuyển sự cố sang `verifying` sẽ khiến `await_guardian` nhảy thẳng tới `resolve` ⇒ spec này **không dùng** hai trạng thái đó (plan D2) |
 | Mức đồ thị nâng | `risk_scorer` nâng `state.level` nhưng chưa ghi về `incidents.level` (còn mở từ 024) | Node `verification` ghi xuyên mức (chỉ nâng) ⇒ trang `/a/` và E9 thấy đúng mức |
 | Sổ đồng ý | 9 mục đích; văn bản E3 không nói gì về "tra cứu số/đường link bác tự nhập" | Mục đích dữ liệu mới ⇒ enum `lookups` + văn bản có phiên bản (CLAUDE.md luật 7) |
-| Danh mục ngân hàng `bank_apps.vn.json` | Chỉ có `package`, tên, Play URL; **không có** tên miền hay tổng đài chính thức | Chưa có nguồn nào cho phép kết luận "an toàn" ⇒ v1 **không bao giờ** trả `safe` (FR-004) |
+| Danh mục ngân hàng `bank_apps.vn.json` | Chỉ có `package`, tên, Play URL; **không có** tên miền hay tổng đài chính thức | Danh mục trang chủ HTTPS được đối chiếu riêng trong `OFFICIAL_HOMES` (FR-004) |
 
 ## 2. User story (ưu tiên)
 
@@ -44,7 +44,7 @@ Thứ tự cắt khi trễ (theo luật "gate trễ > 2 ngày ⇒ cắt"): US-06
 | **(SC-002)** | Riêng tư | 0 số điện thoại thô, 0 `h1`, 0 đường dẫn/truy vấn URL trong `verifications`, `jobs`, `agent_steps`, log; phản hồi `threat-list` chỉ chứa bucket (không h1/HMAC/last3); DB không chứa bucket dạng rõ (chỉ `bucket_enc`); với `bucket_bits = 22`, mỗi bucket ứng với ước tính ≥ 80 số di động VN | test quét DB/log sau bộ test; test schema; phép tính trong plan D1 |
 | **(SC-003)** | Đúng đắn của kết luận & nâng mức | Bảng kết luận (plan §4) đúng 100% ca test; `phone`/`account` không bao giờ ra `safe`; `incidents.level ≥ rule_floor` và không bao giờ giảm qua mọi đường (lookup, đồ thị); `hoicon-eval smoke` so baseline: recall ≥ baseline, báo nhầm ≤ baseline, 0 vi phạm, công khai AI 100% | pytest + eval smoke |
 | **(SC-004)** | Ngoại tuyến trên máy | Tra bucket trong `onScreenCall` p99 ≤ 5 ms với 100.000 bucket (JVM, `:rules`), không I/O trên main thread; đồng bộ lần hai khi danh sách không đổi ⇒ `304`; tỉ lệ khớp nhầm đo trên 100.000 số hư cấu ngẫu nhiên nằm trong ±30% của `N / 2^bits` | test JVM `:rules`; test API; test thống kê |
-| **(SC-005)** | E10 cho người cao tuổi | Ảnh AVD API 36 ở cỡ chữ 100% và 200% cho đủ 5 trạng thái (nguy hiểm, cảnh báo, chưa có thông tin, an toàn [chỉ xem trước], mất mạng): chữ ≥ 20sp, vùng chạm ≥ 64dp, tương phản ≥ 7:1, màu luôn kèm biểu tượng + chữ, ≤ 2 hành động chính, câu công khai AI hiển thị và được đọc to; báo cáo `ux-elder-reviewer` không còn mục chặn | ảnh + báo cáo reviewer |
+| **(SC-005)** | E10 cho người cao tuổi | Ảnh AVD API 36 ở cỡ chữ 100% và 200% cho đủ 5 trạng thái (nguy hiểm, cảnh báo, chưa có thông tin, khớp trang chủ chính thức, mất mạng): chữ ≥ 20sp, vùng chạm ≥ 64dp, tương phản ≥ 7:1, màu luôn kèm biểu tượng + chữ, ≤ 2 hành động chính, câu công khai AI hiển thị và được đọc to; báo cáo `ux-elder-reviewer` không còn mục chặn | ảnh + báo cáo reviewer |
 | **(SC-006)** | Chống lạm dụng | Vượt hạn mức tra cứu ⇒ 429 + `Retry-After` (thiết bị 20/giờ & 60/ngày; người giám hộ 60/giờ; gia đình 200/ngày); chưa đồng ý `lookups` ⇒ 403; `incident_id` của nhà khác ⇒ 404; mỗi sự cố tối đa 1 tin bằng chứng; `threat-list` tối đa 24 lần/ngày/thiết bị | pytest tích hợp |
 
 ## 4. Yêu cầu chức năng
@@ -81,9 +81,11 @@ Thứ tự cắt khi trễ (theo luật "gate trễ > 2 ngày ⇒ cắt"): US-06
 - **(FR-004)** `services/verification_service.py`:
   - `verify_phone(session, h1, last3)` dùng lại `lookup_h1` (không viết truy vấn mới).
   - `verify_url(url)` áp quy tắc tất định ở plan §4.
+  - P2-11 (20/12) đối chiếu URL với hai bản tải nền độc lập. Chỉ dẫn nguồn khi khớp bản còn hạn.
+    Không gửi đầu vào cho bên thứ ba. Thiếu cả hai bản vẫn chạy đầy đủ các luật tại chỗ.
   - `record(...)` ghi `verifications`.
   - Bảng kết luận cố định: `phone`/`account` **không bao giờ** `safe`; `safe` chỉ dành cho khớp sổ đăng ký chính thức
-    (v1 chưa có, nên không bao giờ phát ra).
+    khi URL gốc là trang chủ HTTPS, không có cổng, thông tin đăng nhập, truy vấn, mảnh hay đường dẫn con. Dấu hiệu rủi ro được ưu tiên.
   - Lý do và nguồn là mẫu soạn sẵn, **không gọi LLM**. Mỗi kết quả có `disclaimer` công khai AI.
   - URL chỉ giữ tên máy chủ (đã chuẩn hóa IDNA, chữ thường) trong bộ nhớ của request. Chỉ lưu
     `HMAC(pepper, SHA-256("hoicon:url:v1:" + host))`. Đường dẫn, truy vấn và thông tin đăng nhập trong URL bị bỏ ngay
@@ -137,7 +139,8 @@ Thứ tự cắt khi trễ (theo luật "gate trễ > 2 ngày ⇒ cắt"): US-06
   - Màn nhập: ô số lớn, bàn phím số. Số thô chỉ sống trong bộ nhớ màn hình; băm bằng `PhoneHasher` rồi xóa.
   - `LookupApiClient` gửi `POST /v1/lookups`.
   - `LookupResultScreen.kt` có 5 trạng thái theo token `risk.*` của DESIGN-SYSTEM, luôn kèm biểu tượng + chữ, tự đọc to
-    bằng `Speaker`. Hai hành động chính: "Hỏi con" (luồng sẵn có) và "Xong".
+    bằng `Speaker`. Hiển thị chủ thể, mức cảnh báo và một lời khuyên ngắn. Nút "Chi tiết" mở lý do, nguồn
+    và phần giải thích giới hạn của kết quả. Hai hành động chính là "Hỏi con" (luồng sẵn có) và "Xong".
   - Mất mạng ⇒ kết luận từ `ThreatBucketIndex`: khớp ⇒ "có thể nằm trong danh sách cảnh báo"; không khớp ⇒ "chưa kiểm
     tra được". Không bao giờ hiện "an toàn".
   - Lối vào: nút phụ trên E6 "Kiểm tra số hay đường link" (giữ ≤ 2 hành động chính của E6).
@@ -146,8 +149,9 @@ Thứ tự cắt khi trễ (theo luật "gate trễ > 2 ngày ⇒ cắt"): US-06
 - **(FR-012)** (P3, cắt được) URL & QR:
   - Màn nhập có "Dán đường link". Máy bỏ truy vấn/mảnh/thông tin đăng nhập trước khi gửi.
   - "Quét mã QR" bằng Google Code Scanner (không xin quyền `CAMERA`; ẩn nút khi máy không có Google Play services).
-  - QR là URL ⇒ tra như URL; QR là `tel:` ⇒ tra như số; QR là VietQR (EMVCo) ⇒ phân tích **trên máy**, hiện tên người
-    nhận + "HỏiCon không kiểm tra được tài khoản này, hỏi con trước khi chuyển", **không gửi gì lên máy chủ**.
+  - QR là URL ⇒ tra như URL. QR là `tel:` ⇒ tra như số. VietQR chuyển qua số tài khoản được phân tích **trên máy**.
+    Hiện ngân hàng nếu BIN khớp duy nhất, ba số cuối, số tiền và tên ghi trên mã nếu có. Nhắc người dùng chưa xác minh
+    được tài khoản và cần hỏi con trước khi chuyển. **Không gửi nội dung chuyển khoản lên máy chủ**.
 - **(FR-013)** Kiểm chứng & tài liệu:
   - Test: unit, contract, tích hợp, JVM `:rules`, Android unit.
   - `hoicon-eval smoke --compare baseline` (đồ thị đổi).
@@ -173,7 +177,7 @@ Thứ tự cắt khi trễ (theo luật "gate trễ > 2 ngày ⇒ cắt"): US-06
 
 ## 6. Ngoài phạm vi
 
-Tra cứu số tài khoản (chưa có nguồn dữ liệu; `kind=account` để dành) · sổ đăng ký tên miền/tổng đài chính thức (cần nguồn
+Tra cứu số tài khoản (chưa có nguồn dữ liệu; `kind=account` để dành) · mở rộng danh mục trang chủ và tổng đài chính thức (cần nguồn
 đã kiểm và Minh duyệt) · cập nhật danh sách dạng delta (ảnh chụp đầy đủ ≈ 3 byte/chỉ báo, đủ tới khoảng 100.000 chỉ báo)
-· giao diện tra cứu trên web cho người giám hộ (027) · nguồn công khai bên ngoài qua mạng (không gọi API bên thứ ba)
+· giao diện tra cứu trên web cho người giám hộ (027) · gọi API bên thứ ba theo từng lượt tra cứu
 · chuyển trạng thái `verifying`/`rescore` (cần sửa `decided_state` trước, ghi vào ROADMAP "Ghi chú").

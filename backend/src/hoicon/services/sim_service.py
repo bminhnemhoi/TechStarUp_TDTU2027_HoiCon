@@ -15,7 +15,7 @@ import time
 from collections import OrderedDict, deque
 from contextlib import AsyncExitStack
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any, Literal
 from uuid import UUID
@@ -36,7 +36,7 @@ from hoicon.domain.events import RiskEventIn
 from hoicon.domain.pii import mask_text
 from hoicon.eval.cases import CASE_ID, SCENARIOS_DIR, build_event, find_cassette, load_case
 from hoicon.eval.replay import ReplayClient
-from hoicon.services.incident_service import TERMINAL
+from hoicon.services.incident_service import GUARDIAN_DECIDABLE, TERMINAL
 from hoicon.services.runtime_service import ensure_runtime
 
 logger = logging.getLogger(__name__)
@@ -372,7 +372,7 @@ async def _messages(session: Any, incident_id: UUID) -> list[dict[str, Any]]:
 
 
 async def _pending_question(incident: Incident, runtime: IncidentRuntime) -> dict[str, Any] | None:
-    if incident.state in TERMINAL:
+    if incident.state not in GUARDIAN_DECIDABLE:
         return None
     run = await runtime.status(str(incident.id))
     if run.waiting_for != "ask_elder" or not run.interrupt:
@@ -380,15 +380,17 @@ async def _pending_question(incident: Incident, runtime: IncidentRuntime) -> dic
     question_id = run.interrupt["question_id"]
     async with get_sessionmaker()() as session:
         expires_at = await session.scalar(
-            select(Job.run_at).where(Job.idempotency_key == f"{incident.id}:timer:ask_elder")
+            select(Job.run_at).where(Job.idempotency_key == f"{incident.id}:timer:ask_elder", Job.run_at > func.now())
         )
+    if expires_at is None:
+        return None
     return {
         "incident_id": str(incident.id),
         "question_id": question_id,
         "text": texts.question_for_elder(question_id, False),
         "is_drill": False,
         "answers": list(texts.ANSWERS),
-        "expires_at": (expires_at or datetime.now(UTC) + timedelta(seconds=60)).isoformat(),
+        "expires_at": expires_at.isoformat(),
     }
 
 

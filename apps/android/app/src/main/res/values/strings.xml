@@ -333,7 +333,9 @@
     <string name="lookup_error_scan">Không mở được máy quét. Bác nhập số hoặc dán link nhé.</string>
     <string name="lookup_transfer_title">Mã chuyển khoản, bác xem kỹ</string>
     <string name="lookup_transfer_action">Chưa xác minh được tài khoản này. Bác hỏi con trước khi chuyển tiền nhé.</string>
-    <string name="lookup_transfer_payee">Người nhận ghi trên mã QR, chưa xác minh: %1$s</string>
+    <string name="lookup_bank_unknown">Chưa rõ ngân hàng</string>
+    <string name="lookup_transfer_destination">%1$s · TK •••%2$s</string>
+    <string name="lookup_transfer_payee">Tên ghi trên mã: %1$s</string>
     <string name="lookup_transfer_amount">Số tiền: %1$s đồng</string>
     <string name="lookup_notice_qr">Không đọc được mã. Bác quét lại nhé.</string>
     <string name="lookup_icon_transfer">Biểu tượng mã chuyển khoản, cẩn thận</string>

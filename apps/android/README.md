@@ -16,6 +16,27 @@ Spike P1-S1/P1-S2: chuỗi cảm biến tối thiểu để đo (cuộc gọi s�
 Phiên bản: Gradle 9.8.1 (wrapper) · AGP 9.4.1 (Kotlin tích hợp sẵn) · Kotlin 2.4.20 · Compose BOM 2026.06.01 ·
 minSdk 29 · compile/targetSdk 36 — xem `gradle/libs.versions.toml`.
 
+## Giọng đọc tiếng Việt cho bản thử nghiệm · elevenlabs.io
+
+P2-05 dùng giọng Sarah của ElevenLabs (Eleven v4, tiếng Việt) cho các lời hướng dẫn cố định.
+Ứng dụng hiển thị nhãn AI và đọc thẳng cảnh báo, kết quả hoặc câu hỏi. Với câu hỏi từ máy chủ,
+ứng dụng bỏ câu tự giới thiệu trước khi hiển thị, phát bản thu hoặc dùng giọng của máy.
+Lời nhắc diễn tập và tên nút “Hỏi con” được giữ nguyên.
+Các bản `demo` và `debug` phát MP3 ngoại tuyến từ `app/src/demo/assets/narration`. Tên tệp
+là SHA-256 của lời đọc mã hóa UTF-8. Khi thiếu câu hoặc không phát được tệp, ứng dụng
+dùng giọng tiếng Việt ngoại tuyến của máy cho cả thông báo. Bản `release` chỉ dùng giọng của máy.
+
+Từ gốc repo, chạy `uv run --directory backend --frozen python -m hoicon.ops.narration` để đếm
+các câu còn thiếu mà không gọi API. Sau khi duyệt lời đọc tĩnh, cài FFmpeg và cấp biến môi trường
+`ELEVENLABS_API_KEY` cho tiến trình tạo âm thanh. Chạy lệnh trên với
+`--generate --single --cache "$HOME/Library/Caches/hoicon-narration"` để tạo từng câu còn thiếu.
+Lệnh này dùng tín dụng. Kiểm tra phát âm và ngắt câu trước khi đóng gói, xóa tệp của câu đã bỏ.
+Không dùng lời thoại, dữ liệu tra cứu hoặc thông tin cá nhân của gia đình làm đầu vào.
+
+Âm thanh tạo bằng gói Free chỉ dành cho mục đích phi thương mại. Khi chia sẻ, ghi
+`elevenlabs.io` trong tiêu đề. Muốn phát hành thương mại cần tạo lại âm thanh với giấy phép phù hợp
+và bộ nhớ đệm mới. Xem [điều kiện của ElevenLabs](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform).
+
 ## Lệnh (Windows: Git Bash · Linux: bash — từ gốc repo)
 
 ```bash

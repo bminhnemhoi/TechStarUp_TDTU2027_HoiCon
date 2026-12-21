@@ -24,6 +24,7 @@
         "kind": { "const": "url" },
         "via": { "enum": ["typed", "qr"] },
         "url": { "type": "string", "minLength": 4, "maxLength": 2048 },
+        "url_hint": { "enum": ["homepage", "authority", "download", "other"], "description": "Dấu hiệu phân loại trên máy trước khi bỏ thông tin riêng tư. Chỉ homepage cho phép đối chiếu trang chủ." },
         "incident_id": { "type": "string", "format": "uuid" }
       }
     }

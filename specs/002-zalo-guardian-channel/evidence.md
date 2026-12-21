@@ -1,5 +1,11 @@
 # Bằng chứng nghiệm thu: Kênh Zalo cho người giám hộ (spike P1-S3)
 
+## 21/12/2026 · P2-04, P2-07
+
+[Hướng dẫn thử hai máy](../../docs/setup/ZALO-LOCAL.md). `test_zalo_client.py` dùng HTTP giả lập để kiểm tra getUpdates, dữ liệu tối thiểu, khóa chống trùng, cấu hình sai và xung đột webhook. Chỉ bật polling khi chọn dev, live, chạy worker và tắt mô phỏng. Lúc ghi DB lỗi tạm thời, giữ tin và thử lại trước khi lấy tin tiếp. Nếu máy dừng trước khi ghi xong vẫn có thể mất tin.
+
+`test_guardian_alert.py` kiểm tra sự kiện → cảnh báo → quyết định với PostgreSQL và Zalo mô phỏng. Chưa có bot thật để xác minh hai máy, độ trễ hoặc khả năng nhận tin khi mất mạng.
+
 **Spec**: `specs/002-zalo-guardian-channel/spec.md` · **Mã ROADMAP**: P1-S3 · **Nhánh/PR**: feat/002-zalo-guardian-channel · chưa có PR (chưa commit) · **Ngày**: 15/10/2026
 
 **Trạng thái tổng**: code + test hoàn tất ở chế độ **mock**. **Chưa nghiệm thu xong**: SC-001 và T024/T025 **BLOCKED: chờ token bot thật (W0-3)**.

@@ -1,4 +1,4 @@
-"""Bảng kết luận tất định của `VerificationService` (spec 026 FR-004, plan §4). Không LLM, không bao giờ `safe`."""
+"""Spec 026 FR-004. Chỉ trang chủ có trong danh mục mới được xác nhận."""
 
 import hashlib
 import json
@@ -201,6 +201,45 @@ def test_every_bank_app_in_the_catalogue_has_a_matching_keyword() -> None:
 def test_plain_http_without_other_signals_is_a_no_tls_warning() -> None:
     decision = verify_url("http://cua-hang-hoa-qua.example/gio-hang").decision
     assert (decision.verdict, decision.floor, decision.code) == ("warning", "high", "no_tls")
+
+
+@pytest.mark.parametrize("host", ["bca-vn-eid.example", "dich-vu-cong.gov.vn.example", "nospam.vncert.vn.example"])
+def test_vietnam_public_service_lookalikes(host: str) -> None:
+    decision = verify_url(f"https://{host}/").decision
+    assert (decision.verdict, decision.code) == ("warning", "brand_lookalike")
+
+
+def test_public_service_subdomain_is_neither_verified_nor_automatically_a_spoof() -> None:
+    assert verify_url("https://portal.dichvucong.gov.vn/").decision.verdict == "unknown"
+
+
+@pytest.mark.parametrize("host", sorted(vs.OFFICIAL_HOMES))
+def test_only_exact_official_https_home_is_recognised(host: str) -> None:
+    url = f"https://{host}/"
+    matched = verify_url(url).decision
+    assert (matched.verdict, matched.code, matched.floor) == ("safe", "official_home", None)
+    assert matched.sources[0]["type"] == "registry"
+    assert verify_url(url, hint="authority").decision.code == "userinfo"
+    assert verify_url(url, hint="download").decision.verdict == "dangerous"
+    assert verify_url(url, hint="other").decision.verdict == "unknown"
+    for changed in (
+        f"http://{host}",
+        f"https://{host}.example",
+        f"https://user@{host}",
+        f"https://{host}:444/",
+        f"https://sub.{host}",
+        url + "go",
+        url + "?next=x",
+        url + "#x",
+        url + "app.apk",
+    ):
+        assert verify_url(changed).decision.verdict != "safe"
+
+
+def test_feed_overrides_official_home(monkeypatch: pytest.MonkeyPatch) -> None:
+    hit = {"name": vs.url_feeds.PHISHTANK.name, "type": "threat_list", "list_version": "test"}
+    monkeypatch.setattr(vs.url_feeds, "match", lambda *_: (hit,))
+    assert verify_url("https://tdtu.edu.vn/").decision.verdict == "dangerous"
 
 
 def test_https_without_signals_is_unknown_not_safe() -> None:

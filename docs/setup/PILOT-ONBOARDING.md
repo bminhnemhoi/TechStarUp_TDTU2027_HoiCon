@@ -78,8 +78,8 @@ Sau khi bật, **ghi vào sổ thí điểm** (không kèm tên): model máy, b�
 đối chiếu với heartbeat (spec 032) và chưa kết luận gì về mức tương thích tới khi đo trên máy thật.
 
 ## 4. Kiểm tra "Đang bảo vệ" (E6)
-- **Đạt**: nhãn khiên xanh "Đang bảo vệ bác" (E6), nút "Hỏi con" và "Xem các quyền".
-- **Chưa đạt**: khung màu hổ phách "Còn thiếu một bước"; nút "Bật mục còn thiếu" đưa tới đúng quyền còn thiếu. Nếu người cao tuổi **muốn** bật thì làm cùng; nếu không thì để vậy (xem mục 3). E6 chỉ phản ánh quyền đã bật, **không chứng minh** máy đang được bảo vệ.
+- Khi thấy khiên xanh **Đang bảo vệ bác**, chỉ cho bác hai nút **Hỏi con** và **Kiểm tra số, link, QR**. Trạng thái này phản ánh các quyền đã bật, không bảo đảm phát hiện mọi cuộc gọi.
+- Khi thấy **Chưa bảo vệ đủ**, mở nút bánh răng **Cài đặt** → **Quyền trên điện thoại**. Chỉ bật thêm quyền khi bác đồng ý. Phần **Quyền riêng tư và dữ liệu** cho phép xem hoặc rút đồng ý, yêu cầu xóa và hủy yêu cầu đang chờ.
 - Kiểm tra từ phía người giám hộ: mở trang web (mục 5 bước 3) hoặc hỏi người giám hộ xem đã thấy tin từ HỏiCon chưa. Máy chủ ghi nhận
   máy "còn sống" qua heartbeat; ngay sau khi ghép, có thể mất vài phút mới thấy.
 - **Không** hứa "luôn bảo vệ tuyệt đối". Nói đúng: HỏiCon nhắc bác dừng lại khi thấy dấu hiệu; bác vẫn tự quyết.
