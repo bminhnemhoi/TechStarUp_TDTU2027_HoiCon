@@ -101,6 +101,7 @@ Chờ Minh: MASTER-PLAN §8 (I4, F-1, `guardian_alerts`, 110 kịch bản + ngu�
 | P2-19 | W6 | Web `/trace`, `/eval`, `/sim` | ◐ spec [`033-web-sim-eval`](../specs/033-web-sim-eval/) (24/10: 23/24 task: `/sim`, `/trace`, `/eval` (P3, chưa chia theo nhóm/miền), `title_vi`/`is_sim`, dọn thiết bị `sim:`, SIM.md + quickstart; còn T020 quay video P2-21)
 | P2-20 | W6 | Gia cố: `privacy-audit`, review bảo mật, job xóa theo hạn lưu, sao lưu, Crashlytics | ◐ E12 rút đồng ý/xóa dữ liệu từ app: spec [`038-settings-privacy`](../specs/038-settings-privacy/) (25/10: 8/8 task XONG trên máy ảo; số đo ở evidence) · spec [`034-hardening-core`](../specs/034-hardening-core/) lõi XONG; [`037-hardening-rest`](../specs/037-hardening-rest/) 24/10: 19/21 (ép manifest, đồng ý lúc gửi, IDOR, sao lưu khóa con + restore một giao dịch, thu hồi phiên (0013), DPIA/BACKUP/STABILITY; rà soát cuối 0 Critical/0 High, certifi CVSS 9.1 đã nâng); còn T011 Crashlytics (chờ Minh), T021 phần SIM xong
 | P2-21 | W7 04–09/01 | Đóng băng 06/01; báo cáo thí điểm; poster; video 5 phút; **nộp 09/01** → **M3** | ☐ |
+| P2-22 | W5–W6 21–23/12 | **Làm lại giao diện app Android SafePause** (giao diện cũ xấu, khó dùng): mọi màn Compose theo bản mẫu `docs/design/safepause-app` (PR #32), bảng màu "Khiên ấm" (`docs/DESIGN-SYSTEM.md`) | ◐ Tiến, nhánh `feat/ui-safepause-redesign`: 30 màn + luồng thật chạy trên MuMu (Android 15), `:app:testDebugUnitTest` 354 + `:rules:test` 81 xanh; đổi HỏiCon → SafePause trong 10 văn bản đồng ý bản nháp; **còn**: Minh/Khánh kiểm tính năng, `emu-scenario.py` trên hc-api36/34, máy thật (QR, màn dừng ≤ 3 s), đưa token "Khiên ấm" vào `tokens.json` |
 
 **Gate M1 (06/12):** AVD API 34 + 36: cuộc gọi lạ → demobank → SafePause p95 ≤ 3 s · Zalo giai đoạn 1 p95 ≤ 10 s · thao tác người giám hộ đóng được sự cố · mỗi quyền đã cấp có dòng consent · **0 số điện thoại thô** trong DB/log · backend tắt vẫn hiện SafePause.
 **Gate M2 (20/12):** ≥ 5 gia đình đã cài, **≥ 1 máy thật** · heartbeat ≥ 90% · crash-free ≥ 99% · LLM quá hạn ⇒ rơi về mẫu · 0 lỗi bảo mật High.
@@ -132,6 +133,12 @@ Chờ Minh: MASTER-PLAN §8 (I4, F-1, `guardian_alerts`, 110 kịch bản + ngu�
 **Gate G4 (26/02):** chạy gian 3 lần liên tiếp thành công, cảnh báo < 5 s; phát lại khi mất mạng hoạt động; có video dự phòng; reset demo < 1 phút.
 
 ## Ghi chú (ý tưởng ngoài phạm vi — không làm khi chưa có task)
+
+- **(P2-22, giao diện app SafePause — 22/12/2026, Tiến):** (a) **Giọng đọc thu sẵn** (Phan Hưng, ElevenLabs) chỉ nằm trong bản
+  debug; bản phát hành dùng TTS của máy. Khi thành lập startup mới chọn giọng phát hành (dự kiến **VieTTS** hoặc gói thương mại),
+  chưa làm bây giờ. (b) Đề xuất **chế độ người thân ngay trong app** (người thân cài SafePause, chuyển vai để nhận cảnh báo và
+  quản lý; web thành phụ) — đảo quyết định "app chỉ cho người được bảo vệ" và cần Firebase/FCM: **chờ Minh quyết phạm vi**.
+  (c) Backend v1 vẫn mở đầu tin Zalo bằng "Đây là trợ lý AI HỏiCon" (khoảng 25 test khóa câu này): chờ Minh áp backend mới.
 
 - **(Spec 027, web người giám hộ — 16/10/2026):** (a) chọn **shadcn/ui** để dành cho 033 (dashboard nhiều thành phần); 027
   chỉ dùng Tailwind + `tokens.css`. (b) **012 (Caddy/VPS) phải che `/login/*` và `/a/*` trong log truy cập** và để `/v1/*`

@@ -39,6 +39,30 @@ CI chạy `gen-design-tokens.py --check` (quên bước 2 ⇒ đỏ) và unittes
 ⇒ **không có chữ trắng trên nền cam hoặc xanh lá** (4,47:1 và 5,23:1). Nút chính dùng nền navy. Chữ cam/xanh lá dùng biến thể
 `*_text`. `brand.orange_text` cũ `#B04A17` (5,47:1) bị thay vì không đạt 7:1.
 
+## Giao diện app SafePause "Khiên ấm" (22/12/2026)
+Bản làm lại toàn bộ giao diện app Android theo bản mẫu `docs/design/safepause-app` (PR #32; nhánh `feat/ui-safepause-redesign`).
+Màn mới (`ui/sp/*`) dùng `object Sp` và `SpType` trong `apps/android/app/src/main/java/vn/hoicon/sentinel/ui/sp/SpTheme.kt`,
+**chưa** sinh từ `tokens.json` (việc còn nợ: đưa các giá trị dưới đây vào `tokens.json` rồi chạy generator). Chỉ giao diện sáng.
+
+| Token (`Sp.`) | Giá trị | Dùng |
+|---|---|---|
+| `Bg` / `Bg2` / `Card` / `Paper` | `#FFF6F0` / `#FFEDE3` / `#FFE9DD` / `#FFFDFB` | nền màn, nền phụ, thẻ, ô nhập |
+| `Ink` / `Ink2` | `#1A1626` / `#5A3E36` | chữ chính / chữ thân |
+| `Teal` (+ `TealTop`, `TealEdge`) | `#0A4F46` | nút chính (chữ trắng), câu công khai AI |
+| `TealTint` | `#E3F1EE` | nền ô thông tin |
+| `Butter` | `#FFE15A` | mảng vui (đã xong, đang bảo vệ), **chỉ chữ `Ink` trên nền này** |
+| `Coral` | `#FF6E4F` | **không phải chữ**: chấm, vạch, hình (2,59:1 trên `Bg`) |
+| `Low*` / `Mid*` / `High*` | chữ `#13603F` · `#7A4A00` · `#8C2F10` trên nền `#F0F9F4` · `#FFF8E6` · `#FFF7F2` | mức rủi ro, luôn kèm biểu tượng + chữ |
+| `Focus` | `#005FCC` | vòng focus |
+
+Tương phản đo được (WCAG, 22/12/2026): `Ink`/`Bg` 16,59 · `Ink2`/`Bg` 9,05 · `Ink2`/`Card` 8,25 · `Teal`/`Bg` 8,87 ·
+trắng/`Teal` 9,46 · `Ink`/`Butter` 13,63 · `Teal`/`TealTint` 8,15 · `Low` 7,06 · `Mid` 7,06 · `High` 7,84 — mọi cặp chữ ≥ 7:1.
+
+**Chữ:** tiêu đề, số, nhãn đậm dùng **Nunito** (OFL 1.1, đóng gói trong `res/font`, chạy offline): H1 34sp, H2 28sp,
+Title 22sp, Label 20sp. Chữ thân và nút dùng **Be Vietnam Pro**: thân 20sp, nút chính 24sp đậm. Không chữ nào < 20sp.
+**Giọng chữ:** câu trung tính, không xưng hô; câu công khai AI "Đây là trợ lý AI SafePause." đứng đầu các màn cần.
+**Âm thanh:** khi mở app không tự đọc; màn nào cũng có nút "Nghe". Màn dừng an toàn và cảnh báo nguy hiểm vẫn tự đọc (luật 15).
+
 ## Màu rủi ro và diễn tập — luôn kèm biểu tượng + chữ
 Màu không bao giờ là cách duy nhất báo mức rủi ro (người mù màu, màn nắng): mỗi mức đi với **biểu tượng + từ**. Câu chữ thật
 nằm ở `strings.xml`/web, không nằm trong tokens.json; cột cuối chỉ là gợi ý cho spec màn hình.

@@ -229,7 +229,7 @@
     <string name="sp_check_note">Tin nhắn dài: kiểm tra trên web SafePause.</string>
     <string name="sp_check_go">Kiểm tra</string>
     <string name="sp_check_empty">Nhập hoặc dán một số điện thoại hay đường link.</string>
-    <string name="sp_result_title">Kết quả kiểm tra</string>
+    <string name="sp_result_title">Kết quả</string>
     <string name="sp_result_danger">Nguy hiểm</string>
     <string name="sp_result_danger_link">Đừng mở link này</string>
     <string name="sp_result_danger_phone">Đừng nghe máy hay gọi lại số này</string>
