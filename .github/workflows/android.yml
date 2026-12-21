@@ -3,9 +3,9 @@ name: android
 on:
   push:
     branches: [main]
-    paths: ["apps/android/**", "docs/schemas/**", "data/bank_apps.vn.json", "design-system/**", "scripts/gen-design-tokens.py", ".github/workflows/android.yml"]
+    paths: ["apps/android/**", "docs/schemas/**", "data/bank_apps.vn.json", "data/safepause/official_domains.vn.json", "design-system/**", "scripts/gen-design-tokens.py", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["apps/android/**", "docs/schemas/**", "data/bank_apps.vn.json", "design-system/**", "scripts/gen-design-tokens.py", ".github/workflows/android.yml"]
+    paths: ["apps/android/**", "docs/schemas/**", "data/bank_apps.vn.json", "data/safepause/official_domains.vn.json", "design-system/**", "scripts/gen-design-tokens.py", ".github/workflows/android.yml"]
 
 permissions:
   contents: read

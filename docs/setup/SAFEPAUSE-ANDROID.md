@@ -14,7 +14,7 @@
 
 - Tên ứng dụng và nhãn hệ thống dùng SafePause. Hai nửa khiên, màu nền và màu biểu tượng lấy từ `apps/web/public/brand/appicon.svg` trên nhánh sản phẩm. Giữ chuyển động khi mở.
 - Giữ `vn.hoicon.sentinel` và hậu tố `.demo` của APK cài trực tiếp. Giữ định danh API và văn bản đồng ý đã ghim với máy chủ. Việc thay tên trong văn bản đã đồng ý cần phát hành phiên bản đồng ý tương ứng.
-- [Bộ lọc cục bộ](LINK-GUARD.md) dùng 17 địa chỉ trang chủ HTTPS khớp chính xác, cùng danh mục trên máy chủ v1. Nhánh sản phẩm có 118 tên miền trong `data/safepause/official_domains.vn.json`. Hai danh sách khác tiêu chí. Không tự chuyển toàn bộ tên miền thành quyền bỏ qua cảnh báo.
+- [Bộ lọc cục bộ](LINK-GUARD.md) kết hợp 17 địa chỉ trang chủ ban đầu với tên miền và máy chủ nguồn trong `data/safepause/official_domains.vn.json` khi build. Chỉ tự chuyển trang chủ HTTPS khớp chính xác. Không áp dụng cho mọi đường dẫn hay tên miền con.
 - Đã tích hợp `6a2b523` vào `feat/p2-08-priority-one` và xử lý xung đột duy nhất tại `backend/src/hoicon/config.py`. Giữ cấu hình nguồn cảnh báo URL và số điện thoại cùng ngân sách LLM, hạn mức API v2, tra cứu RDAP và khóa VAPID của SafePause.
 
 ## Bản cài thử trên Redmi Note 13 Pro

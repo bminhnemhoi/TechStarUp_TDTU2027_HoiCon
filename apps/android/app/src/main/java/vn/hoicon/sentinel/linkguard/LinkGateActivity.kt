@@ -124,7 +124,7 @@ class LinkGateActivity : ComponentActivity() {
         }
         val single = targets.singleOrNull()
         val longName = single != null && single.label.length > 12
-        var wait by remember { mutableIntStateOf(if (risk == Risk.CAUTION) -1 else 0) }
+        var wait by remember { mutableIntStateOf(if (official) 0 else -1) }
         LaunchedEffect(wait) {
             if (wait > 0) {
                 delay(1000)
@@ -143,9 +143,14 @@ class LinkGateActivity : ComponentActivity() {
                         Speaker.stop()
                         startActivity(Intent(this@LinkGateActivity, ReadOnlyActivity::class.java).putExtra(ReadOnlyActivity.IntentKey, raw))
                     })
-                } else if (!stop && !error && single != null) {
+                }
+                if (!stop && !error && single != null) {
                     when {
-                        wait < 0 -> SecondaryButton(getString(R.string.guard_more), { wait = 3 })
+                        wait < 0 -> SecondaryButton(
+                            if (risk == Risk.UNKNOWN && !longName) getString(R.string.guard_browser_option, single.label)
+                            else getString(R.string.guard_more),
+                            { wait = 3 },
+                        )
                         wait > 0 -> Text(getString(R.string.guard_wait, wait), style = MaterialTheme.typography.bodyMedium)
                         else -> SecondaryButton(
                             if (longName) getString(R.string.guard_open_short) else getString(R.string.guard_open, single.label),
@@ -160,10 +165,10 @@ class LinkGateActivity : ComponentActivity() {
             Text(title, color = color, style = MaterialTheme.typography.headlineSmall)
             if (check.host.isNotEmpty()) Text(check.host, style = MaterialTheme.typography.bodyMedium)
             Text(advice, style = MaterialTheme.typography.bodyLarge)
-            if (!stop && risk != Risk.UNKNOWN && longName) Text(getString(R.string.guard_open, single.label), style = MaterialTheme.typography.bodyMedium)
+            if (!stop && longName) Text(getString(R.string.guard_open, single.label), style = MaterialTheme.typography.bodyMedium)
             if (!official) ListenButton(getString(R.string.pause_replay), { Speaker.speak(this@LinkGateActivity, listOf(advice)) })
-            if (!stop && risk != Risk.UNKNOWN && (error || targets.isEmpty())) NoticePanel(getString(R.string.guard_browser_error))
-            if (!stop && risk != Risk.UNKNOWN && targets.size > 1) {
+            if (!stop && (error || targets.isEmpty())) NoticePanel(getString(R.string.guard_browser_error))
+            if (!stop && targets.size > 1) {
                 if (wait < 0) SecondaryButton(getString(R.string.guard_more), { wait = 3 })
                 else if (wait > 0) Text(getString(R.string.guard_wait, wait))
                 else for (target in targets) SecondaryButton(getString(R.string.guard_open, target.label), { forward(target, raw) })

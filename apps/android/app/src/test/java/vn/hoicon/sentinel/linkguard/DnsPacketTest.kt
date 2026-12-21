@@ -3,6 +3,8 @@ package vn.hoicon.sentinel.linkguard
 import java.nio.ByteBuffer
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import org.junit.Test
@@ -97,6 +99,33 @@ class DnsPacketTest {
         val rewritten = withEdns.copyOf().apply { this[0] = 0; this[1] = 0 }
         assertWire(packet.reply(rewritten), withEdns)
         assertEquals(0, rewritten[0].toInt())
+    }
+
+    @Test
+    fun publicQuestionRemovesOriginalIdAndEdnsMetadata(): Unit {
+        val withExtra = query.copyOf().apply { this[11] = 1 } + ByteArray(55) { 45 }
+        val request = assertNotNull(parse(frame(withExtra)).publicQuestion())
+        assertContentEquals(byteArrayOf(0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1) + question +
+            byteArrayOf(0, 0, 41, 4, -48, 0, 0, 0, 0, 0, 0), request)
+        assertNull(parse(frame(query.copyOf().apply { this[lastIndex - 2] = 16 })).publicQuestion())
+        val local = query.copyOf(12) + 3 + "lan".toByteArray() + byteArrayOf(0, 0, 1, 0, 1)
+        assertNull(parse(frame(local)).publicQuestion())
+        assertNull(parse(frame(query.copyOf(12) + 3 + "www".toByteArray() + local.copyOfRange(12, local.size))).publicQuestion())
+    }
+
+    @Test
+    fun providerBlockRequiresMatchingQuestionAndExplicitExtendedError(): Unit {
+        val packet = parse(frame())
+        val negative = query.copyOf().apply { this[2] = -127; this[3] = -125; this[11] = 1 }
+        val blocked = negative + byteArrayOf(0, 0, 41, 4, -48, 0, 0, 0, 0, 0, 6, 0, 15, 0, 2, 0, 17)
+        assertTrue(packet.filteredByProvider(blocked))
+        assertTrue(packet.filteredByProvider(blocked.copyOf().apply { this[lastIndex] = 15 }))
+        assertFalse(packet.filteredByProvider(negative.copyOf().apply { this[11] = 0 }))
+        assertFalse(packet.filteredByProvider(blocked.copyOf().apply { this[lastIndex] = 6 }))
+        assertFalse(packet.filteredByProvider(blocked.copyOf().apply { this[3] = -128 }))
+        assertFalse(packet.filteredByProvider(blocked.copyOf().apply { this[13] = 65 }))
+        assertFalse(packet.filteredByProvider(blocked.copyOf().apply { this[lastIndex - 2] = 40 }))
+        for (i in blocked.indices) assertFalse(packet.filteredByProvider(blocked.copyOf(i)))
     }
 
     @Test

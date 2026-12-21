@@ -22,7 +22,9 @@ import android.system.StructPollfd
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import vn.hoicon.sentinel.R
 
 /** Only 192.0.2.2/32 goes to TUN. The app itself uses the underlying network, avoiding recursive DNS. */
@@ -35,6 +37,9 @@ class GuardVpnService : VpnService() {
         val status = MutableStateFlow(Status.OFF)
         val blocked = MutableStateFlow(0)
         val queries = MutableStateFlow(0)
+        val providerReplies = MutableStateFlow(0)
+        val providerBlocks = MutableStateFlow(0)
+        val providerFailures = MutableStateFlow(0)
         private const val STATUS_CHANNEL = "local_dns"
         private const val ALERT_CHANNEL = "blocked_dns"
         private const val STATUS_ID = 8701
@@ -50,6 +55,8 @@ class GuardVpnService : VpnService() {
     }
     private var monitoring = false
     private val pending = ConcurrentHashMap.newKeySet<CancellationSignal>()
+    private var provider: Quad9Resolver? = null
+    private val outstanding = AtomicInteger()
     private val lastWarning = AtomicLong(-60_000)
     @Volatile private var closed = false
 
@@ -99,6 +106,10 @@ class GuardVpnService : VpnService() {
             monitoring = true
             queries.value = 0
             blocked.value = 0
+            providerReplies.value = 0
+            providerBlocks.value = 0
+            providerFailures.value = 0
+            if (GuardConsent.accepted(this, GuardPurpose.QUAD9)) provider = Quad9Resolver()
             status.value = Status.ACTIVE
             Thread({ readLoop(fd) }, "HoiCon-DNS").start()
         } catch (_: SecurityException) {
@@ -128,15 +139,12 @@ class GuardVpnService : VpnService() {
                 val packet = DnsPacket.parse(frame, length) ?: continue
                 queries.value++
                 if (LinkPolicy.blockDomain(packet.host, DomainFeed::listed)) {
-                    send(fd, packet.error(3))
-                    blocked.value++
-                    val now = SystemClock.elapsedRealtime()
-                    if (now - lastWarning.get() >= 30_000) {
-                        lastWarning.set(now)
-                        warn()
-                    }
+                    block(fd, packet)
                 } else {
-                    resolve(fd, packet)
+                    val resolver = provider
+                    val question = if (resolver != null) packet.publicQuestion() else null
+                    if (resolver != null && question != null) resolveSecure(fd, packet, resolver, question)
+                    else resolve(fd, packet)
                 }
             }
         } catch (_: ErrnoException) {
@@ -146,6 +154,37 @@ class GuardVpnService : VpnService() {
         } finally {
             if (!closed && status.value != Status.ERROR) fail()
         }
+    }
+
+    private fun resolveSecure(
+        fd: ParcelFileDescriptor, packet: DnsPacket, resolver: Quad9Resolver, question: ByteArray,
+    ): Unit {
+        if (outstanding.get() >= 64) return send(fd, packet.error(2))
+        outstanding.incrementAndGet()
+        resolver.query(question) { answer ->
+            outstanding.decrementAndGet()
+            if (closed) return@query
+            if (answer == null || !packet.matches(answer)) {
+                providerFailures.update { it + 1 }
+                resolve(fd, packet)
+            } else {
+                providerReplies.update { it + 1 }
+                if (packet.filteredByProvider(answer)) {
+                    providerBlocks.update { it + 1 }
+                    block(fd, packet)
+                } else {
+                    send(fd, packet.reply(answer))
+                }
+            }
+        }
+    }
+
+    private fun block(fd: ParcelFileDescriptor, packet: DnsPacket): Unit {
+        send(fd, packet.error(3))
+        blocked.update { it + 1 }
+        val now = SystemClock.elapsedRealtime()
+        val last = lastWarning.get()
+        if (now - last >= 30_000 && lastWarning.compareAndSet(last, now)) warn()
     }
 
     private fun warn(): Unit {
@@ -201,6 +240,7 @@ class GuardVpnService : VpnService() {
     private fun shutdown(): Unit {
         if (closed) return
         closed = true
+        provider?.close()
         if (monitoring) networks.unregisterNetworkCallback(monitor)
         try {
             tunnel?.close()
@@ -211,6 +251,7 @@ class GuardVpnService : VpnService() {
         pending.clear()
         getSystemService(NotificationManager::class.java).cancel(BLOCK_ID)
         if (status.value != Status.ERROR) status.value = Status.OFF
+        GuardConsent.record(this, GuardPurpose.QUAD9, false)
         GuardConsent.record(this, GuardPurpose.LOCAL_DNS, false)
     }
 

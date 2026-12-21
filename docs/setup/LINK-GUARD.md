@@ -11,9 +11,11 @@ Mở **Cài đặt → Bảo vệ đường link**. Có hai tùy chọn độc l
 | Kết quả | Xử lý |
 |---|---|
 | Khớp chính xác trang chủ HTTPS đã kiểm tra | Chuyển cho trình duyệt từng được chọn khi nhận link trực tiếp. Khi chia sẻ, cần bấm mở |
-| Chưa xác định | Chỉ có thể quay lại hoặc xem bản chữ bằng **Mở trong môi trường an toàn** |
+| Chưa xác định | Ưu tiên quay lại hoặc **Mở trong môi trường an toàn** để xem chữ. Nếu chọn **Vẫn muốn dùng Chrome**, chờ 3 giây rồi bấm **Mở bằng Chrome**. Tên nút thay đổi theo trình duyệt đã chọn |
 | Đáng ngờ | Khuyên quay lại. Nếu chọn xem lựa chọn khác, chờ 3 giây rồi xác nhận trước khi mở |
 | Trong danh sách chặn, chứa tên miền cơ quan giả mạo rõ ràng, tệp cài đặt hoặc URL không hợp lệ | Không chuyển sang trình duyệt |
+
+SafePause đối chiếu trang chủ HTTPS với danh sách trên máy và [danh mục tên miền đã kiểm tra](../../data/safepause/official_domains.vn.json). Ví dụ, `https://cellphones.com.vn/` mở thẳng khi bấm link. Trang sản phẩm, truy vấn, phần sau dấu # và tên miền con ngoài danh sách không được tự động tin cậy. Danh sách chặn và kiểm tra tệp cài đặt luôn được ưu tiên.
 
 SafePause nhận các link mà Android giao cho ứng dụng mặc định. Trang tự mở trong WebView, liên kết có ứng dụng riêng, điều hướng bên trong trình duyệt và một số chuyển hướng có thể không đi qua SafePause. Xem [cách Android xử lý link](https://developer.android.com/training/app-links/create-deeplinks).
 
@@ -27,7 +29,9 @@ Máy chủ đích vẫn nhận yêu cầu HTTPS cùng địa chỉ IP khi bấm 
 
 - Chọn **Bật VPN cục bộ**, đọc mô tả rồi đồng ý trong app và trên Android. Có thể tắt từ chính trang này hoặc phần VPN của Android.
 - SafePause không thay VPN đang dùng. Khi DNS riêng đặt theo tên máy chủ, bộ lọc không cho bật để tránh gián đoạn kết nối. Không tự sửa cấu hình DNS của máy.
-- Chỉ định tuyến DNS UDP/IPv4 tới địa chỉ ảo `192.0.2.2/32`. Các truy vấn được phép chuyển cho bộ phân giải Android của mạng đang dùng. Không chuyển lưu lượng duyệt web sang máy chủ SafePause, không đọc TLS, không ghi lịch sử duyệt web. Bộ đếm tính cả truy vấn nền và mỗi lần thử lại.
+- Chỉ định tuyến DNS UDP/IPv4 tới địa chỉ ảo `192.0.2.2/32`. Không chuyển lưu lượng duyệt web sang máy chủ SafePause, không đọc TLS, không ghi lịch sử duyệt web. Bộ đếm tính cả truy vấn nền và mỗi lần thử lại.
+- Sau bước lọc tại máy, chọn **Bật với DNS của mạng** hoặc **Đồng ý bật với Quad9**. Lựa chọn thứ hai gửi câu hỏi DNS công khai (A, AAAA, SVCB, HTTPS) qua HTTPS tới [Quad9](https://docs.quad9.net/services/). Quad9 thấy tên miền và IP kết nối. Các truy vấn khác và truy vấn gặp lỗi kết nối Quad9 dùng DNS hệ thống, có thể không mã hóa. Màn hình hiển thị số lần chuyển về DNS mạng do lỗi.
+- Chỉ tính cảnh báo Quad9 khi câu trả lời khớp câu hỏi và có mã lỗi DNS mở rộng 15 hoặc 17 trong phản hồi chặn. Tên miền không tồn tại thông thường không kích hoạt cảnh báo. Có thể thử với tên miền kiểm tra `isitblocked.org` trong [tài liệu Quad9](https://docs.quad9.net/FAQs/). Để đổi nguồn, tắt VPN cục bộ rồi bật lại.
 - Khi chặn, trả lời NXDOMAIN và hiện thông báo nếu có quyền. Thông báo không kèm tên miền, cách nhau ít nhất 30 giây. Truy vấn DNS bảo mật riêng của trình duyệt, địa chỉ IP trực tiếp, dữ liệu đã lưu trong bộ nhớ đệm hoặc DNS qua TCP có thể không được lọc. Kiểm tra lại trạng thái sau khi khởi động lại hoặc hệ điều hành dừng dịch vụ.
 - Khi bật bảo vệ, điện thoại tải danh sách [PhishDestroy](https://github.com/phishdestroy/destroylist) công khai qua HTTPS bằng WorkManager. Lịch yêu cầu mỗi 6 giờ, hệ điều hành có thể trì hoãn. Lưu chỉ mục băm tên miền tối đa 48 giờ để đối chiếu. Khi chưa có dữ liệu mới, quy tắc có sẵn vẫn hoạt động. Không tải danh sách về bằng cách gửi các trang đã truy cập.
 - Quyết định bật từng chức năng được lưu cục bộ theo phiên bản, độc lập với đồng ý tra cứu, ghép đôi và chia sẻ gia đình. Chưa dùng cho phát hành công khai. Xem [kế hoạch Google Play](../PLAY-POLICY.md).

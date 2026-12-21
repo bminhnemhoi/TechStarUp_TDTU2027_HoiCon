@@ -3,6 +3,7 @@ package vn.hoicon.sentinel.linkguard
 import java.net.URI
 import java.net.URISyntaxException
 import java.net.URLDecoder
+import vn.hoicon.sentinel.BuildConfig
 import vn.hoicon.sentinel.domain.lookup.UrlHint
 import vn.hoicon.sentinel.domain.lookup.UrlSanitizer
 
@@ -18,6 +19,7 @@ internal object LinkPolicy {
         "www.agribank.com.vn", "bidv.com.vn", "www.bidv.com.vn", "www.vietinbank.vn",
         "www.mbbank.com.vn", "techcombank.com", "google.com", "www.google.com",
     )
+    private val reviewedHomes = official + BuildConfig.REVIEWED_HOME_HOSTS.split(',')
     private val institutions = official.map { it.removePrefix("www.") }.toSet() - setOf("google.com", "tdtu.edu.vn")
     private val brands = institutions.map { if (it == "nospam.vncert.vn") "nospamvncert" else it.substringBefore('.') }
     private val executable = Regex("""(?i)\.(apk|xapk|apks|exe|bat|scr)(?=$|[/?&#;=])""")
@@ -52,7 +54,7 @@ internal object LinkPolicy {
             blockDomain(host, listed) || executable.containsMatchIn(decoded) || UrlSanitizer.hint(raw) == UrlHint.DOWNLOAD -> Risk.BLOCK
             impersonates(host) || uri.scheme == "http" || uri.port != -1 ||
                 host.split('.').any { it.startsWith("xn--") } || host in shorteners -> Risk.CAUTION
-            host in official && UrlSanitizer.hint(raw) == UrlHint.HOMEPAGE -> Risk.OFFICIAL
+            host in reviewedHomes && UrlSanitizer.hint(raw) == UrlHint.HOMEPAGE -> Risk.OFFICIAL
             else -> Risk.UNKNOWN
         }
         return LinkCheck(risk, host)

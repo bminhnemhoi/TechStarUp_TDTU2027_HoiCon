@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit
 import javax.net.ssl.HttpsURLConnection
 
 /** Versioned, local only. The OS owns both grants. No family ID or browsing data in this ledger. */
-internal enum class GuardPurpose { OPEN_LINKS, LOCAL_DNS }
+internal enum class GuardPurpose { OPEN_LINKS, LOCAL_DNS, QUAD9 }
 
 internal object GuardConsent {
     private const val VERSION = 1
@@ -42,7 +42,7 @@ internal object GuardConsent {
             }
         }
         val work = WorkManager.getInstance(context)
-        if (GuardPurpose.entries.any { accepted(context, it) }) {
+        if (accepted(context, GuardPurpose.OPEN_LINKS) || accepted(context, GuardPurpose.LOCAL_DNS)) {
             val request = PeriodicWorkRequestBuilder<DomainFeedWorker>(6, TimeUnit.HOURS)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .build()

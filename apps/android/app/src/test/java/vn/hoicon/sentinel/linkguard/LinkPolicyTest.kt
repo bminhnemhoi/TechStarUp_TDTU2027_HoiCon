@@ -27,6 +27,19 @@ class LinkPolicyTest {
     }
 
     @Test
+    fun reviewedHomepagesDoNotGrantTrustToLinksOrDownloads(): Unit {
+        assertEquals(Risk.OFFICIAL, risk("https://cellphones.com.vn/"))
+        assertEquals(Risk.OFFICIAL, risk("https://www.thegioididong.com"))
+        for (url in listOf("https://cellphones.com.vn/?next=abc", "https://cellphones.com.vn/#login",
+            "https://cellphones.com.vn/item", "https://cdn.cellphones.com.vn/", "https://cellphones.com.vn.invalid/")) {
+            assertEquals(Risk.UNKNOWN, risk(url))
+        }
+        assertEquals(Risk.CAUTION, risk("http://cellphones.com.vn/"))
+        assertEquals(Risk.BLOCK, risk("https://cellphones.com.vn/app.apk"))
+        assertEquals(Risk.BLOCK, LinkPolicy.check("https://cellphones.com.vn/") { true }.risk)
+    }
+
+    @Test
     fun noAmbiguousOrNonWebDestinations(): Unit {
         for (url in listOf("", "javascript:alert(1)", "intent://abc", "file:///x", "tel:123",
             "https://vneid.gov.vn@bad.invalid", "https://good.invalid\\@bad.invalid", "https://bad.invalid%2f",

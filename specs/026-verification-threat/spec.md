@@ -150,9 +150,12 @@ Thứ tự cắt khi trễ (theo luật "gate trễ > 2 ngày ⇒ cắt"): US-06
   - Màn nhập có "Dán đường link". Máy bỏ truy vấn/mảnh/thông tin đăng nhập trước khi gửi.
   - P2-11 mở rộng theo yêu cầu người dùng. Hai lựa chọn độc lập trong Cài đặt, mặc định tắt.
     Android chuyển HTTP(S) cho ứng dụng được chọn. Kiểm tra cục bộ trước khi chuyển nguyên link cho trình duyệt người dùng chọn.
-    Lớp VPN chỉ định tuyến DNS tới một địa chỉ ảo, chuyển tiếp truy vấn hợp lệ qua trình phân giải của mạng gốc.
+    Lớp VPN chỉ định tuyến DNS tới một địa chỉ ảo. Sau khi lọc cục bộ, dùng DNS hệ thống hoặc Quad9 qua HTTPS
+    nếu người dùng đồng ý riêng. Thông báo trước việc dùng DNS hệ thống khi không kết nối được Quad9.
+    Lỗi tên miền không tồn tại không đủ để kết luận lừa đảo. Đếm riêng phản hồi, lượt bị Quad9 lọc và lỗi chuyển nguồn.
     Không lưu lịch sử hoặc gửi URL tới máy chủ. Không cam kết bao phủ WebView, DNS riêng, IP trực tiếp hay chuyển hướng trong trình duyệt.
-  - Nếu chưa xác định, nút “Mở trong môi trường an toàn” chỉ mở bản xem chữ HTTPS. Không chuyển link chưa biết vào Chrome.
+  - Nếu chưa xác định, nút “Mở trong môi trường an toàn” chỉ mở bản xem chữ HTTPS. Muốn chuyển sang trình duyệt phải
+    chọn riêng, chờ 3 giây rồi xác nhận mở. Không có lối mở tiếp khi đã chặn hoặc URL không hợp lệ.
     Trang đích nhận một yêu cầu HTTPS khi người dùng chọn xem. Phần tra cứu thủ công vẫn áp dụng việc rút gọn URL ở trên.
   - "Quét mã QR" bằng Google Code Scanner (không xin quyền `CAMERA`; ẩn nút khi máy không có Google Play services).
   - QR là URL ⇒ tra như URL. QR là `tel:` ⇒ tra như số. VietQR chuyển qua số tài khoản được phân tích **trên máy**.

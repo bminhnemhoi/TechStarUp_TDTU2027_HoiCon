@@ -45,6 +45,7 @@ class GuardSettingsActivity : ComponentActivity() {
     private var privateDns by mutableStateOf(false)
     private var message by mutableIntStateOf(0)
     private var count by mutableIntStateOf(0)
+    private var quad9Requested = false
     private val connectivity: ConnectivityManager get() = getSystemService(ConnectivityManager::class.java)
     private val service: Intent get() = Intent(this, GuardVpnService::class.java)
 
@@ -103,10 +104,12 @@ class GuardSettingsActivity : ComponentActivity() {
         }
         GuardVpnService.status.value = GuardVpnService.Status.STARTING
         GuardConsent.record(this, GuardPurpose.LOCAL_DNS, true)
+        GuardConsent.record(this, GuardPurpose.QUAD9, quad9Requested)
         try {
             startForegroundService(service)
         } catch (_: IllegalStateException) {
             GuardVpnService.status.value = GuardVpnService.Status.OFF
+            GuardConsent.record(this, GuardPurpose.QUAD9, false)
             GuardConsent.record(this, GuardPurpose.LOCAL_DNS, false)
             message = R.string.guard_dns_error
         }
@@ -125,7 +128,8 @@ class GuardSettingsActivity : ComponentActivity() {
                         browserRequest.launch(manager.createRequestRoleIntent(RoleManager.ROLE_BROWSER))
                     } else message = R.string.guard_browser_error
                 }
-                GuardPurpose.LOCAL_DNS -> {
+                GuardPurpose.LOCAL_DNS, GuardPurpose.QUAD9 -> {
+                    quad9Requested = choice == GuardPurpose.QUAD9
                     if (anotherVpn()) message = R.string.guard_dns_conflict
                     else {
                         val request = VpnService.prepare(this)
@@ -144,12 +148,14 @@ class GuardSettingsActivity : ComponentActivity() {
         OnboardingScaffold(
             scrollHint = true,
             actions = {
-                PrimaryButton(getString(R.string.guard_consent), { enable(choice) })
+                PrimaryButton(getString(if (dns) R.string.guard_system_choice else R.string.guard_consent), { enable(choice) })
+                if (dns) SecondaryButton(getString(R.string.guard_quad9_choice), { enable(GuardPurpose.QUAD9) })
                 SecondaryButton(getString(R.string.e6_back), { pending = null })
             },
         ) {
             Text(getString(if (dns) R.string.guard_dns else R.string.guard_before), style = MaterialTheme.typography.headlineSmall)
             Text(getString(if (dns) R.string.guard_dns_consent else R.string.guard_browser_ask), style = MaterialTheme.typography.bodyLarge)
+            if (dns) Text(getString(R.string.guard_quad9_consent), style = MaterialTheme.typography.bodyMedium)
             if (dns && privateDns) NoticePanel(getString(R.string.guard_dns_private))
             Text(getString(R.string.guard_update), style = MaterialTheme.typography.bodyMedium)
         }
@@ -195,6 +201,13 @@ class GuardSettingsActivity : ComponentActivity() {
                 val queries by GuardVpnService.queries.collectAsState()
                 val blocked by GuardVpnService.blocked.collectAsState()
                 Text(getString(R.string.guard_dns_status, queries, blocked), style = MaterialTheme.typography.bodyMedium)
+                if (GuardConsent.accepted(this@GuardSettingsActivity, GuardPurpose.QUAD9)) {
+                    val replies by GuardVpnService.providerReplies.collectAsState()
+                    val filtered by GuardVpnService.providerBlocks.collectAsState()
+                    val failures by GuardVpnService.providerFailures.collectAsState()
+                    Text(getString(R.string.guard_quad9_status, replies, filtered), style = MaterialTheme.typography.bodyMedium)
+                    if (failures > 0) Text(getString(R.string.guard_quad9_fallback, failures), style = MaterialTheme.typography.bodyMedium)
+                }
                 SecondaryButton(getString(R.string.guard_dns_stop), { startService(service.setAction(GuardVpnService.STOP)) })
             } else if (status == GuardVpnService.Status.STARTING) {
                 Text(getString(R.string.guard_dns_wait))

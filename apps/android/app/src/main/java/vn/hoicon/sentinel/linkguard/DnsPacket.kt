@@ -47,15 +47,52 @@ internal class DnsPacket private constructor(
         }
     }
 
+    /** Send just the question and an empty OPT for extended DNS errors, never client subnet or cookies. */
+    fun publicQuestion(): ByteArray? {
+        val suffix = host.substringAfterLast('.')
+        if ('.' !in host || suffix in setOf("local", "lan", "home", "internal", "arpa", "invalid", "localhost", "test") ||
+            query.word(questionEnd - 2) != 1 || query.word(questionEnd - 4) !in setOf(1, 28, 64, 65)
+        ) return null
+        val message = query.copyOf(questionEnd)
+        message.setWord(0, 0)
+        message.setWord(2, 0x0100)
+        message.fill(0, 6, DNS)
+        message.setWord(10, 1)
+        return message + byteArrayOf(0, 0, 41, 4, -48, 0, 0, 0, 0, 0, 0)
+    }
+
     /** DnsResolver can rewrite the transaction ID. Match the question before restoring the ID. */
-    fun reply(answer: ByteArray): ByteArray {
-        if (answer.size !in questionEnd..65535 - HEADERS || answer.word(2) and 0xf800 != 0x8000 ||
-            answer.word(4) != 1 || !(DNS until questionEnd).all { i ->
+    fun matches(answer: ByteArray): Boolean =
+        answer.size in questionEnd..65535 - HEADERS && answer.word(2) and 0xf800 == 0x8000 &&
+            answer.word(4) == 1 && (DNS until questionEnd).all { i ->
                 answer[i] == query[i] || (i < questionEnd - 4 &&
                     answer.octet(i).toChar().equals(query.octet(i).toChar(), ignoreCase = true))
             }
-        ) return error(2)
-        return response(answer)
+
+    /** Quad9 negative answer with a single root OPT record. Ordinary NXDOMAIN is not a threat. */
+    fun filteredByProvider(answer: ByteArray): Boolean {
+        if (!matches(answer) || answer.word(2) and 15 !in 2..3 ||
+            answer.word(6) != 0 || answer.word(8) != 0 || answer.word(10) != 1
+        ) return false
+        var offset = questionEnd + 11
+        if (offset > answer.size || answer.octet(questionEnd) != 0 || answer.word(questionEnd + 1) != 41 ||
+            answer.word(offset - 2) != answer.size - offset
+        ) return false
+        var filtered = false
+        while (offset < answer.size) {
+            if (offset + 4 > answer.size) return false
+            val option = answer.word(offset)
+            val size = answer.word(offset + 2)
+            offset += 4
+            if (offset + size > answer.size) return false
+            if (option == 15 && size >= 2 && answer.word(offset) in setOf(15, 17)) filtered = true
+            offset += size
+        }
+        return filtered
+    }
+
+    fun reply(answer: ByteArray): ByteArray {
+        return if (matches(answer)) response(answer) else error(2)
     }
 
     /** Synthesize a negative answer with only the original question, never any additional data. */

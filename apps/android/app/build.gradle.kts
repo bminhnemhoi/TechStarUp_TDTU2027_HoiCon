@@ -1,7 +1,28 @@
+import groovy.json.JsonSlurper
+import java.net.URI
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+// Share the reviewed catalog, without trusting arbitrary subdomains or non-homepage URLs.
+val catalogFile = layout.projectDirectory.file("../../../data/safepause/official_domains.vn.json")
+val catalog = JsonSlurper().parseText(providers.fileContents(catalogFile).asText.get())
+val reviewedHomes: String = run {
+    require(catalog is Map<*, *>)
+    val domains = catalog["domains"]
+    require(domains is List<*> && domains.isNotEmpty())
+    domains.flatMap { entry ->
+        require(entry is Map<*, *>)
+        val domain = entry["domain"]
+        val source = entry["source_url"]
+        require(domain is String && domain.matches(Regex("[a-z0-9.-]+")) && source is String)
+        val url = URI(source)
+        require(url.scheme == "https" && (url.host == domain || url.host == "www.$domain"))
+        listOf(domain, url.host)
+    }.distinct().joinToString(",")
 }
 
 android {
@@ -14,6 +35,7 @@ android {
         targetSdk = 36
         versionCode = 3
         versionName = "0.3.0"
+        buildConfigField("String", "REVIEWED_HOME_HOSTS", "\"$reviewedHomes\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

@@ -4,6 +4,17 @@
 
 ### Bảo vệ đường link
 
+- Thử lại trên Redmi khi Chrome dùng DNS hệ thống. Bấm link thử Quad9 trong Chrome làm tổng số truy vấn chặn tăng từ 24 lên 36 và cập nhật thông báo. Example.org và CellphoneS tải bình thường, tổng vẫn 36. Link giả mạo VNeID tăng tổng lên 48, số lượt chặn riêng của Quad9 giữ nguyên ở 24. Lượt thử dùng địa chỉ kiểm thử vô hại.
+
+- Bản Quad9 trên Redmi Note 13 Pro (Android 16). APK cài đè khớp từng byte với bản build. 344 bài app và 81 bài rules đạt, lint demo 0 lỗi và 18 cảnh báo. Không ghi nhận crash hay ANR của SafePause trong lượt thử.
+- Bấm link thử đuôi APK trong Telegram Saved Messages và mở tên miền giả lập VNeID qua Android đều bị chặn. Trang chủ CellphoneS mở bằng Chrome. Với Example.org, đã xem được văn bản và thử chờ xác nhận rồi mở Chrome.
+- Khi Chrome dùng DNS hệ thống, bấm link chuyển hướng đến [tên miền kiểm tra của Quad9](https://docs.quad9.net/FAQs/) làm số truy vấn bị Quad9 lọc tăng từ 0 lên 12 và có thông báo 8702 của SafePause. Trang Example.org tải được, mức chặn giữ nguyên. Thử tên miền giả lập dạng VNeID làm tổng số truy vấn bị chặn tăng lên 24, trong đó Quad9 vẫn là 12. Đây là số truy vấn DNS, không phải số trang.
+- Sau khi khôi phục DNS bảo mật Google của Chrome, VPN cục bộ và Quad9 vẫn hoạt động cho truy vấn qua DNS hệ thống. Đã ghi nhận một lần dùng DNS mạng dự phòng. Không suy rộng kết quả thử trong Chrome sang cấu hình DNS bảo mật tùy chỉnh.
+
+- Redmi Note 13 Pro, Android 16, bản VerifiedLinks. Khi nhận VIEW trực tiếp, trang chủ HTTPS CellphoneS chuyển sang Chrome. Link có truy vấn hiện chế độ đọc và lựa chọn mở Chrome sau 3 giây. Đã thử xác nhận mở `example.org`. Đường dẫn thử đuôi APK trên cùng miền CellphoneS bị chặn, không có nút mở tiếp.
+- Với DNS hệ thống Tự động và VPN hoạt động, tên miền giả lập làm bộ đếm chặn tăng từ 0 lên 1 và tạo thông báo 8702. CellphoneS, Example và IANA đều phân giải được. Khi thử Chrome trước khi cài bản cập nhật, DNS bảo mật tùy chỉnh đã bỏ qua bộ lọc. Tạm tắt DNS bảo mật giúp bộ lọc nhận truy vấn. Đã khôi phục cấu hình Chrome. Bộ đếm tính truy vấn, không phải số trang.
+- Gradle đạt 342 bài app, 81 bài rules, không bỏ qua. Lint demo có 0 lỗi và 18 cảnh báo.
+
 - [Hướng dẫn và giới hạn](../../docs/setup/LINK-GUARD.md). Trên máy ảo API 34, Android cho chọn HỏiCon làm trình xử lý mặc định. VIEW không chỉ định gói chuyển vào ứng dụng. Kiểm tra tên miền giả mạo `vneid.gov.vn.invalid`, thông báo chặn, truy vấn DNS cho `example.org`, chuyển trang chủ TDTU sang trình duyệt có sẵn. Đã xem ảnh cảnh báo ở cỡ chữ 100% và 200%. Tải thành công chỉ mục gồm 244.115 tên miền.
 - Trên Redmi Android 16, phiên kiểm tra đầu nhận VIEW từ Android, chặn địa chỉ giả mạo và chuyển trang chủ TDTU sang Chrome. Phát hiện DNS riêng theo tên máy chủ làm gián đoạn phân giải tên miền khi bật bộ lọc. Đã khôi phục Chrome và kết nối, thêm kiểm tra từ chối bật VPN khi có xung đột và ngắt đường hầm trực tiếp khi yêu cầu dừng.
 - 15 kiểm thử mới cho khung UDP DNS, chính sách mở link, danh sách chặn và xem văn bản. Kiểm tra quyền riêng tư trên DB thử với `privacy_report --strict-db` không phát hiện chuỗi số điện thoại thô trong các cột được quét. Gitleaks không báo bí mật trong hai thư mục linkguard.
