@@ -5,6 +5,2432 @@
   "version": "0.1.0"
  },
  "paths": {
+  "/v2/checks": {
+   "post": {
+    "tags": [
+     "safepause: hỏi nhanh"
+    ],
+    "summary": "Create Check",
+    "operationId": "create_check_v2_checks_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CheckIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckResult"
+        }
+       },
+       "text/event-stream": {}
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "safepause: hỏi nhanh"
+    ],
+    "summary": "List Checks",
+    "operationId": "list_checks_v2_checks_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 50,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Before"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckList"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/checks/{check_id}": {
+   "get": {
+    "tags": [
+     "safepause: hỏi nhanh"
+    ],
+    "summary": "Get Check",
+    "operationId": "get_check_v2_checks__check_id__get",
+    "parameters": [
+     {
+      "name": "check_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Check Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckItem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "safepause: hỏi nhanh"
+    ],
+    "summary": "Delete Check",
+    "operationId": "delete_check_v2_checks__check_id__delete",
+    "parameters": [
+     {
+      "name": "check_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Check Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/checks/{check_id}/feedback": {
+   "post": {
+    "tags": [
+     "safepause: hỏi nhanh"
+    ],
+    "summary": "Send Feedback",
+    "description": "Báo kết luận đúng hay sai. \"Sai\" vào hàng chờ quản trị, mỗi lượt kiểm một phiếu.",
+    "operationId": "send_feedback_v2_checks__check_id__feedback_post",
+    "parameters": [
+     {
+      "name": "check_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Check Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FeedbackIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/alerts": {
+   "post": {
+    "tags": [
+     "safepause: hỏi người thân"
+    ],
+    "summary": "Create Alert",
+    "operationId": "create_alert_v2_alerts_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AlertIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AlertCreated"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "safepause: hỏi người thân"
+    ],
+    "summary": "List Alerts",
+    "operationId": "list_alerts_v2_alerts_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 50,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AlertList"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/alerts/{alert_id}": {
+   "get": {
+    "tags": [
+     "safepause: hỏi người thân"
+    ],
+    "summary": "Get Alert",
+    "operationId": "get_alert_v2_alerts__alert_id__get",
+    "parameters": [
+     {
+      "name": "alert_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Alert Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AlertOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/alerts/{alert_id}/reply": {
+   "post": {
+    "tags": [
+     "safepause: hỏi người thân"
+    ],
+    "summary": "Reply As Member",
+    "description": "Thành viên vòng tin cậy trả lời; chỉ ở đây mới có `ok` (\"mình biết việc này\").",
+    "operationId": "reply_as_member_v2_alerts__alert_id__reply_post",
+    "parameters": [
+     {
+      "name": "alert_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Alert Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MemberReplyIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/shared/{token}": {
+   "get": {
+    "tags": [
+     "safepause: hỏi người thân"
+    ],
+    "summary": "Get Shared",
+    "operationId": "get_shared_v2_shared__token__get",
+    "parameters": [
+     {
+      "name": "token",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 20,
+       "maxLength": 100,
+       "title": "Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SharedAlert"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/shared/{token}/reply": {
+   "post": {
+    "tags": [
+     "safepause: hỏi người thân"
+    ],
+    "summary": "Reply By Link",
+    "description": "Người cầm link không chứng minh được mình là ai ⇒ chỉ được nói \"lừa đảo\" hoặc \"gọi cho tôi\".",
+    "operationId": "reply_by_link_v2_shared__token__reply_post",
+    "parameters": [
+     {
+      "name": "token",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 20,
+       "maxLength": 100,
+       "title": "Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PublicReplyIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/auth/register": {
+   "post": {
+    "tags": [
+     "safepause: tài khoản"
+    ],
+    "summary": "Register",
+    "operationId": "register_v2_auth_register_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RegisterIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/auth/login": {
+   "post": {
+    "tags": [
+     "safepause: tài khoản"
+    ],
+    "summary": "Login",
+    "operationId": "login_v2_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/auth/logout": {
+   "post": {
+    "tags": [
+     "safepause: tài khoản"
+    ],
+    "summary": "Logout",
+    "operationId": "logout_v2_auth_logout_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
+  "/v2/auth/password": {
+   "post": {
+    "tags": [
+     "safepause: tài khoản"
+    ],
+    "summary": "Change Password",
+    "operationId": "change_password_v2_auth_password_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasswordIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/me": {
+   "get": {
+    "tags": [
+     "safepause: tài khoản"
+    ],
+    "summary": "Get Me",
+    "operationId": "get_me_v2_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "safepause: tài khoản"
+    ],
+    "summary": "Delete Me",
+    "operationId": "delete_me_v2_me_delete",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeleteMeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "safepause: tài khoản"
+    ],
+    "summary": "Update Me",
+    "description": "`save_history` và `consents.history` là một: đổi cái nào thì cái kia đổi theo.",
+    "operationId": "update_me_v2_me_patch",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MePatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/me/export": {
+   "get": {
+    "tags": [
+     "safepause: tài khoản"
+    ],
+    "summary": "Export Me",
+    "operationId": "export_me_v2_me_export_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/circle/invites": {
+   "post": {
+    "tags": [
+     "safepause: vòng tin cậy"
+    ],
+    "summary": "Create Invite",
+    "operationId": "create_invite_v2_circle_invites_post",
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InviteCreated"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/invites/{code}": {
+   "get": {
+    "tags": [
+     "safepause: vòng tin cậy"
+    ],
+    "summary": "Get Invite",
+    "operationId": "get_invite_v2_invites__code__get",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 10,
+       "maxLength": 100,
+       "title": "Code"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InviteInfo"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/invites/{code}/accept": {
+   "post": {
+    "tags": [
+     "safepause: vòng tin cậy"
+    ],
+    "summary": "Accept Invite",
+    "description": "`relation`: người nhận lời là gì của người mời (\"Con trai\"). Bấm lại lần nữa thì không đổi gì.",
+    "operationId": "accept_invite_v2_invites__code__accept_post",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 10,
+       "maxLength": 100,
+       "title": "Code"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AcceptIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/circle/members/{member_id}": {
+   "patch": {
+    "tags": [
+     "safepause: vòng tin cậy"
+    ],
+    "summary": "Update Member",
+    "operationId": "update_member_v2_circle_members__member_id__patch",
+    "parameters": [
+     {
+      "name": "member_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Member Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MemberPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Member"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "safepause: vòng tin cậy"
+    ],
+    "summary": "Remove Member",
+    "description": "Gỡ cả hai chiều: không ai còn đọc được lời nhắn của người kia.",
+    "operationId": "remove_member_v2_circle_members__member_id__delete",
+    "parameters": [
+     {
+      "name": "member_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Member Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/push/key": {
+   "get": {
+    "tags": [
+     "safepause: vòng tin cậy"
+    ],
+    "summary": "Push Key",
+    "operationId": "push_key_v2_push_key_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PushKey"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/push/subscribe": {
+   "post": {
+    "tags": [
+     "safepause: vòng tin cậy"
+    ],
+    "summary": "Subscribe",
+    "operationId": "subscribe_v2_push_subscribe_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PushIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "safepause: vòng tin cậy"
+    ],
+    "summary": "Unsubscribe",
+    "operationId": "unsubscribe_v2_push_subscribe_delete",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UnsubscribeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/events": {
+   "get": {
+    "tags": [
+     "safepause: vòng tin cậy"
+    ],
+    "summary": "Live Events",
+    "operationId": "live_events_v2_events_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "text/event-stream": {}
+      }
+     }
+    }
+   }
+  },
+  "/v2/pause/events": {
+   "post": {
+    "tags": [
+     "safepause: vòng tin cậy"
+    ],
+    "summary": "Start Pause",
+    "operationId": "start_pause_v2_pause_events_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PauseIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Created"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/pause/events/{event_id}": {
+   "patch": {
+    "tags": [
+     "safepause: vòng tin cậy"
+    ],
+    "summary": "Finish Pause",
+    "operationId": "finish_pause_v2_pause_events__event_id__patch",
+    "parameters": [
+     {
+      "name": "event_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Event Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PausePatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/golden/banks": {
+   "get": {
+    "tags": [
+     "safepause: giờ vàng"
+    ],
+    "summary": "List Banks",
+    "operationId": "list_banks_v2_golden_banks_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BankDirectory"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/golden/incidents": {
+   "get": {
+    "tags": [
+     "safepause: giờ vàng"
+    ],
+    "summary": "List Incidents",
+    "operationId": "list_incidents_v2_golden_incidents_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/hoicon__safepause__schemas__IncidentList"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "safepause: giờ vàng"
+    ],
+    "summary": "Create Incident",
+    "operationId": "create_incident_v2_golden_incidents_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IncidentIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IncidentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/golden/incidents/{incident_id}": {
+   "patch": {
+    "tags": [
+     "safepause: giờ vàng"
+    ],
+    "summary": "Update Incident",
+    "operationId": "update_incident_v2_golden_incidents__incident_id__patch",
+    "parameters": [
+     {
+      "name": "incident_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Incident Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IncidentPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IncidentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/golden/incidents/{incident_id}/report": {
+   "post": {
+    "tags": [
+     "safepause: giờ vàng"
+    ],
+    "summary": "Draft Report",
+    "operationId": "draft_report_v2_golden_incidents__incident_id__report_post",
+    "parameters": [
+     {
+      "name": "incident_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Incident Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReportDraftIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReportDraft"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/drills": {
+   "get": {
+    "tags": [
+     "safepause: diễn tập"
+    ],
+    "summary": "List Drills",
+    "operationId": "list_drills_v2_drills_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DrillList"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/drills/runs": {
+   "post": {
+    "tags": [
+     "safepause: diễn tập"
+    ],
+    "summary": "Start Run",
+    "operationId": "start_run_v2_drills_runs_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DrillStart"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DrillRunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/drills/runs/{run_id}/messages": {
+   "post": {
+    "tags": [
+     "safepause: diễn tập"
+    ],
+    "summary": "Say",
+    "description": "Một lượt: người tập nói, kẻ gian đáp. Người tập cúp máy hoặc hết lượt thì không có câu đáp.",
+    "operationId": "say_v2_drills_runs__run_id__messages_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DrillSay"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DrillRunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/drills/runs/{run_id}/finish": {
+   "post": {
+    "tags": [
+     "safepause: diễn tập"
+    ],
+    "summary": "Finish",
+    "description": "Chấm bằng luật. Khách, hoặc người đã tắt lịch sử: trả hội thoại lần này rồi bỏ, chỉ giữ điểm.",
+    "operationId": "finish_v2_drills_runs__run_id__finish_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DrillRunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/reports": {
+   "post": {
+    "tags": [
+     "safepause: tố giác, gói, tổ chức"
+    ],
+    "summary": "Create Report",
+    "description": "Vào hàng chờ duyệt. Số điện thoại và tài khoản chỉ nhận dạng đã băm trên máy.",
+    "operationId": "create_report_v2_reports_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReportIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/orders": {
+   "post": {
+    "tags": [
+     "safepause: tố giác, gói, tổ chức"
+    ],
+    "summary": "Create Order",
+    "description": "Giữ chỗ. Đã có chỗ đang chờ cho cùng gói và kỳ thì trả lại chính chỗ đó.",
+    "operationId": "create_order_v2_orders_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/orders/{ref}": {
+   "get": {
+    "tags": [
+     "safepause: tố giác, gói, tổ chức"
+    ],
+    "summary": "Get Order",
+    "operationId": "get_order_v2_orders__ref__get",
+    "parameters": [
+     {
+      "name": "ref",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Ref"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/leads": {
+   "post": {
+    "tags": [
+     "safepause: tố giác, gói, tổ chức"
+    ],
+    "summary": "Create Lead",
+    "operationId": "create_lead_v2_leads_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LeadIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ok"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/stats/public": {
+   "get": {
+    "tags": [
+     "safepause: công khai"
+    ],
+    "summary": "Public Stats",
+    "description": "`checks`: số lượt kiểm còn lưu (30 ngày gần nhất).",
+    "operationId": "public_stats_v2_stats_public_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PublicStats"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/plans": {
+   "get": {
+    "tags": [
+     "safepause: công khai"
+    ],
+    "summary": "List Plans",
+    "operationId": "list_plans_v2_plans_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanList"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/admin/overview": {
+   "get": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "Overview",
+    "operationId": "overview_v2_admin_overview_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Overview V2 Admin Overview Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/admin/users": {
+   "get": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "List Users",
+    "operationId": "list_users_v2_admin_users_get",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 100,
+       "default": "",
+       "title": "Q"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response List Users V2 Admin Users Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/admin/users/{user_id}": {
+   "patch": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "Update User",
+    "operationId": "update_user_v2_admin_users__user_id__patch",
+    "parameters": [
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "User Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Update User V2 Admin Users  User Id  Patch"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/admin/checks": {
+   "get": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "List Checks",
+    "description": "Không trả chữ của tin, trừ lượt mà người dùng chủ động báo sai.",
+    "operationId": "list_checks_v2_admin_checks_get",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response List Checks V2 Admin Checks Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/admin/reports": {
+   "get": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "List Reports",
+    "operationId": "list_reports_v2_admin_reports_get",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(pending|approved|rejected)$",
+       "default": "pending",
+       "title": "Status"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response List Reports V2 Admin Reports Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/admin/reports/{report_id}": {
+   "get": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "Get Report",
+    "operationId": "get_report_v2_admin_reports__report_id__get",
+    "parameters": [
+     {
+      "name": "report_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Report Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get Report V2 Admin Reports  Report Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "Review Report",
+    "description": "Duyệt tên miền ⇒ vào danh sách chặn (nguồn `cong_dong`); rút lại ⇒ gỡ. Số và tài khoản có hiệu lực ngay.",
+    "operationId": "review_report_v2_admin_reports__report_id__patch",
+    "parameters": [
+     {
+      "name": "report_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Report Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReportReview"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Review Report V2 Admin Reports  Report Id  Patch"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/admin/orders": {
+   "get": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "List Orders",
+    "operationId": "list_orders_v2_admin_orders_get",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response List Orders V2 Admin Orders Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/admin/orders/{order_id}": {
+   "get": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "Get Order",
+    "operationId": "get_order_v2_admin_orders__order_id__get",
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Order Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get Order V2 Admin Orders  Order Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "Update Order",
+    "operationId": "update_order_v2_admin_orders__order_id__patch",
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Order Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Update Order V2 Admin Orders  Order Id  Patch"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/admin/leads": {
+   "get": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "List Leads",
+    "operationId": "list_leads_v2_admin_leads_get",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response List Leads V2 Admin Leads Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/admin/leads/{lead_id}": {
+   "get": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "Get Lead",
+    "operationId": "get_lead_v2_admin_leads__lead_id__get",
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Lead Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get Lead V2 Admin Leads  Lead Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "Update Lead",
+    "operationId": "update_lead_v2_admin_leads__lead_id__patch",
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Lead Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LeadPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Update Lead V2 Admin Leads  Lead Id  Patch"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/admin/data-sources": {
+   "get": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "Data Sources",
+    "operationId": "data_sources_v2_admin_data_sources_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Data Sources V2 Admin Data Sources Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/admin/audit": {
+   "get": {
+    "tags": [
+     "safepause: quản trị"
+    ],
+    "summary": "List Audit",
+    "operationId": "list_audit_v2_admin_audit_get",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response List Audit V2 Admin Audit Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/v1/pair": {
    "post": {
     "tags": [
@@ -300,7 +2726,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/IncidentList"
+         "$ref": "#/components/schemas/hoicon__api__routers__incidents__IncidentList"
         }
        }
       }
@@ -2306,6 +4732,360 @@
  },
  "components": {
   "schemas": {
+   "AcceptIn": {
+    "properties": {
+     "relation": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 30
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relation"
+     }
+    },
+    "type": "object",
+    "title": "AcceptIn"
+   },
+   "AccountRef": {
+    "properties": {
+     "h1": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "H1"
+     },
+     "last3": {
+      "type": "string",
+      "pattern": "^[0-9]{3}$",
+      "title": "Last3"
+     },
+     "bank": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bank"
+     }
+    },
+    "type": "object",
+    "required": [
+     "h1",
+     "last3"
+    ],
+    "title": "AccountRef"
+   },
+   "AdviceOut": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "none",
+       "call_official",
+       "ask_circle",
+       "golden_hour",
+       "open_official"
+      ],
+      "title": "Action"
+     },
+     "href": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Href"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text",
+     "action",
+     "href"
+    ],
+    "title": "AdviceOut"
+   },
+   "AiOut": {
+    "properties": {
+     "used": {
+      "type": "boolean",
+      "title": "Used"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "pending",
+         "quota",
+         "consent",
+         "rules_only",
+         "not_needed",
+         "not_configured",
+         "budget",
+         "timeout",
+         "unavailable"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "used",
+     "reason"
+    ],
+    "title": "AiOut"
+   },
+   "AlertCreated": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "share_url": {
+      "type": "string",
+      "title": "Share Url"
+     },
+     "delivered": {
+      "$ref": "#/components/schemas/Delivered"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "share_url",
+     "delivered",
+     "expires_at"
+    ],
+    "title": "AlertCreated"
+   },
+   "AlertIn": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "check",
+       "pause",
+       "help"
+      ],
+      "title": "Kind"
+     },
+     "check_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Check Id"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 600
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "is_drill": {
+      "type": "boolean",
+      "title": "Is Drill",
+      "description": "true = diễn tập: chỉ có link, không báo vòng tin cậy",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "title": "AlertIn"
+   },
+   "AlertList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AlertOut"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "AlertList"
+   },
+   "AlertOut": {
+    "properties": {
+     "from_name": {
+      "type": "string",
+      "title": "From Name"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "check",
+       "pause",
+       "help"
+      ],
+      "title": "Kind"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     },
+     "level": {
+      "type": "string",
+      "enum": [
+       "unknown",
+       "low",
+       "medium",
+       "high",
+       "critical"
+      ],
+      "title": "Level"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "gia_danh_co_quan",
+         "viec_nhe",
+         "dau_tu",
+         "link_gia",
+         "app_gia",
+         "nguoi_than_gia",
+         "bien_lai_gia",
+         "trung_thuong",
+         "bat_coc_online",
+         "lay_lai_tien",
+         "khac"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "open",
+       "answered",
+       "expired"
+      ],
+      "title": "Status"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+     },
+     "replies": {
+      "items": {
+       "$ref": "#/components/schemas/ReplyOut"
+      },
+      "type": "array",
+      "title": "Replies"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "is_drill": {
+      "type": "boolean",
+      "title": "Is Drill"
+     },
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "check_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Check Id"
+     },
+     "direction": {
+      "type": "string",
+      "enum": [
+       "sent",
+       "received"
+      ],
+      "title": "Direction"
+     }
+    },
+    "type": "object",
+    "required": [
+     "from_name",
+     "kind",
+     "summary",
+     "level",
+     "label",
+     "category",
+     "status",
+     "created_at",
+     "expires_at",
+     "replies",
+     "disclaimer",
+     "is_drill",
+     "id",
+     "check_id",
+     "direction"
+    ],
+    "title": "AlertOut"
+   },
    "AnswerIn": {
     "properties": {
      "step": {
@@ -2360,6 +5140,123 @@
      "category"
     ],
     "title": "App"
+   },
+   "Bank": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "short": {
+      "type": "string",
+      "title": "Short"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "hotline": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hotline"
+     },
+     "hotline_alt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hotline Alt"
+     },
+     "tel": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tel"
+     },
+     "hotline_source_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hotline Source Url"
+     },
+     "checked_at": {
+      "type": "string",
+      "title": "Checked At"
+     },
+     "lock_hint": {
+      "type": "string",
+      "title": "Lock Hint"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "short",
+     "kind",
+     "hotline",
+     "hotline_alt",
+     "tel",
+     "hotline_source_url",
+     "checked_at",
+     "lock_hint"
+    ],
+    "title": "Bank",
+    "description": "`tel`: số bấm gọi được (đã bỏ dấu cách; số mở đầu bằng `*` thì thay bằng số phụ vì iPhone không gọi được)."
+   },
+   "BankDirectory": {
+    "properties": {
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "banks": {
+      "items": {
+       "$ref": "#/components/schemas/Bank"
+      },
+      "type": "array",
+      "title": "Banks"
+     },
+     "agencies": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Agencies"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "banks",
+     "agencies"
+    ],
+    "title": "BankDirectory"
    },
    "Call": {
     "properties": {
@@ -2851,6 +5748,390 @@
     ],
     "title": "CaseVerification"
    },
+   "CheckIn": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "text",
+       "link",
+       "image_text",
+       "qr",
+       "phone",
+       "account"
+      ],
+      "title": "Kind"
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 4000,
+      "title": "Text",
+      "default": ""
+     },
+     "links": {
+      "items": {
+       "type": "string",
+       "maxLength": 2048
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Links",
+      "default": []
+     },
+     "phones": {
+      "items": {
+       "$ref": "#/components/schemas/PhoneRef"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Phones",
+      "default": []
+     },
+     "accounts": {
+      "items": {
+       "$ref": "#/components/schemas/AccountRef"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Accounts",
+      "default": []
+     },
+     "channel": {
+      "type": "string",
+      "enum": [
+       "web",
+       "share",
+       "shortcut"
+      ],
+      "title": "Channel",
+      "default": "web"
+     },
+     "ai": {
+      "type": "boolean",
+      "title": "Ai",
+      "description": "false = “chỉ dùng luật”: không gửi gì cho Claude",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "title": "CheckIn",
+    "description": "`text` là chữ ĐÃ CHE trên máy; máy chủ vẫn che lại một lần nữa trước khi dùng."
+   },
+   "CheckItem": {
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "stage": {
+      "type": "string",
+      "enum": [
+       "rules",
+       "final"
+      ],
+      "title": "Stage"
+     },
+     "level": {
+      "type": "string",
+      "enum": [
+       "unknown",
+       "low",
+       "medium",
+       "high",
+       "critical"
+      ],
+      "title": "Level"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "headline": {
+      "type": "string",
+      "title": "Headline"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "gia_danh_co_quan",
+         "viec_nhe",
+         "dau_tu",
+         "link_gia",
+         "app_gia",
+         "nguoi_than_gia",
+         "bien_lai_gia",
+         "trung_thuong",
+         "bat_coc_online",
+         "lay_lai_tien",
+         "khac"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "signals": {
+      "items": {
+       "$ref": "#/components/schemas/SignalOut"
+      },
+      "type": "array",
+      "title": "Signals"
+     },
+     "advice": {
+      "items": {
+       "$ref": "#/components/schemas/AdviceOut"
+      },
+      "type": "array",
+      "title": "Advice"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceOut"
+      },
+      "type": "array",
+      "title": "Sources"
+     },
+     "ai": {
+      "$ref": "#/components/schemas/AiOut"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "excerpt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Excerpt"
+     },
+     "feedback_correct": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Feedback Correct"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "stage",
+     "level",
+     "label",
+     "headline",
+     "category",
+     "signals",
+     "advice",
+     "sources",
+     "ai",
+     "disclaimer",
+     "kind",
+     "excerpt",
+     "feedback_correct",
+     "created_at"
+    ],
+    "title": "CheckItem",
+    "description": "Một lượt đã lưu: thêm chữ đã che và giờ kiểm."
+   },
+   "CheckList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CheckItem"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "next_before": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Before"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "next_before"
+    ],
+    "title": "CheckList"
+   },
+   "CheckResult": {
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "stage": {
+      "type": "string",
+      "enum": [
+       "rules",
+       "final"
+      ],
+      "title": "Stage"
+     },
+     "level": {
+      "type": "string",
+      "enum": [
+       "unknown",
+       "low",
+       "medium",
+       "high",
+       "critical"
+      ],
+      "title": "Level"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "headline": {
+      "type": "string",
+      "title": "Headline"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "gia_danh_co_quan",
+         "viec_nhe",
+         "dau_tu",
+         "link_gia",
+         "app_gia",
+         "nguoi_than_gia",
+         "bien_lai_gia",
+         "trung_thuong",
+         "bat_coc_online",
+         "lay_lai_tien",
+         "khac"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "signals": {
+      "items": {
+       "$ref": "#/components/schemas/SignalOut"
+      },
+      "type": "array",
+      "title": "Signals"
+     },
+     "advice": {
+      "items": {
+       "$ref": "#/components/schemas/AdviceOut"
+      },
+      "type": "array",
+      "title": "Advice"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceOut"
+      },
+      "type": "array",
+      "title": "Sources"
+     },
+     "ai": {
+      "$ref": "#/components/schemas/AiOut"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "stage",
+     "level",
+     "label",
+     "headline",
+     "category",
+     "signals",
+     "advice",
+     "sources",
+     "ai",
+     "disclaimer"
+    ],
+    "title": "CheckResult"
+   },
+   "Circle": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "members": {
+      "items": {
+       "$ref": "#/components/schemas/Member"
+      },
+      "type": "array",
+      "title": "Members"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "members"
+    ],
+    "title": "Circle"
+   },
    "CodeOut": {
     "properties": {
      "code": {
@@ -3004,6 +6285,82 @@
     ],
     "title": "ConsentState"
    },
+   "Consents": {
+    "properties": {
+     "ai_processing": {
+      "type": "boolean",
+      "title": "Ai Processing"
+     },
+     "history": {
+      "type": "boolean",
+      "title": "History"
+     },
+     "push": {
+      "type": "boolean",
+      "title": "Push"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ai_processing",
+     "history",
+     "push"
+    ],
+    "title": "Consents"
+   },
+   "ConsentsPatch": {
+    "properties": {
+     "ai_processing": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ai Processing"
+     },
+     "history": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "History"
+     },
+     "push": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Push"
+     }
+    },
+    "type": "object",
+    "title": "ConsentsPatch"
+   },
+   "Created": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "title": "Created"
+   },
    "DataRequestIn": {
     "properties": {
      "kind": {
@@ -3024,6 +6381,34 @@
      "confirmed"
     ],
     "title": "DataRequestIn"
+   },
+   "DeleteMeIn": {
+    "properties": {
+     "password": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "password"
+    ],
+    "title": "DeleteMeIn"
+   },
+   "Delivered": {
+    "properties": {
+     "push": {
+      "type": "integer",
+      "title": "Push"
+     }
+    },
+    "type": "object",
+    "required": [
+     "push"
+    ],
+    "title": "Delivered"
    },
    "DeviceInfo": {
     "properties": {
@@ -3130,6 +6515,159 @@
     ],
     "title": "DeviceMe"
    },
+   "DrillCard": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     },
+     "channel": {
+      "type": "string",
+      "enum": [
+       "call",
+       "chat"
+      ],
+      "title": "Channel"
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "gia_danh_co_quan",
+       "viec_nhe",
+       "dau_tu",
+       "link_gia",
+       "app_gia",
+       "nguoi_than_gia",
+       "bien_lai_gia",
+       "trung_thuong",
+       "bat_coc_online",
+       "lay_lai_tien",
+       "khac"
+      ],
+      "title": "Category"
+     },
+     "max_turns": {
+      "type": "integer",
+      "title": "Max Turns"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "summary",
+     "channel",
+     "category",
+     "max_turns"
+    ],
+    "title": "DrillCard"
+   },
+   "DrillFeedback": {
+    "properties": {
+     "headline": {
+      "type": "string",
+      "title": "Headline"
+     },
+     "good": {
+      "items": {
+       "$ref": "#/components/schemas/DrillPoint"
+      },
+      "type": "array",
+      "title": "Good"
+     },
+     "watch": {
+      "items": {
+       "$ref": "#/components/schemas/DrillPoint"
+      },
+      "type": "array",
+      "title": "Watch"
+     },
+     "flags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Flags"
+     },
+     "remember": {
+      "type": "string",
+      "title": "Remember"
+     }
+    },
+    "type": "object",
+    "required": [
+     "headline",
+     "good",
+     "watch",
+     "flags",
+     "remember"
+    ],
+    "title": "DrillFeedback",
+    "description": "`good`: việc làm đúng; `watch`: chỗ đã mắc bẫy; `flags`: dấu hiệu lừa đảo có trong bài."
+   },
+   "DrillList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/DrillCard"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "notice": {
+      "type": "string",
+      "title": "Notice"
+     },
+     "is_drill": {
+      "type": "boolean",
+      "const": true,
+      "title": "Is Drill",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "notice"
+    ],
+    "title": "DrillList"
+   },
+   "DrillMessage": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "enum": [
+       "scammer",
+       "you"
+      ],
+      "title": "Role"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "role",
+     "text",
+     "at"
+    ],
+    "title": "DrillMessage"
+   },
    "DrillOffer": {
     "properties": {
      "drill": {
@@ -3180,6 +6718,24 @@
      "script"
     ],
     "title": "DrillOut"
+   },
+   "DrillPoint": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "quote": {
+      "type": "string",
+      "title": "Quote"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text",
+     "quote"
+    ],
+    "title": "DrillPoint"
    },
    "DrillResultAck": {
     "properties": {
@@ -3269,6 +6825,129 @@
      "answers"
     ],
     "title": "DrillResultIn"
+   },
+   "DrillRunOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "scenario": {
+      "type": "string",
+      "title": "Scenario"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "channel": {
+      "type": "string",
+      "enum": [
+       "call",
+       "chat"
+      ],
+      "title": "Channel"
+     },
+     "messages": {
+      "items": {
+       "$ref": "#/components/schemas/DrillMessage"
+      },
+      "type": "array",
+      "title": "Messages"
+     },
+     "turns_left": {
+      "type": "integer",
+      "title": "Turns Left"
+     },
+     "can_continue": {
+      "type": "boolean",
+      "title": "Can Continue"
+     },
+     "ai": {
+      "$ref": "#/components/schemas/AiOut"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "feedback": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DrillFeedback"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "notice": {
+      "type": "string",
+      "title": "Notice"
+     },
+     "is_drill": {
+      "type": "boolean",
+      "const": true,
+      "title": "Is Drill",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "scenario",
+     "title",
+     "channel",
+     "messages",
+     "turns_left",
+     "can_continue",
+     "ai",
+     "score",
+     "feedback",
+     "notice"
+    ],
+    "title": "DrillRunOut"
+   },
+   "DrillSay": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Text"
+     },
+     "ai": {
+      "type": "boolean",
+      "title": "Ai",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "DrillSay"
+   },
+   "DrillStart": {
+    "properties": {
+     "scenario": {
+      "type": "string",
+      "maxLength": 48,
+      "title": "Scenario"
+     }
+    },
+    "type": "object",
+    "required": [
+     "scenario"
+    ],
+    "title": "DrillStart"
    },
    "ElderAnswerIn": {
     "properties": {
@@ -3510,6 +7189,31 @@
      "incident_opened"
     ],
     "title": "EventsResult"
+   },
+   "FeedbackIn": {
+    "properties": {
+     "correct": {
+      "type": "boolean",
+      "title": "Correct"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "correct"
+    ],
+    "title": "FeedbackIn"
    },
    "FormElder": {
     "properties": {
@@ -4362,21 +8066,244 @@
     ],
     "title": "IncidentDetail"
    },
-   "IncidentList": {
+   "IncidentIn": {
     "properties": {
-     "incidents": {
-      "items": {
-       "$ref": "#/components/schemas/IncidentSummary"
-      },
-      "type": "array",
-      "title": "Incidents"
+     "happened_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Happened At"
+     },
+     "method": {
+      "type": "string",
+      "enum": [
+       "bank_transfer",
+       "card",
+       "ewallet",
+       "cash",
+       "other"
+      ],
+      "title": "Method"
+     },
+     "amount_vnd": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 1000000000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount Vnd"
+     },
+     "bank_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 32
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bank Id"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "gia_danh_co_quan",
+         "viec_nhe",
+         "dau_tu",
+         "link_gia",
+         "app_gia",
+         "nguoi_than_gia",
+         "bien_lai_gia",
+         "trung_thuong",
+         "bat_coc_online",
+         "lay_lai_tien",
+         "khac"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
      }
     },
     "type": "object",
     "required": [
-     "incidents"
+     "happened_at",
+     "method"
     ],
-    "title": "IncidentList"
+    "title": "IncidentIn"
+   },
+   "IncidentOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "happened_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Happened At"
+     },
+     "amount_vnd": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount Vnd"
+     },
+     "method": {
+      "type": "string",
+      "enum": [
+       "bank_transfer",
+       "card",
+       "ewallet",
+       "cash",
+       "other"
+      ],
+      "title": "Method"
+     },
+     "bank": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Bank"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "gia_danh_co_quan",
+         "viec_nhe",
+         "dau_tu",
+         "link_gia",
+         "app_gia",
+         "nguoi_than_gia",
+         "bien_lai_gia",
+         "trung_thuong",
+         "bat_coc_online",
+         "lay_lai_tien",
+         "khac"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "open",
+       "reported",
+       "closed"
+      ],
+      "title": "Status"
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/StepOut"
+      },
+      "type": "array",
+      "title": "Steps"
+     },
+     "report": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Report"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "happened_at",
+     "amount_vnd",
+     "method",
+     "bank",
+     "category",
+     "status",
+     "steps",
+     "report",
+     "created_at"
+    ],
+    "title": "IncidentOut"
+   },
+   "IncidentPatch": {
+    "properties": {
+     "steps": {
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "propertyNames": {
+       "maxLength": 40
+      },
+      "type": "object",
+      "maxProperties": 20,
+      "title": "Steps",
+      "default": {}
+     },
+     "amount_vnd": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 1000000000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount Vnd"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "open",
+         "reported",
+         "closed"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "title": "IncidentPatch",
+    "description": "`steps`: mã bước → đã làm hay chưa."
    },
    "IncidentRun": {
     "properties": {
@@ -4518,6 +8445,48 @@
     ],
     "title": "IncidentSummary"
    },
+   "InviteCreated": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "url",
+     "expires_at"
+    ],
+    "title": "InviteCreated"
+   },
+   "InviteInfo": {
+    "properties": {
+     "circle_name": {
+      "type": "string",
+      "title": "Circle Name"
+     },
+     "owner_name": {
+      "type": "string",
+      "title": "Owner Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "circle_name",
+     "owner_name"
+    ],
+    "title": "InviteInfo"
+   },
    "JoinIn": {
     "properties": {
      "code": {
@@ -4532,6 +8501,101 @@
      "code"
     ],
     "title": "JoinIn"
+   },
+   "LeadIn": {
+    "properties": {
+     "org": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Org"
+     },
+     "contact_name": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 2,
+      "title": "Contact Name"
+     },
+     "email": {
+      "type": "string",
+      "maxLength": 254,
+      "pattern": "^[^@\\s]{1,64}@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$",
+      "title": "Email"
+     },
+     "segment": {
+      "type": "string",
+      "enum": [
+       "bank",
+       "insurance",
+       "school",
+       "gov",
+       "company",
+       "other"
+      ],
+      "title": "Segment"
+     },
+     "message": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Message"
+     },
+     "accept": {
+      "type": "boolean",
+      "const": true,
+      "title": "Accept"
+     }
+    },
+    "type": "object",
+    "required": [
+     "org",
+     "contact_name",
+     "email",
+     "segment",
+     "message",
+     "accept"
+    ],
+    "title": "LeadIn"
+   },
+   "LeadPatch": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "new",
+       "contacted",
+       "closed"
+      ],
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "LeadPatch"
+   },
+   "LoginIn": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "maxLength": 254,
+      "pattern": "^[^@\\s]{1,64}@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$",
+      "title": "Email"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "LoginIn"
    },
    "LookupIn": {
     "properties": {
@@ -4696,6 +8760,225 @@
     ],
     "title": "LookupResult"
    },
+   "Me": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "user",
+       "admin"
+      ],
+      "title": "Role"
+     },
+     "plan": {
+      "type": "string",
+      "enum": [
+       "free",
+       "family"
+      ],
+      "title": "Plan"
+     },
+     "large_text": {
+      "type": "boolean",
+      "title": "Large Text"
+     },
+     "save_history": {
+      "type": "boolean",
+      "title": "Save History"
+     },
+     "consents": {
+      "$ref": "#/components/schemas/Consents"
+     },
+     "circle": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Circle"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "unread_alerts": {
+      "type": "integer",
+      "title": "Unread Alerts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "email",
+     "display_name",
+     "role",
+     "plan",
+     "large_text",
+     "save_history",
+     "consents",
+     "circle",
+     "unread_alerts"
+    ],
+    "title": "Me"
+   },
+   "MePatch": {
+    "properties": {
+     "display_name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Name"
+     },
+     "large_text": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Large Text"
+     },
+     "save_history": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Save History"
+     },
+     "consents": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ConsentsPatch"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "title": "MePatch"
+   },
+   "Member": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "relation": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relation"
+     },
+     "can_receive": {
+      "type": "boolean",
+      "title": "Can Receive"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "display_name",
+     "relation",
+     "can_receive"
+    ],
+    "title": "Member"
+   },
+   "MemberPatch": {
+    "properties": {
+     "relation": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 30,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relation"
+     },
+     "can_receive": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Can Receive"
+     }
+    },
+    "type": "object",
+    "title": "MemberPatch"
+   },
+   "MemberReplyIn": {
+    "properties": {
+     "decision": {
+      "type": "string",
+      "enum": [
+       "scam",
+       "call_me",
+       "ok"
+      ],
+      "title": "Decision"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "decision"
+    ],
+    "title": "MemberReplyIn"
+   },
    "NoteFlags": {
     "properties": {
      "mentions_authority": {
@@ -4728,6 +9011,120 @@
     "type": "object",
     "title": "NoteFlags",
     "description": "Cùng bộ cờ với `hoicon.domain.pii.NOTE_KEYWORDS` (thứ LLM nhận), có test giữ khớp."
+   },
+   "Ok": {
+    "properties": {
+     "ok": {
+      "type": "boolean",
+      "const": true,
+      "title": "Ok",
+      "default": true
+     }
+    },
+    "type": "object",
+    "title": "Ok"
+   },
+   "OrderIn": {
+    "properties": {
+     "plan": {
+      "type": "string",
+      "const": "family",
+      "title": "Plan"
+     },
+     "period": {
+      "type": "string",
+      "enum": [
+       "month",
+       "year"
+      ],
+      "title": "Period"
+     }
+    },
+    "type": "object",
+    "required": [
+     "plan",
+     "period"
+    ],
+    "title": "OrderIn"
+   },
+   "OrderOut": {
+    "properties": {
+     "ref": {
+      "type": "string",
+      "title": "Ref"
+     },
+     "plan": {
+      "type": "string",
+      "const": "family",
+      "title": "Plan"
+     },
+     "period": {
+      "type": "string",
+      "enum": [
+       "month",
+       "year"
+      ],
+      "title": "Period"
+     },
+     "price_vnd": {
+      "type": "integer",
+      "title": "Price Vnd"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "reserved",
+       "awaiting_payment",
+       "paid",
+       "cancelled"
+      ],
+      "title": "Status"
+     },
+     "payment": {
+      "type": "null",
+      "title": "Payment"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ref",
+     "plan",
+     "period",
+     "price_vnd",
+     "status",
+     "note",
+     "created_at"
+    ],
+    "title": "OrderOut",
+    "description": "`payment` luôn null: chưa có pháp nhân nên chưa thu tiền."
+   },
+   "OrderPatch": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "reserved",
+       "awaiting_payment",
+       "paid",
+       "cancelled"
+      ],
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "OrderPatch"
    },
    "PairRequest": {
     "properties": {
@@ -4829,6 +9226,77 @@
     "title": "PairResponse",
     "description": "Khớp `docs/schemas/pair_response.v1.json`."
    },
+   "PasswordIn": {
+    "properties": {
+     "current": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Current"
+     },
+     "new": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 10,
+      "title": "New"
+     }
+    },
+    "type": "object",
+    "required": [
+     "current",
+     "new"
+    ],
+    "title": "PasswordIn"
+   },
+   "PauseIn": {
+    "properties": {
+     "source": {
+      "type": "string",
+      "enum": [
+       "ios_automation",
+       "manual",
+       "share"
+      ],
+      "title": "Source"
+     }
+    },
+    "type": "object",
+    "required": [
+     "source"
+    ],
+    "title": "PauseIn"
+   },
+   "PausePatch": {
+    "properties": {
+     "outcome": {
+      "type": "string",
+      "enum": [
+       "called",
+       "stopped",
+       "continued",
+       "none"
+      ],
+      "title": "Outcome"
+     },
+     "answered": {
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "propertyNames": {
+       "maxLength": 40
+      },
+      "type": "object",
+      "maxProperties": 10,
+      "title": "Answered",
+      "default": {}
+     }
+    },
+    "type": "object",
+    "required": [
+     "outcome"
+    ],
+    "title": "PausePatch"
+   },
    "PendingQuestionOut": {
     "properties": {
      "incident_id": {
@@ -4876,6 +9344,217 @@
      "expires_at"
     ],
     "title": "PendingQuestionOut"
+   },
+   "PhoneRef": {
+    "properties": {
+     "h1": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "H1"
+     },
+     "last3": {
+      "type": "string",
+      "pattern": "^[0-9]{3}$",
+      "title": "Last3"
+     }
+    },
+    "type": "object",
+    "required": [
+     "h1",
+     "last3"
+    ],
+    "title": "PhoneRef"
+   },
+   "PlanList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/PlanOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "note"
+    ],
+    "title": "PlanList"
+   },
+   "PlanOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "enum": [
+       "free",
+       "family"
+      ],
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "price_month_vnd": {
+      "type": "integer",
+      "title": "Price Month Vnd"
+     },
+     "price_year_vnd": {
+      "type": "integer",
+      "title": "Price Year Vnd"
+     },
+     "ai_checks_per_day": {
+      "type": "integer",
+      "title": "Ai Checks Per Day"
+     },
+     "features": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Features"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "price_month_vnd",
+     "price_year_vnd",
+     "ai_checks_per_day",
+     "features"
+    ],
+    "title": "PlanOut"
+   },
+   "PublicReplyIn": {
+    "properties": {
+     "decision": {
+      "type": "string",
+      "enum": [
+       "scam",
+       "call_me"
+      ],
+      "title": "Decision"
+     },
+     "responder_label": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Responder Label"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "decision",
+     "responder_label"
+    ],
+    "title": "PublicReplyIn",
+    "description": "Người cầm link công khai: không có `ok`, vì kẻ gian cũng có thể cầm link."
+   },
+   "PublicStats": {
+    "properties": {
+     "threat_domains": {
+      "type": "integer",
+      "title": "Threat Domains"
+     },
+     "official_domains": {
+      "type": "integer",
+      "title": "Official Domains"
+     },
+     "checks": {
+      "type": "integer",
+      "title": "Checks"
+     },
+     "data_updated_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data Updated At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "threat_domains",
+     "official_domains",
+     "checks",
+     "data_updated_at"
+    ],
+    "title": "PublicStats"
+   },
+   "PushIn": {
+    "properties": {
+     "endpoint": {
+      "type": "string",
+      "maxLength": 1024,
+      "title": "Endpoint"
+     },
+     "keys": {
+      "$ref": "#/components/schemas/PushKeys"
+     }
+    },
+    "type": "object",
+    "required": [
+     "endpoint",
+     "keys"
+    ],
+    "title": "PushIn",
+    "description": "Đúng dạng `PushSubscription.toJSON()` của trình duyệt."
+   },
+   "PushKey": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key"
+    ],
+    "title": "PushKey"
+   },
+   "PushKeys": {
+    "properties": {
+     "p256dh": {
+      "type": "string",
+      "maxLength": 128,
+      "title": "P256Dh"
+     },
+     "auth": {
+      "type": "string",
+      "maxLength": 64,
+      "title": "Auth"
+     }
+    },
+    "type": "object",
+    "required": [
+     "p256dh",
+     "auth"
+    ],
+    "title": "PushKeys"
    },
    "Reason": {
     "properties": {
@@ -4937,6 +9616,245 @@
      "execute_after"
     ],
     "title": "ReceiptOut"
+   },
+   "RegisterIn": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "maxLength": 254,
+      "pattern": "^[^@\\s]{1,64}@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$",
+      "title": "Email"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 10,
+      "title": "Password"
+     },
+     "display_name": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Display Name"
+     },
+     "accept_terms": {
+      "type": "boolean",
+      "const": true,
+      "title": "Accept Terms"
+     },
+     "ai_processing": {
+      "type": "boolean",
+      "title": "Ai Processing"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email",
+     "password",
+     "display_name",
+     "accept_terms",
+     "ai_processing"
+    ],
+    "title": "RegisterIn"
+   },
+   "ReplyOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "decision": {
+      "type": "string",
+      "enum": [
+       "scam",
+       "call_me",
+       "ok"
+      ],
+      "title": "Decision"
+     },
+     "responder_label": {
+      "type": "string",
+      "title": "Responder Label"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "from_member": {
+      "type": "boolean",
+      "title": "From Member"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "decision",
+     "responder_label",
+     "note",
+     "from_member",
+     "created_at"
+    ],
+    "title": "ReplyOut"
+   },
+   "ReportDraft": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "ai": {
+      "$ref": "#/components/schemas/AiOut"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text",
+     "ai",
+     "note"
+    ],
+    "title": "ReportDraft"
+   },
+   "ReportDraftIn": {
+    "properties": {
+     "story": {
+      "type": "string",
+      "maxLength": 3000,
+      "title": "Story",
+      "default": ""
+     },
+     "ai": {
+      "type": "boolean",
+      "title": "Ai",
+      "default": true
+     }
+    },
+    "type": "object",
+    "title": "ReportDraftIn"
+   },
+   "ReportIn": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "domain",
+       "phone",
+       "account"
+      ],
+      "title": "Kind"
+     },
+     "domain": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2048
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Domain"
+     },
+     "h1": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "H1"
+     },
+     "last3": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[0-9]{3}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last3"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "gia_danh_co_quan",
+         "viec_nhe",
+         "dau_tu",
+         "link_gia",
+         "app_gia",
+         "nguoi_than_gia",
+         "bien_lai_gia",
+         "trung_thuong",
+         "bat_coc_online",
+         "lay_lai_tien",
+         "khac"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "title": "ReportIn"
+   },
+   "ReportReview": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "approved",
+       "rejected"
+      ],
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "ReportReview"
    },
    "RiskEventIn": {
     "properties": {
@@ -5126,6 +10044,157 @@
      "expires_at"
     ],
     "title": "SessionOut"
+   },
+   "SharedAlert": {
+    "properties": {
+     "from_name": {
+      "type": "string",
+      "title": "From Name"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "check",
+       "pause",
+       "help"
+      ],
+      "title": "Kind"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     },
+     "level": {
+      "type": "string",
+      "enum": [
+       "unknown",
+       "low",
+       "medium",
+       "high",
+       "critical"
+      ],
+      "title": "Level"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "gia_danh_co_quan",
+         "viec_nhe",
+         "dau_tu",
+         "link_gia",
+         "app_gia",
+         "nguoi_than_gia",
+         "bien_lai_gia",
+         "trung_thuong",
+         "bat_coc_online",
+         "lay_lai_tien",
+         "khac"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "open",
+       "answered",
+       "expired"
+      ],
+      "title": "Status"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+     },
+     "replies": {
+      "items": {
+       "$ref": "#/components/schemas/ReplyOut"
+      },
+      "type": "array",
+      "title": "Replies"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "is_drill": {
+      "type": "boolean",
+      "title": "Is Drill"
+     }
+    },
+    "type": "object",
+    "required": [
+     "from_name",
+     "kind",
+     "summary",
+     "level",
+     "label",
+     "category",
+     "status",
+     "created_at",
+     "expires_at",
+     "replies",
+     "disclaimer",
+     "is_drill"
+    ],
+    "title": "SharedAlert",
+    "description": "Trang `/x/<token>`: đủ để người thân xem giúp, không có email hay id nào."
+   },
+   "SignalOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "quote": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quote"
+     },
+     "by": {
+      "type": "string",
+      "enum": [
+       "rule",
+       "data",
+       "ai"
+      ],
+      "title": "By"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "text",
+     "quote",
+     "by"
+    ],
+    "title": "SignalOut"
    },
    "SimMessageOut": {
     "properties": {
@@ -5473,6 +10542,84 @@
     ],
     "title": "Source"
    },
+   "SourceOut": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "checked_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Checked At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "url",
+     "checked_at"
+    ],
+    "title": "SourceOut"
+   },
+   "StepOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "detail": {
+      "type": "string",
+      "title": "Detail"
+     },
+     "tel": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tel"
+     },
+     "done_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Done At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "title",
+     "detail",
+     "tel",
+     "done_at"
+    ],
+    "title": "StepOut"
+   },
    "ThreatListOut": {
     "properties": {
      "version": {
@@ -5648,6 +10795,20 @@
     ],
     "title": "TransitionOut"
    },
+   "UnsubscribeIn": {
+    "properties": {
+     "endpoint": {
+      "type": "string",
+      "maxLength": 1024,
+      "title": "Endpoint"
+     }
+    },
+    "type": "object",
+    "required": [
+     "endpoint"
+    ],
+    "title": "UnsubscribeIn"
+   },
    "UrlHint": {
     "type": "string",
     "enum": [
@@ -5656,6 +10817,57 @@
      "download",
      "other"
     ]
+   },
+   "UserPatch": {
+    "properties": {
+     "status": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "active",
+         "blocked"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     },
+     "plan": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "free",
+         "family"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plan"
+     },
+     "role": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "user",
+         "admin"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role"
+     }
+    },
+    "type": "object",
+    "title": "UserPatch"
    },
    "ValidationError": {
     "properties": {
@@ -5696,6 +10908,38 @@
      "type"
     ],
     "title": "ValidationError"
+   },
+   "hoicon__api__routers__incidents__IncidentList": {
+    "properties": {
+     "incidents": {
+      "items": {
+       "$ref": "#/components/schemas/IncidentSummary"
+      },
+      "type": "array",
+      "title": "Incidents"
+     }
+    },
+    "type": "object",
+    "required": [
+     "incidents"
+    ],
+    "title": "IncidentList"
+   },
+   "hoicon__safepause__schemas__IncidentList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/IncidentOut"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "IncidentList"
    }
   },
   "securitySchemes": {
