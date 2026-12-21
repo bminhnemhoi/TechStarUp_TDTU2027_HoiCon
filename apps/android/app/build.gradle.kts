@@ -33,8 +33,8 @@ android {
         applicationId = "vn.hoicon.sentinel"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         buildConfigField("String", "REVIEWED_HOME_HOSTS", "\"$reviewedHomes\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -100,6 +100,7 @@ android {
         create("demo") {
             initWith(getByName("release"))
             applicationIdSuffix = ".demo"
+            proguardFiles("voice-rules.pro")
             matchingFallbacks += "release"
             // Không có khóa phát hành ⇒ ký bằng khóa debug của SDK để cài thẳng lên máy ảo/máy gian trưng bày (không tải lên Play được).
             signingConfig = releaseSigning ?: signingConfigs.getByName("debug")
@@ -110,6 +111,10 @@ android {
 
     // The demo and release variants share the notification fallback without full-screen intents.
     sourceSets.getByName("demo").kotlin.srcDir("src/release/kotlin")
+    sourceSets.getByName("demo").assets.directories.add(rootProject.layout.projectDirectory.dir("callguard/model").asFile.absolutePath)
+    listOf("release", "debug").forEach { name ->
+        sourceSets.getByName(name).kotlin.directories.add(layout.projectDirectory.dir("src/standard/kotlin").asFile.absolutePath)
+    }
     // Free-plan ElevenLabs recordings are for non-commercial testing only. Keep release on offline system TTS.
     sourceSets.getByName("debug").assets.srcDir("src/demo/assets")
 
@@ -122,6 +127,7 @@ android {
 
 dependencies {
     implementation(project(":rules"))
+    add("demoImplementation", project(":callguard-core"))
     implementation(libs.jsoup)
     implementation(libs.okhttp)
 
@@ -183,6 +189,17 @@ tasks.withType<Test>().configureEach {
     inputs.dir(consentDocs).withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("hoicon.consentXml", consentXml.asFile.absolutePath)
     systemProperty("hoicon.consentDocs", consentDocs.asFile.absolutePath)
+}
+
+// Fail before packaging an APK whose "Thử ngay" button could never load the recognizer.
+val voiceAssets = rootProject.layout.projectDirectory.dir("callguard/model/model-vn")
+tasks.matching { it.name == "mergeDemoAssets" }.configureEach {
+    val model = voiceAssets
+    doFirst {
+        require(listOf("uuid", "am/final.mdl", "graph/HCLr.fst", "graph/Gr.fst", "ivector/final.ie").all {
+            model.file(it).asFile.length() > 0
+        }) { "Prepare the Vietnamese model with bash scripts/build-safepause-apk.sh --model-only" }
+    }
 }
 
 // Release is HTTPS only: the check lives in the release buildType above (at configuration time, so it also works with the

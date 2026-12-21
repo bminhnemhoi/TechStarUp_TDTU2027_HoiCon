@@ -35,15 +35,22 @@ NORMAL = [
     "Con vừa được tăng lương, công việc ở công ty dạo này ổn lắm mẹ.",
     "Bác sĩ hẹn tuần sau tái khám, ba nhớ mang sổ khám bệnh theo.",
 ]
-SPOTTER = Path(__file__).resolve().parent.parent / "apps/android/callguard/src/main/java/vn/safepause/guard/Spotter.kt"
+SPOTTER = (
+    Path(__file__).resolve().parent.parent
+    / "apps/android/callguard-core/src/main/java/vn/safepause/guard/Spotter.kt"
+)
 _SRC = SPOTTER.read_text(encoding="utf-8")
 # Đọc thẳng danh sách cụm và cụm đặc trưng từ Spotter.kt để phép thử luôn khớp app.
 PHRASES = {
     phrase: cue
-    for cue, body in re.findall(r"Cue\.(\w+) to listOf\((.*?)\)", _SRC, re.S)
+    for cue, body in re.findall(r"Cue\.(\w+) to listOf\((.*?)\)", _SRC, re.DOTALL)
     for phrase in re.findall(r'"([^"]+)"', body)
 }
-HALLMARKS = set(re.findall(r'"([^"]+)"', re.search(r"HALLMARKS = setOf\((.*?)\)", _SRC, re.S).group(1)))
+HALLMARKS = set(
+    re.findall(
+        r'"([^"]+)"', re.search(r"HALLMARKS = setOf\((.*?)\)", _SRC, re.DOTALL).group(1)
+    )
+)
 GRAMMAR = [*PHRASES, "[unk]"]
 MIN_CONF = 0.8
 
@@ -76,15 +83,31 @@ def wav_of(sentence: str, path: Path) -> Path:
     mp3, wav = path.with_suffix(".mp3"), path.with_suffix(".wav")
     if not wav.exists():
         gTTS(sentence, lang="vi").save(str(mp3))
-        cmd = ["ffmpeg", "-loglevel", "error", "-y", "-i", str(mp3), "-ar", "16000", "-ac", "1", str(wav)]
+        cmd = [
+            "ffmpeg",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            str(mp3),
+            "-ar",
+            "16000",
+            "-ac",
+            "1",
+            str(wav),
+        ]
         subprocess.run(cmd, check=True)
     return wav
 
 
 def run(model: Model, wav: Path, grammar: bool) -> list[tuple[str, float]]:
     with wave.open(str(wav), "rb") as w:
-        rec = KaldiRecognizer(model, w.getframerate(), json.dumps(GRAMMAR, ensure_ascii=False)) if grammar else (
-            KaldiRecognizer(model, w.getframerate())
+        rec = (
+            KaldiRecognizer(
+                model, w.getframerate(), json.dumps(GRAMMAR, ensure_ascii=False)
+            )
+            if grammar
+            else (KaldiRecognizer(model, w.getframerate()))
         )
         rec.SetWords(True)
         out: list[dict] = []
@@ -120,11 +143,16 @@ def main() -> None:
                 score[name][2] += len(found - want)
             lv = level(hits(free), hits(sure))
             levels[label].append(lv)
-            print(f"[{label} {i}] cần {sorted(want)} · app bắt {sorted(got['app'])} · mức {lv}")
+            print(
+                f"[{label} {i}] cần {sorted(want)} · app bắt {sorted(got['app'])} · mức {lv}"
+            )
     for name, (ok, missed, extra) in score.items():
         print(f"{name:13s} đúng={ok:2d} sót={missed:2d} thừa={extra:2d}")
     for label, lv in levels.items():
-        print(f"mức {label}: " + ", ".join(f"{k}={lv.count(k)}" for k in ("HIGH", "WATCH", "NONE")))
+        print(
+            f"mức {label}: "
+            + ", ".join(f"{k}={lv.count(k)}" for k in ("HIGH", "WATCH", "NONE"))
+        )
 
 
 if __name__ == "__main__":

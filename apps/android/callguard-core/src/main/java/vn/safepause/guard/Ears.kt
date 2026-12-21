@@ -29,6 +29,7 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
     /** Vòng nghe đang chạy; dừng = đặt null. Mỗi vòng tự kiểm mình còn là [current] nên bật lại nhanh không chạy hai vòng. */
     @Volatile private var current: Thread? = null
     private val main = Handler(Looper.getMainLooper())
+    var onFailure: () -> Unit = { current = null }
 
     val listening: Boolean get() = current != null
 
@@ -55,35 +56,48 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
     }
 
     private fun loop(model: Model, record: AudioRecord) {
-        val free = Recognizer(model, RATE.toFloat())
-        val keys = Recognizer(model, RATE.toFloat(), GRAMMAR).apply { setWords(true) }
+        var free: Recognizer? = null
+        var keys: Recognizer? = null
         val buffer = ShortArray(RATE / 10) // 100 ms
         try {
+            if (current !== Thread.currentThread()) return
+            free = Recognizer(model, RATE.toFloat())
+            keys = Recognizer(model, RATE.toFloat(), GRAMMAR).apply { setWords(true) }
+            if (current !== Thread.currentThread()) return
             record.startRecording()
+            check(record.recordingState == AudioRecord.RECORDSTATE_RECORDING)
+            var silenced = 0
             while (current === Thread.currentThread()) {
                 val n = record.read(buffer, 0, buffer.size)
-                if (n <= 0) continue
+                check(n > 0)
+                silenced = if (record.activeRecordingConfiguration?.isClientSilenced == true) silenced + 1 else 0
+                check(silenced < 20)
                 if (free.acceptWaveForm(buffer, n)) heard(text(free.result, "text"), true) else heard(text(free.partialResult, "partial"), true)
                 if (keys.acceptWaveForm(buffer, n)) heard(confident(keys.result), false)
             }
-            heard(text(free.finalResult, "text"), true)
-            heard(confident(keys.finalResult), false)
         } catch (_: Exception) {
+            val failed = Thread.currentThread()
+            main.post {
+                if (current === failed) {
+                    current = null
+                    onFailure()
+                }
+            }
             // Micro bị thu hồi giữa chừng (bác tắt quyền, máy chuyển nguồn âm thanh): dừng nghe, cuộc gọi không bị ảnh hưởng.
         } finally {
             buffer.fill(0)
             runCatching { record.stop() }
             record.release()
-            free.close()
-            keys.close()
-            if (current === Thread.currentThread()) current = null
+            free?.close()
+            keys?.close()
         }
     }
 
     private fun heard(text: String, sure: Boolean) {
         if (text.isBlank()) return
         val hits = Spotter.hits(text, sure)
-        if (hits.isNotEmpty()) main.post { onHits(hits) }
+        val source = Thread.currentThread()
+        if (hits.isNotEmpty()) main.post { if (current === source) onHits(hits) }
     }
 
     companion object {
@@ -95,18 +109,22 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
 
         @Volatile var model: Model? = null
             private set
-        @Volatile private var loading = false
+        private val waiting = mutableListOf<(Boolean) -> Unit>()
 
         /** Chép mô hình (~51 MB) từ APK ra bộ nhớ trong của app lần đầu, rồi nạp. [done] chạy trên luồng chính. */
         fun load(context: Context, done: (Boolean) -> Unit = {}) {
             if (model != null) return done(true)
-            if (loading) return
-            loading = true
+            check(Looper.myLooper() == Looper.getMainLooper())
+            waiting.add(done)
+            if (waiting.size > 1) return
             val app = context.applicationContext
             Thread {
                 val ok = runCatching { model = Model(unpack(app).absolutePath) }.isSuccess
-                loading = false
-                Handler(Looper.getMainLooper()).post { done(ok) }
+                Handler(Looper.getMainLooper()).post {
+                    val callbacks = waiting.toList()
+                    waiting.clear()
+                    callbacks.forEach { it(ok) }
+                }
             }.start()
         }
 
@@ -119,7 +137,6 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
             val target = File(context.filesDir, "model-vn")
             val uuid = context.assets.open("model-vn/uuid").bufferedReader().use { it.readText() }
             if (File(target, "uuid").let { it.exists() && it.readText() == uuid }) return target
-            context.getExternalFilesDir(null)?.let { File(it, "model").deleteRecursively() } // bản 0.1.0 để ở đây
             val temp = File(context.filesDir, "model-vn.tmp").apply { deleteRecursively() }
             copy(context.assets, "model-vn", temp)
             target.deleteRecursively()

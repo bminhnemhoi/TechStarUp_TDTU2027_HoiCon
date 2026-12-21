@@ -41,6 +41,8 @@ class TokenStorage(private val prefs: SharedPreferences?) {
         remove(ALERT_MODE)
         remove(ALERT_VERSION)
         remove(ALERT_PENDING)
+        remove(VOICE_CONSENT)
+        remove(VOICE_MARKED)
         putString(DEVICE_ID, session.deviceId)
         putString(FAMILY_ID, session.familyId)
         putString(MEMBER_ID, session.memberId)
@@ -64,6 +66,20 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     }
 
     fun hasValidToken(): Boolean = load() != null
+
+    internal fun voiceAllowed(): Boolean = read { getString(VOICE_CONSENT, null) } == VOICE_VERSION
+
+    internal fun allowVoice(enabled: Boolean): Boolean = write {
+        if (enabled) putString(VOICE_CONSENT, VOICE_VERSION) else remove(VOICE_CONSENT)
+    }
+
+    internal fun markedCallers(): Set<String> = read { getStringSet(VOICE_MARKED, null)?.toSet() }.orEmpty()
+
+    internal fun markCaller(h1: String): Boolean {
+        if (h1.isBlank()) return false
+        val marked = markedCallers() + h1
+        return write { putStringSet(VOICE_MARKED, marked) }
+    }
 
     internal fun alertSession(): String? = read { getString(ALERT_SESSION, null) }
 
@@ -203,6 +219,9 @@ class TokenStorage(private val prefs: SharedPreferences?) {
         private const val ALERT_SESSION = "sp_alert_session"
         private const val ALERT_MODE = "sp_alert_mode"
         private const val ALERT_PENDING = "sp_alert_pending"
+        private const val VOICE_CONSENT = "listen_calls"
+        private const val VOICE_VERSION = "2026-12-21c"
+        private const val VOICE_MARKED = "local_marked_callers"
         private const val ALERT_VERSION = "sp_alert_version"
         private const val PENDING_DELETE_ID = "pending_delete_id"
         private const val PENDING_DELETE_AFTER = "pending_delete_after"

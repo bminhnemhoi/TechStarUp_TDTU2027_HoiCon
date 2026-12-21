@@ -8,6 +8,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.json.JSONException
 import vn.hoicon.sentinel.BuildConfig
+import vn.hoicon.sentinel.CallProtection
 import vn.hoicon.sentinel.SentinelServices
 import vn.hoicon.sentinel.data.local.TokenStorage
 
@@ -22,24 +23,42 @@ internal object AutoAlerts {
         key: String,
         reason: AlertReason,
         drill: Boolean = false,
+        manual: Boolean = false,
         result: ((Boolean) -> Unit)? = null,
     ): Unit {
+        if (drill || key.isBlank() || (manual && reason != AlertReason.VOICE)) return
         val app = context.applicationContext
+        val episode = CallProtection.activeKey ?: if (key.startsWith("pause:")) {
+            CallProtection.pauseEpisode(app) ?: key
+        } else key
         scope.launch {
             val store = TokenStorage.create(app)
-            val session = store.alertSession() ?: return@launch
-            if (drill || key.isBlank()) return@launch
+            fun failed(): Unit {
+                if (reason == AlertReason.VOICE) result?.invoke(false)
+            }
+            val session = store.alertSession() ?: return@launch failed()
             fun allowed(): Boolean =
-                store.alertSession() == session && store.alertMode().permits(reason.purpose) &&
+                store.alertSession() == session && (manual || store.alertMode().permits(reason.purpose)) &&
+                    (reason != AlertReason.VOICE || store.voiceAllowed()) &&
                     !store.needsRepair && store.pendingDeleteId == null && SentinelServices.of(app).mayShare()
-            if (!allowed()) return@launch
+            if (!allowed()) return@launch failed()
+            var claimed = false
             val sent = try {
                 val me = api.me(session)
                 val remote = AlertMode.fromMe(me)
                 // A web downgrade to risk-only must still allow a later explicit "yes" on this screen.
-                if (!remote.permits(reason.purpose)) return@launch
-                if (!allowed() || !attempts.claim(key, store.alertMode(), reason, drill)) return@launch
-                AlertApi.hasRecipient(me) && api.send(session, reason)
+                if (!manual && !remote.permits(reason.purpose)) return@launch failed()
+                if (!allowed()) return@launch failed()
+                if (!manual) {
+                    claimed = attempts.claim(episode, store.alertMode(), reason, drill)
+                    if (!claimed) {
+                        // A pause or a financial hint can reach the server before the voice warning.
+                        // Reuse its actual outcome, including an ambiguous network failure.
+                        if (reason == AlertReason.VOICE) result?.invoke(attempts.outcome(episode)?.await() == true)
+                        return@launch
+                    }
+                }
+                AlertApi.hasRecipient(me) && api.send(session, reason, manual)
             } catch (failure: AlertFailure) {
                 if (failure.status == 401 && store.alertSession() == session) store.saveAlerts(null, AlertMode.MANUAL)
                 false
@@ -48,6 +67,7 @@ internal object AutoAlerts {
             } catch (_: JSONException) {
                 false
             }
+            if (claimed) attempts.outcome(episode)?.complete(sent)
             result?.invoke(sent)
         }
     }

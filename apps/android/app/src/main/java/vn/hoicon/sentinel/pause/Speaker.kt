@@ -38,6 +38,7 @@ object Speaker {
     }
 
     fun speak(context: Context, sentences: List<String>) {
+        if (vn.hoicon.sentinel.CallProtection.listening) return
         stop()
         val prompts = sentences.map(::directPrompt).filter { it.isNotBlank() }
         if (prompts.isEmpty()) return
@@ -104,6 +105,7 @@ object Speaker {
         .maxWithOrNull(compareBy<Voice>({ it.quality }, { -it.latency }))
 
     private fun speakNow(sentences: List<String>) {
+        if (vn.hoicon.sentinel.CallProtection.listening) return
         val engine = tts ?: return
         if (offlineVoice == null) {
             HcTiming.mark("tts_unavailable")

@@ -1,0 +1,14 @@
+<resources>
+    <string name="a11y_label">SafePause · Bảo vệ cuộc gọi</string>
+    <string name="a11y_summary">Cảnh báo khi cuộc gọi lạ có dấu hiệu lừa đảo.</string>
+    <string name="a11y_description">Khi bác đồng ý, SafePause dùng micro lúc nghe máy số lạ để nhận biết dấu hiệu lừa đảo và hiện cảnh báo. Không đọc màn hình, không lưu hoặc gửi âm thanh hay lời nói. Bác có thể tắt tại đây.</string>
+    <string name="alert_risk_note">Tự báo khi bác chọn “Có”, mở ứng dụng tài chính trong hoặc sau cuộc gọi lạ, hoặc khi có cảnh báo đỏ từ giọng nói.</string>
+    <string name="call_private">Phần này chỉ hướng dẫn bằng nút bấm.</string>
+    <string name="perm_how_role">Chọn SafePause để nhận biết số lạ. Muốn dùng micro, bác cần đồng ý riêng trong Bảo vệ cuộc gọi.</string>
+    <string-array name="disclosure_speech">
+        <item>Bảo vệ cơ bản không nghe cuộc gọi. Muốn dùng micro, bác cần đồng ý riêng.</item>
+        <item>Thông tin của bác không bị bán. Bác chưa đồng ý cũng không sao.</item>
+        <item>Phần còn lại bác đọc trên màn hình nhé.</item>
+        <item>Bác bấm Đồng ý, tiếp tục khi bác đã nghe rõ, hoặc bấm Chưa đồng ý.</item>
+    </string-array>
+</resources>

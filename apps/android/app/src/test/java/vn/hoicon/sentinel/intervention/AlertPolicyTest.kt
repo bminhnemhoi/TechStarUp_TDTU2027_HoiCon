@@ -40,7 +40,7 @@ class AlertPolicyTest {
 
     @Test
     fun v2ConsentUsesBothBooleansAndOnlyTwoPurposes(): Unit {
-        assertEquals("2026-12-21b", AlertPurpose.VERSION)
+        assertEquals("2026-12-21c", AlertPurpose.VERSION)
         for (mode in AlertMode.entries) {
             assertEquals(mode, AlertMode.local(mode.level, AlertPurpose.VERSION))
             val patch = mode.patch()
@@ -64,6 +64,40 @@ class AlertPolicyTest {
         assertTrue(policy.claim("d", AlertMode.OPEN, AlertReason.FINANCIAL, false))
         assertFalse(policy.claim("d", AlertMode.OPEN, AlertReason.PAUSE, false))
         for (reason in AlertReason.entries) assertFalse(policy.claim("practice", AlertMode.OPEN, reason, true))
+    }
+
+    @Test
+    fun voiceUsesOneEpisodeAndSharesOnlyTheRiskMessage(): Unit {
+        val once = AlertOnce()
+        val call = callEpisode(123)
+        assertFalse(once.claim(call, AlertMode.MANUAL, AlertReason.VOICE, false))
+        assertTrue(once.claim(call, AlertMode.RISK, AlertReason.VOICE, false))
+        assertFalse(once.claim(callEpisode(123), AlertMode.RISK, AlertReason.FINANCIAL, false))
+        val first = checkNotNull(once.outcome(call))
+        assertTrue(first.complete(true))
+        assertFalse(once.claim(call, AlertMode.OPEN, AlertReason.PAUSE, false))
+        assertEquals(first, once.outcome(call))
+        assertTrue(once.claim(callEpisode(124), AlertMode.RISK, AlertReason.VOICE, false))
+        val body = AlertReason.VOICE.body()
+        assertEquals("risk", body.getString("auto"))
+        assertEquals("Cuộc gọi có dấu hiệu lừa đảo. Hãy gọi lại cho mình ngay nhé.", body.getString("message"))
+    }
+
+    @Test
+    fun voiceRequiresOptInAndIsClearedOnPairing(): Unit {
+        val prefs = FakePrefs()
+        val store = TokenStorage(prefs)
+        assertFalse(store.voiceAllowed())
+        assertTrue(store.allowVoice(true))
+        assertTrue(TokenStorage(prefs).voiceAllowed())
+        assertTrue(store.markCaller("fixture-hash"))
+        assertEquals(setOf("fixture-hash"), TokenStorage(prefs).markedCallers())
+        assertTrue(store.allowVoice(false))
+        assertFalse(store.voiceAllowed())
+        assertTrue(store.allowVoice(true))
+        assertTrue(store.save(DeviceSession("d", "f", "m", "name", "a", "r")))
+        assertFalse(store.voiceAllowed())
+        assertTrue(store.markedCallers().isEmpty())
     }
 
     @Test

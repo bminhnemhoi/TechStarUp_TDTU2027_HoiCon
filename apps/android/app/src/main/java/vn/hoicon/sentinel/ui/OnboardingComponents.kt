@@ -174,29 +174,30 @@ internal fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifi
     }
 }
 
-/** Calm amber notice (never the red "critical" palette): says what happened and what to do next. Icon + words. */
+/** Amber by default. Urgent warnings also name the danger in words. */
 @Composable
-internal fun NoticePanel(text: String, modifier: Modifier = Modifier) {
+internal fun NoticePanel(text: String, modifier: Modifier = Modifier, urgent: Boolean = false): Unit {
+    val accent = if (urgent) HoiConTokens.Colors.RiskCriticalAccent else RiskMediumAccent
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Radius))
-            .background(RiskMediumBg)
-            .border(2.dp, RiskMediumAccent, RoundedCornerShape(Radius))
+            .background(if (urgent) HoiConTokens.Colors.RiskCriticalBg else RiskMediumBg)
+            .border(2.dp, accent, RoundedCornerShape(Radius))
             .padding(HoiConTokens.Size.SpaceLgDp.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Image(
             painter = painterResource(R.drawable.ic_stat_shield),
             contentDescription = null,
-            colorFilter = ColorFilter.tint(RiskMediumAccent),
+            colorFilter = ColorFilter.tint(accent),
             modifier = Modifier.size(40.dp),
         )
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = RiskMediumFg,
+            color = if (urgent) HoiConTokens.Colors.RiskCriticalFg else RiskMediumFg,
             modifier = Modifier.padding(start = HoiConTokens.Size.SpaceMdDp.dp),
         )
     }

@@ -73,8 +73,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.security.crypto)
-    implementation(libs.vosk.android)
-    implementation("${libs.jna.get().module}:${libs.versions.jna.get()}@aar")
+    implementation(project(":callguard-core"))
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)

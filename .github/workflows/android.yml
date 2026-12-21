@@ -42,6 +42,7 @@ jobs:
       # :latency chỉ build ở đây; chạy trên máy thật bằng scripts/ftl-latency.sh (Firebase Test Lab).
       - run: >-
           ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx3072m -Dfile.encoding=UTF-8" :rules:test :app:assembleDebug :app:processReleaseMainManifest
+          :app:testDebugUnitTest :callguard-core:testDebugUnitTest :app:compileDemoKotlin
           :demobank:assembleDebug :latency:assembleDebug :app:lintDebug :demobank:lintDebug
       # Bản phát hành: không móc thử chỉ dành cho debug (ADR-008), không quyền bị cấm (CLAUDE.md luật 3) — kể cả
       # quyền do thư viện merge vào. So khớp thuộc tính, không so comment; thiếu file là lỗi (đường dẫn của AGP 9.4).
@@ -49,4 +50,4 @@ jobs:
         run: |
           m=app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml
           test -s "$m" || { echo "::error::không thấy $m"; exit 1; }
-          if grep -nE 'android:(name|permission)="(android\.permission\.(USE_FULL_SCREEN_INTENT|READ_SMS|RECEIVE_SMS|SEND_SMS|READ_CALL_LOG|WRITE_CALL_LOG|READ_CONTACTS|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY_OPTIMIZATIONS|BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE)|[^"]*\.ScenarioReceiver)"' "$m"; then exit 1; fi
+          if grep -nE 'android:(name|permission)="(android\.permission\.(USE_FULL_SCREEN_INTENT|RECORD_AUDIO|READ_SMS|RECEIVE_SMS|SEND_SMS|READ_CALL_LOG|WRITE_CALL_LOG|READ_CONTACTS|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY_OPTIMIZATIONS|BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE)|[^"]*\.ScenarioReceiver)"' "$m"; then exit 1; fi

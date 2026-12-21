@@ -82,6 +82,29 @@ Chỉ người ≥ 18 tuổi. Văn bản đồng ý có phiên bản trong `docs
 > (`apps/android/app`) giữ nguyên luật 3. Bản nháp, chưa có ý kiến luật sư; căn cứ như đầu tài liệu (Luật 91/2025/QH15,
 > Nghị định 356/2025 về đánh giá tác động xử lý dữ liệu cá nhân; chưa đối chiếu văn bản gốc, không trích số điều).
 
+### Bản gộp cục bộ SafePause 0.4.0
+
+Bản cài thử `vn.hoicon.sentinel.demo` dùng chung bộ nhận dạng của mục 9. Chỉ biến thể
+`demo` của `:app` khai báo micro và dịch vụ trợ năng. Bản Play không có hai quyền
+này. Bản gộp chỉ dùng cho kiểm thử đã được đồng ý, chưa phát hành.
+
+- Mặc định tắt. Người dùng bật riêng trong **Cài đặt → Bảo vệ cuộc gọi**, cho phép micro,
+  chọn vai trò sàng lọc và bật dịch vụ trợ năng. Trợ năng không đăng ký sự kiện đọc màn hình.
+- Phải có số nhận dạng được từ sàng lọc cuộc gọi đến, chuông và sau đó là chế độ cuộc gọi
+  di động. Không tự bật cho cuộc gọi đi, số ẩn hay VoIP. Người dùng thông báo trước và chỉ
+  dùng khi người cùng gọi đồng ý. Loa ngoài do người dùng bật.
+- Dữ liệu âm thanh chỉ ở RAM. Các nhãn rủi ro hiển thị trên máy. Không ghi âm hay gửi bản chép.
+  Chỉ lưu mã băm số được đánh dấu trong vùng mã hóa của ứng dụng. Xóa dữ liệu hoặc ghép gia đình
+  mới sẽ bỏ cả lựa chọn này và quyền nghe đã lưu trên máy.
+- Chế độ thử dừng khi rời trang hoặc sau 60 giây, không gọi API báo tin. Chỉ cảnh báo đỏ mới
+  kích hoạt luồng tự báo bằng giọng nói. Cần đồng ý báo người thân, phiên v2 và người nhận.
+  Lời nhắn cố định không có cụm từ khớp, số hay ba chữ số cuối. Phiên v2 tách khỏi mã ghép v1.
+  Không xếp hàng gửi lại khi mất mạng. Lựa chọn nghe lưu tại máy và cập nhật `listen_calls`
+  khi có phiên v2. Không gửi `listen_all` hay `alert_call`.
+- Nội dung và phạm vi bên dưới mô tả bản riêng của Minh, không phải cấu hình bản gộp.
+
+### Bản tải từ web 0.1
+
 **Mục đích.** Nhận ra trong lúc gọi các cụm hay gặp trong lừa đảo (xưng cơ quan, dọa bắt, đòi tiền, đòi mã, giữ bí mật, bảo
 cài app), hiện thẻ nhắc người dùng dừng lại, và nếu họ chọn thì báo vòng tin cậy.
 

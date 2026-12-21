@@ -6,6 +6,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
+import vn.hoicon.sentinel.CallProtection
+import vn.hoicon.sentinel.sensing.Notifications
 import vn.hoicon.sentinel.data.remote.ElderQuestion
 import vn.hoicon.sentinel.data.elder.remainingQuestionSeconds
 import vn.hoicon.sentinel.ui.ElderQuestionScreen
@@ -39,7 +42,7 @@ class ElderQuestionActivity : ComponentActivity() {
             finish()
             return
         }
-        if (incidentId.isNotBlank()) AutoAlerts.trigger(this, "question:$incidentId", AlertReason.PAUSE, isDrill)
+        if (!CallProtection.cardVisible && incidentId.isNotBlank()) AutoAlerts.trigger(this, "question:$incidentId", AlertReason.PAUSE, isDrill)
 
         val question = ElderQuestion(
             incidentId = incidentId,
@@ -51,6 +54,14 @@ class ElderQuestionActivity : ComponentActivity() {
         )
 
         setContent {
+            // A newly ringing call can hide the question while leaving the yes/no buttons exposed.
+            if (CallProtection.cardVisible) {
+                LaunchedEffect(Unit) {
+                    if (!answered) Notifications.showElderQuestion(this@ElderQuestionActivity, Intent(intent))
+                    finish()
+                }
+                return@setContent
+            }
             HoiConTheme {
                 ElderQuestionScreen(
                     question = question,

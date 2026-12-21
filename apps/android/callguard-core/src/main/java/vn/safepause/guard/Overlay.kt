@@ -46,7 +46,7 @@ class Overlay(private val context: Context) {
     private val windows = context.getSystemService(WindowManager::class.java)
     private var view: View? = null
 
-    fun show(card: Card) {
+    fun show(card: Card): Boolean {
         val (next, box, scroll) = build(card)
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -68,7 +68,7 @@ class Overlay(private val context: Context) {
             scroll.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
         }
         hide()
-        runCatching { windows.addView(next, params) }.onSuccess { view = next }
+        return runCatching { windows.addView(next, params) }.onSuccess { view = next }.isSuccess
     }
 
     fun hide() {
@@ -133,10 +133,11 @@ class Overlay(private val context: Context) {
     private fun button(label: String, tone: Tone, primary: Boolean, action: () -> Unit) = Button(context).apply {
         text = label
         isAllCaps = false
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
         typeface = Typeface.DEFAULT_BOLD
         minHeight = dp(64)
         minimumHeight = dp(64)
+        setPadding(dp(8), dp(6), dp(8), dp(6))
         val fill = if (primary) tone.text else tone.background
         setTextColor(if (primary) tone.background else tone.text)
         background = GradientDrawable().apply {

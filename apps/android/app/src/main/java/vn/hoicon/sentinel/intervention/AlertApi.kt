@@ -2,6 +2,7 @@ package vn.hoicon.sentinel.intervention
 
 import java.io.IOException
 import java.util.concurrent.TimeUnit
+import okhttp3.ConnectionPool
 import okhttp3.Cookie
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
@@ -16,6 +17,9 @@ internal class AlertFailure(val status: Int) : IOException()
 internal class AlertApi(base: String) {
     private val origin = base.toHttpUrl().newBuilder().encodedPath("/").query(null).fragment(null).build()
     private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
+        // Consent and emergency requests can be minutes apart. Do not reuse a stale tunnel
+        // socket or retry an ambiguous POST. Active TLS connections are closed after use.
+        .connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS))
         .retryOnConnectionFailure(false).callTimeout(6, TimeUnit.SECONDS).build()
 
     private fun request(
@@ -53,8 +57,20 @@ internal class AlertApi(base: String) {
         }
     }
 
-    fun send(session: String, reason: AlertReason): Boolean =
-        request("alerts", session, reason.body()).first.optString("id").isNotBlank()
+    fun setListening(session: String, enabled: Boolean): Boolean {
+        val body = JSONObject().put("consents", JSONObject().put("listen_calls", enabled))
+        return request("me", session, body, "PATCH").first.optJSONObject("consents")?.opt("listen_calls") == enabled
+    }
+
+    fun send(session: String, reason: AlertReason, manual: Boolean = false): Boolean {
+        val body = reason.body()
+        if (manual) {
+            require(reason == AlertReason.VOICE)
+            body.remove("auto")
+            body.put("message", "Mình cần giúp. Gọi lại cho mình ngay nhé.")
+        }
+        return request("alerts", session, body).first.optString("id").isNotBlank()
+    }
 
     companion object {
         fun hasRecipient(me: JSONObject): Boolean {

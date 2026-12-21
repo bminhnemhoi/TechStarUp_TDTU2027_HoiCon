@@ -409,7 +409,11 @@ class ElderQuestionWorker(context: Context, params: WorkerParameters) : Coroutin
                         val open = ElderQuestionActivity.createIntent(applicationContext, q.incidentId, q.questionId, q.text, q.isDrill, q.expiresAt)
                         // Without "display over other apps" Android blocks an activity started from the background: the question then comes as a
                         // high-priority notification (the existing channel, no new permission: CLAUDE.md rule 3) and opens E8 when touched.
-                        when (elderQuestionOpenMode(android.provider.Settings.canDrawOverlays(applicationContext))) {
+                        val mode = elderQuestionOpenMode(
+                            android.provider.Settings.canDrawOverlays(applicationContext),
+                            vn.hoicon.sentinel.CallProtection.cardVisible,
+                        )
+                        when (mode) {
                             ElderQuestionOpen.ACTIVITY -> applicationContext.startActivity(open)
                             ElderQuestionOpen.NOTIFICATION -> Notifications.showElderQuestion(applicationContext, open)
                         }
@@ -437,8 +441,8 @@ class ElderQuestionWorker(context: Context, params: WorkerParameters) : Coroutin
 
 enum class ElderQuestionOpen { ACTIVITY, NOTIFICATION }
 
-fun elderQuestionOpenMode(canDrawOverlays: Boolean): ElderQuestionOpen =
-    if (canDrawOverlays) ElderQuestionOpen.ACTIVITY else ElderQuestionOpen.NOTIFICATION
+fun elderQuestionOpenMode(canDrawOverlays: Boolean, callCardVisible: Boolean = false): ElderQuestionOpen =
+    if (canDrawOverlays && !callCardVisible) ElderQuestionOpen.ACTIVITY else ElderQuestionOpen.NOTIFICATION
 
 object ElderQuestionScheduler {
     /** A follow-up may arrive before the worker showing the previous question has finished. */

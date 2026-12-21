@@ -183,6 +183,27 @@ lại APK trỏ đúng link đường hầm trước khi dựng web.
 hỏi ý kiến luật sư trước thí điểm; hồ sơ thi đã nộp ghi "không nghe cuộc gọi" ⇒ phải sửa lời cam kết thành "chỉ nghe
 khi bác bật, ngay trên máy, không ghi âm, không lưu, không gửi giọng nói" (skill `pitch-sync`).
 
+### Bản gộp trên máy phát triển 0.4.0
+
+Mục tiêu cài là một SafePause dùng mã gói `vn.hoicon.sentinel.demo`, nâng cấp tại chỗ bản 0.3.0
+nếu cùng khóa ký. Không đưa `:callguard` thành ứng dụng thứ hai trong APK. `:callguard-core` chia sẻ
+Vosk, bộ dò cụm từ và thẻ cảnh báo với bản của Minh. Bản `:app:release` không phụ thuộc thư viện này.
+
+1. Chạy `bash scripts/build-safepause-apk.sh --model-only` từ gốc repo để chuẩn bị mô hình.
+2. Chạy `apps/android/gradlew -p apps/android :callguard-core:testDebugUnitTest :app:testDebugUnitTest :app:assembleDemo :app:lintDemo`
+   với `-PhoiconApiBaseUrl` trỏ tới máy chủ HTTPS tin cậy đã cập nhật dữ liệu lên 0019. Dùng đúng khóa
+   của bản đã cài. APK nằm trong `apps/android/app/build/outputs/apk/demo/`. Khi dùng HTTPS riêng qua USB,
+   cấu hình chứng chỉ cục bộ nằm ngoài repo và chỉ áp dụng cho máy chủ thử.
+3. Vào **Cài đặt → Bảo vệ cuộc gọi**. Lần lượt chọn SafePause làm ứng dụng sàng lọc, cho phép micro,
+   bật dịch vụ **SafePause · Bảo vệ cuộc gọi**. Bấm **Thử ngay** để kiểm tra tại máy.
+4. Chọn một trong ba mức ở **Báo người thân khi có cuộc gọi**. Với mức **Khi có dấu hiệu lừa đảo**,
+   dùng hai tài khoản thử đã ghép. Kiểm tra không có tin lúc đổ chuông, nghe máy hoặc cảnh báo vàng.
+   Khi cảnh báo đỏ, tài khoản nhận có tối đa một lời nhắn tự động trong cùng cuộc gọi, kể cả khi mở
+   ứng dụng ngân hàng. Chế độ tự quyết chỉ cho gửi chủ động.
+5. Thử cuộc nhỡ, gọi đi và dừng nghe giữa cuộc. Kiểm tra micro đã đóng và màn hình dừng an toàn
+   vẫn hoạt động khi không có mạng. Trợ lý bấm tay vẫn dùng được cho cuộc gọi khác.
+   Chi tiết về phạm vi xử lý dữ liệu nằm ở mục 9 của `docs/PRIVACY-DPIA.md`.
+
 ## 10. Phân việc tới 07/01/2027
 
 | Ai | Việc | Issue |
