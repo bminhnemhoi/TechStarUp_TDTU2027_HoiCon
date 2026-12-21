@@ -48,7 +48,8 @@ SCHEMAS = Path(__file__).resolve().parents[3] / "docs" / "schemas"
 QUESTION = Draft202012Validator(
     json.loads((SCHEMAS / "elder_question.v1.json").read_text(encoding="utf-8")), format_checker=FormatChecker()
 )
-RAW_PHONE = re.compile(r"(\+84|0)(3[2-9]|5[689]|7[06-9]|8[1-689]|9[0-46-9])[0-9]{7}")
+# Chỉ bắt số đứng riêng: UUID/hash ngẫu nhiên có thể chứa dãy "0978…" (CI 22/12 báo nhầm ở run_id).
+RAW_PHONE = re.compile(r"(?<![0-9A-Za-z])(\+84|0)(3[2-9]|5[689]|7[06-9]|8[1-689]|9[0-46-9])[0-9]{7}(?![0-9A-Za-z])")
 
 
 @dataclass

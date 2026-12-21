@@ -13,6 +13,7 @@ import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
+import java.io.File
 import kotlin.math.abs
 
 /**
@@ -82,13 +83,12 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
             if (current !== Thread.currentThread()) return
             record.startRecording()
             check(record.recordingState == AudioRecord.RECORDSTATE_RECORDING)
-            var silenced = 0
             while (current === Thread.currentThread()) {
                 val n = record.read(chunk, 0, chunk.size)
                 if (current !== Thread.currentThread()) break
                 check(n > 0)
-                silenced = if (record.activeRecordingConfiguration?.isClientSilenced == true) silenced + 1 else 0
-                check(silenced < 20)
+                // Android tạm cho micro im (đổi đường âm thanh, app khác giành): đọc ra số 0, nghe tiếp chứ không dừng hẳn;
+                // im suốt thì [status] báo "Micro chưa nhận được tiếng".
                 System.arraycopy(window, n, window, 0, window.size - n)
                 System.arraycopy(chunk, 0, window, window.size - n, n)
                 filled = minOf(window.size, filled + n)
@@ -184,6 +184,7 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
             if (waiting.size > 1) return
             val app = context.applicationContext
             Thread {
+                File(app.filesDir, "model-vn").deleteRecursively() // mô hình Vosk của bản trước (~51 MB), không còn dùng
                 val ok = runCatching {
                     // Reject incomplete installs before entering the native decoder.
                     val files = app.assets.list("asr").orEmpty().toSet()

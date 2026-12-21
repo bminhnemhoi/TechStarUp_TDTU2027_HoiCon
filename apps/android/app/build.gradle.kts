@@ -101,6 +101,8 @@ android {
             initWith(getByName("release"))
             applicationIdSuffix = ".demo"
             proguardFiles("voice-rules.pro")
+            // sherpa-onnx mang thư viện cho 4 loại chip (~55 MB thừa): điện thoại gian dùng arm64, máy ảo x86_64.
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
             matchingFallbacks += "release"
             // Không có khóa phát hành ⇒ ký bằng khóa debug của SDK để cài thẳng lên máy ảo/máy gian trưng bày (không tải lên Play được).
             signingConfig = releaseSigning ?: signingConfigs.getByName("debug")

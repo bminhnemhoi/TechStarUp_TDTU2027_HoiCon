@@ -136,6 +136,26 @@ Chờ Minh: MASTER-PLAN §8 (I4, F-1, `guardian_alerts`, 110 kịch bản + ngu�
 
 ## Ghi chú (ý tưởng ngoài phạm vi — không làm khi chưa có task)
 
+- **[Đề xuất #27](https://github.com/bminhnemhoi/TechStarUp_TDTU2027_HoiCon/issues/27) · 21/12/2026.**
+  Tiến phụ trách giao diện Android, Khánh phụ trách logic. Trước khi đóng băng mã ngày 06/01/2027,
+  ưu tiên đo màn dừng trên máy thật và hoàn thiện A2–A4 của [spec 061](../specs/061-tro-ly-cuoc-goi/spec.md).
+  Các ý dưới đây chờ đội chốt phạm vi và cấp mã theo [Master Plan §3](MASTER-PLAN.md).
+  - **A · Con đang ở đây.** Khánh đề xuất chỉ tính từ lúc xác định đã kết nối, bỏ qua thời gian đổ chuông.
+    Không chắc cuộc gọi còn tiếp diễn thì bỏ thời lượng. Nếu được đồng ý, bổ sung vào cùng cảnh báo
+    của [spec 062](../specs/062-dong-hanh-tu-dong/spec.md) với Minh phụ trách API và lời nhắn.
+    Mức 0 không tự gửi. Mức 1 chỉ gửi khi có dấu hiệu. Mức 2 đã gửi lúc mở thì không gửi lại khi bấm Có.
+    Không tự báo theo số phút, không gửi số hoặc âm thanh. Người thân có thể gọi lại, không cúp máy hộ.
+  - **B · Giờ nhạy cảm.** Đề xuất đầu tiên nếu còn thời gian sau A2–A4. Khánh phụ trách luật cục bộ
+    trong `:rules`, Tiến phụ trách giao diện. Mặc định tắt. Người dùng tự chọn giờ. Chỉ nhắc trên máy,
+    không đọc giao dịch, không tự báo thêm. Kiểm tra cả khung giờ qua nửa đêm và trường hợp trùng màn dừng.
+  - **C · Ba chiêu mới.** Đề nghị Minh xem xét sau chung kết. Tin có nguồn, duyệt tay và công khai AI.
+    Nếu dùng Zalo, gửi qua `messages_out`.
+  - **D · Đi cùng.** Trước chung kết, ưu tiên “Đúng cổng chưa?” cho tình huống giả mạo VNeID,
+    tận dụng danh sách tên miền và hướng dẫn đúng kênh của spec 062 §8. Khánh có thể nối logic Android
+    khi có dữ liệu đã duyệt. Để thẻ từng bước, giọng đọc và chia sẻ bước với gia đình sau chung kết.
+    Ghi phiên bản ứng dụng và ngày kiểm tra. Không dùng Accessibility hoặc thao tác thay trên VNeID.
+  - **E · Nguồn dữ liệu.** Chỉ tích hợp nTrust hoặc Chống Lừa Đảo khi đã làm rõ quyền sử dụng,
+    cập nhật và phân phối lại dữ liệu.
 - **(P2-22, giao diện app SafePause — 22/12/2026, Tiến):** (a) **Giọng đọc thu sẵn** (Phan Hưng, ElevenLabs) chỉ nằm trong bản
   debug; bản phát hành dùng TTS của máy. Khi thành lập startup mới chọn giọng phát hành (dự kiến **VieTTS** hoặc gói thương mại),
   chưa làm bây giờ. (b) Đề xuất **chế độ người thân ngay trong app** (người thân cài SafePause, chuyển vai để nhận cảnh báo và
