@@ -12,7 +12,7 @@ from hoicon.domain.pii import mask_text
 from hoicon.safepause import deps
 from hoicon.safepause.deps import ApiError, CurrentActor, CurrentUser
 from hoicon.safepause.models import SpPushSub, SpSession, SpUser
-from hoicon.safepause.schemas import DeleteMeIn, LoginIn, Me, MePatch, PasswordIn, RegisterIn
+from hoicon.safepause.schemas import AppToken, DeleteMeIn, LoginIn, Me, MePatch, PasswordIn, RegisterIn
 from hoicon.safepause.services import accounts, consents
 
 router = APIRouter(prefix="/v2", tags=["safepause: tài khoản"])
@@ -63,6 +63,20 @@ async def register(body: RegisterIn, request: Request, response: Response) -> di
 @router.post("/auth/login", response_model=Me)
 async def login(body: LoginIn, request: Request, response: Response) -> dict[str, Any]:
     deps.strict_same_origin(request)
+    token, me = await _sign_in(body, request)
+    deps.set_cookie(response, deps.SESSION_COOKIE, token)
+    return me
+
+
+@router.post("/auth/app-token", response_model=AppToken)
+async def app_token(body: LoginIn, request: Request) -> dict[str, Any]:
+    """App SafePause trên Android (spec 062): cùng tài khoản, nhận token phiên trong thân trả về để gửi lại bằng
+    `Authorization: Bearer`. Không đặt cookie nên không cần kiểm cùng nguồn; hạn mức, khóa sai mật khẩu như `/login`."""
+    token, me = await _sign_in(body, request)
+    return {"token": token, "me": me}
+
+
+async def _sign_in(body: LoginIn, request: Request) -> tuple[str, dict[str, Any]]:
     deps.enforce("login_ip", deps.client_ip(request), LOGIN_PER_IP, HOUR)
     async with get_sessionmaker()() as session:
         user = await session.scalar(select(SpUser).where(SpUser.email == body.email))
@@ -74,8 +88,7 @@ async def login(body: LoginIn, request: Request, response: Response) -> dict[str
         user = await session.get_one(SpUser, user.id)
         token = accounts.open_session(session, user, request.headers.get("user-agent", ""))
         me = await accounts.me(session, user)
-    deps.set_cookie(response, deps.SESSION_COOKIE, token)
-    return me
+    return token, me
 
 
 @router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)

@@ -76,7 +76,9 @@ class SpConsent(Base):
     __tablename__ = "sp_consents"
     __table_args__ = (
         CheckConstraint(
-            "purpose IN ('ai_processing', 'history', 'push', 'research', 'alert_risk', 'alert_open')", name="purpose"
+            "purpose IN ('ai_processing', 'history', 'push', 'research', 'alert_risk', 'alert_open', 'alert_call',"
+            " 'listen_calls', 'listen_all')",
+            name="purpose",
         ),
         Index("ix_sp_consents_user", "user_id", "purpose", "recorded_at"),
     )

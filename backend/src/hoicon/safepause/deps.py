@@ -128,11 +128,20 @@ class Actor:
     device_hash: str | None
 
 
+def bearer_token(request: Request) -> str | None:
+    """App điện thoại (spec 062) gửi `Authorization: Bearer <token phiên>` thay cookie. Trình duyệt không tự đính kèm
+    header này sang trang khác nên không cần kiểm cùng nguồn; có Bearer thì bỏ qua cookie hoàn toàn."""
+    scheme, _, value = request.headers.get("authorization", "").partition(" ")
+    return value.strip() if scheme.lower() == "bearer" and value.strip() else None
+
+
 async def get_actor(request: Request) -> Actor:
-    same_origin(request)
-    device = request.cookies.get(DEVICE_COOKIE)
+    bearer = bearer_token(request)
+    if bearer is None:
+        same_origin(request)
+    device = request.cookies.get(DEVICE_COOKIE) if bearer is None else None
     device_hash = hash_token(device) if device and len(device) <= 100 else None
-    token = request.cookies.get(SESSION_COOKIE)
+    token = bearer or request.cookies.get(SESSION_COOKIE)
     if not token or len(token) > 100:
         return Actor(None, None, device_hash)
     async with get_sessionmaker()() as session:

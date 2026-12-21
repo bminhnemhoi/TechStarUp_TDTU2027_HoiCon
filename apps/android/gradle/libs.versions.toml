@@ -23,6 +23,9 @@ codeScanner = "16.1.0"
 fragment = "1.9.1"
 workManager = "2.12.0"
 ksp = "2.3.12"
+# Spec 062 (:callguard, bản tải từ web): nhận dạng tiếng Việt ngay trên máy, không gửi âm thanh đi đâu. Vosk cần JNA (aar).
+vosk = "0.3.75"
+jna = "5.18.1"
 
 [libraries]
 jsoup = { module = "org.jsoup:jsoup", version = "1.24.1" }
@@ -47,6 +50,8 @@ androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "frag
 play-services-code-scanner = { module = "com.google.android.gms:play-services-code-scanner", version.ref = "codeScanner" }
 tink-android = { module = "com.google.crypto.tink:tink-android", version.ref = "tink" }
 org-json = { module = "org.json:json", version.ref = "orgJson" }
+vosk-android = { module = "com.alphacephei:vosk-android", version.ref = "vosk" }
+jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

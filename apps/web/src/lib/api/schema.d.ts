@@ -186,6 +186,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v2/auth/app-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * App Token
+         * @description App SafePause trên Android (spec 062): cùng tài khoản, nhận token phiên trong thân trả về để gửi lại bằng
+         *     `Authorization: Bearer`. Không đặt cookie nên không cần kiểm cùng nguồn; hạn mức, khóa sai mật khẩu như `/login`.
+         */
+        post: operations["app_token_v2_auth_app_token_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v2/auth/logout": {
         parameters: {
             query?: never;
@@ -1664,9 +1685,9 @@ export interface components {
             is_drill: boolean;
             /**
              * Auto
-             * @description Máy tự gửi theo mức can thiệp: `risk` cần đồng ý alert_risk, `open` cần alert_open. Không dùng khi diễn tập.
+             * @description Máy tự gửi theo mức can thiệp: `risk` cần đồng ý alert_risk, `open` cần alert_open, `call` (app Android, vừa nghe máy số lạ) cần alert_call. Không dùng khi diễn tập.
              */
-            auto?: ("risk" | "open") | null;
+            auto?: ("risk" | "open" | "call") | null;
         };
         /** AlertList */
         AlertList: {
@@ -1743,6 +1764,15 @@ export interface components {
             category: "bank" | "wallet" | "securities" | "sideloaded" | "other";
             /** Package */
             package?: string | null;
+        };
+        /**
+         * AppToken
+         * @description `/v2/auth/app-token`: token phiên cho app điện thoại, gửi lại bằng `Authorization: Bearer` (spec 062).
+         */
+        AppToken: {
+            /** Token */
+            token: string;
+            me: components["schemas"]["Me"];
         };
         /**
          * Bank
@@ -2192,6 +2222,12 @@ export interface components {
             alert_risk: boolean;
             /** Alert Open */
             alert_open: boolean;
+            /** Alert Call */
+            alert_call: boolean;
+            /** Listen Calls */
+            listen_calls: boolean;
+            /** Listen All */
+            listen_all: boolean;
         };
         /** ConsentsPatch */
         ConsentsPatch: {
@@ -2205,6 +2241,12 @@ export interface components {
             alert_risk?: boolean | null;
             /** Alert Open */
             alert_open?: boolean | null;
+            /** Alert Call */
+            alert_call?: boolean | null;
+            /** Listen Calls */
+            listen_calls?: boolean | null;
+            /** Listen All */
+            listen_all?: boolean | null;
         };
         /** Created */
         Created: {
@@ -4381,6 +4423,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    app_token_v2_auth_app_token_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppToken"];
                 };
             };
             /** @description Validation Error */

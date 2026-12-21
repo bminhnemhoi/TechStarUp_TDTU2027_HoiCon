@@ -14,7 +14,16 @@ export type Me = {
   plan: Plan;
   large_text: boolean;
   save_history: boolean;
-  consents: { ai_processing: boolean; history: boolean; push: boolean; alert_risk: boolean; alert_open: boolean };
+  consents: {
+    ai_processing: boolean;
+    history: boolean;
+    push: boolean;
+    alert_risk: boolean;
+    alert_open: boolean;
+    alert_call: boolean;
+    listen_calls: boolean;
+    listen_all: boolean;
+  };
   circle: { id: string; name: string; members: Member[] } | null;
   unread_alerts: number;
 };
