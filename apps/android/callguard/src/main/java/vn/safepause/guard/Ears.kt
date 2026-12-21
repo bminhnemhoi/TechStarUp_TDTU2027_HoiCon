@@ -8,7 +8,9 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import java.io.File
+import kotlin.math.abs
 import org.json.JSONArray
 import org.json.JSONObject
 import org.vosk.Model
@@ -32,6 +34,12 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
 
     val listening: Boolean get() = current != null
 
+    /** Để biết chỗ hỏng trên máy thật mà không lộ lời nói: biên độ lớn nhất đã nghe, số câu bộ tự do chép được. */
+    @Volatile var peak = 0
+        private set
+    @Volatile var sentences = 0
+        private set
+
     /** false khi chưa có mô hình, chưa được dùng micro hoặc micro đang bị chiếm. */
     @SuppressLint("MissingPermission") // người gọi kiểm RECORD_AUDIO trước; thiếu quyền thì AudioRecord không khởi tạo
     fun start(): Boolean {
@@ -46,6 +54,8 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
             record?.release()
             return false
         }
+        peak = 0
+        sentences = 0
         current = Thread({ loop(model, record) }, "safepause-ears").also { it.start() }
         return true
     }
@@ -63,7 +73,16 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
             while (current === Thread.currentThread()) {
                 val n = record.read(buffer, 0, buffer.size)
                 if (n <= 0) continue
-                if (free.acceptWaveForm(buffer, n)) heard(text(free.result, "text"), true) else heard(text(free.partialResult, "partial"), true)
+                var loudest = 0
+                for (i in 0 until n) loudest = maxOf(loudest, abs(buffer[i].toInt()))
+                if (loudest > peak) peak = loudest
+                if (free.acceptWaveForm(buffer, n)) {
+                    val said = text(free.result, "text")
+                    if (said.isNotBlank()) sentences++
+                    heard(said, true)
+                } else {
+                    heard(text(free.partialResult, "partial"), true)
+                }
                 if (keys.acceptWaveForm(buffer, n)) heard(confident(keys.result), false)
             }
             heard(text(free.finalResult, "text"), true)
@@ -82,6 +101,7 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
 
     private fun heard(text: String, sure: Boolean) {
         if (text.isBlank()) return
+        if (BuildConfig.DEBUG) Log.d("SafePauseEars", "${if (sure) "free" else "keys"}: $text") // chỉ bản debug, máy ảo
         val hits = Spotter.hits(text, sure)
         if (hits.isNotEmpty()) main.post { onHits(hits) }
     }
@@ -89,6 +109,9 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
     companion object {
         const val RATE = 16000
         const val MIN_CONF = 0.8
+
+        /** Dưới mức này (trên 32767) coi như micro im bặt: Android hoặc hãng máy chặn thu âm trong cuộc gọi. */
+        const val SILENT_PEAK = 100
 
         /** Danh sách từ cho bộ chỉ-cụm-dấu-hiệu; từ không có trong từ điển của mô hình bị Vosk bỏ qua. */
         val GRAMMAR: String = JSONArray(Spotter.phrases() + "[unk]").toString()

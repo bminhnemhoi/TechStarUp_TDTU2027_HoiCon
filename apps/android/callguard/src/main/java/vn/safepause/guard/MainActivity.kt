@@ -249,7 +249,7 @@ private fun Options(store: Store) {
         Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Body("Nghe cả cuộc gọi của người trong danh bạ và cuộc gọi qua Zalo, Messenger")
-                Body(if (all) "Đang bật: nghe mọi cuộc gọi." else "Đang tắt: chỉ nghe khi số lạ gọi.", size = 18)
+                Body(if (all) "Đang bật: nghe mọi cuộc gọi." else "Đang tắt: chỉ nghe khi số lạ gọi. Thử với người quen có trong danh bạ thì phải bật mục này.", size = 18)
             }
             Switch(checked = all, onCheckedChange = { on ->
                 if (on) asking = true else { store.listenAll = false; all = false; sync(store) }
@@ -275,6 +275,8 @@ private fun sync(store: Store) {
 private fun Rehearsal(checks: Checks) {
     val heard = remember { mutableStateListOf<Hit>() }
     var on by remember { mutableStateOf(false) }
+    var peak by remember { mutableIntStateOf(0) }
+    var sentences by remember { mutableIntStateOf(0) }
     val ears = remember { Ears { hits -> hits.forEach { h -> if (heard.none { it.phrase == h.phrase }) heard.add(h) } } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) { // rời app (Home, khóa màn hình) là thôi thử nghe ngay
@@ -284,16 +286,28 @@ private fun Rehearsal(checks: Checks) {
     }
     LaunchedEffect(on) {
         if (!on) return@LaunchedEffect
-        delay(60_000)
+        repeat(120) { // 1 phút; đọc số đo của bộ nghe mỗi nửa giây
+            delay(500)
+            peak = ears.peak
+            sentences = ears.sentences
+        }
         ears.stop()
         on = false
     }
     Section("Thử ngay, không cần gọi") {
         Body("Bấm nút rồi đọc to một câu, ví dụ: \"Tôi là cảnh sát an ninh mạng, bác phải chuyển tiền vào tài khoản an toàn\".")
         BigButton(if (on) "Dừng thử" else "Bắt đầu thử (1 phút)", enabled = checks.mic && checks.model) {
-            if (on) { ears.stop(); on = false } else { heard.clear(); on = ears.start() }
+            if (on) { ears.stop(); on = false } else { heard.clear(); peak = 0; sentences = 0; on = ears.start() }
         }
-        if (on && heard.isEmpty()) Body("Đang nghe…")
+        if (on && heard.isEmpty()) {
+            Body(
+                when {
+                    sentences > 0 -> "Đang nghe… đã nghe rõ $sentences câu, chưa thấy câu nào giống lừa đảo."
+                    peak < Ears.SILENT_PEAK -> "Đang nghe… micro chưa nhận được tiếng."
+                    else -> "Đang nghe… có tiếng, chưa rõ lời."
+                },
+            )
+        }
         if (heard.isNotEmpty()) {
             val level = Spotter.level(heard)
             Body(
