@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -35,7 +36,11 @@ internal fun MotionScreen(depth: Int, enabled: Boolean = true, content: @Composa
 }
 
 @Composable
-internal fun Modifier.screenMotion(depth: Int, enabled: Boolean = true): Modifier {
+internal fun Modifier.screenMotion(
+    depth: Int,
+    enabled: Boolean = true,
+    strategy: CompositingStrategy = CompositingStrategy.Auto,
+): Modifier {
     var previous by remember { mutableIntStateOf(depth) }
     val direction = remember(depth, enabled) {
         slideDirection(previous, depth, enabled && ValueAnimator.areAnimatorsEnabled())
@@ -48,6 +53,7 @@ internal fun Modifier.screenMotion(depth: Int, enabled: Boolean = true): Modifie
     }
     return graphicsLayer {
         val remaining = 1f - progress.value
+        compositingStrategy = strategy
         translationX = direction * HoiConTokens.Size.SpaceXlDp.dp.toPx() * remaining
         alpha = 1f - 0.6f * remaining
     }

@@ -39,7 +39,8 @@ class DrillActivity : ComponentActivity() {
             val ui = model.ui
             val depth = when (ui) {
                 DrillUi.Invite -> 0
-                is DrillUi.Step -> ui.index + 1
+                // The explanation follows the question before advancing to the next scenario.
+                is DrillUi.Step -> ui.index * 2 + if (ui.feedback == null) 1 else 2
                 is DrillUi.Debrief -> Int.MAX_VALUE
                 is DrillUi.Stopped -> 0
             }

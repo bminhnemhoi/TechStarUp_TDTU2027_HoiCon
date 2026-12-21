@@ -25,13 +25,13 @@ Chỉ hiển thị văn bản, tối đa 12.000 ký tự. Không dùng WebView, 
 
 Máy chủ đích vẫn nhận yêu cầu HTTPS cùng địa chỉ IP khi bấm xem. Bản xem chữ không đảm bảo thông tin trên trang là đúng. Một đường dẫn xác nhận dùng một lần có thể bị dùng khi truy cập. Tra cứu thủ công gửi tới máy chủ SafePause bản URL đã rút gọn như trước và không giữ truy vấn gốc cho phần xem riêng.
 
-## Lọc tên miền
+## Chặn trang nguy hiểm
 
-- Chọn **Bật VPN cục bộ**, đọc mô tả rồi đồng ý trong app và trên Android. Có thể tắt từ chính trang này hoặc phần VPN của Android.
+- Đọc phần thông báo dữ liệu rồi chọn **Đồng ý và bật**. Nếu Android hỏi quyền tạo VPN, xác nhận để bắt đầu. Một lần bật áp dụng cả bộ lọc trên máy và tra cứu trực tuyến. Chọn **Tắt bộ lọc** để dừng cả hai. Quyền kiểm tra trước khi mở link vẫn độc lập.
 - SafePause không thay VPN đang dùng. Khi DNS riêng đặt theo tên máy chủ, bộ lọc không cho bật để tránh gián đoạn kết nối. Không tự sửa cấu hình DNS của máy.
 - Chỉ định tuyến DNS UDP/IPv4 tới địa chỉ ảo `192.0.2.2/32`. Không chuyển lưu lượng duyệt web sang máy chủ SafePause, không đọc TLS, không ghi lịch sử duyệt web. Bộ đếm tính cả truy vấn nền và mỗi lần thử lại.
-- Sau bước lọc tại máy, chọn **Bật với DNS của mạng** hoặc **Đồng ý bật với Quad9**. Lựa chọn thứ hai gửi câu hỏi DNS công khai (A, AAAA, SVCB, HTTPS) qua HTTPS tới [Quad9](https://docs.quad9.net/services/). Quad9 thấy tên miền và IP kết nối. Các truy vấn khác và truy vấn gặp lỗi kết nối Quad9 dùng DNS hệ thống, có thể không mã hóa. Màn hình hiển thị số lần chuyển về DNS mạng do lỗi.
-- Chỉ tính cảnh báo Quad9 khi câu trả lời khớp câu hỏi và có mã lỗi DNS mở rộng 15 hoặc 17 trong phản hồi chặn. Tên miền không tồn tại thông thường không kích hoạt cảnh báo. Có thể thử với tên miền kiểm tra `isitblocked.org` trong [tài liệu Quad9](https://docs.quad9.net/FAQs/). Để đổi nguồn, tắt VPN cục bộ rồi bật lại.
+- Sau bước lọc tại máy, SafePause gửi câu hỏi DNS công khai (A, AAAA, SVCB, HTTPS) qua HTTPS tới [Quad9](https://docs.quad9.net/services/). Quad9 thấy tên miền và IP kết nối. Các truy vấn khác và truy vấn gặp lỗi kết nối Quad9 dùng DNS hệ thống, có thể không mã hóa. Trang cài đặt hiển thị trạng thái giới hạn khi truy vấn trực tuyến gặp lỗi. Khi nhận lại phản hồi hợp lệ, ứng dụng tự chuyển về trạng thái bình thường. Số lượt chặn bao gồm các truy vấn nền và lần thử lại, không phải số trang đã truy cập.
+- Chỉ tính cảnh báo Quad9 khi câu trả lời khớp câu hỏi và có mã lỗi DNS mở rộng 15 hoặc 17 trong phản hồi chặn. Tên miền không tồn tại thông thường không kích hoạt cảnh báo. Có thể thử với tên miền kiểm tra `isitblocked.org` trong [tài liệu Quad9](https://docs.quad9.net/FAQs/).
 - Khi chặn, trả lời NXDOMAIN và hiện thông báo nếu có quyền. Thông báo không kèm tên miền, cách nhau ít nhất 30 giây. Truy vấn DNS bảo mật riêng của trình duyệt, địa chỉ IP trực tiếp, dữ liệu đã lưu trong bộ nhớ đệm hoặc DNS qua TCP có thể không được lọc. Kiểm tra lại trạng thái sau khi khởi động lại hoặc hệ điều hành dừng dịch vụ.
 - Khi bật bảo vệ, điện thoại tải danh sách [PhishDestroy](https://github.com/phishdestroy/destroylist) công khai qua HTTPS bằng WorkManager. Lịch yêu cầu mỗi 6 giờ, hệ điều hành có thể trì hoãn. Lưu chỉ mục băm tên miền tối đa 48 giờ để đối chiếu. Khi chưa có dữ liệu mới, quy tắc có sẵn vẫn hoạt động. Không tải danh sách về bằng cách gửi các trang đã truy cập.
 - Quyết định bật từng chức năng được lưu cục bộ theo phiên bản, độc lập với đồng ý tra cứu, ghép đôi và chia sẻ gia đình. Chưa dùng cho phát hành công khai. Xem [kế hoạch Google Play](../PLAY-POLICY.md).

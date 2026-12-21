@@ -23,6 +23,7 @@ import vn.hoicon.sentinel.ui.LookupLook
 import vn.hoicon.sentinel.ui.LookupResultScreen
 import vn.hoicon.sentinel.ui.LookupScreen
 import vn.hoicon.sentinel.ui.QrScan
+import vn.hoicon.sentinel.ui.animateLinkResult
 import vn.hoicon.sentinel.ui.lookupSpeech
 import vn.hoicon.sentinel.ui.noticeText
 import vn.hoicon.sentinel.ui.MotionScreen
@@ -42,8 +43,9 @@ class LookupActivity : ComponentActivity() {
         enableEdgeToEdge()
         model.incidentId = intent.getStringExtra(EXTRA_INCIDENT_ID)
         setContent {
-            // A verdict may be a warning. Present it at full contrast on the first frame.
-            MotionScreen(model.step.ordinal, enabled = model.step != LookupStep.RESULT) {
+            // Warnings, calls and transfers must be at full contrast on the first frame.
+            val animate = model.step != LookupStep.RESULT || model.outcome?.let(::animateLinkResult) == true
+            MotionScreen(model.step.ordinal, enabled = animate) {
                 when (model.step) {
                     LookupStep.CONSENT -> {
                         ReadAloud(LookupStep.CONSENT) { resources.getStringArray(R.array.lookups_consent_speech).toList() }

@@ -15,6 +15,18 @@ import kotlin.test.assertTrue
 /** E10 (Spec 026 T025): the consent words the ledger hashes must be on the screen, and the AI sentence stays first. */
 class LookupDisclosureTest {
     @Test
+    fun onlyNonUrgentLinkResultsAnimate(): Unit {
+        for (kind in LookupKind.entries) {
+            for (verdict in LookupVerdict.entries) {
+                val answer = LookupAnswer("id", kind, verdict, 0.9, emptyList(), emptyList(), "", null, false)
+                val expected = kind == LookupKind.URL && (verdict == LookupVerdict.SAFE || verdict == LookupVerdict.UNKNOWN)
+                assertEquals(expected, animateLinkResult(LookupOutcome.Answer(kind, "subject", answer)), "$kind $verdict")
+            }
+        }
+        assertEquals(false, animateLinkResult(LookupOutcome.Offline(LookupKind.URL, "example.org", possiblyListed = true)))
+    }
+
+    @Test
     fun readsVerdictThenAction(): Unit {
         assertEquals(listOf("Link đáng ngờ", "Bác đừng mở link."), lookupSpeech("Link đáng ngờ", "Bác đừng mở link."))
     }

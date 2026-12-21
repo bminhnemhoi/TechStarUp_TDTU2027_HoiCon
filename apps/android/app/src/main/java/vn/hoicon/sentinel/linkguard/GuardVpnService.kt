@@ -40,6 +40,7 @@ class GuardVpnService : VpnService() {
         val providerReplies = MutableStateFlow(0)
         val providerBlocks = MutableStateFlow(0)
         val providerFailures = MutableStateFlow(0)
+        val usingFallback = MutableStateFlow(false)
         private const val STATUS_CHANNEL = "local_dns"
         private const val ALERT_CHANNEL = "blocked_dns"
         private const val STATUS_ID = 8701
@@ -85,7 +86,7 @@ class GuardVpnService : VpnService() {
             return START_NOT_STICKY
         }
         if (tunnel != null) return START_NOT_STICKY
-        if (intent == null || !GuardConsent.accepted(this, GuardPurpose.LOCAL_DNS) || prepare(this) != null ||
+        if (intent == null || !GuardConsent.filterAccepted(this) || prepare(this) != null ||
             strictDns(getSystemService(ConnectivityManager::class.java))) {
             fail()
             return START_NOT_STICKY
@@ -109,7 +110,8 @@ class GuardVpnService : VpnService() {
             providerReplies.value = 0
             providerBlocks.value = 0
             providerFailures.value = 0
-            if (GuardConsent.accepted(this, GuardPurpose.QUAD9)) provider = Quad9Resolver()
+            usingFallback.value = false
+            provider = Quad9Resolver()
             status.value = Status.ACTIVE
             Thread({ readLoop(fd) }, "HoiCon-DNS").start()
         } catch (_: SecurityException) {
@@ -165,9 +167,11 @@ class GuardVpnService : VpnService() {
             outstanding.decrementAndGet()
             if (closed) return@query
             if (answer == null || !packet.matches(answer)) {
+                usingFallback.value = true
                 providerFailures.update { it + 1 }
                 resolve(fd, packet)
             } else {
+                usingFallback.value = false
                 providerReplies.update { it + 1 }
                 if (packet.filteredByProvider(answer)) {
                     providerBlocks.update { it + 1 }
@@ -251,8 +255,7 @@ class GuardVpnService : VpnService() {
         pending.clear()
         getSystemService(NotificationManager::class.java).cancel(BLOCK_ID)
         if (status.value != Status.ERROR) status.value = Status.OFF
-        GuardConsent.record(this, GuardPurpose.QUAD9, false)
-        GuardConsent.record(this, GuardPurpose.LOCAL_DNS, false)
+        GuardConsent.recordFilter(this, false)
     }
 
     override fun onDestroy(): Unit {

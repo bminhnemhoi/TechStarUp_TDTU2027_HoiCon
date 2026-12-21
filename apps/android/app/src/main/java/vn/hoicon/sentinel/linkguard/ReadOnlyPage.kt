@@ -15,6 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.res.stringResource
 import java.io.IOException
 import java.net.InetAddress
@@ -36,6 +38,7 @@ import vn.hoicon.sentinel.R
 import vn.hoicon.sentinel.ui.NoticePanel
 import vn.hoicon.sentinel.ui.OnboardingScaffold
 import vn.hoicon.sentinel.ui.PrimaryButton
+import vn.hoicon.sentinel.ui.screenMotion
 import vn.hoicon.sentinel.ui.theme.HoiConTheme
 
 /** No WebView, cookies, scripts, forms, secondary resources, external intents or redirects. */
@@ -133,8 +136,13 @@ class ReadOnlyActivity : ComponentActivity() {
         ) {
             Text(stringResource(R.string.guard_preview_title), style = MaterialTheme.typography.headlineSmall)
             Text(raw.toHttpUrlOrNull()?.host.orEmpty(), style = MaterialTheme.typography.bodyMedium)
+            // Fade the text directly instead of allocating an offscreen buffer as tall as the article.
+            val article = Modifier.screenMotion(
+                depth = if (text == null) 0 else 1,
+                strategy = CompositingStrategy.ModulateAlpha,
+            )
             if (loading) Text(stringResource(R.string.guard_preview_loading))
-            else text?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            else text?.let { Text(it, modifier = article, style = MaterialTheme.typography.bodyLarge) }
                 ?: NoticePanel(stringResource(R.string.guard_preview_error))
         }
     }

@@ -2,7 +2,9 @@
 
 ## 21/12/2026 · P1-05 · Chuyển động Android
 
-- Trang mới trượt theo chiều điều hướng trong 250 ms. Chỉ trang mới nhận thao tác và đọc nội dung. Thay đổi dữ liệu trên cùng trang không làm chạy lại hiệu ứng. Màn cảnh báo và kết quả tra cứu hiện ngay.
+- Trang mới trượt theo chiều điều hướng trong 250 ms. Chỉ trang mới nhận thao tác và đọc nội dung. Cập nhật bộ đếm trên cùng trang không làm chạy lại hiệu ứng. Cảnh báo, kết quả số điện thoại và chuyển khoản hiện ngay. Kết quả URL an toàn hoặc chưa rõ dùng hiệu ứng chung.
+- Bổ sung chuyển động khi xác nhận số điện thoại, xem giải thích trong bài luyện tập, mở Bảo vệ đường link, xác nhận bật từng lớp bảo vệ và xem bản chỉ đọc. Thông báo đã hỏi người thân trên trang chính không còn tắt hiệu ứng trong Cài đặt.
+- Máy ảo Android 16, bật và tắt chuyển động hệ thống. Đã mở hai màn xác nhận kiểm tra link và VPN rồi quay lại bằng nút trong ứng dụng và Back của Android, không cấp thêm quyền. Khi bật chuyển động, đã xem video mở `example.org` ở chế độ chỉ đọc và quay lại. Tên miền giả lập `vneid.gov.vn.invalid` vẫn hiện cảnh báo chặn.
 - Nút thu còn 97,5% khi nhấn và trở về kích thước ban đầu khi thả hoặc hủy trong 150 ms. Chỉ thay đổi phần vẽ. Vùng chạm, thao tác nhấn giữ và xử lý xác nhận giữ nguyên.
 - `InteractionMotionTest` kiểm tra hướng đi tới, quay lại, cập nhật cùng trang và trường hợp bỏ qua chuyển động.
 - Đã cài đè bản 0.3.0 trên máy thật Android 16 và đối chiếu SHA-256 của APK. Đã xem video im lặng ở kích thước chữ hiện tại qua các đường Trang chính → Cài đặt → Quyền trên điện thoại → Back → Về trang chính và Trang chính → Kiểm tra số, link, QR → Quay lại. Không thay đổi quyền, không gửi tra cứu hoặc thực hiện cuộc gọi.

@@ -18,34 +18,25 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import vn.hoicon.sentinel.R
+import vn.hoicon.sentinel.ui.MotionScreen
 import vn.hoicon.sentinel.ui.NoticePanel
 import vn.hoicon.sentinel.ui.OnboardingScaffold
 import vn.hoicon.sentinel.ui.PrimaryButton
 import vn.hoicon.sentinel.ui.SecondaryButton
-import vn.hoicon.sentinel.ui.theme.HoiConTheme
 
 class GuardSettingsActivity : ComponentActivity() {
     private var role by mutableStateOf(false)
     private var browsers by mutableStateOf(emptyList<Browser>())
     private var browser by mutableStateOf<Browser?>(null)
-    private var pending by mutableStateOf<GuardPurpose?>(null)
+    private var confirmBrowser by mutableStateOf(false)
     private var privateDns by mutableStateOf(false)
     private var message by mutableIntStateOf(0)
-    private var count by mutableIntStateOf(0)
-    private var quad9Requested = false
     private val connectivity: ConnectivityManager get() = getSystemService(ConnectivityManager::class.java)
     private val service: Intent get() = Intent(this, GuardVpnService::class.java)
 
@@ -61,20 +52,10 @@ class GuardSettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= 31) window.setHideOverlayWindows(true)
-        lifecycleScope.launch(Dispatchers.IO) { DomainFeed.load(applicationContext) }
         setContent {
-            HoiConTheme {
-                BackHandler(pending != null) { pending = null }
-                LaunchedEffect(Unit) {
-                    lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                        while (true) {
-                            count = DomainFeed.count()
-                            delay(3000)
-                        }
-                    }
-                }
-                val choice = pending
-                if (choice == null) Options() else Consent(choice)
+            MotionScreen(depth = if (confirmBrowser) 1 else 0) {
+                BackHandler(confirmBrowser) { confirmBrowser = false }
+                if (confirmBrowser) BrowserConsent() else Options()
             }
         }
     }
@@ -103,60 +84,58 @@ class GuardSettingsActivity : ComponentActivity() {
             return
         }
         GuardVpnService.status.value = GuardVpnService.Status.STARTING
-        GuardConsent.record(this, GuardPurpose.LOCAL_DNS, true)
-        GuardConsent.record(this, GuardPurpose.QUAD9, quad9Requested)
+        GuardConsent.recordFilter(this, true)
         try {
             startForegroundService(service)
         } catch (_: IllegalStateException) {
             GuardVpnService.status.value = GuardVpnService.Status.OFF
-            GuardConsent.record(this, GuardPurpose.QUAD9, false)
-            GuardConsent.record(this, GuardPurpose.LOCAL_DNS, false)
+            GuardConsent.recordFilter(this, false)
             message = R.string.guard_dns_error
         }
     }
 
-    private fun enable(choice: GuardPurpose): Unit {
-        pending = null
+    private fun enableFilter(): Unit {
         message = 0
+        privateDns = GuardVpnService.strictDns(connectivity)
+        if (privateDns) return
+        if (anotherVpn()) {
+            message = R.string.guard_dns_conflict
+            return
+        }
         try {
-            when (choice) {
-                GuardPurpose.OPEN_LINKS -> {
-                    BrowserRoute.save(this, browser ?: return)
-                    val manager = getSystemService(RoleManager::class.java)
-                    if (role) GuardConsent.record(this, choice, true)
-                    else if (manager.isRoleAvailable(RoleManager.ROLE_BROWSER)) {
-                        browserRequest.launch(manager.createRequestRoleIntent(RoleManager.ROLE_BROWSER))
-                    } else message = R.string.guard_browser_error
-                }
-                GuardPurpose.LOCAL_DNS, GuardPurpose.QUAD9 -> {
-                    quad9Requested = choice == GuardPurpose.QUAD9
-                    if (anotherVpn()) message = R.string.guard_dns_conflict
-                    else {
-                        val request = VpnService.prepare(this)
-                        if (request == null) startFilter() else dnsRequest.launch(request)
-                    }
-                }
-            }
+            val request = VpnService.prepare(this)
+            if (request == null) startFilter() else dnsRequest.launch(request)
         } catch (_: ActivityNotFoundException) {
-            message = if (choice == GuardPurpose.OPEN_LINKS) R.string.guard_browser_error else R.string.guard_dns_error
+            message = R.string.guard_dns_error
+        }
+    }
+
+    private fun enableBrowser(): Unit {
+        confirmBrowser = false
+        message = 0
+        BrowserRoute.save(this, browser ?: return)
+        val manager = getSystemService(RoleManager::class.java)
+        try {
+            if (role) GuardConsent.record(this, GuardPurpose.OPEN_LINKS, true)
+            else if (manager.isRoleAvailable(RoleManager.ROLE_BROWSER)) {
+                browserRequest.launch(manager.createRequestRoleIntent(RoleManager.ROLE_BROWSER))
+            } else message = R.string.guard_browser_error
+        } catch (_: ActivityNotFoundException) {
+            message = R.string.guard_browser_error
         }
     }
 
     @Composable
-    private fun Consent(choice: GuardPurpose): Unit {
-        val dns = choice == GuardPurpose.LOCAL_DNS
+    private fun BrowserConsent(): Unit {
         OnboardingScaffold(
             scrollHint = true,
             actions = {
-                PrimaryButton(getString(if (dns) R.string.guard_system_choice else R.string.guard_consent), { enable(choice) })
-                if (dns) SecondaryButton(getString(R.string.guard_quad9_choice), { enable(GuardPurpose.QUAD9) })
-                SecondaryButton(getString(R.string.e6_back), { pending = null })
+                PrimaryButton(getString(R.string.guard_consent), ::enableBrowser)
+                SecondaryButton(getString(R.string.e6_back), { confirmBrowser = false })
             },
         ) {
-            Text(getString(if (dns) R.string.guard_dns else R.string.guard_before), style = MaterialTheme.typography.headlineSmall)
-            Text(getString(if (dns) R.string.guard_dns_consent else R.string.guard_browser_ask), style = MaterialTheme.typography.bodyLarge)
-            if (dns) Text(getString(R.string.guard_quad9_consent), style = MaterialTheme.typography.bodyMedium)
-            if (dns && privateDns) NoticePanel(getString(R.string.guard_dns_private))
+            Text(getString(R.string.guard_before), style = MaterialTheme.typography.headlineSmall)
+            Text(getString(R.string.guard_browser_ask), style = MaterialTheme.typography.bodyLarge)
             Text(getString(R.string.guard_update), style = MaterialTheme.typography.bodyMedium)
         }
     }
@@ -183,7 +162,7 @@ class GuardSettingsActivity : ComponentActivity() {
                 val active = role && GuardConsent.accepted(this@GuardSettingsActivity, GuardPurpose.OPEN_LINKS)
                 Text(getString(if (active) R.string.guard_browser_ready else R.string.guard_browser_body, app.label),
                     style = MaterialTheme.typography.bodyMedium)
-                if (!active) PrimaryButton(getString(R.string.guard_browser_setup), { pending = GuardPurpose.OPEN_LINKS })
+                if (!active) PrimaryButton(getString(R.string.guard_browser_setup), { confirmBrowser = true })
             }
             if (role) {
                 SecondaryButton(getString(R.string.guard_browser_change), {
@@ -196,32 +175,21 @@ class GuardSettingsActivity : ComponentActivity() {
             }
             HorizontalDivider()
             Text(getString(R.string.guard_dns), style = MaterialTheme.typography.titleLarge)
-            if (status == GuardVpnService.Status.ERROR) NoticePanel(getString(R.string.guard_dns_error))
             if (enabled) {
-                val queries by GuardVpnService.queries.collectAsState()
                 val blocked by GuardVpnService.blocked.collectAsState()
-                Text(getString(R.string.guard_dns_status, queries, blocked), style = MaterialTheme.typography.bodyMedium)
-                if (GuardConsent.accepted(this@GuardSettingsActivity, GuardPurpose.QUAD9)) {
-                    val replies by GuardVpnService.providerReplies.collectAsState()
-                    val filtered by GuardVpnService.providerBlocks.collectAsState()
-                    val failures by GuardVpnService.providerFailures.collectAsState()
-                    Text(getString(R.string.guard_quad9_status, replies, filtered), style = MaterialTheme.typography.bodyMedium)
-                    if (failures > 0) Text(getString(R.string.guard_quad9_fallback, failures), style = MaterialTheme.typography.bodyMedium)
-                }
+                val limited by GuardVpnService.usingFallback.collectAsState()
+                Text(getString(if (limited) R.string.guard_dns_limited else R.string.guard_dns_running),
+                    style = MaterialTheme.typography.bodyMedium)
+                if (blocked > 0) Text(getString(R.string.guard_dns_status, blocked), style = MaterialTheme.typography.bodyMedium)
                 SecondaryButton(getString(R.string.guard_dns_stop), { startService(service.setAction(GuardVpnService.STOP)) })
             } else if (status == GuardVpnService.Status.STARTING) {
                 Text(getString(R.string.guard_dns_wait))
+            } else if (privateDns) {
+                NoticePanel(getString(R.string.guard_dns_private))
             } else {
-                Text(getString(R.string.guard_dns_body), style = MaterialTheme.typography.bodyMedium)
-                if (!privateDns) PrimaryButton(getString(R.string.guard_dns_setup), {
-                    if (GuardVpnService.strictDns(connectivity)) privateDns = true
-                    else pending = GuardPurpose.LOCAL_DNS
-                })
-            }
-            if (privateDns) NoticePanel(getString(R.string.guard_dns_private))
-            if (role || enabled) {
-                Text(if (count > 0) getString(R.string.guard_feed, count) else getString(R.string.guard_basic),
-                    style = MaterialTheme.typography.bodyMedium)
+                if (status == GuardVpnService.Status.ERROR) NoticePanel(getString(R.string.guard_dns_error))
+                Text(getString(R.string.guard_dns_consent), style = MaterialTheme.typography.bodyMedium)
+                PrimaryButton(getString(R.string.guard_dns_setup), ::enableFilter)
             }
         }
     }

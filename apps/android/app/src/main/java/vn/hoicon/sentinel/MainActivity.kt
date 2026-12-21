@@ -142,12 +142,14 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val depth = when {
-                deleteScreen || pendingSwitch != null -> 3
+                deleteScreen || pendingSwitch != null || (page == Page.PHONE && pendingNumber != null) -> 3
                 page == Page.HOME -> 0
                 page == Page.SETTINGS -> 1
                 else -> 2
             }
-            MotionScreen(depth, enabled = !windowOpen && !needsRepair && !askChildSent) {
+            // Home notices stay visible immediately without disabling subsequent settings navigation.
+            val urgentHome = page == Page.HOME && (needsRepair || askChildSent)
+            MotionScreen(depth, enabled = !windowOpen && !urgentHome) {
                 val entrance = if (enterHome) rememberLaunchMotion(canAnimateHome()) else null
                 LaunchedEffect(page == Page.HOME, needsRepair) {
                     if (page == Page.HOME || needsRepair) {

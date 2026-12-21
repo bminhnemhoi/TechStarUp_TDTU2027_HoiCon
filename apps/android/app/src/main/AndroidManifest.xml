@@ -119,8 +119,15 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.HoiCon">
-        <activity android:name=".linkguard.GuardSettingsActivity" android:exported="false" />
-        <activity android:name=".linkguard.ReadOnlyActivity" android:exported="false" android:excludeFromRecents="true" />
+        <activity
+            android:name=".linkguard.GuardSettingsActivity"
+            android:theme="@style/Theme.HoiCon.Detail"
+            android:exported="false" />
+        <activity
+            android:name=".linkguard.ReadOnlyActivity"
+            android:theme="@style/Theme.HoiCon.Detail"
+            android:exported="false"
+            android:excludeFromRecents="true" />
         <activity
             android:name=".linkguard.LinkGateActivity"
             android:exported="true"

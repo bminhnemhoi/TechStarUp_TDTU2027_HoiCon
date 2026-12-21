@@ -30,11 +30,11 @@ import vn.hoicon.sentinel.R
 import vn.hoicon.sentinel.BuildConfig
 import vn.hoicon.sentinel.pause.Speaker
 import vn.hoicon.sentinel.ui.ListenButton
+import vn.hoicon.sentinel.ui.MotionScreen
 import vn.hoicon.sentinel.ui.NoticePanel
 import vn.hoicon.sentinel.ui.OnboardingScaffold
 import vn.hoicon.sentinel.ui.PrimaryButton
 import vn.hoicon.sentinel.ui.SecondaryButton
-import vn.hoicon.sentinel.ui.theme.HoiConTheme
 import vn.hoicon.sentinel.ui.theme.RiskCriticalFg
 import vn.hoicon.sentinel.ui.theme.RiskLowFg
 import vn.hoicon.sentinel.ui.theme.RiskMediumFg
@@ -57,8 +57,10 @@ class LinkGateActivity : ComponentActivity() {
             else -> null
         }.orEmpty()
         setContent {
-            HoiConTheme {
-                var result by remember { mutableStateOf<LinkCheck?>(null) }
+            var result by remember { mutableStateOf<LinkCheck?>(null) }
+            // Never fade a warning or delay an automatic hand-off to the browser.
+            val risk = result?.risk
+            MotionScreen(depth = if (risk == Risk.UNKNOWN || (risk == Risk.OFFICIAL && !direct)) 1 else 0) {
                 val browsers = remember { BrowserRoute.available(this) }
                 val browser = remember { BrowserRoute.selected(this, browsers) }
                 LaunchedEffect(Unit) {

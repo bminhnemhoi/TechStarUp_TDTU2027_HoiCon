@@ -123,6 +123,14 @@ internal enum class LookupLook(
     }
 }
 
+internal fun animateLinkResult(outcome: LookupOutcome): Boolean {
+    if (outcome !is LookupOutcome.Answer || outcome.kind != LookupKind.URL) return false
+    return when (LookupLook.of(outcome)) {
+        LookupLook.SAFE, LookupLook.UNKNOWN -> true
+        else -> false
+    }
+}
+
 /** The AI label stays on screen. Speech starts with the verdict. */
 fun lookupSpeech(title: String, action: String): List<String> = listOf(title, action)
 

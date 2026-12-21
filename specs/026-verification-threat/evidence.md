@@ -4,6 +4,8 @@
 
 ### Bảo vệ đường link
 
+- Redmi Android 16, bản `SafePause-0.3.0-BaoVeToiDa.apk`. Đã đối chiếu APK sau cài. Một lần bấm “Đồng ý và bật” trên máy đã cấp quyền VPN mở cả hai lớp lọc. Truy vấn tên miền thử `isitblocked.org` bị chặn, bộ đếm tăng lên 1 và xuất hiện thông báo 8702. Nút “Quay lại” nằm dưới cùng. Không đổi trình duyệt hay DNS riêng của máy.
+
 - Thử lại trên Redmi khi Chrome dùng DNS hệ thống. Bấm link thử Quad9 trong Chrome làm tổng số truy vấn chặn tăng từ 24 lên 36 và cập nhật thông báo. Example.org và CellphoneS tải bình thường, tổng vẫn 36. Link giả mạo VNeID tăng tổng lên 48, số lượt chặn riêng của Quad9 giữ nguyên ở 24. Lượt thử dùng địa chỉ kiểm thử vô hại.
 
 - Bản Quad9 trên Redmi Note 13 Pro (Android 16). APK cài đè khớp từng byte với bản build. 344 bài app và 81 bài rules đạt, lint demo 0 lỗi và 18 cảnh báo. Không ghi nhận crash hay ANR của SafePause trong lượt thử.

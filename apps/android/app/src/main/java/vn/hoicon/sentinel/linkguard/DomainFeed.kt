@@ -22,22 +22,29 @@ import java.util.concurrent.TimeUnit
 import javax.net.ssl.HttpsURLConnection
 
 /** Versioned, local only. The OS owns both grants. No family ID or browsing data in this ledger. */
-internal enum class GuardPurpose { OPEN_LINKS, LOCAL_DNS, QUAD9 }
+internal enum class GuardPurpose(val version: Int) { OPEN_LINKS(1), LOCAL_DNS(2), QUAD9(2) }
 
 internal object GuardConsent {
-    private const val VERSION = 1
     private const val WORK = "link-domain-feed"
 
     fun accepted(context: Context, purpose: GuardPurpose): Boolean =
-        context.getSharedPreferences(WORK, Context.MODE_PRIVATE).getInt(purpose.name, 0) == VERSION
+        context.getSharedPreferences(WORK, Context.MODE_PRIVATE).getInt(purpose.name, 0) == purpose.version
+
+    fun recordFilter(context: Context, granted: Boolean): Unit {
+        record(context, GuardPurpose.LOCAL_DNS, granted)
+        record(context, GuardPurpose.QUAD9, granted)
+    }
+
+    fun filterAccepted(context: Context): Boolean =
+        accepted(context, GuardPurpose.LOCAL_DNS) && accepted(context, GuardPurpose.QUAD9)
 
     fun record(context: Context, purpose: GuardPurpose, granted: Boolean): Unit {
         val prefs = context.getSharedPreferences(WORK, Context.MODE_PRIVATE)
         if (accepted(context, purpose) != granted) {
             val index = prefs.getInt("entries", 0)
             prefs.edit {
-                putInt(purpose.name, if (granted) VERSION else 0)
-                putString("event_$index", "$purpose/$VERSION/$granted/" + System.currentTimeMillis())
+                putInt(purpose.name, if (granted) purpose.version else 0)
+                putString("event_$index", "$purpose/${purpose.version}/$granted/" + System.currentTimeMillis())
                 putInt("entries", index + 1)
             }
         }
