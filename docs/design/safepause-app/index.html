@@ -275,10 +275,9 @@ body{background:#EDE3DB;color:#2A2230;font-family:"Be Vietnam Pro",system-ui,san
 
 
 /* ================= Chữ ký chuyển động: hai nửa khiên khép lại ================= */
-.hello{height:214px;padding:4px 6px;background:#073D36}
+.hello{height:214px;padding:4px 6px;background:#0A4F46}
 .hello::after{content:none}
-.hello::before{content:"";position:absolute;inset:-35%;z-index:-1;background:radial-gradient(circle at 28% 32%,#FF6E4FcC 0,#FF6E4F00 25%),radial-gradient(circle at 72% 28%,#9B85FFcC 0,#9B85FF00 25%),radial-gradient(circle at 64% 74%,#3FD6B0aa 0,#3FD6B000 27%),radial-gradient(circle at 30% 76%,#FFD23F99 0,#FFD23F00 23%);filter:blur(4px);animation:aurora 16s ease-in-out infinite alternate}
-@keyframes aurora{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(4%,-3%) rotate(8deg)}100%{transform:translate(-4%,3%) rotate(-6deg)}}
+.hello::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 90% at 50% 45%,#13665A 0,#0A4F46 45%,#063A33 100%)}
 .h-pulse{transform-box:fill-box;transform-origin:center;opacity:0;animation:hPulse 3.6s cubic-bezier(.2,.7,.3,1) infinite}
 .h-pulse2{animation-delay:1.8s}
 @keyframes hPulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.9);opacity:0}}
@@ -461,25 +460,22 @@ html.big .dock.duo{flex-direction:column}
           <div class="stage hello" aria-hidden="true">
             <svg class="mg" viewBox="0 0 300 200" id="hello">
               <defs>
-                <linearGradient id="hTile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE6D8"/></linearGradient>
-                <linearGradient id="hL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC94A"/><stop offset="1" stop-color="#FF6E4F"/></linearGradient>
-                <linearGradient id="hR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14846F"/><stop offset="1" stop-color="#0A4F46"/></linearGradient>
+                <linearGradient id="hTile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEF5F3"/></linearGradient>
+                <linearGradient id="hL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B8A76"/><stop offset="1" stop-color="#0F6E62"/></linearGradient>
+                <linearGradient id="hR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D5C52"/><stop offset="1" stop-color="#06322C"/></linearGradient>
                 <linearGradient id="hGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
                 <filter id="hSh" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#021C18" flood-opacity=".45"/></filter>
               </defs>
-              <ellipse class="h-orbit" cx="150" cy="104" rx="118" ry="36" fill="none" stroke="#FFFDFB" stroke-opacity=".22" stroke-width="1.2" stroke-dasharray="2 6" transform="rotate(-8 150 104)"/>
-              <g id="orbBack"><g class="orb" data-i="0"><circle r="21" fill="#FFFDFB"/><circle r="21" fill="none" stroke="#06322C" stroke-opacity=".08" stroke-width="1.5"/><use href="#i-incoming" x="-12" y="-12" width="24" height="24" style="color:#E0481F"/></g><g class="orb" data-i="1"><circle r="21" fill="#FFFDFB"/><circle r="21" fill="none" stroke="#06322C" stroke-opacity=".08" stroke-width="1.5"/><use href="#i-bank" x="-12" y="-12" width="24" height="24" style="color:#0A4F46"/></g></g>
-              <circle class="h-pulse" cx="150" cy="100" r="44" fill="none" stroke="#FFE15A" stroke-width="2"/>
-              <circle class="h-pulse h-pulse2" cx="150" cy="100" r="44" fill="none" stroke="#7FE0C4" stroke-width="2"/>
+              <ellipse class="h-orbit" cx="150" cy="104" rx="118" ry="36" fill="none" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="1" stroke-dasharray="2 6" transform="rotate(-8 150 104)"/>
+              <g id="orbBack"><g class="orb" data-i="0"><circle r="21" fill="#FFFDFB"/><circle r="21" fill="none" stroke="#06322C" stroke-opacity=".08" stroke-width="1.5"/><use href="#i-incoming" x="-12" y="-12" width="24" height="24" style="color:#0A4F46"/></g><g class="orb" data-i="1"><circle r="21" fill="#FFFDFB"/><circle r="21" fill="none" stroke="#06322C" stroke-opacity=".08" stroke-width="1.5"/><use href="#i-bank" x="-12" y="-12" width="24" height="24" style="color:#0A4F46"/></g></g>
+              <circle class="h-pulse" cx="150" cy="100" r="44" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="1.5"/>
+              <circle class="h-pulse h-pulse2" cx="150" cy="100" r="44" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="1.5"/>
               <g class="h-tile">
                 <g filter="url(#hSh)"><rect x="106" y="56" width="88" height="88" rx="27" fill="url(#hTile)"/></g>
                 <path d="M112 84a22 22 0 0 1 22-22h32a22 22 0 0 1 22 22" fill="none" stroke="url(#hGloss)" stroke-width="2" opacity=".9"/>
                 <g transform="translate(118.6 67.7) scale(0.98)"><path d="M9 14A6 6 0 0 1 15 8H24.5A3.5 3.5 0 0 1 28 11.5V54.5A3 3 0 0 1 23.6 57.1C15 52.6 9 43.2 9 31Z" fill="url(#hL)"/><path d="M55 14A6 6 0 0 0 49 8H39.5A3.5 3.5 0 0 0 36 11.5V54.5A3 3 0 0 0 40.4 57.1C49 52.6 55 43.2 55 31Z" fill="url(#hR)"/></g>
               </g>
-              <g id="orbFront"><g class="orb" data-i="2"><circle r="21" fill="#FFFDFB"/><circle r="21" fill="none" stroke="#06322C" stroke-opacity=".08" stroke-width="1.5"/><use href="#i-lock" x="-12" y="-12" width="24" height="24" style="color:#7A5CF0"/></g><g class="orb" data-i="3"><circle r="21" fill="#FFFDFB"/><circle r="21" fill="none" stroke="#06322C" stroke-opacity=".08" stroke-width="1.5"/><path d="M0 10s-11-6.4-11-14.2a6 6 0 0 1 11-3.1 6 6 0 0 1 11 3.1C11 3.6 0 10 0 10Z" fill="#E0481F"/></g></g>
-              <g class="h-tw"><use href="#i-star" x="52" y="26" width="13" height="13" style="color:#FFE15A"/></g>
-              <g class="h-tw h-tw2"><use href="#i-star" x="236" y="158" width="11" height="11" style="color:#FFFDFB"/></g>
-              <g class="h-tw h-tw3"><use href="#i-star" x="248" y="34" width="9" height="9" style="color:#7FE0C4"/></g>
+              <g id="orbFront"><g class="orb" data-i="2"><circle r="21" fill="#FFFDFB"/><circle r="21" fill="none" stroke="#06322C" stroke-opacity=".08" stroke-width="1.5"/><use href="#i-lock" x="-12" y="-12" width="24" height="24" style="color:#0A4F46"/></g><g class="orb" data-i="3"><circle r="21" fill="#FFFDFB"/><circle r="21" fill="none" stroke="#06322C" stroke-opacity=".08" stroke-width="1.5"/><path d="M0 10s-11-6.4-11-14.2a6 6 0 0 1 11-3.1 6 6 0 0 1 11 3.1C11 3.6 0 10 0 10Z" fill="#0A4F46"/></g></g>
             </svg>
           </div>
           <p class="ai"><svg aria-hidden="true"><use href="#i-mark"/></svg>Đây là trợ lý AI SafePause.</p>
@@ -490,7 +486,7 @@ html.big .dock.duo{flex-direction:column}
           <button class="btn btn-main" type="button">Bắt đầu</button>
         </div>
       </div></div>
-      <p class="cap"><i>Lần đầu mở app</i><b>Chào.</b> Hình tĩnh kể đúng luồng của app: cuộc gọi lạ → SafePause dừng lại → người thân. Motion graphic êm: nền cực quang trôi chậm, logo như icon app phát sóng nhẹ, 4 việc app canh (cuộc gọi, ngân hàng, mã OTP, người thân) bay quỹ đạo quanh logo. Máy bật giảm chuyển động thì đứng yên. Trên Android làm bằng Compose (infiniteTransition + graphicsLayer). Vẽ bằng vector nên lên Android là một VectorDrawable, nhẹ và nét ở mọi cỡ màn.</p>
+      <p class="cap"><i>Lần đầu mở app</i><b>Chào.</b> Hình tĩnh kể đúng luồng của app: cuộc gọi lạ → SafePause dừng lại → người thân. Motion graphic một tông mòng két, chuyển động chậm: logo như icon app phát sóng nhẹ, 4 việc app canh (cuộc gọi, ngân hàng, mã OTP, người thân) bay quỹ đạo quanh logo. Máy bật giảm chuyển động thì đứng yên. Trên Android làm bằng Compose (infiniteTransition + graphicsLayer). Vẽ bằng vector nên lên Android là một VectorDrawable, nhẹ và nét ở mọi cỡ màn.</p>
     </div>
 
     <div class="cell">
