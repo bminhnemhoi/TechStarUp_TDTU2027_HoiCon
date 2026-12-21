@@ -275,8 +275,18 @@ body{background:#EDE3DB;color:#2A2230;font-family:"Be Vietnam Pro",system-ui,san
 
 
 /* ================= Chữ ký chuyển động: hai nửa khiên khép lại ================= */
-.hello{height:214px;padding:4px 6px;background:#0A4F46}
-.hello::before,.hello::after{content:none}
+.hello{height:214px;padding:4px 6px;background:#073D36}
+.hello::after{content:none}
+.hello::before{content:"";position:absolute;inset:-35%;z-index:-1;background:radial-gradient(circle at 28% 32%,#FF6E4FcC 0,#FF6E4F00 25%),radial-gradient(circle at 72% 28%,#9B85FFcC 0,#9B85FF00 25%),radial-gradient(circle at 64% 74%,#3FD6B0aa 0,#3FD6B000 27%),radial-gradient(circle at 30% 76%,#FFD23F99 0,#FFD23F00 23%);filter:blur(4px);animation:aurora 16s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(4%,-3%) rotate(8deg)}100%{transform:translate(-4%,3%) rotate(-6deg)}}
+.h-pulse{transform-box:fill-box;transform-origin:center;opacity:0;animation:hPulse 3.6s cubic-bezier(.2,.7,.3,1) infinite}
+.h-pulse2{animation-delay:1.8s}
+@keyframes hPulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+.h-tile{transform-box:fill-box;transform-origin:center;animation:hFloat 5s ease-in-out infinite}
+@keyframes hFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.h-tw{transform-box:fill-box;transform-origin:center;animation:hTw 2.8s ease-in-out infinite}
+.h-tw2{animation-delay:.9s}.h-tw3{animation-delay:1.7s}
+@keyframes hTw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
 .mg{display:block;width:100%;height:100%;overflow:visible}
 
 /* Logo trong chữ */
@@ -390,7 +400,7 @@ html.big .h1{font-size:1.5rem}
 html.big .h2{font-size:1.25rem}
 html.big .dock.duo{flex-direction:column}
 
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,.hello::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -449,17 +459,27 @@ html.big .dock.duo{flex-direction:column}
             <button class="listen" type="button"><svg aria-hidden="true"><use href="#i-speaker"/></svg>Nghe</button>
           </div>
           <div class="stage hello" aria-hidden="true">
-            <svg class="mg" viewBox="0 0 300 200">
-              <circle cx="52" cy="100" r="44" fill="#FFF3E9"/>
-              <use href="#i-incoming" x="32" y="80" width="40" height="40" style="color:#E0481F"/>
-              <g transform="translate(84.2 41.9) scale(1.760)"><path d="M9 14A6 6 0 0 1 15 8H24.5A3.5 3.5 0 0 1 28 11.5V54.5A3 3 0 0 1 23.6 57.1C15 52.6 9 43.2 9 31Z" fill="#FFE15A"/><path d="M55 14A6 6 0 0 0 49 8H39.5A3.5 3.5 0 0 0 36 11.5V54.5A3 3 0 0 0 40.4 57.1C49 52.6 55 43.2 55 31Z" fill="#7FE0C4"/></g>
-              <rect x="190" y="56" width="104" height="88" rx="44" fill="#B9A6FF"/>
-              <path d="M242 118s-16-9.4-16-21a8.5 8.5 0 0 1 16-4.2 8.5 8.5 0 0 1 16 4.2c0 11.6-16 21-16 21Z" fill="#06322C"/>
-              <g transform="rotate(-12 262 146)"><g fill="#FF6E4F"><circle cx="277.0" cy="146.0" r="9.5"/><circle cx="272.6" cy="156.6" r="9.5"/><circle cx="262.0" cy="161.0" r="9.5"/><circle cx="251.4" cy="156.6" r="9.5"/><circle cx="247.0" cy="146.0" r="9.5"/><circle cx="251.4" cy="135.4" r="9.5"/><circle cx="262.0" cy="131.0" r="9.5"/><circle cx="272.6" cy="135.4" r="9.5"/><circle cx="262" cy="146" r="17"/></g>
-              <path d="M254 146l5.5 5.5 10.5-10.5" fill="none" stroke="#FFF3E9" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
-              <circle cx="24" cy="34" r="6" fill="#FF6E4F"/>
-              <circle cx="168" cy="166" r="5" fill="#FFF3E9"/>
-              <rect x="196" y="24" width="34" height="12" rx="6" fill="#FFE15A"/>
+            <svg class="mg" viewBox="0 0 300 200" id="hello">
+              <defs>
+                <linearGradient id="hTile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE6D8"/></linearGradient>
+                <linearGradient id="hL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC94A"/><stop offset="1" stop-color="#FF6E4F"/></linearGradient>
+                <linearGradient id="hR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14846F"/><stop offset="1" stop-color="#0A4F46"/></linearGradient>
+                <linearGradient id="hGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                <filter id="hSh" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#021C18" flood-opacity=".45"/></filter>
+              </defs>
+              <ellipse class="h-orbit" cx="150" cy="104" rx="118" ry="36" fill="none" stroke="#FFFDFB" stroke-opacity=".22" stroke-width="1.2" stroke-dasharray="2 6" transform="rotate(-8 150 104)"/>
+              <g id="orbBack"><g class="orb" data-i="0"><circle r="21" fill="#FFFDFB"/><circle r="21" fill="none" stroke="#06322C" stroke-opacity=".08" stroke-width="1.5"/><use href="#i-incoming" x="-12" y="-12" width="24" height="24" style="color:#E0481F"/></g><g class="orb" data-i="1"><circle r="21" fill="#FFFDFB"/><circle r="21" fill="none" stroke="#06322C" stroke-opacity=".08" stroke-width="1.5"/><use href="#i-bank" x="-12" y="-12" width="24" height="24" style="color:#0A4F46"/></g></g>
+              <circle class="h-pulse" cx="150" cy="100" r="44" fill="none" stroke="#FFE15A" stroke-width="2"/>
+              <circle class="h-pulse h-pulse2" cx="150" cy="100" r="44" fill="none" stroke="#7FE0C4" stroke-width="2"/>
+              <g class="h-tile">
+                <g filter="url(#hSh)"><rect x="106" y="56" width="88" height="88" rx="27" fill="url(#hTile)"/></g>
+                <path d="M112 84a22 22 0 0 1 22-22h32a22 22 0 0 1 22 22" fill="none" stroke="url(#hGloss)" stroke-width="2" opacity=".9"/>
+                <g transform="translate(118.6 67.7) scale(0.98)"><path d="M9 14A6 6 0 0 1 15 8H24.5A3.5 3.5 0 0 1 28 11.5V54.5A3 3 0 0 1 23.6 57.1C15 52.6 9 43.2 9 31Z" fill="url(#hL)"/><path d="M55 14A6 6 0 0 0 49 8H39.5A3.5 3.5 0 0 0 36 11.5V54.5A3 3 0 0 0 40.4 57.1C49 52.6 55 43.2 55 31Z" fill="url(#hR)"/></g>
+              </g>
+              <g id="orbFront"><g class="orb" data-i="2"><circle r="21" fill="#FFFDFB"/><circle r="21" fill="none" stroke="#06322C" stroke-opacity=".08" stroke-width="1.5"/><use href="#i-lock" x="-12" y="-12" width="24" height="24" style="color:#7A5CF0"/></g><g class="orb" data-i="3"><circle r="21" fill="#FFFDFB"/><circle r="21" fill="none" stroke="#06322C" stroke-opacity=".08" stroke-width="1.5"/><path d="M0 10s-11-6.4-11-14.2a6 6 0 0 1 11-3.1 6 6 0 0 1 11 3.1C11 3.6 0 10 0 10Z" fill="#E0481F"/></g></g>
+              <g class="h-tw"><use href="#i-star" x="52" y="26" width="13" height="13" style="color:#FFE15A"/></g>
+              <g class="h-tw h-tw2"><use href="#i-star" x="236" y="158" width="11" height="11" style="color:#FFFDFB"/></g>
+              <g class="h-tw h-tw3"><use href="#i-star" x="248" y="34" width="9" height="9" style="color:#7FE0C4"/></g>
             </svg>
           </div>
           <p class="ai"><svg aria-hidden="true"><use href="#i-mark"/></svg>Đây là trợ lý AI SafePause.</p>
@@ -470,7 +490,7 @@ html.big .dock.duo{flex-direction:column}
           <button class="btn btn-main" type="button">Bắt đầu</button>
         </div>
       </div></div>
-      <p class="cap"><i>Lần đầu mở app</i><b>Chào.</b> Hình tĩnh kể đúng luồng của app: cuộc gọi lạ → SafePause dừng lại → người thân. Học bố cục khối hình phẳng màu tương phản của Mathical (Awwwards Honorable Mention): cuộc gọi lạ → logo hai nửa khiên → người thân → dấu an toàn. Vẽ bằng vector nên lên Android là một VectorDrawable, nhẹ và nét ở mọi cỡ màn.</p>
+      <p class="cap"><i>Lần đầu mở app</i><b>Chào.</b> Hình tĩnh kể đúng luồng của app: cuộc gọi lạ → SafePause dừng lại → người thân. Motion graphic êm: nền cực quang trôi chậm, logo như icon app phát sóng nhẹ, 4 việc app canh (cuộc gọi, ngân hàng, mã OTP, người thân) bay quỹ đạo quanh logo. Máy bật giảm chuyển động thì đứng yên. Trên Android làm bằng Compose (infiniteTransition + graphicsLayer). Vẽ bằng vector nên lên Android là một VectorDrawable, nhẹ và nét ở mọi cỡ màn.</p>
     </div>
 
     <div class="cell">
@@ -933,6 +953,18 @@ const qr=document.getElementById("qr");
 document.querySelectorAll(".opts").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",String(x===b)))}));
 // Chip quan hệ: chọn một.
 document.querySelectorAll(".chips").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}));
+// Màn chào: 4 biểu tượng bay quỹ đạo quanh logo (sau thì nhỏ, mờ, khuất sau logo).
+(()=>{const svg=document.getElementById("hello");if(!svg)return;
+const back=svg.querySelector("#orbBack"),front=svg.querySelector("#orbFront"),orbs=[...svg.querySelectorAll(".orb")];
+const cx=150,cy=104,rx=118,ry=36,tilt=-8*Math.PI/180,period=14000,still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const place=t=>{orbs.forEach((o,i)=>{const a=t*2*Math.PI+i*Math.PI/2+.5,x0=Math.cos(a)*rx,y0=Math.sin(a)*ry,
+x=cx+x0*Math.cos(tilt)-y0*Math.sin(tilt),y=cy+x0*Math.sin(tilt)+y0*Math.cos(tilt),d=(Math.sin(a)+1)/2,
+s=.72+.36*d;o.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`);o.style.opacity=(.55+.45*d).toFixed(2);
+const want=d>.5?front:back;if(o.parentNode!==want)want.appendChild(o)})};
+if(still){place(.06);return}
+let raf=0,t0=performance.now(),on=false;const loop=n=>{place(((n-t0)%period)/period);raf=requestAnimationFrame(loop)};
+new IntersectionObserver(([e])=>{if(e.isIntersecting&&!on){on=true;raf=requestAnimationFrame(loop)}else if(!e.isIntersecting&&on){on=false;cancelAnimationFrame(raf)}}).observe(svg);
+place(0)})();
 // Cỡ chữ 100% / 200%.
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));document.documentElement.classList.toggle("big",b.dataset.size==="2")}));
 // Giữ 3 giây để chuyển tiền.
