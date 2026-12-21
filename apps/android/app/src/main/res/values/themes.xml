@@ -3,6 +3,10 @@
     <!-- Nền trắng khi khởi động; chữ Be Vietnam Pro đóng gói trong APK (offline) cho cả màn View lẫn Compose. -->
     <style name="Theme.HoiCon" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:windowBackground">@color/sp_bg</item>
+        <item name="android:colorAccent">@color/sp_teal</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 
     <!-- Starting window only. SafePauseActivity and notifications keep their own paths. -->

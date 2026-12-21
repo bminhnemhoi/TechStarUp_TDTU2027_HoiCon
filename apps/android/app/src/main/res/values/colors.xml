@@ -7,4 +7,7 @@
     <color name="surface_white">#FFFFFF</color>
     <color name="navy_40">#661F3A5F</color>
     <!-- END design_tokens -->
+    <!-- SafePause "Khiên ấm" (docs/design/safepause-app): nền cửa sổ và thanh hệ thống. -->
+    <color name="sp_bg">#FFF6F0</color>
+    <color name="sp_teal">#0A4F46</color>
 </resources>

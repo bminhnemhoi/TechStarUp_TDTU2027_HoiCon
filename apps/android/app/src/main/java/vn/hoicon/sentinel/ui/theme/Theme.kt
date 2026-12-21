@@ -3,27 +3,27 @@ package vn.hoicon.sentinel.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import vn.hoicon.sentinel.ui.sp.Sp
 
-// Light only (DS5); navy on white is ~11.5:1 (>= 7:1 required for the elder app).
-private val HoiConColors = lightColorScheme(
-    primary = BrandNavy,
-    onPrimary = SurfaceWhite,
-    // Text-on-colour roles use the >= 7:1 variants (DS3): white on BrandOrange / BrandGreen is only ~4.5-5.2:1.
-    secondary = BrandOrangeText,
-    onSecondary = SurfaceWhite,
-    tertiary = BrandGreenText,
-    onTertiary = SurfaceWhite,
-    background = SurfaceWhite,
-    onBackground = BrandNavy,
-    surface = SurfaceWhite,
-    onSurface = BrandNavy,
-    // UX-9: Material defaults (grey outlines/secondary text) fall below 7:1 on white; keep everything navy.
-    onSurfaceVariant = BrandNavy,
-    outline = BrandNavy,
-    outlineVariant = BrandNavy.copy(alpha = 0.4f),
+// SafePause "Khiên ấm" (docs/design/safepause-app, PR #32). Light only; every text/surface pair >= 7:1 (rule 15).
+private val SafePauseColors = lightColorScheme(
+    primary = Sp.Teal,
+    onPrimary = Sp.Paper,
+    secondary = Sp.HighFg,
+    onSecondary = Sp.Paper,
+    tertiary = Sp.LowFg,
+    onTertiary = Sp.Paper,
+    background = Sp.Bg,
+    onBackground = Sp.Ink,
+    surface = Sp.Bg,
+    onSurface = Sp.Ink,
+    surfaceVariant = Sp.Card,
+    onSurfaceVariant = Sp.Ink2,
+    outline = Sp.Teal,
+    outlineVariant = Sp.Line,
 )
 
 @Composable
 fun HoiConTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = HoiConColors, typography = HoiConTypography, content = content)
+    MaterialTheme(colorScheme = SafePauseColors, typography = HoiConTypography, content = content)
 }
