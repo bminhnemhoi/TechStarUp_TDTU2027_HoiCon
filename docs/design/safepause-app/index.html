@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SafePause · Bản mẫu app Android v0.3</title>
+<title>SafePause · Bản mẫu app Android v0.4</title>
 <style>
-/* Bản mẫu giao diện app Android SafePause v0.3 (HTML, khổ 360dp; 1px = 1dp; chữ dùng rem, 1rem = 16sp, để thử cỡ chữ 200%).
+/* Bản mẫu giao diện app Android SafePause v0.4 (HTML, khổ 360dp; 1px = 1dp; chữ dùng rem, 1rem = 16sp, để thử cỡ chữ 200%).
    Bảng màu "Khiên ấm": mọi cặp chữ/nền đã đo ≥ 7:1 (CLAUDE.md luật 15). Font: Nunito (tiêu đề, số) + Be Vietnam Pro (chữ thân), OFL. */
 @font-face{font-family:"Nunito";font-weight:200 1000;font-display:swap;src:url("fonts/nunito-var-vietnamese.woff2") format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
 @font-face{font-family:"Nunito";font-weight:200 1000;font-display:swap;src:url("fonts/nunito-var-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -83,7 +83,7 @@ body{background:#EDE3DB;color:#2A2230;font-family:"Be Vietnam Pro",system-ui,san
 .btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 
 /* ================= Thành phần chung ================= */
-.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.topbar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:8px;font:900 1.375rem "Nunito";color:var(--ink)}
 .brand svg{width:28px;height:28px;color:var(--teal)}
 .listen{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px 0 12px;border-radius:999px;background:var(--paper);color:var(--ink);font:600 1.25rem "Be Vietnam Pro";border:0;box-shadow:var(--shadow)}
@@ -301,7 +301,7 @@ body{background:#EDE3DB;color:#2A2230;font-family:"Be Vietnam Pro",system-ui,san
 .howto{padding:0;list-style:none;counter-reset:h;display:flex;flex-direction:column;gap:8px}
 .howto li{counter-increment:h;display:flex;gap:12px;font:400 1.25rem/1.4 "Be Vietnam Pro";color:var(--ink2)}
 .howto li strong{color:var(--ink);font-weight:600}
-.howto li::before{content:counter(h);flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font:800 16px "Nunito";margin-top:1px}
+.howto li::before{content:counter(h);flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;font:800 1.25rem "Nunito";margin-top:1px}
 
 /* ================= Mức báo ================= */
 .opts{display:flex;flex-direction:column;gap:8px}
@@ -393,11 +393,91 @@ body{background:#EDE3DB;color:#2A2230;font-family:"Be Vietnam Pro",system-ui,san
 .url .u mark{background:var(--butter);color:var(--ink);padding:0 2px;border-radius:3px}
 .url .u.ok{color:var(--low-fg)}
 
+/* ================= Quản lý, thông báo, trục trặc ================= */
+.tools{display:flex;align-items:center;gap:8px}
+.iconbtn{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:0;background:var(--paper);color:var(--teal);box-shadow:var(--shadow);cursor:pointer}
+.iconbtn svg{width:24px;height:24px}
+.iconbtn.sm{width:48px;height:48px}
+.iconbtn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.navbar{display:flex;align-items:center;gap:12px}
+.list{background:var(--paper);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:76px;color:inherit;text-decoration:none}
+.li + .li{box-shadow:inset 0 1px 0 var(--line)}
+.li .lb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.li .lb b{font:700 1.25rem/1.25 "Be Vietnam Pro";color:var(--ink)}
+.li .lb span{font:400 1.25rem/1.3 "Be Vietnam Pro";color:var(--ink2)}
+.chev{flex:none;width:22px;height:22px;color:#8A6A60}
+.sw{flex:none;position:relative;width:60px;height:36px;border-radius:999px;border:0;background:#D9C3B7;cursor:pointer}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}
+.sw[aria-checked="true"]{background:var(--teal)}
+.sw[aria-checked="true"]::after{transform:translateX(24px)}
+a.card,a.stats{text-decoration:none;color:inherit}
+.home-tap{position:relative;padding-right:44px}
+.home-tap .chev{position:absolute;right:14px;top:50%;margin-top:-11px}
+.rcp{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px}
+.rcp li{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:20px;padding:12px;box-shadow:var(--shadow);min-height:76px}
+.rcp .n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;font:800 1.25rem "Nunito"}
+.av.sm{width:48px;height:48px;font-size:1.375rem}
+.av.wait{background:#EFE3DB;color:var(--ink2)}
+.rcp .lb{flex:1;min-width:0;display:flex;flex-direction:column}
+.rcp .lb b{font:800 1.25rem/1.2 "Nunito";color:var(--ink)}
+.rcp .ok{font:500 1.25rem "Be Vietnam Pro";color:var(--low-fg)}
+.rcp .pend{font:500 1.25rem "Be Vietnam Pro";color:var(--mid-fg)}
+.btn:disabled{opacity:1;background:#F3E6DD;color:#6E5A52;box-shadow:none;cursor:not-allowed}
+.btn:disabled .ic{background:#E8D6CB}
+.kept{display:flex;flex-direction:column;gap:8px}
+.kept .kh{font:800 1.25rem "Nunito";color:var(--ink)}
+.kept .kh + p{margin-top:-2px}
+.kept p{display:flex;gap:10px;align-items:flex-start;font:400 1.25rem/1.35 "Be Vietnam Pro";color:var(--ink2)}
+.kept p svg{flex:none;width:22px;height:22px;margin-top:3px;color:var(--low-ac)}
+.kept p.no svg{color:var(--high-ac)}
+.kept .kh:not(:first-child){margin-top:6px;padding-top:12px;box-shadow:inset 0 1px 0 var(--line)}
+.btn-danger{background:var(--paper);color:var(--high-fg);box-shadow:inset 0 0 0 2px var(--high-ac),0 3px 0 #C4561D33}
+.btn-danger .ic{background:var(--high-bg)}
+.countdown{display:flex;align-items:center;gap:18px;background:var(--paper);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.countdown .ring{flex:none;width:96px;height:96px}
+.countdown b{display:block;font:900 1.75rem/1.1 "Nunito";color:var(--high-fg)}
+.countdown span{font:400 1.25rem/1.3 "Be Vietnam Pro";color:var(--ink2)}
+.feed{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.feed li{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:18px;padding:10px 12px;box-shadow:var(--shadow)}
+.feed li.hi{background:var(--high-bg);box-shadow:inset 0 0 0 2px var(--high-ac)}
+.feed li.hi .tile{background:var(--high-ac);color:#fff}
+.feed .lb{flex:1;min-width:0;display:flex;flex-direction:column}
+.feed .lb b{font:700 1.25rem/1.25 "Be Vietnam Pro";color:var(--ink)}
+.feed .lb span{font:400 1.25rem/1.3 "Be Vietnam Pro";color:var(--ink2)}
+.feed time{flex:none;text-align:right;font:500 1.25rem/1.2 "Be Vietnam Pro";color:var(--ink2)}
+.screen.lock{background:radial-gradient(120% 70% at 50% 0%,#1B6E62 0%,#0A4F46 45%,#062E29 100%)}
+.screen.lock .status{color:#fff}
+.screen.lock .status::after{background:#000}
+.clock{display:flex;flex-direction:column;align-items:center;padding:18px 0 8px;color:#fff}
+.clock b{font:800 4.5rem/1 "Nunito";letter-spacing:-.02em}
+.clock span{font:500 1.25rem "Be Vietnam Pro";color:#E3F1EE}
+.ntf{background:#FFFDFBF2;border-radius:24px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 24px -14px #0008}
+.ntf .nh{display:flex;align-items:center;gap:8px;font:500 1.25rem "Be Vietnam Pro";color:var(--ink2)}
+.ntf .nh svg{width:20px;height:20px;color:var(--teal)}
+.ntf b{font:800 1.25rem/1.3 "Be Vietnam Pro";color:var(--ink)}
+.ntf.hi b{color:var(--high-fg)}
+.ntf p{font:400 1.25rem/1.35 "Be Vietnam Pro";color:var(--ink2)}
+.ntf .na{display:flex;gap:8px;margin-top:6px}
+.ntf .na button{flex:1;min-height:52px;border:0;border-radius:14px;background:var(--teal-tint);color:var(--teal);font:700 1.25rem "Be Vietnam Pro";cursor:pointer}
+.ntf .na button:first-child{background:var(--teal);color:#fff}
+.errart{display:grid;place-items:center;height:150px;border-radius:26px;background:radial-gradient(circle at 50% 55%,#FFE7B0 0,#FFF1D2 38%,#FFF6EA 70%);box-shadow:inset 0 0 0 1px #F6DDB0}
+.has-mini > .listen.mini + .errart{margin-right:0}
+.errart span{display:grid;place-items:center;width:80px;height:80px;border-radius:50%;background:var(--paper);color:var(--mid-ac);box-shadow:0 0 0 14px #FFFFFF80,0 0 0 30px #FFFFFF40,0 14px 26px -12px #7A4A0070}
+.errart svg{width:44px;height:44px}
+
 /* ================= Cỡ chữ 200% ================= */
 html.big{font-size:32px}
 html.big .h1{font-size:1.5rem}
 html.big .h2{font-size:1.25rem}
 html.big .dock.duo{flex-direction:column}
+html.big .clock b{font-size:2.5rem}
+html.big .topbar{flex-wrap:wrap}
+html.big .rcp li{flex-wrap:wrap;row-gap:6px}
+html.big .rcp .lb{order:3;flex-basis:100%}
+html.big .rcp .iconbtn{margin-left:auto}
+html.big .rcp .n{width:auto;min-width:1.5em;height:1.5em;padding:0 .2em}
+html.big .navbar .h2{min-width:0;overflow-wrap:anywhere}
 
 @media (prefers-reduced-motion:reduce){*,.hello::before{animation:none!important;transition:none!important}}
 </style>
@@ -413,6 +493,19 @@ html.big .dock.duo{flex-direction:column}
     <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4Zm-2.5-8.8v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z" fill="currentColor"/></symbol>
     <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2Zm1 16h-2v-2h2v2Zm0-4h-2v-5h2v5Z" fill="currentColor"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><path d="M7 14a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm5.6-4A6 6 0 1 0 12.6 14H17v4h4v-4h2v-4H12.6Z" fill="currentColor"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.1 12.9a7 7 0 0 0 0-1.8l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.3a.5.5 0 0 0-.6-.2l-2.4 1a7 7 0 0 0-1.6-1l-.4-2.5A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.5.4l-.4 2.5c-.6.3-1.1.6-1.6 1l-2.4-1a.5.5 0 0 0-.6.2L2.7 8.5a.5.5 0 0 0 .1.6l2 1.6a7 7 0 0 0 0 1.8l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.3c.1.2.4.3.6.2l2.4-1c.5.4 1 .7 1.6 1l.4 2.5c0 .2.3.4.5.4h3.8c.2 0 .5-.2.5-.4l.4-2.5c.6-.3 1.1-.6 1.6-1l2.4 1c.2.1.5 0 .6-.2l1.9-3.3a.5.5 0 0 0-.1-.6l-2-1.6ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" fill="currentColor"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z" fill="currentColor"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7v5.5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 4.3-2.7M9.5 5.2A15 15 0 0 1 22 8.5M5 12a10 10 0 0 1 3-1.9M13.4 9.9A10 10 0 0 1 19 12M8.5 15.5a5 5 0 0 1 5.6-.8M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm0 2c-3.3 0-7 1.7-7 4v2h14v-2c0-2.3-3.7-4-7-4Zm7.5-2.2a3 3 0 1 0 0-6M18 13.3c2.2.5 4 1.6 4 3.2V19h-3.5" fill="currentColor" stroke="currentColor" stroke-width="0"/></symbol>
+    <symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 3.6-3 6.5A3.5 3.5 0 0 1 10.5 19M10 9.5a2 2 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-check-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="currentColor"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 1c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10C7.4 10.4 11.4 6.4 12 1Z" fill="currentColor"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2Zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z" fill="currentColor"/></symbol>
@@ -435,7 +528,7 @@ html.big .dock.duo{flex-direction:column}
 
 <header class="board-head">
   <div>
-    <h1>SafePause · Bản mẫu app Android v0.3</h1>
+    <h1>SafePause · Bản mẫu app Android v0.4</h1>
     <p>Khổ 360dp, theo chức năng ở PR #26, #30, #31. Ở cỡ chữ 100% không màn nào phải cuộn. Bấm thử: nút Nghe ở mỗi màn (giọng Hoài My), các lựa chọn, nút "Giữ 3 giây". Chữ ≥ 20sp, nút 24sp đậm, vùng chạm ≥ 64dp, tương phản ≥ 7:1.</p>
   </div>
   <div class="seg" role="group" aria-label="Cỡ chữ hệ thống">
@@ -679,7 +772,7 @@ html.big .dock.duo{flex-direction:column}
         <div class="body">
           <div class="topbar">
             <div class="brand"><svg aria-hidden="true"><use href="#i-mark"/></svg>SafePause</div>
-            <button class="listen" type="button"><svg aria-hidden="true"><use href="#i-speaker"/></svg>Nghe</button>
+            <div class="tools"><button class="listen mini inline" type="button" aria-label="Nghe đọc màn này"><svg aria-hidden="true"><use href="#i-speaker"/></svg></button><button class="iconbtn" type="button" aria-label="Cài đặt"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
           </div>
           <div class="stage home-stage" role="status">
             <div class="top">
@@ -688,21 +781,22 @@ html.big .dock.duo{flex-direction:column}
             </div>
             <div class="pills" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
           </div>
-          <div class="card fam">
+          <a class="card fam home-tap" href="#rcp">
             <span class="av" aria-hidden="true">L<i>+2</i></span>
             <div><b>Lan · Con</b><span>Báo khi có dấu hiệu lừa đảo<span class="sr"> · thêm 2 người nhận sau</span></span></div>
-          </div>
-          <div class="stats">
-            <div class="stat"><b>3</b><span>số lạ gọi tuần này</span></div>
-            <div class="stat"><b>0</b><span>lần đã nhắc dừng</span></div>
-          </div>
+            <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+          </a>
+          <a class="stats" href="#hist" aria-label="Xem lịch sử 7 ngày qua">
+            <div class="stat"><b>3</b><span>số lạ gọi 7 ngày qua</span></div>
+            <div class="stat"><b>1</b><span>lần đã nhắc dừng</span></div>
+          </a>
         </div>
         <div class="dock">
           <button class="btn btn-main" type="button"><span class="ic"><svg aria-hidden="true"><use href="#i-phone"/></svg></span>Gọi người thân</button>
           <button class="btn btn-alt" type="button"><span class="ic"><svg aria-hidden="true"><use href="#i-search"/></svg></span>Kiểm tra số, link</button>
         </div>
       </div></div>
-      <p class="cap"><i>Mỗi lần mở app</i><b>Trang chính.</b> Khối màu cho biết trạng thái, logo "thở" nhẹ là app đang chạy. Thẻ người thân dùng <b>chữ cái đầu</b> thay ảnh (app không đọc danh bạ nên không có ảnh), "+2" là người nhận tiếp theo, dòng dưới là mức báo đang chọn. Hai số đếm lưu trên máy, về 0 mỗi thứ Hai.</p>
+      <p class="cap"><i>Mỗi lần mở app</i><b>Trang chính.</b> Khối màu cho biết trạng thái, logo "thở" nhẹ là app đang chạy. Thẻ người thân dùng <b>chữ cái đầu</b> thay ảnh (app không đọc danh bạ nên không có ảnh), "+2" là người nhận tiếp theo, dòng dưới là mức báo đang chọn. Hai số đếm lưu trên máy, tính trong 7 ngày gần nhất. Thẻ người thân mở màn Người nhận, hai con số mở Lịch sử, bánh răng mở Cài đặt.</p>
     </div>
 
     <div class="cell">
@@ -940,6 +1034,187 @@ html.big .dock.duo{flex-direction:column}
 
   </div>
 </section>
+
+<!-- ================= 6. QUẢN LÝ ================= -->
+<section class="group">
+  <h2>6 · Quản lý <small>cài đặt → người nhận cảnh báo → dữ liệu và quyền riêng tư → lịch sử</small></h2>
+  <div class="row">
+
+    <div class="cell">
+      <div class="phone" data-say="settings"><div class="screen">
+        <div class="status"><i>10:05</i><i>4G · 80%</i></div>
+        <div class="body has-mini">
+          <button class="listen mini" type="button" aria-label="Nghe đọc màn này"><svg aria-hidden="true"><use href="#i-speaker"/></svg></button>
+          <div class="navbar"><button class="iconbtn" type="button" aria-label="Quay lại"><svg aria-hidden="true"><use href="#i-back"/></svg></button><h1 class="h2">Cài đặt</h1></div>
+          <div class="list">
+            <a class="li" href="#rcp"><span class="tile"><svg aria-hidden="true"><use href="#i-users"/></svg></span><span class="lb"><b>Người nhận</b><span>3 người · báo lần lượt</span></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+            <a class="li" href="#lvl"><span class="tile"><svg aria-hidden="true"><use href="#i-bell"/></svg></span><span class="lb"><b>Khi nào báo</b><span>Khi có dấu hiệu lừa đảo</span></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+            <div class="li"><span class="tile"><svg aria-hidden="true"><use href="#i-ear"/></svg></span><span class="lb"><b>Nghe cùng</b><span>Đang tắt</span></span><button class="sw" type="button" role="switch" aria-checked="false" aria-label="Nghe cùng"></button></div>
+            <a class="li" href="#perm"><span class="tile"><svg aria-hidden="true"><use href="#i-check-shield"/></svg></span><span class="lb"><b>Quyền ứng dụng</b><span>Đã bật 5/5</span></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+          </div>
+          <div class="list">
+            <a class="li" href="#priv"><span class="tile"><svg aria-hidden="true"><use href="#i-lock"/></svg></span><span class="lb"><b>Dữ liệu</b><span>Xem, rút đồng ý, xóa</span></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+          </div>
+        </div>
+      </div></div>
+      <p class="cap"><i>Nút bánh răng ở trang chính</i><b>Cài đặt.</b> Mọi lựa chọn đã làm lúc cài đều đổi được ở đây. Mỗi dòng ghi giá trị hiện tại ngay dưới tên, không phải mở ra mới biết. Danh sách nhóm theo kiểu Cài đặt của Android: việc thường dùng ở trên, dữ liệu tách riêng ở dưới.</p>
+    </div>
+
+    <div class="cell">
+      <div class="phone" data-say="recipients"><div class="screen">
+        <div class="status"><i>10:06</i><i>4G · 80%</i></div>
+        <div class="body has-mini tight">
+          <button class="listen mini" type="button" aria-label="Nghe đọc màn này"><svg aria-hidden="true"><use href="#i-speaker"/></svg></button>
+          <div class="navbar"><button class="iconbtn" type="button" aria-label="Quay lại"><svg aria-hidden="true"><use href="#i-back"/></svg></button><h1 class="h2">Người nhận</h1></div>
+          <ol class="rcp">
+            <li><span class="n">1</span><span class="av sm" aria-hidden="true">L</span><span class="lb"><b>Lan · Con</b><span class="ok">Đã kết nối</span></span></li>
+            <li><span class="n">2</span><span class="av sm" aria-hidden="true">M</span><span class="lb"><b>Minh · Cháu</b><span class="ok">Đã kết nối</span></span><button class="iconbtn sm" type="button" aria-label="Đưa Minh · Cháu lên trước"><svg aria-hidden="true"><use href="#i-up"/></svg></button></li>
+            <li><span class="n">3</span><span class="av sm wait" aria-hidden="true">H</span><span class="lb"><b>Hà · Em</b><span class="pend">Chờ quét mã</span></span><button class="iconbtn sm" type="button" aria-label="Đưa Hà · Em lên trước"><svg aria-hidden="true"><use href="#i-up"/></svg></button></li>
+          </ol>
+          <p class="note"><svg aria-hidden="true"><use href="#i-clock"/></svg>Báo người 1 trước. Sau 2 phút chưa xem thì báo người tiếp theo.</p>
+        </div>
+        <div class="dock">
+          <button class="btn btn-alt" type="button" disabled><span class="ic"><svg aria-hidden="true"><use href="#i-plus"/></svg></span>Đã đủ 3 người</button>
+        </div>
+      </div></div>
+      <p class="cap"><i>Cài đặt → Người nhận</i><b>Người nhận.</b> Số thứ tự là thứ tự được báo. Nút mũi tên đưa một người lên trước (không bắt kéo thả, khó với người lớn tuổi). Người chưa quét mã hiện "Chờ quét mã"; bấm vào dòng để mời lại hoặc xóa. Đủ 3 người thì nút thêm khóa lại và nói rõ lý do.</p>
+    </div>
+
+    <div class="cell">
+      <div class="phone" data-say="privacy"><div class="screen">
+        <div class="status"><i>10:07</i><i>4G · 80%</i></div>
+        <div class="body has-mini tight">
+          <button class="listen mini" type="button" aria-label="Nghe đọc màn này"><svg aria-hidden="true"><use href="#i-speaker"/></svg></button>
+          <div class="navbar"><button class="iconbtn" type="button" aria-label="Quay lại"><svg aria-hidden="true"><use href="#i-back"/></svg></button><h1 class="h2">Dữ liệu</h1></div>
+          <div class="card kept">
+            <b class="kh">Lưu trên máy</b>
+            <p><svg aria-hidden="true"><use href="#i-check"/></svg>3 số cuối của số lạ đã gọi</p>
+            <p><svg aria-hidden="true"><use href="#i-check"/></svg>Lần nhắc dừng, câu trả lời của người thân</p>
+            <b class="kh">Không bao giờ lưu</b>
+            <p class="no"><svg aria-hidden="true"><use href="#i-x"/></svg>Ghi âm, tin nhắn, danh bạ, số dư</p>
+          </div>
+          <div class="list">
+            <a class="li" href="#consent"><span class="lb"><b>Đồng ý đã cho</b><span>2 mục · rút lại bất cứ lúc nào</span></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+          </div>
+        </div>
+        <div class="dock">
+          <button class="btn btn-danger" type="button"><span class="ic"><svg aria-hidden="true"><use href="#i-trash"/></svg></span>Xóa toàn bộ dữ liệu</button>
+        </div>
+      </div></div>
+      <p class="cap"><i>Cài đặt → Dữ liệu</i><b>Dữ liệu.</b> Nói rõ cái gì lưu, cái gì không bao giờ lưu, đúng như mục An toàn dữ liệu trên Google Play. "Đồng ý đã cho" mở danh sách đồng ý, mỗi mục có nút Rút lại (sổ đồng ý chỉ ghi thêm). Nút xóa màu đỏ đất, tách riêng ở đáy.</p>
+    </div>
+
+    <div class="cell">
+      <div class="phone" data-say="delete-wait"><div class="screen">
+        <div class="status"><i>10:08</i><i>4G · 80%</i></div>
+        <div class="body has-mini">
+          <button class="listen mini" type="button" aria-label="Nghe đọc màn này"><svg aria-hidden="true"><use href="#i-speaker"/></svg></button>
+          <h1 class="h2">Đã hẹn xóa dữ liệu</h1>
+          <div class="countdown" role="status">
+            <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#F0D9CC" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="#C4561D" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="13.6" transform="rotate(-90 60 60)"/></svg>
+            <div><b>Còn 23 giờ</b><span>Xóa lúc 10:08 ngày 22/12</span></div>
+          </div>
+          <p class="t">Trước giờ đó, bấm <strong>Hủy xóa</strong> để giữ lại mọi thứ. Sau giờ đó, dữ liệu xóa hẳn và người thân được báo.</p>
+        </div>
+        <div class="dock">
+          <button class="btn btn-main" type="button">Hủy xóa</button>
+          <button class="btn btn-plain" type="button">Về màn hình chính</button>
+        </div>
+      </div></div>
+      <p class="cap"><i>Sau khi bấm Xóa</i><b>Chờ 24 giờ.</b> Theo spec 038: xóa không làm ngay mà hẹn 24 giờ, hủy được. Vòng tròn cho thấy thời gian còn lại, không đếm từng giây để khỏi gây vội. Nút chính là Hủy xóa, vì người lỡ tay cần nó nhất.</p>
+    </div>
+
+    <div class="cell">
+      <div class="phone" data-say="history"><div class="screen">
+        <div class="status"><i>10:09</i><i>4G · 80%</i></div>
+        <div class="body has-mini tight">
+          <button class="listen mini" type="button" aria-label="Nghe đọc màn này"><svg aria-hidden="true"><use href="#i-speaker"/></svg></button>
+          <div class="navbar"><button class="iconbtn" type="button" aria-label="Quay lại"><svg aria-hidden="true"><use href="#i-back"/></svg></button><h1 class="h2">7 ngày qua</h1></div>
+          <ol class="feed">
+            <li class="hi"><span class="tile"><svg aria-hidden="true"><use href="#i-layers"/></svg></span><span class="lb"><b>Đã nhắc dừng</b><span>Lan trả lời: lừa đảo</span></span><time>Thứ Hai<br>09:31</time></li>
+            <li><span class="tile"><svg aria-hidden="true"><use href="#i-incoming"/></svg></span><span class="lb"><b>Số lạ ··· 317</b><span>Gọi 6 phút</span></span><time>Thứ Hai<br>09:24</time></li>
+            <li><span class="tile"><svg aria-hidden="true"><use href="#i-incoming"/></svg></span><span class="lb"><b>Số lạ ··· 902</b><span>Đã từ chối</span></span><time>Chủ Nhật<br>18:05</time></li>
+            <li><span class="tile"><svg aria-hidden="true"><use href="#i-incoming"/></svg></span><span class="lb"><b>Số lạ ··· 455</b><span>Gọi 1 phút</span></span><time>Thứ Bảy<br>11:40</time></li>
+          </ol>
+          <p class="note"><svg aria-hidden="true"><use href="#i-lock"/></svg>Chỉ lưu trên máy này, tự xóa sau 30 ngày.</p>
+        </div>
+      </div></div>
+      <p class="cap"><i>Bấm vào hai con số ở trang chính</i><b>Lịch sử 7 ngày qua.</b> Mới nhất ở trên. Lần nhắc dừng có nền nổi bật và kèm câu trả lời của người thân. Số lạ chỉ hiện 3 số cuối. Lịch sử lưu trên máy, không gửi đi.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= 7. THÔNG BÁO VÀ TRỤC TRẶC ================= -->
+<section class="group">
+  <h2>7 · Thông báo và trục trặc <small>thông báo trên màn khóa → mã mời hết hạn → mất mạng khi báo người thân</small></h2>
+  <div class="row">
+
+    <div class="cell">
+      <div class="phone" data-say="notify"><div class="screen lock">
+        <div class="status"><i>09:33</i><i>4G · 79%</i></div>
+        <div class="body">
+          <div class="clock" aria-hidden="true"><b>09:33</b><span>Thứ Hai, 21 tháng 12</span></div>
+          <div class="ntf hi">
+            <div class="nh"><svg aria-hidden="true"><use href="#i-mark"/></svg>SafePause · bây giờ</div>
+            <b>Lan trả lời: Đây là lừa đảo</b>
+            <p>Đừng chuyển tiền. Tắt máy với số lạ.</p>
+            <div class="na"><button type="button">Gọi Lan</button><button type="button">Mở</button></div>
+          </div>
+          <div class="ntf">
+            <div class="nh"><svg aria-hidden="true"><use href="#i-mark"/></svg>SafePause · 3 phút trước</div>
+            <b>Số lạ vừa gọi</b>
+            <p>Đừng đọc mã OTP cho ai.</p>
+          </div>
+        </div>
+      </div></div>
+      <p class="cap"><i>Màn khóa, khi người thân trả lời</i><b>Thông báo.</b> Người dùng thường thấy thông báo trước khi mở app. Dòng tiêu đề là câu trả lời, dòng dưới là việc cần làm, kèm nút Gọi ngay trên thông báo. Cỡ chữ thật do Android quyết định; bản mẫu vẽ to để dễ duyệt.</p>
+    </div>
+
+    <div class="cell">
+      <div class="phone" data-say="err-invite"><div class="screen">
+        <div class="status"><i>09:18</i><i>4G · 82%</i></div>
+        <div class="body has-mini">
+          <button class="listen mini" type="button" aria-label="Nghe đọc màn này"><svg aria-hidden="true"><use href="#i-speaker"/></svg></button>
+          <div class="errart" aria-hidden="true"><span><svg><use href="#i-clock"/></svg></span></div>
+          <h1 class="h2">Mã mời đã hết hạn</h1>
+          <p class="t">Mã chỉ dùng được trong 10 phút.</p>
+          <ol class="howto">
+            <li><span>Nhờ người thân bấm <strong>Mời lại</strong> trên web SafePause.</span></li>
+            <li><span>Quét mã mới hiện ra.</span></li>
+          </ol>
+        </div>
+        <div class="dock">
+          <button class="btn btn-main" type="button"><span class="ic"><svg aria-hidden="true"><use href="#i-scan"/></svg></span>Quét mã mới</button>
+          <button class="btn btn-plain" type="button">Để sau</button>
+        </div>
+      </div></div>
+      <p class="cap"><i>Khi quét mã cũ</i><b>Lỗi kết nối.</b> Mọi màn lỗi theo một khuôn: chuyện gì xảy ra (tiêu đề), vì sao (một câu), sửa thế nào (các bước đánh số), và một nút làm lại. Không có mã lỗi, không dùng chữ kỹ thuật.</p>
+    </div>
+
+    <div class="cell">
+      <div class="phone" data-say="err-send"><div class="screen">
+        <div class="status"><i>09:31</i><i>Mất mạng · 79%</i></div>
+        <div class="body has-mini">
+          <button class="listen mini" type="button" aria-label="Nghe đọc màn này"><svg aria-hidden="true"><use href="#i-speaker"/></svg></button>
+          <h1 class="h2">Chưa gửi được cho Lan</h1>
+          <div class="card fix" role="alert">
+            <div class="row1"><span class="tile"><svg aria-hidden="true"><use href="#i-wifi-off"/></svg></span><b>Máy đang mất mạng</b></div>
+            <p class="t">Có mạng lại là SafePause tự gửi.</p>
+          </div>
+          <p class="todo ok"><svg aria-hidden="true"><use href="#i-phone"/></svg><span><strong>Gọi điện vẫn được</strong> khi không có mạng 4G hay Wi-Fi.</span></p>
+        </div>
+        <div class="dock">
+          <button class="btn btn-main" type="button"><span class="ic"><svg aria-hidden="true"><use href="#i-phone"/></svg></span>Gọi Lan · Con</button>
+          <button class="btn btn-alt" type="button"><span class="ic"><svg aria-hidden="true"><use href="#i-refresh"/></svg></span>Thử gửi lại</button>
+        </div>
+      </div></div>
+      <p class="cap"><i>Mất mạng lúc báo người thân</i><b>Chưa gửi được.</b> Màn nhắc vẫn hiện bình thường (không cần mạng), chỉ lời nhắn cho người thân phải chờ. Nút chính chuyển sang Gọi, vì cuộc gọi thường không cần dữ liệu di động.</p>
+    </div>
+
+  </div>
+</section>
+
 
 <script>
 // QR giả (trang trí).
