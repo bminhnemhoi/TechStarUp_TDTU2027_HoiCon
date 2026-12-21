@@ -124,7 +124,7 @@ export function Toolbox() {
 
 const LOCK = "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5V11ZM12 15v2";
 const PRIVACY = [
-  { from: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3", word: "Không nghe.", line: "Không ghi âm cuộc gọi." },
+  { from: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3", word: "Không ghi âm.", line: "Chỉ nghe khi bạn bật, ngay trên máy." },
   { from: "M4 5h16v11H9l-5 4V5ZM8 9h8M8 12h5", word: "Không đọc.", line: "Chỉ xem tin bạn tự dán vào." },
   { from: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0", word: "Không lưu số.", line: "Số điện thoại được che trước khi rời máy." },
 ];

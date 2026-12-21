@@ -58,6 +58,9 @@ if [[ -z "${SAFEPAUSE_SKIP_APK:-}" ]]; then
          echo "Chưa dựng được app Android, trang Cài đặt sẽ hiện 'đang chuẩn bị'."; }
 fi
 
+# Bản mẫu giao diện app của Tiến (#32) xem tại /ban-mau/index.html; chép lúc dựng, không vào git.
+rm -rf apps/web/public/ban-mau && cp -r docs/design/safepause-app apps/web/public/ban-mau
+
 export HOICON_API_URL="http://127.0.0.1:$API_PORT" SAFEPAUSE_SITE_URL="$URL"
 pnpm --dir apps/web exec next build >"$LOGS/build.log" 2>&1 || { tail -30 "$LOGS/build.log"; echo "Build web hỏng."; exit 1; }
 # Không có Caddy che log ở đây: Next ghi "Failed to proxy <URL đầy đủ>" khi API lỗi, nên che token trước khi ghi ra tệp.
