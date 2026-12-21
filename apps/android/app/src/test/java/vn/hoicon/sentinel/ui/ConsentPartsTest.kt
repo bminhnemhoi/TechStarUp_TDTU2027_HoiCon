@@ -8,9 +8,9 @@ import kotlin.test.assertNull
 class ConsentPartsTest {
     @Test
     fun aTextWithTheAiSentenceKeepsItFirstThenTitleThenParagraphs() {
-        val lines = listOf("Đây là trợ lý AI HỏiCon.", "Tiêu đề", "Đoạn một.", "Đoạn hai.")
+        val lines = listOf("Đây là trợ lý AI SafePause.", "Tiêu đề", "Đoạn một.", "Đoạn hai.")
         val parts = consentParts(lines)
-        assertEquals("Đây là trợ lý AI HỏiCon.", parts.ai)
+        assertEquals("Đây là trợ lý AI SafePause.", parts.ai)
         assertEquals("Tiêu đề", parts.title)
         assertEquals("Đoạn một.\n\nĐoạn hai.", parts.body)
         assertEquals(lines, parts.lines)

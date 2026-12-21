@@ -6,70 +6,70 @@
       "purpose": "core_protection",
       "file": "core_protection.vi.md",
       "version": "2026.10-v3",
-      "sha256": "1576099e185a6208837d7dd2588b8dcc8d332f4f700add3e559cf41e805d666a",
+      "sha256": "2eab7670712a987f15df9a4534e47a25e2a17af542f03e3f96517a28feceffb8",
       "status": "draft"
     },
     {
       "purpose": "call_screening",
       "file": "call_screening.vi.md",
       "version": "2026.10-v3",
-      "sha256": "5765f61167f68549fa7de8ab4c7787082924ff7e095a72ac23699d24bde85643",
+      "sha256": "0c184a38559f3ffeb7d82d0b680b3d9ea98b02a66e9800ebf02a82f12203458e",
       "status": "draft"
     },
     {
       "purpose": "usage_monitoring",
       "file": "usage_monitoring.vi.md",
       "version": "2026.10-v3",
-      "sha256": "d69403e4a13874f99d236ab67a8f4f0153c8755e3b45f17a32395736dc4e114f",
+      "sha256": "e13cfb1868a48bc37872ebf39ac60db4e67ad1ec083b0c92301f903fe76f4815",
       "status": "draft"
     },
     {
       "purpose": "overlay_pause",
       "file": "overlay_pause.vi.md",
       "version": "2026.10-v3",
-      "sha256": "d98935d94ed0ced77f7f788600489f09cc0e32d472d55dbe9e303f7075300fce",
+      "sha256": "8de1bb05853d6848a369aac10fcdf2cac6592a04b2be2ecbe7606268ad0d4ac8",
       "status": "draft"
     },
     {
       "purpose": "guardian_alerts",
       "file": "guardian_alerts.vi.md",
       "version": "2026.10-v4",
-      "sha256": "afd2491512d6ecd7b89ff62cac56a54e8c6429ff741fdd440ca5f86ec6a2b72a",
+      "sha256": "a765f91f2b4ab1c3d2b926b9c2818ecb4929e42e8e90d07e42fd902f1985852a",
       "status": "draft"
     },
     {
       "purpose": "llm_processing",
       "file": "llm_processing.vi.md",
       "version": "2026.10-v3",
-      "sha256": "00bd60e3e3d6f5ae03e3f55b8862c6babc733a175d839bbc49ce2343a43b2f9b",
+      "sha256": "c288c951ebe4e8df9cd8942ebe103c3f726200d4d9e2db94a7a85d65e1dbbafb",
       "status": "draft"
     },
     {
       "purpose": "voice_input",
       "file": "voice_input.vi.md",
       "version": "2026.10-v3",
-      "sha256": "4729274fdcf38cb613b1dad6ea7ede7a3e54ab04b8fb044e3f47e3ee5d3bba24",
+      "sha256": "f1b3e4725c686b8bf835acf738d8b58c9303a9f1055bd9504da869f7c5ed1052",
       "status": "draft"
     },
     {
       "purpose": "drills",
       "file": "drills.vi.md",
       "version": "2026.10-v3",
-      "sha256": "6a182f00d88b4ba9121af29937032020de070919e01a5cd527a65a0aafb9bb4d",
+      "sha256": "054849a16641b12948b8cf2203f79fc5da601756302bf12f1fd594e91095fbc5",
       "status": "draft"
     },
     {
       "purpose": "pilot_research",
       "file": "pilot_research.vi.md",
       "version": "2026.12-v4",
-      "sha256": "24e23b5cc80d9a324d91aaa701a9c4f466eaec728c2038a3a5e94a01f722113b",
+      "sha256": "c827f0dbf0c5c99456482ad7480e0c1d4be59128301379bdd7379edaab8ed458",
       "status": "draft"
     },
     {
       "purpose": "lookups",
       "file": "lookups.vi.md",
       "version": "2026.10-v3",
-      "sha256": "b94c6648f8109a4f634fcf8f2c27c7c2d5033f38ac2427cf64b62d4f3b4b8218",
+      "sha256": "6f37e95376c62e937bbb77c5e7b23cc73ecf056a6250a4072ce9527fcc733aef",
       "status": "draft"
     }
   ]

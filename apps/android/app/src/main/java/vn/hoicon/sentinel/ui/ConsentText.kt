@@ -32,7 +32,7 @@ internal fun consentParts(lines: List<String>): ConsentParts {
 
 internal fun consentParts(res: Resources, purpose: String) = consentParts(consentLines(res, purpose))
 
-private const val AI_LINE_PREFIX = "Đây là trợ lý AI HỏiCon"
+private const val AI_LINE_PREFIX = "Đây là trợ lý AI SafePause"
 
 @Composable
 internal fun rememberConsentParts(purpose: String): ConsentParts {

@@ -36,16 +36,16 @@ class ConsentManifestPinTest {
     }
 
     private val pinned = mapOf(
-        "core_protection" to "1576099e185a6208837d7dd2588b8dcc8d332f4f700add3e559cf41e805d666a",
-        "call_screening" to "5765f61167f68549fa7de8ab4c7787082924ff7e095a72ac23699d24bde85643",
-        "usage_monitoring" to "d69403e4a13874f99d236ab67a8f4f0153c8755e3b45f17a32395736dc4e114f",
-        "overlay_pause" to "d98935d94ed0ced77f7f788600489f09cc0e32d472d55dbe9e303f7075300fce",
-        "guardian_alerts" to "afd2491512d6ecd7b89ff62cac56a54e8c6429ff741fdd440ca5f86ec6a2b72a",
-        "llm_processing" to "00bd60e3e3d6f5ae03e3f55b8862c6babc733a175d839bbc49ce2343a43b2f9b",
-        "voice_input" to "4729274fdcf38cb613b1dad6ea7ede7a3e54ab04b8fb044e3f47e3ee5d3bba24",
-        "drills" to "6a182f00d88b4ba9121af29937032020de070919e01a5cd527a65a0aafb9bb4d",
-        "pilot_research" to "24e23b5cc80d9a324d91aaa701a9c4f466eaec728c2038a3a5e94a01f722113b",
-        "lookups" to "b94c6648f8109a4f634fcf8f2c27c7c2d5033f38ac2427cf64b62d4f3b4b8218",
+        "core_protection" to "2eab7670712a987f15df9a4534e47a25e2a17af542f03e3f96517a28feceffb8",
+        "call_screening" to "0c184a38559f3ffeb7d82d0b680b3d9ea98b02a66e9800ebf02a82f12203458e",
+        "usage_monitoring" to "e13cfb1868a48bc37872ebf39ac60db4e67ad1ec083b0c92301f903fe76f4815",
+        "overlay_pause" to "8de1bb05853d6848a369aac10fcdf2cac6592a04b2be2ecbe7606268ad0d4ac8",
+        "guardian_alerts" to "a765f91f2b4ab1c3d2b926b9c2818ecb4929e42e8e90d07e42fd902f1985852a",
+        "llm_processing" to "c288c951ebe4e8df9cd8942ebe103c3f726200d4d9e2db94a7a85d65e1dbbafb",
+        "voice_input" to "f1b3e4725c686b8bf835acf738d8b58c9303a9f1055bd9504da869f7c5ed1052",
+        "drills" to "054849a16641b12948b8cf2203f79fc5da601756302bf12f1fd594e91095fbc5",
+        "pilot_research" to "c827f0dbf0c5c99456482ad7480e0c1d4be59128301379bdd7379edaab8ed458",
+        "lookups" to "6f37e95376c62e937bbb77c5e7b23cc73ecf056a6250a4072ce9527fcc733aef",
     )
 
     @Test
