@@ -95,7 +95,7 @@ class SpGalleryActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            var open by rememberSaveable { mutableIntStateOf(-1) }
+            var open by rememberSaveable { mutableIntStateOf(intent.getIntExtra("screen", -1).takeIf { it in screens.indices } ?: -1) }
             if (open >= 0) {
                 BackHandler { open = -1 }
                 Show(screens[open].second) { open = -1 }
@@ -117,6 +117,14 @@ class SpGalleryActivity : ComponentActivity() {
                     Toast.makeText(this@SpGalleryActivity, R.string.sp_gallery_sim_done, Toast.LENGTH_LONG).show()
                 }, icon = SpIcon.Incoming)
                 SpButton(stringResource(R.string.sp_gallery_bank), ::openBank, kind = SpKind.Alt, icon = SpIcon.Bank)
+            }
+            SpCard {
+                Text(stringResource(R.string.sp_gallery_pair), style = SpType.Title)
+                SpBody(stringResource(R.string.sp_gallery_pair_body))
+                SpButton(stringResource(R.string.sp_gallery_pair_go), {
+                    demoPair(this@SpGalleryActivity)
+                    startActivity(android.content.Intent(this@SpGalleryActivity, vn.hoicon.sentinel.MainActivity::class.java))
+                }, kind = SpKind.Alt, icon = SpIcon.Users)
             }
             screens.groupBy { it.first }.forEach { (group, items) ->
                 SpH2(group)
@@ -181,7 +189,7 @@ class SpGalleryActivity : ComponentActivity() {
             )
             "Cài đặt" -> SpSettingsScreen(SpSettingsState(3, SpLevel.RISK, 5, "317", null, "0.5.0"), close, {}, {}, null, {}, {}, {}, {})
             "Người nhận" -> SpRecipientsScreen("Lan", list.map { SpLocal.Recipient(it.first, it.second) }, { l -> list = l.map { it.relation to it.connected } }, close)
-            "Dữ liệu" -> SpDataScreen(mapOf("guardian_alerts" to true, "lookups" to true), { it }, null, { _, _ -> }, close, close)
+            "Dữ liệu" -> SpDataScreen(mapOf("guardian_alerts" to true, "lookups" to true), { androidx.compose.ui.res.stringResource(vn.hoicon.sentinel.ui.switchNoun(it)) }, null, { _, _ -> }, close, close)
             "Đã hẹn xóa" -> SpWaitScreen(now + 23 * 3_600_000L, null, close, close)
             "7 ngày qua" -> SpHistoryScreen(
                 listOf(

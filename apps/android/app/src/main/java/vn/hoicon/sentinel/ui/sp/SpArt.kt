@@ -86,14 +86,16 @@ fun SpHelloArt(modifier: Modifier = Modifier, description: String) {
     val right = remember { path(SHIELD_R) }
     val heart = remember { path(HEART) }
     Box(
-        modifier.fillMaxWidth().aspectRatio(300f / 214f).clip(RoundedCornerShape(26.dp))
+        modifier.fillMaxWidth().aspectRatio(if (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 720) 300f / 160f else 300f / 214f).clip(RoundedCornerShape(26.dp))
             .background(Brush.radialGradient(listOf(Color(0xFF13665A), Sp.Teal, Color(0xFF063A33))))
             .semantics { contentDescription = description },
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val s = size.width / 300f
+            // Fit the 300 x 214 scene inside the box (shorter box on 640 dp phones), centred.
+            val s = minOf(size.width / 300f, size.height / 214f)
+            val ox = (size.width - 300f * s) / 2f
             val oy = (size.height - 200f * s) / 2f
-            fun p(x: Float, y: Float) = Offset(x * s, oy + y * s)
+            fun p(x: Float, y: Float) = Offset(ox + x * s, oy + y * s)
             // Orbit path.
             rotate(-8f, p(150f, 104f)) {
                 drawOval(

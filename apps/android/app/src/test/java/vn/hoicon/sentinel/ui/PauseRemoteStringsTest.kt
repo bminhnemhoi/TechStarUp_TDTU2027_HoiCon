@@ -37,6 +37,6 @@ class PauseRemoteStringsTest {
     @Test
     fun theSpokenTextStillNamesBothSteps() {
         val spoken = checkNotNull(items("pause_speech_remote")).joinToString(" ")
-        assertTrue("cúp máy" in spoken && "Hỏi con" in spoken, spoken)
+        assertTrue("cúp máy" in spoken && "Gọi người thân" in spoken, spoken)
     }
 }

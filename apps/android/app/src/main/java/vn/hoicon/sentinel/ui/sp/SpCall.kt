@@ -55,6 +55,7 @@ fun SpRingScreen(onClose: () -> Unit) {
     val say = spSay(R.array.sp_say_ring)
     SpScreen(
         background = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF14322D), Color(0xFF0A2420))),
+        darkBars = true,
         top = { Row(Modifier.fillMaxWidth()) { Box(Modifier.weight(1f)); SpListenPill(say) } },
         dock = { SpButton(stringResource(R.string.sp_done), onClose, kind = SpKind.Alt) },
     ) {

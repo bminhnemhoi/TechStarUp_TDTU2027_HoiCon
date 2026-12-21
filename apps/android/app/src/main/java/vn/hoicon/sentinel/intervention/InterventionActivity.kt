@@ -51,6 +51,18 @@ import vn.hoicon.sentinel.ui.MotionScreen
 import vn.hoicon.sentinel.ui.NoticePanel
 import vn.hoicon.sentinel.ui.OnboardingScaffold
 import vn.hoicon.sentinel.ui.PrimaryButton
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import vn.hoicon.sentinel.ui.sp.Sp
+import vn.hoicon.sentinel.ui.sp.SpButton
+import vn.hoicon.sentinel.ui.sp.SpIcon
+import vn.hoicon.sentinel.ui.sp.SpLevel
+import vn.hoicon.sentinel.ui.sp.SpLevelScreen
+import vn.hoicon.sentinel.ui.sp.SpNavBar
+import vn.hoicon.sentinel.ui.sp.SpNote
+import vn.hoicon.sentinel.ui.sp.SpNotice
+import vn.hoicon.sentinel.ui.sp.SpScreen
+import vn.hoicon.sentinel.ui.sp.SpType
 import vn.hoicon.sentinel.ui.SecondaryButton
 
 internal class InterventionModel(app: Application) : AndroidViewModel(app) {
@@ -188,15 +200,7 @@ class InterventionActivity : ComponentActivity() {
         AlertMode.OPEN -> R.string.alert_open
     })
 
-    @Composable
-    private fun Actions(label: Int?, submit: () -> Unit): Unit {
-        if (model.busy) {
-            Text(getString(R.string.alert_wait), style = MaterialTheme.typography.bodyMedium)
-        } else {
-            if (label != null) PrimaryButton(getString(label), submit)
-            SecondaryButton(getString(R.string.e6_back), ::back)
-        }
-    }
+    private fun level(mode: AlertMode): SpLevel = SpLevel.entries[mode.level]
 
     @Composable
     private fun Modes(): Unit {
@@ -206,59 +210,57 @@ class InterventionActivity : ComponentActivity() {
             model.saved != AlertMode.MANUAL || model.pending -> R.string.alert_disable
             else -> null
         }
-        OnboardingScaffold(scrollHint = true, actions = { Actions(action, model::save) }) {
-            Text(getString(R.string.alert_title), style = MaterialTheme.typography.headlineSmall)
-            Text(getString(R.string.alert_saved_mode, title(model.saved)), style = MaterialTheme.typography.bodyMedium)
-            model.notice?.let { NoticePanel(getString(it)) }
-            Column(Modifier.selectableGroup()) {
-                for (mode in AlertMode.entries) {
-                    val selected = model.selected == mode
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 64.dp).selectable(
-                            selected, enabled = !model.busy, role = Role.RadioButton,
-                            onClick = { model.selected = mode; model.notice = null },
-                        ),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected, onClick = null)
-                        Text(title(mode), Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp), style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-            }
-            if (!off) {
-                Text(getString(R.string.alert_risk_note), style = MaterialTheme.typography.bodyMedium)
-                if (model.selected == AlertMode.OPEN) Text(getString(R.string.alert_open_note), style = MaterialTheme.typography.bodyMedium)
-                Text(getString(R.string.alert_notice), style = MaterialTheme.typography.bodyMedium)
-            } else Text(getString(R.string.alert_manual_note), style = MaterialTheme.typography.bodyMedium)
-            HorizontalDivider()
-            if (!model.busy) {
-                SecondaryButton(getString(R.string.call_tile_add), ::addTile)
-                if (model.connected) SecondaryButton(getString(R.string.alert_logout), model::disconnect)
-            }
+        val extras = buildList {
+            add(getString(R.string.call_tile_add) to ::addTile)
+            if (model.connected) add(getString(R.string.alert_logout) to model::disconnect)
         }
+        SpLevelScreen(
+            selected = level(model.selected),
+            onSelect = { lv -> model.selected = AlertMode.entries.first { it.level == lv.ordinal }; model.notice = null },
+            onSave = { if (action != null) model.save() else finish() },
+            busy = model.busy,
+            message = model.notice?.let { getString(it) },
+            onBack = ::back,
+            saveText = getString(action ?: R.string.sp_done),
+            status = getString(R.string.alert_saved_mode, title(model.saved)),
+            extras = extras,
+        )
     }
 
     @Composable
     private fun Account(): Unit {
         var email by remember { mutableStateOf("") }
         var password by remember { mutableStateOf("") }
-        OnboardingScaffold(scrollHint = true, actions = {
-            Actions(if (email.isNotBlank() && password.isNotEmpty()) R.string.alert_sign_in else null) {
-                model.signIn(email, password)
-                password = ""
-            }
-        }) {
-            Text(getString(R.string.alert_sign_in), style = MaterialTheme.typography.headlineSmall)
-            model.notice?.let { NoticePanel(getString(it)) }
-            Text(getString(R.string.alert_login_info), style = MaterialTheme.typography.bodyMedium)
-            OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth().heightIn(min = 64.dp), singleLine = true,
-                textStyle = MaterialTheme.typography.bodyMedium,
-                label = { Text(getString(R.string.alert_email)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
-            OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth().heightIn(min = 64.dp), singleLine = true,
-                textStyle = MaterialTheme.typography.bodyMedium,
-                label = { Text(getString(R.string.alert_password)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                visualTransformation = PasswordVisualTransformation())
+        val ready = email.isNotBlank() && password.isNotEmpty()
+        SpScreen(
+            top = { SpNavBar(getString(R.string.alert_sign_in), ::back, getString(R.string.sp_back), null) },
+            dock = {
+                SpButton(getString(if (model.busy) R.string.sp_loading else R.string.alert_sign_in), {
+                    model.signIn(email, password)
+                    password = ""
+                }, enabled = ready && !model.busy, icon = SpIcon.Lock)
+            },
+            gap = 14.dp,
+        ) {
+            model.notice?.let { SpNotice(getString(it)) }
+            SpNote(getString(R.string.alert_login_info), SpIcon.Info)
+            SpField(email, { email = it }, getString(R.string.alert_email), KeyboardType.Email)
+            SpField(password, { password = it }, getString(R.string.alert_password), KeyboardType.Password, secret = true)
         }
+    }
+
+    @Composable
+    private fun SpField(value: String, onChange: (String) -> Unit, label: String, type: KeyboardType, secret: Boolean = false) {
+        OutlinedTextField(
+            value, onChange, Modifier.fillMaxWidth().heightIn(min = 64.dp), singleLine = true,
+            textStyle = SpType.Body.copy(color = Sp.Ink), label = { Text(label, style = SpType.Label) },
+            keyboardOptions = KeyboardOptions(keyboardType = type),
+            visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+            shape = RoundedCornerShape(18.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Sp.Teal, unfocusedBorderColor = Sp.Line, focusedContainerColor = Sp.Paper, unfocusedContainerColor = Sp.Paper,
+            ),
+        )
     }
 
     private fun addTile(): Unit {

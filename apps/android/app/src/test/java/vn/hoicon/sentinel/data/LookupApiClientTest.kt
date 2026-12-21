@@ -53,12 +53,12 @@ class LookupApiClientTest {
     private val fictionalNumber = "0900000002"
     private val phone = assertNotNull(PhoneHasher.hash(fictionalNumber))
     private val verificationId = "01851bd2-0000-7000-8000-0000000000aa"
-    private val disclaimer = "Đây là trợ lý AI HỏiCon. Kết quả chỉ để tham khảo."
+    private val disclaimer = "Đây là trợ lý AI SafePause. Kết quả chỉ để tham khảo."
 
     private fun result(kind: String = "phone", verdict: String = "dangerous", extra: String = "", disclaimer: String = this.disclaimer, confidence: String = "0.9") =
         """{"verification_id":"$verificationId","kind":"$kind","verdict":"$verdict","confidence":$confidence,
             "reasons":[{"code":"listed_high","text":"Số này nằm trong danh sách cảnh báo."}],
-            "sources":[{"name":"Cục An ninh mạng","type":"threat_list","list_version":"0123456789abcdef"},{"name":"Quy tắc HỏiCon: no_tls","type":"heuristic"}],
+            "sources":[{"name":"Cục An ninh mạng","type":"threat_list","list_version":"0123456789abcdef"},{"name":"Quy tắc SafePause: no_tls","type":"heuristic"}],
             "disclaimer":"$disclaimer","is_demo":false$extra}"""
 
     @Test
@@ -75,7 +75,7 @@ class LookupApiClientTest {
         assertIs<LookupResult.Done>(out)
         assertEquals("critical", out.answer.incidentLevel)
         assertEquals(LookupVerdict.DANGEROUS, out.answer.verdict)
-        assertEquals(listOf("Cục An ninh mạng", "Quy tắc HỏiCon: no_tls"), out.answer.sources.map { it.name })
+        assertEquals(listOf("Cục An ninh mạng", "Quy tắc SafePause: no_tls"), out.answer.sources.map { it.name })
         assertEquals("0123456789abcdef", out.answer.sources[0].listVersion)
         assertNull(out.answer.sources[1].listVersion)
         assertEquals("listed_high", out.answer.reasons.single().code)

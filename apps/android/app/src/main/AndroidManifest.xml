@@ -16,7 +16,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <!-- Thông báo "HỏiCon đang bảo vệ" + thông báo dự phòng khi không mở được SafePause. -->
+    <!-- Thông báo "SafePause đang bảo vệ" + thông báo dự phòng khi không mở được SafePause. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- "Hiển thị trên ứng dụng khác": chỉ để được MỞ SafePauseActivity từ nền (miễn trừ BAL). Không vẽ overlay. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />

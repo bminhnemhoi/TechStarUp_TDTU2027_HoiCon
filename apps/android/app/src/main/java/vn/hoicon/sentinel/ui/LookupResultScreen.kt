@@ -202,7 +202,7 @@ fun LookupResultScreen(
     }
 }
 
-/** "Đây là trợ lý AI HỏiCon. Kết quả chỉ để tham khảo…" ⇒ the first sentence and the rest ("" if there is only one). */
+/** "Đây là trợ lý AI SafePause. Kết quả chỉ để tham khảo…" ⇒ the first sentence and the rest ("" if there is only one). */
 internal fun splitDisclosure(text: String): Pair<String, String> {
     val cut = text.indexOf(". ")
     return if (cut < 0) text to "" else text.substring(0, cut + 1) to text.substring(cut + 2).trim()
@@ -303,7 +303,7 @@ private fun sampleAnswer(kind: LookupKind, verdict: LookupVerdict) = LookupAnswe
     confidence = 0.9,
     reasons = listOf(LookupReason("listed_high", "Số này nằm trong danh sách cảnh báo lừa đảo.")),
     sources = listOf(LookupSource("Cục An ninh mạng (mẫu)", "threat_list", "0123456789abcdef", null)),
-    disclaimer = "Đây là trợ lý AI HỏiCon. Kết quả chỉ để tham khảo.",
+    disclaimer = "Đây là trợ lý AI SafePause. Kết quả chỉ để tham khảo.",
     incidentLevel = null,
     isDemo = true,
 )

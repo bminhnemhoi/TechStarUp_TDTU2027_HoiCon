@@ -252,7 +252,7 @@ fun PermissionStepScreen(
     val index = (passed until all.size).firstOrNull { all[it] !in granted }
     val stepModifier = modifier.screenMotion(index ?: all.size)
     if (index == null) {
-        // Without the three sensing-chain permissions HỏiCon cannot protect: never say "ready" then (UX review).
+        // Without the three sensing-chain permissions SafePause cannot protect: never say "ready" then (UX review).
         val missing = all.filter { ConsentLedger.purposeOf(it) != null && it !in granted }
         OnboardingScaffold(modifier = stepModifier, scrollHint = true, actions = {
             if (missing.isEmpty()) {

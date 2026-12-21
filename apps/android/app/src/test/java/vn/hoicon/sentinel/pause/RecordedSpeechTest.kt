@@ -10,7 +10,7 @@ class RecordedSpeechTest {
 
     @Test
     fun removesServerIntroAndKeepsDrillWarningAndButtonName(): Unit {
-        val intro = "Đây là trợ lý AI HỏiCon."
+        val intro = "Đây là trợ lý AI SafePause."
         val drill = "[DIỄN TẬP] Bác bấm nút Hỏi con."
         assertEquals(drill, directPrompt("$intro $drill"))
         assertEquals("", directPrompt(intro))

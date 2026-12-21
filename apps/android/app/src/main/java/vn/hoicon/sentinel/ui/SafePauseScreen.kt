@@ -406,7 +406,7 @@ private fun SafePauseScreenPreview() {
         SafePauseScreen(
             level = RiskLevel.HIGH,
             kind = PauseKind.FINANCIAL,
-            reason = "HỏiCon nhắc vì bác đang nghe một số lạ và vừa mở ứng dụng ngân hàng.",
+            reason = "SafePause nhắc vì bác đang nghe một số lạ và vừa mở ứng dụng ngân hàng.",
             secondsLeft = 42,
             status = HoldToContinue.Status.Idle,
             statusText = "",

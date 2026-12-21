@@ -20,7 +20,7 @@ data class LookupReason(val code: String, val text: String)
 
 data class LookupSource(val name: String, val type: String, val listVersion: String?, val url: String?)
 
-/** `lookup_result.v1.json`. [disclaimer] always starts with "Đây là trợ lý AI HỏiCon." (checked on parse). */
+/** `lookup_result.v1.json`. [disclaimer] always starts with "Đây là trợ lý AI SafePause." (checked on parse). */
 data class LookupAnswer(
     val verificationId: String,
     val kind: LookupKind,
@@ -164,7 +164,7 @@ class LookupApiClient(baseUrl: String, timeoutMs: Int = TIMEOUT_MS) : LookupGate
     private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 
     companion object {
-        const val AI_DISCLOSURE = "Đây là trợ lý AI HỏiCon."
+        const val AI_DISCLOSURE = "Đây là trợ lý AI SafePause."
         private const val TIMEOUT_MS = 10_000
         private const val MAX_REPLY = 64 * 1024
         private val LEVELS = setOf("low", "medium", "high", "critical")

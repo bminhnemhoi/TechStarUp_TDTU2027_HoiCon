@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
  * Reads app sources as text (this module is pure JVM); paths come from Gradle.
  */
 class AiDisclosureCopyTest {
-    private val selfIntroduction = Regex("HỏiCon|trợ lý AI", RegexOption.IGNORE_CASE)
+    private val selfIntroduction = Regex("SafePause|HỏiCon|trợ lý AI", RegexOption.IGNORE_CASE)
 
     private fun file(property: String): String {
         val path = assertNotNull(System.getProperty(property), "$property not set by Gradle")
@@ -36,8 +36,8 @@ class AiDisclosureCopyTest {
     fun spokenPauseStartsWithWarning(): Unit {
         val speech = stringArray("pause_speech")
         assertTrue(speech.size >= 2, "pause_speech should be one item per sentence")
-        assertEquals("Bác ơi, khoan chuyển tiền đã.", speech.first())
-        assertEquals("Bác ơi, khoan cho người lạ điều khiển điện thoại.", stringArray("pause_speech_remote").first())
+        assertEquals("Có thể là lừa đảo. Hãy tạm dừng giao dịch.", speech.first())
+        assertEquals("Có thể là lừa đảo. Không cho người lạ điều khiển điện thoại.", stringArray("pause_speech_remote").first())
         for (name in listOf("pause_speech", "pause_speech_remote", "welcome_speech", "disclosure_speech", "lookups_consent_speech", "drills_consent_speech")) {
             assertTrue(stringArray(name).none(selfIntroduction::containsMatchIn), name)
         }

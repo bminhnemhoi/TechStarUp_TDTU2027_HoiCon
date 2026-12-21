@@ -71,14 +71,14 @@ class LookupDisclosureTest {
 
     @Test
     fun theAiSentenceComesFirstAndTheRestMovesAfterTheAdvice() {
-        val (ai, rest) = splitDisclosure("Đây là trợ lý AI HỏiCon. Kết quả chỉ để tham khảo, không thay cho ý kiến của con cháu.")
-        assertEquals("Đây là trợ lý AI HỏiCon.", ai)
+        val (ai, rest) = splitDisclosure("Đây là trợ lý AI SafePause. Kết quả chỉ để tham khảo, không thay cho ý kiến của con cháu.")
+        assertEquals("Đây là trợ lý AI SafePause.", ai)
         assertEquals("Kết quả chỉ để tham khảo, không thay cho ý kiến của con cháu.", rest)
     }
 
     @Test
     fun aSingleSentenceStaysWhole() {
-        assertEquals("Đây là trợ lý AI HỏiCon." to "", splitDisclosure("Đây là trợ lý AI HỏiCon."))
+        assertEquals("Đây là trợ lý AI SafePause." to "", splitDisclosure("Đây là trợ lý AI SafePause."))
         assertEquals("Chưa có dấu chấm" to "", splitDisclosure("Chưa có dấu chấm"))
     }
 

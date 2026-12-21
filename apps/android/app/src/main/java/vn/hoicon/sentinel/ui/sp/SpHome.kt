@@ -406,16 +406,26 @@ fun SpDataScreen(
         gap = 14.dp,
     ) {
         if (notice != null) SpNotice(notice, icon = SpIcon.Check)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SpDataColumn(stringResource(R.string.sp_data_kept), listOf(stringResource(R.string.sp_data_kept1), stringResource(R.string.sp_data_kept2)), true, Modifier.weight(1f))
-            SpDataColumn(stringResource(R.string.sp_data_never), listOf(stringResource(R.string.sp_data_never1)), false, Modifier.weight(1f))
+        val kept = stringResource(R.string.sp_data_kept)
+        val keptItems = listOf(stringResource(R.string.sp_data_kept1), stringResource(R.string.sp_data_kept2))
+        val never = stringResource(R.string.sp_data_never)
+        val neverItems = listOf(stringResource(R.string.sp_data_never1))
+        // Two columns need about 400 dp; narrower phones stack them so each line keeps its words together.
+        if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 400) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SpDataColumn(kept, keptItems, true, Modifier.weight(1f))
+                SpDataColumn(never, neverItems, false, Modifier.weight(1f))
+            }
+        } else {
+            SpDataColumn(kept, keptItems, true, Modifier.fillMaxWidth())
+            SpDataColumn(never, neverItems, false, Modifier.fillMaxWidth())
         }
         if (consents.isNotEmpty()) {
             SpH2(stringResource(R.string.sp_consents_title))
             SpListCard {
                 consents.entries.forEachIndexed { i, (purpose, on) ->
                     if (i > 0) SpDivider()
-                    val label = consentLabel(purpose)
+                    val label = consentLabel(purpose).replaceFirstChar { it.uppercase() }
                     SpListRow(
                         if (on) SpIcon.CheckShield else SpIcon.ShieldPlain, label,
                         stringResource(if (on) R.string.sp_consent_on else R.string.sp_consent_off), null,

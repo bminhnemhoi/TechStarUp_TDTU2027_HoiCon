@@ -15,7 +15,7 @@
     </style>
     <style name="Theme.HoiCon.Launch" parent="Theme.HoiCon.LaunchBase" />
 
-    <!-- Only for screens opened from inside HỏiCon. Alerts keep the system transition. -->
+    <!-- Only for screens opened from inside SafePause. Alerts keep the system transition. -->
     <style name="Theme.HoiCon.Detail" parent="Theme.HoiCon">
         <item name="android:windowAnimationStyle">@style/DetailTransition</item>
     </style>

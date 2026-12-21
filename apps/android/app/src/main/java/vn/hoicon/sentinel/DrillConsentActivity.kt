@@ -27,7 +27,7 @@ import vn.hoicon.sentinel.ui.DrillConsentScreen
 import vn.hoicon.sentinel.ui.theme.HoiConTheme
 
 /**
- * Asks, just in time and only when the person opens it from E6, whether HỏiCon may invite her/him to practice calls
+ * Asks, just in time and only when the person opens it from E6, whether SafePause may invite her/him to practice calls
  * (purpose `drills`). Never exported; nothing here is on the safe-pause path. "Để lúc khác" just closes it.
  */
 class DrillConsentActivity : ComponentActivity() {

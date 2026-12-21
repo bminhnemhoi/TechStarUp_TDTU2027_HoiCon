@@ -32,7 +32,7 @@ class LookupCheckerTest {
     private fun answer(kind: LookupKind = LookupKind.PHONE, verdict: LookupVerdict = LookupVerdict.DANGEROUS) = LookupAnswer(
         verificationId = "01851bd2-0000-7000-8000-0000000000aa", kind = kind, verdict = verdict, confidence = 0.9,
         reasons = listOf(LookupReason("listed_high", "…")), sources = emptyList(),
-        disclaimer = "Đây là trợ lý AI HỏiCon.", incidentLevel = null, isDemo = false,
+        disclaimer = "Đây là trợ lý AI SafePause.", incidentLevel = null, isDemo = false,
     )
 
     private class FakeGateway(var results: MutableList<LookupResult>) : LookupGateway {

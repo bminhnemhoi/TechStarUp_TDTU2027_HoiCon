@@ -175,20 +175,20 @@
     <string name="pause_reason_remote_active">Bác vừa mở ứng dụng điều khiển từ xa khi đang nghe số lạ.</string>
     <string name="pause_reason_remote_ended">Bác vừa mở ứng dụng điều khiển từ xa sau cuộc gọi lạ.</string>
     <string-array name="pause_speech_remote">
-        <item>Bác ơi, khoan cho người lạ điều khiển điện thoại.</item>
-        <item>Công an, ngân hàng không bao giờ bảo cài ứng dụng điều khiển từ xa.</item>
-        <item>Bác cúp máy, bấm Về màn hình chính, rồi bấm nút Hỏi con.</item>
+        <item>Có thể là lừa đảo. Không cho người lạ điều khiển điện thoại.</item>
+        <item>Công an và ngân hàng không yêu cầu cài ứng dụng điều khiển từ xa.</item>
+        <item>Hãy cúp máy, rồi bấm Gọi người thân.</item>
     </string-array>
 
     <!-- Câu đọc to: mỗi mục là một câu nói riêng, nghỉ 350 ms giữa các câu. Cảnh báo được đọc ngay, nhãn AI hiện trên màn hình. -->
     <string-array name="pause_speech">
-        <item>Bác ơi, khoan chuyển tiền đã.</item>
-        <item>Công an, ngân hàng không bao giờ bảo chuyển tiền qua điện thoại.</item>
-        <item>Bác hỏi người gọi mật khẩu gia đình trước nhé.</item>
-        <item>Rồi bác bấm nút Hỏi con.</item>
+        <item>Có thể là lừa đảo. Hãy tạm dừng giao dịch.</item>
+        <item>Công an và ngân hàng không yêu cầu chuyển tiền qua điện thoại.</item>
+        <item>Hãy hỏi người gọi mật khẩu gia đình.</item>
+        <item>Sau đó bấm Gọi người thân.</item>
     </string-array>
     <!-- Thêm vào cuối khi SafePause không mở được và chỉ còn thông báo dự phòng. -->
-    <string name="pause_fallback_speech_extra">Bác chạm vào thông báo ở đầu màn hình nhé.</string>
+    <string name="pause_fallback_speech_extra">Chạm vào thông báo ở đầu màn hình.</string>
 
     <!-- Thông báo dự phòng (khi không mở được màn E7). -->
     <string name="elder_question_title">Câu hỏi xác minh</string>

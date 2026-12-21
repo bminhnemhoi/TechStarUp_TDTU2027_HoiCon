@@ -45,7 +45,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Own palette, deliberately unlike HỏiCon so demos show two separate apps. Contrast: white/teal ~8.9:1, banner ~10:1.
+// Own palette, deliberately unlike SafePause so demos show two separate apps. Contrast: white/teal ~8.9:1, banner ~10:1.
 private val BankTeal = Color(0xFF0B4F6C)
 private val CardTint = Color(0xFFE8F1F5)
 private val Ink = Color(0xFF1A1A1A)

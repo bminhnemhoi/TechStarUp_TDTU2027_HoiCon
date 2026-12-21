@@ -346,6 +346,9 @@
     <string name="sp_gallery_sim_body">Mở cửa sổ 10 phút như vừa có số lạ gọi. Sau đó mở Ngân hàng Mẫu để thấy màn nhắc.</string>
     <string name="sp_gallery_bank">Mở Ngân hàng Mẫu</string>
     <string name="sp_gallery_sim_done">Đã mở cửa sổ 10 phút. Mở Ngân hàng Mẫu ngay.</string>
+    <string name="sp_gallery_pair">Ghép đôi mẫu (không cần máy chủ)</string>
+    <string name="sp_gallery_pair_body">Lưu một người thân mẫu tên Lan, rồi mở app thật: đi tiếp các bước công bố và bật quyền. Phần cần máy chủ sẽ báo chưa gửi được.</string>
+    <string name="sp_gallery_pair_go">Ghép đôi mẫu và mở app</string>
 
     <!-- Câu đọc (giọng Phan Hưng ở bản debug, giọng Android ở bản phát hành) -->
     <string-array name="sp_say_welcome"><item>Lớp bảo vệ chủ động trước lừa đảo qua điện thoại: nhận diện cuộc gọi lạ, tạm dừng giao dịch rủi ro và thông báo người thân. Bấm nút Bắt đầu.</item></string-array>

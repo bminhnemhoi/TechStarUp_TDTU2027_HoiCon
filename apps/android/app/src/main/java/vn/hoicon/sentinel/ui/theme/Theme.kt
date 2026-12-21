@@ -25,5 +25,15 @@ private val SafePauseColors = lightColorScheme(
 
 @Composable
 fun HoiConTheme(content: @Composable () -> Unit) {
+    // Light peach screens: dark status/navigation icons, so the clock and battery stay readable.
+    val view = androidx.compose.ui.platform.LocalView.current
+    if (!view.isInEditMode) androidx.compose.runtime.SideEffect {
+        (view.context as? android.app.Activity)?.window?.let { window ->
+            androidx.core.view.WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = true
+                isAppearanceLightNavigationBars = true
+            }
+        }
+    }
     MaterialTheme(colorScheme = SafePauseColors, typography = HoiConTypography, content = content)
 }

@@ -84,22 +84,45 @@ fun SpScreen(
     top: (@Composable () -> Unit)? = null,
     dock: (@Composable ColumnScope.() -> Unit)? = null,
     gap: Dp = 16.dp,
+    darkBars: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val maxDock = (LocalConfiguration.current.screenHeightDp * 0.55f).dp
+    val height = LocalConfiguration.current.screenHeightDp
+    // Short phones (about 640 dp, e.g. 1080x1920 at 480 dpi): tighter spacing, never smaller text.
+    val compact = height < 720
+    val maxDock = (height * 0.55f).dp
+    val view = androidx.compose.ui.platform.LocalView.current
+    if (!view.isInEditMode) androidx.compose.runtime.SideEffect {
+        (view.context as? android.app.Activity)?.window?.let { window ->
+            androidx.core.view.WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !darkBars
+                isAppearanceLightNavigationBars = !darkBars
+            }
+        }
+    }
+    val scroll = rememberScrollState()
     Column(modifier.fillMaxSize().background(background).safeDrawingPadding()) {
-        if (top != null) Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)) { top() }
-        Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, top = if (top != null) 12.dp else 8.dp, bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(gap),
-            content = content,
-        )
+        if (top != null) Box(Modifier.padding(start = 20.dp, end = 20.dp, top = if (compact) 4.dp else 8.dp)) { top() }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(scroll)
+                    .padding(start = 20.dp, end = 20.dp, top = if (top != null) (if (compact) 8.dp else 12.dp) else 8.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(if (compact) gap * 0.6f else gap),
+                content = content,
+            )
+            // More below: a soft fade into the dock instead of a hard cut, so it reads as "keep scrolling".
+            if (scroll.canScrollForward) {
+                Box(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(36.dp)
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, if (darkBars) Color(0xCC0A2420) else Sp.Bg2.copy(alpha = 0.95f)))),
+                )
+            }
+        }
         if (dock != null) {
             Column(
                 Modifier.fillMaxWidth().heightIn(max = maxDock).verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 22.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = if (compact) 8.dp else 12.dp, bottom = if (compact) 14.dp else 22.dp),
+                verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 10.dp),
                 content = dock,
             )
         }
@@ -228,7 +251,9 @@ fun SpButton(
     }
     val style = if (kind == SpKind.Plain || kind == SpKind.Warn) SpType.ButtonPlain.copy(fontWeight = SpType.Button.fontWeight) else SpType.Button
     val density = LocalDensity.current
-    Box(modifier.fillMaxWidth().padding(bottom = edgeDp)) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth().padding(bottom = edgeDp)) {
+        // Half-width buttons on a 360 dp phone: drop the icon so the words never break mid-syllable.
+        val showIcon = icon != null && maxWidth >= 200.dp
         if (edgeDp > 0.dp && enabled) {
             Box(Modifier.matchParentSize().offset(y = edgeDp).clip(shape).background(edge))
         }
@@ -244,11 +269,11 @@ fun SpButton(
                     },
                 )
                 .clickable(interactionSource = press, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = if (maxWidth < 200.dp) 10.dp else 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
         ) {
-            if (icon != null) {
+            if (showIcon && icon != null) {
                 val ring = when { !enabled -> Color(0xFFE8D6CB); kind == SpKind.Main -> Color.White.copy(alpha = 0.15f); kind == SpKind.Danger -> Sp.HighBg; else -> Sp.TealTint }
                 Box(Modifier.size(36.dp).clip(CircleShape).background(ring), contentAlignment = Alignment.Center) {
                     SpIconView(icon, fg, 22.dp)

@@ -27,6 +27,7 @@ class ScenarioReceiver : BroadcastReceiver() {
             ACTION_CALL -> simulateStrangerCall(context)
             // The window notices the missing call on its next tick and closes itself.
             ACTION_CLEAR -> CallSignalStore.clear(context)
+            ACTION_DEMO_PAIR -> demoPair(context)
             else -> HcSpikeLog.w("scenario: unknown action ${intent.action}")
         }
     }
@@ -34,6 +35,7 @@ class ScenarioReceiver : BroadcastReceiver() {
     private companion object {
         const val ACTION_CALL = "vn.hoicon.debug.CALL"
         const val ACTION_CLEAR = "vn.hoicon.debug.CLEAR"
+        const val ACTION_DEMO_PAIR = "vn.hoicon.debug.DEMO_PAIR"
     }
 }
 
@@ -58,4 +60,20 @@ internal fun simulateStrangerCall(context: Context) {
     val signal = CallSignalStore.load(context)?.toSignal(inCallNow = false)
     if (signal != null) sentinel.launch { sentinel.riskWindow.onCallScreened(signal, now) }
     vn.hoicon.sentinel.ui.sp.SpLocal.log(context, vn.hoicon.sentinel.ui.sp.SpLocal.Kind.CALL)
+}
+
+/**
+ * Debug only: stands in for pairing when no backend is reachable (MuMu or an emulator without the local API), so the
+ * new screens can be tried end to end. Stores a fictional session; anything that needs the server falls back to its
+ * offline path. Release builds have no such action.
+ *
+ *   adb shell am broadcast -f 0x20 -n vn.hoicon.sentinel/.debug.ScenarioReceiver -a vn.hoicon.debug.DEMO_PAIR
+ */
+internal fun demoPair(context: Context) {
+    vn.hoicon.sentinel.data.local.TokenStorage.create(context).save(
+        vn.hoicon.sentinel.data.local.DeviceSession(
+            deviceId = "demo-device", familyId = "demo-family", memberId = "demo-member",
+            familyName = "Lan", accessToken = "demo", refreshToken = "demo",
+        ),
+    )
 }
