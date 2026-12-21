@@ -148,6 +148,12 @@ Thứ tự cắt khi trễ (theo luật "gate trễ > 2 ngày ⇒ cắt"): US-06
     các mục đích khác.
 - **(FR-012)** (P3, cắt được) URL & QR:
   - Màn nhập có "Dán đường link". Máy bỏ truy vấn/mảnh/thông tin đăng nhập trước khi gửi.
+  - P2-11 mở rộng theo yêu cầu người dùng. Hai lựa chọn độc lập trong Cài đặt, mặc định tắt.
+    Android chuyển HTTP(S) cho ứng dụng được chọn. Kiểm tra cục bộ trước khi chuyển nguyên link cho trình duyệt người dùng chọn.
+    Lớp VPN chỉ định tuyến DNS tới một địa chỉ ảo, chuyển tiếp truy vấn hợp lệ qua trình phân giải của mạng gốc.
+    Không lưu lịch sử hoặc gửi URL tới máy chủ. Không cam kết bao phủ WebView, DNS riêng, IP trực tiếp hay chuyển hướng trong trình duyệt.
+  - Nếu chưa xác định, nút “Mở trong môi trường an toàn” chỉ mở bản xem chữ HTTPS. Không chuyển link chưa biết vào Chrome.
+    Trang đích nhận một yêu cầu HTTPS khi người dùng chọn xem. Phần tra cứu thủ công vẫn áp dụng việc rút gọn URL ở trên.
   - "Quét mã QR" bằng Google Code Scanner (không xin quyền `CAMERA`; ẩn nút khi máy không có Google Play services).
   - QR là URL ⇒ tra như URL. QR là `tel:` ⇒ tra như số. VietQR chuyển qua số tài khoản được phân tích **trên máy**.
     Hiện ngân hàng nếu BIN khớp duy nhất, ba số cuối, số tiền và tên ghi trên mã nếu có. Nhắc người dùng chưa xác minh
@@ -169,7 +175,8 @@ Thứ tự cắt khi trễ (theo luật "gate trễ > 2 ngày ⇒ cắt"): US-06
    danh sách cho phép (`await_guardian`), không gửi từ router.
 4. **Công khai AI:** mọi `lookup_result.disclaimer`, câu đọc to trên E10 và tin `evidence` mở đầu bằng "Đây là trợ lý AI
    HỏiCon" (có test).
-5. **Android:** không thêm quyền nào (đặc biệt không `CAMERA`, SMS, call log, danh bạ, Accessibility). `minSdk 29` giữ
+5. **Android:** chỉ bổ sung trạng thái kết nối, dịch vụ do `BIND_VPN_SERVICE` bảo vệ và vai trò mở link có đồng ý
+   cho hai lớp mới. Không xin `CAMERA`, SMS, call log, danh bạ, Accessibility. `minSdk 29` giữ
    nguyên. Không chặn cuộc gọi.
 6. **Diễn tập/demo:** `verifications.is_demo`, tin `evidence` có nhãn `[DIỄN TẬP]` khi sự cố là diễn tập. Bản prod
    không phát chỉ báo `is_demo` xuống máy.

@@ -142,6 +142,7 @@ fun LookupResultScreen(
     onListen: () -> Unit,
     modifier: Modifier = Modifier,
     @StringRes askChildMessage: Int? = null,
+    onPreview: (() -> Unit)? = null,
 ) {
     val look = LookupLook.of(outcome)
     var details by rememberSaveable(outcome) { mutableStateOf(false) }
@@ -169,6 +170,9 @@ fun LookupResultScreen(
         if (askChildMessage != null) NoticePanel(text = stringResource(askChildMessage))
         if (look != null) {
             Text(text = stringResource(look.shortAdvice(outcome)), style = MaterialTheme.typography.bodyLarge)
+            if (link != null && look == LookupLook.UNKNOWN && onPreview != null) {
+                SecondaryButton(stringResource(R.string.guard_preview), onPreview)
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ListenButton(text = stringResource(R.string.onboarding_listen_again), onClick = onListen)
                 ListenButton(

@@ -13,6 +13,7 @@
     <!-- Cửa sổ rủi ro ≤ 10 phút sau cuộc gọi số lạ (RiskWindowService). -->
     <!-- Ghép đôi (POST /v1/pair) và ghi sổ đồng ý (POST /v1/consents). Bản phát hành chỉ HTTPS (cleartext bị chặn). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Thông báo "HỏiCon đang bảo vệ" + thông báo dự phòng khi không mở được SafePause. -->
@@ -38,6 +39,11 @@
       tên gói, rules/BankAppCatalog.kt). Nguồn: data/bank_apps.vn.json ⇒ `python scripts/gen-bank-apps.py`.
     -->
     <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
         <!-- BEGIN bank_apps: sinh bởi scripts/gen-bank-apps.py, không sửa tay -->
         <package android:name="com.VCB" />
         <package android:name="com.bab.retailUAT" />
@@ -113,6 +119,40 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.HoiCon">
+        <activity android:name=".linkguard.GuardSettingsActivity" android:exported="false" />
+        <activity android:name=".linkguard.ReadOnlyActivity" android:exported="false" android:excludeFromRecents="true" />
+        <activity
+            android:name=".linkguard.LinkGateActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:allowTaskReparenting="false"
+            android:label="@string/guard_app_label">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".linkguard.GuardVpnService"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="specialUse"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <meta-data android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON" android:value="false" />
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-enabled local DNS filter for phishing domains. Only the virtual DNS address is routed. No browsing history is collected." />
+        </service>
         <activity
             android:name=".MainActivity"
             android:theme="@style/Theme.HoiCon.Launch"

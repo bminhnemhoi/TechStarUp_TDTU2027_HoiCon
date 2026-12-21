@@ -2,6 +2,16 @@
 
 ## 21/12/2026 · P2-11
 
+### Bảo vệ đường link
+
+- [Hướng dẫn và giới hạn](../../docs/setup/LINK-GUARD.md). Trên máy ảo API 34, Android cho chọn HỏiCon làm trình xử lý mặc định. VIEW không chỉ định gói chuyển vào ứng dụng. Kiểm tra tên miền giả mạo `vneid.gov.vn.invalid`, thông báo chặn, truy vấn DNS cho `example.org`, chuyển trang chủ TDTU sang trình duyệt có sẵn. Đã xem ảnh cảnh báo ở cỡ chữ 100% và 200%. Tải thành công chỉ mục gồm 244.115 tên miền.
+- Trên Redmi Android 16, phiên kiểm tra đầu nhận VIEW từ Android, chặn địa chỉ giả mạo và chuyển trang chủ TDTU sang Chrome. Phát hiện DNS riêng theo tên máy chủ làm gián đoạn phân giải tên miền khi bật bộ lọc. Đã khôi phục Chrome và kết nối, thêm kiểm tra từ chối bật VPN khi có xung đột và ngắt đường hầm trực tiếp khi yêu cầu dừng.
+- 15 kiểm thử mới cho khung UDP DNS, chính sách mở link, danh sách chặn và xem văn bản. Kiểm tra quyền riêng tư trên DB thử với `privacy_report --strict-db` không phát hiện chuỗi số điện thoại thô trong các cột được quét. Gitleaks không báo bí mật trong hai thư mục linkguard.
+
+### VietQR và tra cứu thủ công
+
+Khi tra địa chỉ hư cấu `abc.invalid` trên SafePause, màn kết quả hiện “Chưa đủ dữ liệu” và nút “Mở trong môi trường an toàn”. Không dùng thông tin cá nhân để kiểm tra và không mở tên miền lừa đảo thật.
+
 Kiểm tra giao diện API 34 bằng mã hư cấu từ `VietQrParserTest`, truyền vào `LookupModel.onScanned` trong bản debug tạm.
 Ảnh ở cỡ chữ 100% và 200% hiển thị đúng ngân hàng, ba số cuối, số tiền và tên ghi trên mã. Ở 200%, cuộn để xem
 lời nhắc và hai nút Nghe lại, Chi tiết. Hỏi con và Xong luôn hiện. Lượt này chưa kiểm tra camera hay máy thật.

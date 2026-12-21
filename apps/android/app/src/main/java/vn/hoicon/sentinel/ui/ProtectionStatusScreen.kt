@@ -133,7 +133,6 @@ internal fun CallbackScreen(
     onBack: () -> Unit,
 ): Unit {
     OnboardingScaffold(
-        sideActions = true,
         actions = {
             val label = when {
                 selected != null -> R.string.family_use

@@ -2,6 +2,8 @@
 
 ## 21/12/2026 · E6 và E12 trên điện thoại Android 16
 
+Kiểm tra lại trên Redmi Note 13 Pro, APK SafePause. Tâm nút Quay lại tại [540, 2268] trên màn hình 1080 × 2400, trùng vị trí ở trang Cài đặt, Quyền trên điện thoại, Quyền riêng tư và dữ liệu, Số người thân và Bảo vệ đường link. Cuộn phần quyền, quyền riêng tư và bảo vệ đường link không làm nút di chuyển. Không đổi số người thân hoặc bất kỳ quyền chia sẻ gia đình nào.
+
 - [Trang chính](../../docs/spikes/shots/settings-20261221/home.png) có nút bánh răng kèm chữ **Cài đặt**. Bấm vào mở [danh mục](../../docs/spikes/shots/settings-20261221/menu.png). Gói hiển thị **Miễn phí** từ API. Chưa chọn số gọi lại.
 - Đã mở [Số người thân](../../docs/spikes/shots/settings-20261221/phone.png), [Quyền trên điện thoại](../../docs/spikes/shots/settings-20261221/permissions.png), [Quyền riêng tư và dữ liệu](../../docs/spikes/shots/settings-20261221/privacy.png) rồi quay lại. Không thay đổi quyền bảo vệ, không chọn liên hệ hoặc yêu cầu xóa.
 - Đã kiểm tra [trang chính 200%](../../docs/spikes/shots/settings-20261221/largeHome.png) và [Cài đặt 200%](../../docs/spikes/shots/settings-20261221/largeMenu.png). Khi thiếu chiều ngang, cả nút bánh răng và chữ cùng xuống hàng. Khôi phục cỡ chữ 100%. Chưa kiểm thử TalkBack.

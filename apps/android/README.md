@@ -1,4 +1,6 @@
-# HỏiCon — Android ("Lính gác")
+# SafePause — Android ("Lính gác")
+
+Xem [Bảo vệ đường link](../../docs/setup/LINK-GUARD.md) để bật kiểm tra trước khi mở trình duyệt, xem link chưa xác định ở chế độ chỉ đọc và lọc DNS cục bộ. Hai lớp này độc lập và cần người dùng chủ động bật.
 
 Spike P1-S1/P1-S2: chuỗi cảm biến tối thiểu để đo (cuộc gọi số lạ → cửa sổ rủi ro → app ngân hàng → SafePause), kết quả ở
 `docs/spikes/P1-S1-cam-bien.md`, `docs/spikes/P1-S2-dung-an-toan.md` (ADR-007, ADR-008). Kiến trúc: `docs/ARCHITECTURE.md` §3; máy ảo: `docs/EMULATOR.md`; quyền & Play:

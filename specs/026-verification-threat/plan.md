@@ -1,5 +1,11 @@
 # Kế hoạch Spec 026: Tác tử xác minh, tra cứu E10 & danh sách đe dọa trên máy
 
+### P2-11 · Bảo vệ tự động trên Android
+
+1. Kiểm tra link nhận từ hệ điều hành, chia sẻ, tra cứu và QR. Chỉ mở trang chủ chính thức trực tiếp khi đã có lựa chọn trình duyệt. Tách phần xem văn bản HTTPS khỏi trình duyệt chính.
+2. Lọc DNS trên thiết bị, chặn tên miền khớp danh sách và một số kiểu giả mạo. Tách vòng đời VPN khỏi xử lý cảnh báo cuộc gọi.
+3. Kiểm thử gói tin, giới hạn bộ đọc, chuyển tiếp, cỡ chữ lớn, quyền và khôi phục mạng. Chi tiết trong [hướng dẫn](../../docs/setup/LINK-GUARD.md).
+
 **Mã**: `026-verification-threat` · **ROADMAP**: `P2-11` · **Làn**: A + B · Spec: [`spec.md`](spec.md)
 
 ## 1. Kiểm theo hiến chương

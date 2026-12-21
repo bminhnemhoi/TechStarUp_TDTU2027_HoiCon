@@ -1,5 +1,12 @@
 # Công việc Spec 026: Tác tử xác minh, tra cứu E10 & danh sách đe dọa trên máy
 
+### Bổ sung P2-11 · 21/12/2026
+
+- [x] Nhận link HTTP(S) qua VIEW và SEND, chọn trình duyệt cũ để mở trang, không tự gửi link đến máy chủ.
+- [x] Bổ sung bộ lọc DNS, kiểm tra danh sách trước khi thay thế, hiển thị số lần kiểm tra và chặn trong phiên.
+- [x] Xem riêng văn bản HTTPS cho kết quả chưa xác định, từ chối chuyển hướng, biểu mẫu và đích nội bộ.
+- [ ] Đánh giá phát hành trên Google Play, rà soát vai trò mặc định và VPN trên các hãng ngoài máy đã thử.
+
 ## Cách chạy
 
 - **Chạy một mạch.** Giai đoạn 0 làm ở checkout chính và merge trước. Sau đó làn B (`../hoicon-wt/server`) và làn A

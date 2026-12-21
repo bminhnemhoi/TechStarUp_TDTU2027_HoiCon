@@ -5,7 +5,7 @@
   có test: rules/AiDisclosureCopyTest).
 -->
 <resources>
-    <string name="app_name">HỏiCon</string>
+    <string name="app_name">SafePause</string>
     <string name="settings_title">Cài đặt và quyền riêng tư</string>
     <string name="settings_open">Cài đặt</string>
     <string name="settings_plan">Gói dịch vụ</string>
@@ -18,7 +18,6 @@
     <string name="settings_permissions">Quyền trên điện thoại</string>
     <string name="settings_privacy">Quyền riêng tư và dữ liệu</string>
     <string name="settings_permissions_missing">Còn thiếu quyền</string>
-    <string name="settings_home">Về trang chính</string>
     <string name="settings_explain">Giải thích các lựa chọn</string>
     <string name="settings_delete_pending">Đang chờ xóa dữ liệu</string>
     <string name="settings_cancel_group">Xem yêu cầu xóa</string>
@@ -89,7 +88,7 @@
     <string name="perm_notif_title">Thông báo</string>
     <string name="perm_notif_why">Để bác nhận cảnh báo kịp thời.</string>
     <string name="perm_battery_title">Không giới hạn pin</string>
-    <string name="perm_battery_why">Để điện thoại không tự tắt HỏiCon.</string>
+    <string name="perm_battery_why">Để điện thoại không tự tắt SafePause.</string>
 
     <!-- Cửa sổ rủi ro (foreground service): không nói "10 phút" để không gây áp lực thời gian. -->
     <string name="channel_protecting">Đang để ý giúp bác</string>
@@ -103,7 +102,7 @@
     <string name="protecting_text">Vừa có số lạ gọi. Bác hỏi con trước khi chuyển tiền nhé.</string>
 
     <!-- E7 Dừng an toàn — bản spike sau review UX (ux-elder-reviewer duyệt lại ở P2-05). -->
-    <string name="pause_window_title">HỏiCon — Khoan chuyển tiền đã</string>
+    <string name="pause_window_title">SafePause — Khoan chuyển tiền đã</string>
     <string name="pause_disclosure">Cảnh báo bằng AI</string>
     <string name="pause_replay">Nghe lại</string>
     <string name="pause_level_high">Cần cẩn thận</string>
@@ -242,10 +241,10 @@
     <!-- E4: mỗi quyền một bước. Tên và lý do của ba quyền cảm biến lấy từ consent_texts.xml; thông báo và pin dùng perm_notif_* / perm_battery_*. -->
     <string name="perm_step_counter">Bước %1$d trên %2$d</string>
     <!-- Mỗi quyền một cách làm khác nhau (hộp thoại hay trang cài đặt), nên mỗi quyền một câu hướng dẫn. -->
-    <string name="perm_how_role">Bác chọn HỏiCon rồi đồng ý. Ứng dụng sẽ thay trình nhận diện số hiện tại. Bác có thể đổi lại trong Cài đặt.</string>
+    <string name="perm_how_role">Bác chọn SafePause rồi đồng ý. Ứng dụng sẽ thay trình nhận diện số hiện tại. Bác có thể đổi lại trong Cài đặt.</string>
     <string name="perm_how_notif">Bác bấm “Cho phép” nhé.</string>
-    <string name="perm_how_settings">Chọn HỏiCon, bật công tắc rồi quay lại.</string>
-    <string name="perm_how_battery">Chọn HỏiCon, chọn “Không tối ưu hóa” rồi quay lại.</string>
+    <string name="perm_how_settings">Chọn SafePause, bật công tắc rồi quay lại.</string>
+    <string name="perm_how_battery">Chọn SafePause, chọn “Không tối ưu hóa” rồi quay lại.</string>
     <string name="perm_step_enable">Bật ngay</string>
     <string name="perm_step_later">Để sau</string>
     <string name="perm_done_title">Xong rồi bác ạ</string>

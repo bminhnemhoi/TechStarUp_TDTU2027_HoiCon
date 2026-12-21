@@ -1,6 +1,8 @@
 package vn.hoicon.sentinel
 
 import android.content.ClipboardManager
+import android.content.Intent
+import vn.hoicon.sentinel.linkguard.ReadOnlyActivity
 import android.os.Bundle
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
@@ -71,6 +73,12 @@ class LookupActivity : ComponentActivity() {
                             onAskChild = ::askChild,
                             onDone = ::finish,
                             onListen = { speak(sentences(outcome)) },
+                            onPreview = model.previewUrl?.let { url ->
+                                {
+                                    Speaker.stop()
+                                    startActivity(Intent(this, ReadOnlyActivity::class.java).putExtra(ReadOnlyActivity.IntentKey, url))
+                                }
+                            },
                         )
                     }
                 }

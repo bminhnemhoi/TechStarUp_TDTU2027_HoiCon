@@ -3,18 +3,13 @@ package vn.hoicon.sentinel.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -90,22 +85,17 @@ fun PermissionsScreen(
     onCancelDelete: () -> Unit = {},
     privacyOnly: Boolean = false,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+    OnboardingScaffold(
+        modifier = modifier,
+        actions = {
+            if (onBack != null) SecondaryButton(text = stringResource(R.string.e6_back), onClick = onBack)
+        },
+        body = {
             Text(
                 text = stringResource(if (privacyOnly) R.string.settings_title else R.string.settings_permissions),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() },
             )
-            if (onBack != null) {
-                SecondaryButton(text = stringResource(R.string.e6_back), onClick = onBack)
-            }
             notice?.let { NoticePanel(text = it) }
             // A request waiting to be carried out is the first thing on this screen, with its way out right beside it.
             if (onDelete != null && deletePendingAt != null) {
@@ -152,12 +142,8 @@ fun PermissionsScreen(
                 // Neutral navy outline, not the risk colours: this is a calm choice, not an alarm.
                 SecondaryButton(text = stringResource(R.string.delete_button), onClick = onDelete)
             }
-            if (onBack != null) {
-                HorizontalDivider()
-                SecondaryButton(text = stringResource(R.string.e6_back), onClick = onBack)
-            }
-        }
-    }
+        },
+    )
 }
 
 /** One consent without a system permission: what it is for (the first paragraph of its own consent text), its state, one button. */

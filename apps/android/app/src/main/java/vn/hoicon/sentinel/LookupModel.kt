@@ -57,6 +57,8 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
         private set
     var outcome by mutableStateOf<LookupOutcome?>(null)
         private set
+    var previewUrl: String? = null
+        private set
 
     /** Set once by the activity from its intent; a malformed id is dropped by the client, never sent. */
     var incidentId: String? = null
@@ -137,6 +139,10 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     private fun run(input: LookupInput, via: LookupVia) {
+        previewUrl = (input as? LookupInput.Link)?.takeIf {
+            it.hint != vn.hoicon.sentinel.domain.lookup.UrlHint.DOWNLOAD &&
+                it.hint != vn.hoicon.sentinel.domain.lookup.UrlHint.AUTHORITY
+        }?.url
         checking = true
         HcTiming.mark("lookup_tapped")
         viewModelScope.launch {
@@ -148,6 +154,7 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun backToInput() {
+        previewUrl = null
         outcome = null
         lastSpoken = null
         step = LookupStep.INPUT

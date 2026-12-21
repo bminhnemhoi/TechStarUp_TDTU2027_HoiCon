@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.HoiCon.LaunchBase" parent="Theme.HoiCon">
-        <item name="android:windowSplashScreenBackground">@color/brand_navy</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/launch_animation</item>
         <item name="android:windowSplashScreenAnimationDuration">400</item>
     </style>

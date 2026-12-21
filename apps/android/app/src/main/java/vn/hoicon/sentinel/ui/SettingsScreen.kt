@@ -17,6 +17,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import vn.hoicon.sentinel.linkguard.GuardSettingsActivity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -67,8 +70,7 @@ internal fun SettingsScreen(
     onBack: () -> Unit,
 ): Unit {
     OnboardingScaffold(
-        sideActions = true,
-        actions = { SecondaryButton(stringResource(R.string.settings_home), onBack) },
+        actions = { SecondaryButton(stringResource(R.string.e6_back), onBack) },
     ) {
         Text(
             stringResource(R.string.settings_open),
@@ -98,6 +100,10 @@ internal fun SettingsScreen(
                 onPermissions,
             )
             SettingsItem(stringResource(R.string.settings_privacy), onOpen = onPrivacy)
+            val context = LocalContext.current
+            SettingsItem(stringResource(R.string.guard_title), onOpen = {
+                context.startActivity(Intent(context, GuardSettingsActivity::class.java))
+            })
             if (state.drillsOffer) SettingsItem(stringResource(R.string.e6_drills), onOpen = onDrills)
             val planLabel = when {
                 state.needsRepair -> stringResource(R.string.settings_plan_unknown)
