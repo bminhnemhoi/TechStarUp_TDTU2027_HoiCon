@@ -41,13 +41,13 @@ test("Giờ vàng: gọi đúng ngân hàng, số có dấu *, số chưa xác m
 
   await page.getByLabel("Chuyển lúc nào").fill("2026-12-21T09:30");
   await page.getByLabel("Số tiền (đồng)").fill("5.000.000");
-  await page.getByLabel("Tài khoản nhận").fill("19036254871015 NGUYEN VAN A");
+  await page.getByLabel("Tài khoản nhận").fill("19030001114455 NGUYEN VAN A");
   await page.getByLabel("Chuyện xảy ra thế nào").fill("Người tự xưng công an gọi và bảo chuyển tiền.");
   const before = seen.length;
   await page.locator("#don-trinh-bao").getByRole("button", { name: "Soạn đơn" }).click();
   const paper = page.getByLabel("Đơn trình báo", { exact: true });
   await expect(paper).toContainText("5.000.000 đồng từ SHB");
-  await expect(paper).toContainText("19036254871015 NGUYEN VAN A");
+  await expect(paper).toContainText("19030001114455 NGUYEN VAN A");
   expect(seen.slice(before).filter((request) => !request.url.includes("/_next/"))).toEqual([]);
   await shot(page, info.project.name, "gio-vang-02-don");
 });
@@ -179,7 +179,7 @@ test("diễn tập: khung tím, nhãn luôn hiện, số bị che, cúp máy là
 
   const said = { role: "you", text: "Tài khoản của tôi là [SỐ ***015]", at };
   extra["POST /drills/runs/d1/messages"] = { ...run, turns_left: 5, ai: { used: false, reason: "not_configured" }, messages: [...run.messages, said, { role: "scammer", text: "Muốn chứng minh trong sạch thì chuyển tiền vào tài khoản an toàn của đội.", at }] };
-  await page.getByLabel("Bạn trả lời").fill("Tài khoản của tôi là 19036254871015");
+  await page.getByLabel("Bạn trả lời").fill("Tài khoản của tôi là 19030001114455");
   await page.getByRole("button", { name: "Gửi câu trả lời" }).click();
   await expect(page.getByText("tài khoản an toàn của đội")).toBeVisible();
   await expect(page.getByText("Kẻ gian giả đang nói theo kịch bản soạn sẵn.")).toBeVisible();
@@ -200,5 +200,5 @@ test("diễn tập: khung tím, nhãn luôn hiện, số bị che, cúp máy là
   await expect(page.getByRole("heading", { name: "Chỗ bạn nên dừng lại" })).toBeVisible();
   await expect(page.getByText("[DIỄN TẬP]")).toBeVisible();
   await shot(page, info.project.name, "dien-tap-03-nhan-xet");
-  for (const request of seen) expect(request.body).not.toContain("19036254871015");
+  for (const request of seen) expect(request.body).not.toContain("19030001114455");
 });

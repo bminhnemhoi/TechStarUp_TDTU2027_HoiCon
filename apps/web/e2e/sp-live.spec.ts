@@ -3,10 +3,10 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { shot, watch } from "./sp-mock";
 
-const PHONE = "0912 345 678";
-const ACCOUNT = "19036254871015";
+const PHONE = "0900 000 015";
+const ACCOUNT = "19030001114455";
 const RAW = `Tôi là cán bộ công an phường, gọi từ số ${PHONE}. Anh liên quan vụ án rửa tiền, phải chuyển toàn bộ tiền vào tài khoản ${ACCOUNT} để kiểm tra. Tuyệt đối không nói với ai.`;
-const SECRETS = [PHONE, "0912345678", "912345678", ACCOUNT];
+const SECRETS = [PHONE, "0900000015", "900000015", ACCOUNT];
 
 test.use({ serviceWorkers: "block" });
 

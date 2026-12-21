@@ -12,15 +12,15 @@ test.beforeEach(({ page }) => {
   page.on("pageerror", (error) => console.log("PAGEERROR:", error.message));
 });
 
-const PHONE = "0912 345 678";
-const ACCOUNT = "19036254871015";
+const PHONE = "0900 000 015";
+const ACCOUNT = "19030001114455";
 const RAW = `Công an TP gọi từ số ${PHONE}. Anh phải chuyển tiền vào STK ${ACCOUNT} ngay hôm nay. Mã OTP 482913`;
 const digits = (value: string) => value.replace(/\D/g, "");
 
 function expectNoRaw(seen: ReturnType<typeof watch>) {
   for (const request of seen) {
     const all = decodeURIComponent(`${request.url} ${request.body} ${request.headers}`.replace(/%(?![0-9a-f]{2})/gi, "%25"));
-    for (const secret of [PHONE, digits(PHONE), ACCOUNT, "482913", "912345678"]) expect(all, `${request.method} ${request.url}`).not.toContain(secret);
+    for (const secret of [PHONE, digits(PHONE), ACCOUNT, "482913", "900000015"]) expect(all, `${request.method} ${request.url}`).not.toContain(secret);
   }
 }
 

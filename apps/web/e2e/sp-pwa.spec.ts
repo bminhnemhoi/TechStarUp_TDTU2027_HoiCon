@@ -127,7 +127,7 @@ test("chia sẻ từ app khác (Android): chữ nằm lại trong máy, không t
   build.seen.length = 0;
   await page.evaluate(() => {
     const form = Object.assign(document.createElement("form"), { method: "post", action: "/app/nhan", enctype: "multipart/form-data" });
-    const field = Object.assign(document.createElement("input"), { name: "text", value: "Tin chia se tu Zalo, goi 0912 345 678" });
+    const field = Object.assign(document.createElement("input"), { name: "text", value: "Tin chia se tu Zalo, goi 0900 000 015" });
     form.append(field);
     document.body.append(form);
     form.submit();
