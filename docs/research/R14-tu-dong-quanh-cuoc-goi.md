@@ -1,6 +1,6 @@
 # R14 — Tự động quanh cuộc gọi: nghe được gì, phân tích số trước khi nghe, báo người thân
 
-Ngày tra: 21/12/2026. Nghiên cứu trên tài liệu, cộng số đo cũ của đội trên **máy ảo**. **Chưa thử trên máy thật, chưa hỏi luật sư.**
+Ngày tra: 21/12/2026. Nghiên cứu trên tài liệu, cộng số đo cũ của đội trên **máy ảo**. **Đã thử một phần trên Redmi Android 16 (mục 9), chưa hỏi luật sư.**
 Không lặp lại R10 (iPhone), R11 (Android), R12 (số máy, can thiệp), R13 (kênh), spec 061. Chỉ xác nhận, sửa, hoặc thêm.
 Mức tin: **Cao** = đã đọc tài liệu chính thức hoặc văn bản gốc · **TB** = nguồn kỹ thuật uy tín, bản luật đăng lại, hoặc chỉ đọc qua kết quả tìm kiếm · **Thấp** = suy luận, phải thử hoặc phải hỏi luật sư.
 
@@ -208,7 +208,11 @@ Câu nói với giám khảo: "SafePause không nghe cuộc gọi. Từ khóa tr
 | Nhận giọng tại chỗ | AVD này không có dịch vụ trên máy | Có dịch vụ nhưng `checkRecognitionSupport` không liệt kê `vi-VN` đã cài. Chưa xác nhận nhận dạng ngoại tuyến, không đo WER, không thu âm |
 | Xác thực số | Cuộc gọi giả lập trả `verification=0`, `plus=false` | Chưa đo với nhà mạng. Cần ghi trạng thái và có/không dấu cộng theo mục 2, không ghi số |
 | Số ẩn | Chưa có phép đo hợp lệ | Chưa có cuộc gọi thử để xác nhận callback và cửa sổ rủi ro |
-| Quay/chia sẻ | Trạng thái ban đầu `screen_visible=false` | Ghi nhận ban đầu `false`. USB ngắt ở bước chọn cửa sổ. Chưa xác nhận chuyển false → true → false hoặc kiểm thử Meet, Zalo |
+| Quay/chia sẻ | Trạng thái ban đầu `screen_visible=false` | Đã xác nhận `false → true → false` trong phiên MediaProjection cục bộ 8 giây. Màn đo báo `true` lúc 17:27:06.473 và `false` lúc 17:27:13.683 (giờ Việt Nam). Chưa thử trực tiếp qua Meet hay Zalo |
+
+Lần đầu ngắt USB ở bước chọn cửa sổ. Khi thử lại, Android mở màn chào mừng sau khi chọn
+ứng dụng. Đưa màn đo lên trước trong cùng tác vụ để đọc callback. Phiên đo không có đầu ra
+hình ảnh, không thu âm. Sau khi kết thúc đã kiểm tra không còn phiên chia sẻ và gỡ ba gói thử.
 
 Dùng bản **debug** trên máy thử từ API 35, đã chọn SafePause làm ứng dụng sàng lọc cuộc gọi.
 Chỉ đọc hai dòng trạng thái sau. Không chuyển toàn bộ log hay ảnh chụp sang báo cáo.

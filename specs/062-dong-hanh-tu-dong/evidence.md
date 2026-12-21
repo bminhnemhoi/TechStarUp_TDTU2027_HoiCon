@@ -16,6 +16,7 @@
 | Máy ảo Android 16 và Redmi Android 16 qua USB | Tạo vòng người thân thử. Mức 0 nhận 0 tin. Mức 1 mở màn không báo, bấm Có nhận 1, R1 mô phỏng nhận thêm 1. Mức 2 mở rồi bấm Có nhận thêm 1. Diễn tập không báo. Hạ về mức 1 trên web rồi mở và chọn Có nhận thêm đúng 1. Rút cả hai quyền không nhận thêm. Đếm trong hộp tin tài khoản nhận |
 | Ô Cài đặt nhanh | Mở trợ lý trên hai máy ảo API 34 và 36 và Redmi. Kiểm tra ngoại tuyến, chữ 200% trên máy ảo 36 |
 | `scripts/emu-scenario.py --scenario fake_police` | API 36 đạt 1/1, 1.606 ms. API 34 lần đầu 4.170 ms vượt mốc 3.000 ms, watchdog hoạt động. Đo lại 3/3 đạt, p50 1.785 ms, p95 2.319 ms. Chưa đủ kết luận về khởi động nguội hoặc độ trễ máy thật |
+| Chia sẻ một ứng dụng trên Redmi | Màn đo debug nhận đúng lúc đang chia sẻ và khi dừng trong phiên MediaProjection cục bộ 8 giây. Đã gỡ ba gói thử. Chưa thử qua Zalo hoặc Meet |
 | Cuộc gọi thật | [R14 §9](../../docs/research/R14-tu-dong-quanh-cuoc-goi.md) còn chờ thành viên đội và nhà mạng |
 
 ## Nguồn của PR #22
