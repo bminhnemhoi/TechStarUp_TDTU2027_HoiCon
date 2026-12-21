@@ -25,9 +25,9 @@ android {
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
-    // Mô hình tiếng Việt (model/asr) và thư viện sherpa-onnx (libs/) không nằm trong git:
+    // Mô hình tiếng Việt (model/sherpa/asr) và thư viện sherpa-onnx (libs/) không nằm trong git:
     // `bash scripts/build-safepause-apk.sh` tự tải và kiểm SHA-256. Bộ nhận dạng đọc thẳng từ assets, không chép ra ngoài.
-    sourceSets.getByName("main").assets.directories.add(layout.projectDirectory.dir("model").asFile.absolutePath)
+    sourceSets.getByName("main").assets.directories.add(layout.projectDirectory.dir("model/sherpa").asFile.absolutePath)
 
     // Ký bằng khóa phát hành qua biến môi trường (như :app); thiếu thì dùng khóa debug của SDK để cài thử được.
     val keyFile = providers.environmentVariable("SAFEPAUSE_KEYSTORE_FILE").orNull
@@ -77,7 +77,9 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.security.crypto)
-    implementation(project(":callguard-core")) // gồm cả sherpa-onnx (libs/sherpa-onnx-2.0.4.aar)
+    implementation(project(":callguard-core"))
+    // sherpa-onnx (Apache-2.0) chỉ phát hành AAR Android trên GitHub, không có trên Maven: tệp do script dựng tải về.
+    implementation(files("libs/sherpa-onnx-2.0.4.aar"))
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)

@@ -1,2 +1,2 @@
-# The local Vietnamese recognizer (sherpa-onnx) reads its config classes' fields from JNI by name.
+# Sherpa-ONNX resolves native methods and config fields by name via JNI.
 -keep class com.k2fsa.sherpa.onnx.** { *; }

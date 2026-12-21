@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="family_reply_channel">Phản hồi của người thân</string>
+    <string name="family_reply_hidden">Mở khóa để xem phản hồi</string>
+    <string name="family_reply_scam">Người thân cảnh báo lừa đảo</string>
+    <string name="family_reply_call">Người thân muốn bạn gọi lại</string>
+    <string name="family_reply_known">Người thân biết việc này</string>
+    <string name="family_reply_check">Gọi người thân để kiểm tra trước khi chuyển tiền.</string>
+    <string name="family_reply_dial">Gọi ngay</string>
+    <string name="family_send_failed">Chưa gửi được lời nhắn</string>
+    <string name="family_send_done">Đã gửi lời nhắn cho người thân</string>
+</resources>

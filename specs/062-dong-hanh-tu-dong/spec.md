@@ -28,7 +28,7 @@ cuộc gọi lừa đảo, báo người thân có đồng ý, chống deepfake,
 | Web app cài lên màn hình chính (PWA) | **Có**, chạy trên iPhone 11 Pro Max | Kiểm tin, Khoảng dừng `/dung`, Trợ lý cuộc gọi `/goi`, người thân, Giờ vàng, diễn tập | Mọi máy | Kênh chính, giữ |
 | Phím tắt iPhone (Gõ lưng máy, Tự động hóa khi mở app ngân hàng) | **Có** | Mở `/dung` trước khi chuyển tiền, không cần mạng | iPhone | Giữ: đây là cách tự động iPhone cho phép khi chưa có app gốc |
 | App Android "Lính gác" (`apps/android`) | **Có** (HỏiCon) | Sàng lọc số gọi đến, chuỗi số lạ + app ngân hàng ⇒ lớp phủ dừng | Android | Đổi tên SafePause, thêm mục 3 (issue Khánh) |
-| Ô Cài đặt nhanh / widget Android | Chưa | Một chạm mở `/goi` hay `/dung` khi đang nghe máy | Android | Làm sau gian (Khánh) |
+| Ô Cài đặt nhanh / widget Android | Đã có hai ô, chưa có widget | “Trợ lý cuộc gọi” mở câu hỏi, “Đang bị giục” mở màn dừng | Android | [Bản gộp 0.4.1](evidence.md) |
 | Widget iPhone, Call Directory, Live Caller ID | Chưa | Cần app iOS gốc; Live Caller ID cần máy chủ tra theo số (R14 mục 3) | iPhone | Làm sau 07/01; đường dựng không cần Mac đã có (GitHub runner + Sideloadly) |
 | Lọc DNS | Chưa | Chặn tên miền **có trong danh sách** khi bấm link ở bất kỳ app nào | Android (VpnService), iPhone (hồ sơ DNS) | Mục 6, cần Minh quyết |
 | MCP `/mcp/safepause` | Thiết kế (061 B3) | Trợ lý AI khác (Claude, ChatGPT) tra tin, link qua SafePause | Người dùng trợ lý AI, đối tác | Làm sau; không phải kênh cho người lớn tuổi |
@@ -40,7 +40,7 @@ cuộc gọi lừa đảo, báo người thân có đồng ý, chống deepfake,
 | Bước | Android 16 (Lính gác) | iPhone 11 Pro Max (web app) | Thật hôm nay? |
 |---|---|---|---|
 | Chuông reo | Dịch vụ sàng lọc thấy số. Ngày đầu chỉ nói được "số lạ" hoặc "gọi từ nước ngoài", **không** nói được "lừa đảo": Việt Nam chưa có nguồn số lừa đảo công khai (R12), không thấy nhà mạng dùng STIR (R14). **Số ẩn không tới được dịch vụ sàng lọc** (R14) | iOS không cho app biết số đang gọi | Android: có. iPhone: không làm được |
-| Đang nghe | Bác chạm ô Cài đặt nhanh / nút nổi ⇒ `/goi` | Bác gõ lưng máy ⇒ `/goi` | `/goi` có. Ô Cài đặt nhanh chưa có |
+| Đang nghe | Bác chạm ô Cài đặt nhanh / nút nổi ⇒ `/goi` | Bác gõ lưng máy ⇒ `/goi` | Đã có `/goi` và ô “Trợ lý cuộc gọi” trên Android |
 | "Tôi là cán bộ an ninh mạng" | Bác chạm "Có" ở câu "Họ có nhắc tới tiền, mã số, cài ứng dụng, hay dặn giữ kín không?". Màn đỏ: câu để nói rồi cúp máy | Như Android | Có |
 | Báo người thân | Mức ≥ 1: SafePause **tự gửi** ngay lúc bác chạm "Có" (mục 3). Người thân nhận thông báo đẩy và thấy ở trang Người thân | Như Android | **Có từ hôm nay** |
 | Sắp chuyển tiền | Số lạ + mở app ngân hàng ⇒ lớp phủ dừng (Android) | Mở app ngân hàng ⇒ Phím tắt hỏi một câu ⇒ `/dung` | Có |
@@ -186,13 +186,13 @@ lại APK trỏ đúng link đường hầm trước khi dựng web.
 hỏi ý kiến luật sư trước thí điểm; hồ sơ thi đã nộp ghi "không nghe cuộc gọi" ⇒ phải sửa lời cam kết thành "chỉ nghe
 khi bác bật, ngay trên máy, không ghi âm, không lưu, không gửi giọng nói" (skill `pitch-sync`).
 
-### Bản gộp trên máy phát triển 0.4.0
+### Bản gộp trên máy phát triển 0.4.1
 
-Mục tiêu cài là một SafePause dùng mã gói `vn.hoicon.sentinel.demo`, nâng cấp tại chỗ bản 0.3.0
+Mục tiêu cài là một SafePause dùng mã gói `vn.hoicon.sentinel.demo`, nâng cấp tại chỗ bản 0.3.0 hoặc 0.4.0
 nếu cùng khóa ký. Không đưa `:callguard` thành ứng dụng thứ hai trong APK. `:callguard-core` chia sẻ
-Vosk, bộ dò cụm từ và thẻ cảnh báo với bản của Minh. Bản `:app:release` không phụ thuộc thư viện này.
+Sherpa-ONNX, bộ dò cụm từ và thẻ cảnh báo với bản của Minh. Bản `:app:release` không phụ thuộc thư viện này.
 
-1. Chạy `bash scripts/build-safepause-apk.sh --model-only` từ gốc repo để chuẩn bị mô hình.
+1. Chạy `bash scripts/build-safepause-apk.sh --model-only` từ gốc repo để chuẩn bị mô hình và thư viện Android. Nếu chỉ biên dịch hoặc chạy unit test, dùng `--aar-only`.
 2. Chạy `apps/android/gradlew -p apps/android :callguard-core:testDebugUnitTest :app:testDebugUnitTest :app:assembleDemo :app:lintDemo`
    với `-PhoiconApiBaseUrl` trỏ tới máy chủ HTTPS tin cậy đã cập nhật dữ liệu lên 0019. Dùng đúng khóa
    của bản đã cài. APK nằm trong `apps/android/app/build/outputs/apk/demo/`. Khi dùng HTTPS riêng qua USB,
@@ -206,6 +206,18 @@ Vosk, bộ dò cụm từ và thẻ cảnh báo với bản của Minh. Bản `:
 5. Thử cuộc nhỡ, gọi đi và dừng nghe giữa cuộc. Kiểm tra micro đã đóng và màn hình dừng an toàn
    vẫn hoạt động khi không có mạng. Trợ lý bấm tay vẫn dùng được cho cuộc gọi khác.
    Chi tiết về phạm vi xử lý dữ liệu nằm ở mục 9 của `docs/PRIVACY-DPIA.md`.
+
+### Chuyển tiếp cảnh báo cho gia đình · PR #32
+
+Bản phát triển sau APK 0.4.1 cần máy chủ đã chạy `alembic upgrade head` tới 0021.
+Giữ ba mức tự báo. Mỗi lần báo tạo một lời nhắn. Máy chủ chốt tối đa ba thành viên đang nhận tin theo
+[thứ tự ưu tiên](../../docs/API.md) rồi thời điểm tham gia. Người đầu được báo ngay, người thứ hai sau ít nhất
+120 giây chưa xem, người thứ ba sau ít nhất 120 giây tiếp theo. Khi chạy lại máy chủ, xử lý từng lượt tới hạn.
+Gỡ người nhận, rút đồng ý hoặc hết hạn phải được tôn trọng cả khi cảnh báo đã tạo.
+
+Web chỉ gửi xác nhận khi phần tóm tắt đã hiện trong cửa sổ đang hoạt động liên tục một giây. Thành viên
+đã nhận mở xem hoặc trả lời thì dừng chuyển tiếp. Khách qua đường dẫn không thể làm dừng luồng này.
+Mốc 120 giây dùng cho chuyển tiếp tự động. Nút tự gọi người thân luôn sẵn dùng.
 
 ## 10. Phân việc tới 07/01/2027
 

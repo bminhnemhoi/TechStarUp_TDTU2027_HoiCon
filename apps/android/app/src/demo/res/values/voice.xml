@@ -1,4 +1,5 @@
 <resources>
+    <string name="family_send_wait">Chờ mạng tối đa 2 phút. Bạn vẫn có thể gọi.</string>
     <string name="a11y_label">SafePause · Bảo vệ cuộc gọi</string>
     <string name="a11y_summary">Cảnh báo khi cuộc gọi lạ có dấu hiệu lừa đảo.</string>
     <string name="a11y_description">Khi bác đồng ý, SafePause dùng micro lúc nghe máy số lạ để nhận biết dấu hiệu lừa đảo và hiện cảnh báo. Không đọc màn hình, không lưu hoặc gửi âm thanh hay lời nói. Bác có thể tắt tại đây.</string>

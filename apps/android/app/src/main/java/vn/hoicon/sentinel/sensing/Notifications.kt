@@ -78,9 +78,11 @@ object Notifications {
                 context, ID_CALLER, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
             )
             val label = Notification.Builder(context, CHANNEL_CALLER)
-                .setSmallIcon(R.drawable.ic_stat_shield)
+                .setSmallIcon(if (flagged) R.drawable.ic_risk_warning else R.drawable.ic_stat_shield)
+                .apply { if (flagged) setColor(HoiConTokens.Colors.RiskHighAccent.toArgb()) }
                 .setContentTitle(context.getString(callerTitle(flagged)))
-                .setContentText(context.getString(R.string.caller_advice))
+                .setContentText(context.getString(callerText(flagged)))
+                .addAction(manualAction(context))
                 .setSubText(context.getString(R.string.notif_ai_subtext))
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(open)
@@ -95,6 +97,15 @@ object Notifications {
 
     internal fun callerTitle(flagged: Boolean): Int =
         if (flagged) R.string.caller_flagged else R.string.caller_unknown
+
+    internal fun callerText(flagged: Boolean): Int =
+        if (flagged) R.string.caller_flagged_advice else R.string.caller_advice
+
+    private fun manualAction(context: Context): Notification.Action {
+        val pause = PendingIntent.getActivity(context, 61, SafePauseActivity.intent(context, PauseRequest.manual()),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        return Notification.Action.Builder(null, context.getString(R.string.pause_manual_action), pause).build()
+    }
 
     /** Ongoing notification of the risk-window FGS: shown at once, not after the 10 s FGS delay. */
     fun protecting(context: Context): Notification {
@@ -112,6 +123,7 @@ object Notifications {
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setSubText(context.getString(R.string.notif_ai_subtext))
+            .addAction(manualAction(context))
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

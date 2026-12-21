@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { observeAlertView } from "@/lib/sp/alert-view";
 import { errorText, sp, type Me, type Member } from "@/lib/sp/api";
 import type { Alert, AlertReply } from "@/lib/sp/app-types";
 import { maskText } from "@/lib/sp/device/mask";
@@ -69,7 +70,9 @@ function Inbox() {
 
   if (failure) return <ErrorState error={failure} onRetry={load} />;
   if (!items) return <Skeleton lines={4} />;
-  const waiting = items.filter((item) => item.direction === "received" && item.status === "open");
+  const waiting = items.filter((item) =>
+    item.direction === "received" && item.status !== "expired" && !item.replies.some((reply) => reply.from_member),
+  );
   const rest = items.filter((item) => !waiting.includes(item));
   return (
     <section aria-labelledby="loi-nho" className="grid gap-5">
@@ -127,6 +130,12 @@ function WaitingAlert({ alert, onReplied }: { alert: Alert; onReplied: () => voi
   const [busy, setBusy] = useState<AlertReply["decision"] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const summary = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const element = summary.current;
+    if (element) return observeAlertView(element, () => sp.post<void>(`/alerts/${alert.id}/seen`));
+  }, [alert.id]);
+
   async function reply(decision: AlertReply["decision"]) {
     setBusy(decision);
     setProblem(null);
@@ -144,7 +153,7 @@ function WaitingAlert({ alert, onReplied }: { alert: Alert; onReplied: () => voi
         <strong className="text-sp-h4">{alert.from_name}</strong>, {when(alert.created_at)}
       </p>
       <VerdictBadge level={alert.level} label={alert.label} size="lg" />
-      <p className="whitespace-pre-line">{alert.summary}</p>
+      <p ref={summary} className="whitespace-pre-line">{alert.summary}</p>
       <TextArea label="Nhắn thêm (không bắt buộc)" rows={2} maxLength={300} className="min-h-16!" value={note} onChange={(event) => setNote(event.target.value)} />
       <div className="grid gap-3 sm:grid-cols-2">
         <Button variant="danger" size="lg" icon="stop" busy={busy === "scam"} busyText="Đang gửi" disabled={busy !== null} onClick={() => reply("scam")}>

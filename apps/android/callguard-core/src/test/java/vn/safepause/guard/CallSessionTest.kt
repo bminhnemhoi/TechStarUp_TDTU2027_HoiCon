@@ -42,6 +42,7 @@ class CallSessionTest {
     fun twoIndependentCuesEscalateOnlyOnce(): Unit {
         val cues = DetectedCues()
         assertTrue(cues.accept(Spotter.hits("công an")))
+        assertFalse(cues.accept(Spotter.hits("công an"))) // Cửa sổ kế tiếp trùng lời đã nghe.
         assertEquals(Level.WATCH, cues.level)
         assertTrue(cues.accept(Spotter.hits("chuyển tiền")))
         assertEquals(Level.HIGH, cues.level)

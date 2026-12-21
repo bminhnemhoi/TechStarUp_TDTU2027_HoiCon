@@ -23,6 +23,9 @@
 | 15/10/2026 | AVD hc-api34 | máy ảo | `:latency`, E7 Compose, ấm | 10 | 10/10 | 1 525 | 1 790 | ✓ | như trên |
 | 15/10/2026 | AVD hc-api36 | máy ảo | `emu-scenario.py fake_police` (ấm, `--prep none`) | 10 | 10/10 | 537 | 1 387 | ✓ | cây UI thiếu chữ "gọi cho con" 1/10 ⇒ script báo TRƯỢT; mốc `pause_shown` có đủ 10/10 |
 | 15/10/2026 | AVD hc-api34 | máy ảo | `emu-scenario.py fake_police` (ấm) | 10 | 10/10 | 670 | 1 800 | ✓ | lô đầu 0/10: script chẩn đoán "Telecom không thấy cuộc gọi đến (lỗi modem giả lập)" ⇒ boot `--cold` rồi chạy lại (lô báo ở dòng này) |
+| 21/12/2026 | AVD hc-priority-36 (Android 16) | máy ảo | `fake_police` trước tối ưu | 3 | 3/3 | 4 529 | 5 598 | ✗ (1/3) | Các lượt 4 529, 2 320, 5 598 ms đều kích hoạt thông báo dự phòng. Cần đo lại sau khi dời phát tiếng ra sau khung hình đầu và giảm chu kỳ kiểm tra. |
+| 21/12/2026 | Redmi Note 13 Pro (Android 16) | máy thật | E7 nguy cơ cao và E8 diễn tập mở trực tiếp bằng kiểm thử Android | 2 | 2/2 | — | — | chưa đo | Đã xem cả hai màn. Chưa có cuộc gọi thật để tính A1. |
+| 21/12/2026 | Redmi Note 13 Pro (Android 16) | máy thật | A2, ô “Đang bị giục” trên APK 0.4.1 | 2 | 2/2 | — | — | ✓ | 580 ms và 220 ms từ lệnh bấm đến khi hiện cửa sổ. Mốc A2 là 1 giây. Không tính vào A1. |
 | _BLOCKED 15/10/2026_ | Firebase Test Lab / máy mượn | **máy thật** | nguội + ấm | ≥ 10 | | | | | **BLOCKED: chưa có tài khoản Firebase (P0-08), `gcloud` chưa cài** — cần trước G1 (08/11) — `bash scripts/ftl-latency.sh --variant view|compose model=…,version=…` (bộ đo `:latency`, cuộc gọi mô phỏng, ADR-008) |
 
 ## Giọng nói tiếng Việt (spec 004, spike P1-S5) — 15/10/2026
@@ -36,5 +39,6 @@
 | AVD hc-api36 / hc-api34 | máy ảo | phát clip thu sẵn (`MediaPlayer`) nguội · ấm p95 | 20 + 20 mỗi máy | 42 · 35 ms / 50 · 36 ms | clip tổng hợp, không phải giọng người |
 | AVD hc-api36 | máy ảo | nhận dạng vi-VN **trên máy**, 20 câu tổng hợp | 20 | WER 7,2 % · ý định 12/12 | cận trên lạc quan |
 | AVD hc-api34 | máy ảo | vi-VN trên máy | — | **không có** (không cài được) | bộ mặc định dùng mạng: WER 8,6 % · ý định 11/12 |
+| 21/12/2026 | Redmi Note 13 Pro (Android 16) | máy thật | A2, ô “Đang bị giục” trên APK 0.4.1 | 2 | 2/2 | — | — | ✓ | 580 ms và 220 ms từ lệnh bấm đến khi hiện cửa sổ. Mốc A2 là 1 giây. Không tính vào A1. |
 | _BLOCKED 15/10/2026_ | Firebase Test Lab / máy mượn | **máy thật**: TTS + STT | — | | **BLOCKED: chờ Firebase/máy thật (W0-3)** |
 | _BLOCKED 15/10/2026_ | bản thu giọng của đội | bộ `team`, 20 câu | — | | **BLOCKED: chờ Tiến thu âm** |

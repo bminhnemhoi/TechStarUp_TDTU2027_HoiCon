@@ -2,6 +2,7 @@ package vn.hoicon.sentinel.pause
 
 import android.content.Intent
 import vn.hoicon.rules.AppCategory
+import vn.hoicon.rules.AppForeground
 import vn.hoicon.rules.RiskLevel
 import vn.hoicon.rules.RuleId
 
@@ -12,6 +13,9 @@ enum class PauseKind {
 
     /** R5: a remote-control app opened after a call from a stranger. */
     REMOTE_CONTROL,
+
+    /** A person asked to pause without opening a financial app. */
+    MANUAL,
 }
 
 /**
@@ -27,10 +31,20 @@ data class PauseRequest(
     val packageName: String,
     val appAtMs: Long,
     val callActive: Boolean,
+    val manual: Boolean = false,
+    val screenedAtMs: Long = 0L,
 ) {
-    val kind: PauseKind get() = if (ruleId == RuleId.R5) PauseKind.REMOTE_CONTROL else PauseKind.FINANCIAL
+    val kind: PauseKind get() = when {
+        manual -> PauseKind.MANUAL
+        ruleId == RuleId.R5 -> PauseKind.REMOTE_CONTROL
+        else -> PauseKind.FINANCIAL
+    }
+
+    val eventApp: AppForeground? get() = if (manual) null else AppForeground(packageName, category, appAtMs)
 
     fun putInto(intent: Intent): Intent = intent
+        .putExtra(EXTRA_MANUAL, manual)
+        .putExtra(EXTRA_SCREENED_AT, screenedAtMs)
         .putExtra(EXTRA_LEVEL, level.wire)
         .putExtra(EXTRA_CATEGORY, category.wire)
         .putExtra(EXTRA_RULE, ruleId?.name)
@@ -39,6 +53,12 @@ data class PauseRequest(
         .putExtra(EXTRA_CALL_ACTIVE, callActive)
 
     companion object {
+        fun manual(): PauseRequest = PauseRequest(
+            RiskLevel.HIGH, AppCategory.OTHER, null, "", 0L, callActive = false, manual = true,
+        )
+
+        private const val EXTRA_MANUAL = "manual"
+        private const val EXTRA_SCREENED_AT = "screened_at"
         private const val EXTRA_LEVEL = "level"
         private const val EXTRA_CATEGORY = "category"
         private const val EXTRA_RULE = "rule"
@@ -47,7 +67,8 @@ data class PauseRequest(
         private const val EXTRA_CALL_ACTIVE = "call_active"
 
         /** Tolerant: a missing or unknown extra falls back to the safe default (a HIGH pause about a bank app). */
-        fun from(intent: Intent?) = PauseRequest(
+        fun from(intent: Intent?): PauseRequest = if (intent?.getBooleanExtra(EXTRA_MANUAL, false) == true) manual() else PauseRequest(
+            screenedAtMs = intent?.getLongExtra(EXTRA_SCREENED_AT, 0L) ?: 0L,
             level = RiskLevel.entries.firstOrNull { it.wire == intent?.getStringExtra(EXTRA_LEVEL) } ?: RiskLevel.HIGH,
             category = AppCategory.entries.firstOrNull { it.wire == intent?.getStringExtra(EXTRA_CATEGORY) } ?: AppCategory.BANK,
             ruleId = RuleId.entries.firstOrNull { it.name == intent?.getStringExtra(EXTRA_RULE) },

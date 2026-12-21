@@ -27,6 +27,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import vn.hoicon.sentinel.R
+import vn.hoicon.sentinel.pause.PauseRequest
+import vn.hoicon.sentinel.pause.SafePauseActivity
 import vn.hoicon.sentinel.ui.theme.BrandGreen
 import vn.hoicon.sentinel.ui.theme.BrandGreenText
 import vn.hoicon.sentinel.ui.theme.HoiConTheme
@@ -110,6 +112,10 @@ fun ProtectionStatusScreen(
         }
         if (state.windowOpen) {
             WindowOpenCard()
+            val context = androidx.compose.ui.platform.LocalContext.current
+            SecondaryButton(stringResource(R.string.pause_manual_action), {
+                context.startActivity(SafePauseActivity.intent(context, PauseRequest.manual()))
+            })
         }
         if (state.missingPermissions && !state.needsRepair) {
             Text(stringResource(R.string.e6_body_missing), style = MaterialTheme.typography.bodyMedium)

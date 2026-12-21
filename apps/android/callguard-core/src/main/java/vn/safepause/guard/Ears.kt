@@ -8,7 +8,6 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
@@ -16,7 +15,6 @@ import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
 import java.io.File
 import kotlin.math.abs
-import vn.safepause.guard.core.BuildConfig
 
 /**
  * Nghe micro và nhận dạng tiếng Việt NGAY TRÊN MÁY (sherpa-onnx, spec 062). Âm thanh chỉ nằm trong bộ đệm RAM rồi bị
@@ -34,9 +32,7 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
     @Volatile private var current: Thread? = null
     private val main = Handler(Looper.getMainLooper())
 
-    /** Gọi trên luồng chính khi micro hỏng giữa chừng (bị thu hồi, bị Android cho im). */
     var onFailure: () -> Unit = {}
-
     val listening: Boolean get() = current != null
 
     /** Để biết chỗ hỏng trên máy thật mà không lộ lời nói: biên độ lớn nhất đã nghe, số lần chép ra chữ. */
@@ -45,6 +41,13 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
     @Volatile var sentences = 0
         private set
 
+    /** Diagnostic only. Never expose the decoded words to a view. */
+    val status: String get() = when {
+        sentences > 0 -> "Đã nghe rõ lời nói."
+        peak >= SILENT_PEAK -> "Có tiếng, chưa nghe rõ lời."
+        else -> "Micro chưa nhận được tiếng."
+    }
+
     /** false khi chưa có mô hình, chưa được dùng micro hoặc micro đang bị chiếm. */
     @SuppressLint("MissingPermission") // người gọi kiểm RECORD_AUDIO trước; thiếu quyền thì AudioRecord không khởi tạo
     fun start(): Boolean {
@@ -52,7 +55,7 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
         val asr = model ?: return false
         val size = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (size <= 0) return false
-        val record = runCatching { // đệm 4 giây: đang chép thì micro vẫn ghi tiếp vào đây, không rơi tiếng
+        val record = runCatching { // đệm 4 giây: đang chép một câu thì micro vẫn ghi tiếp vào đây, không rơi tiếng
             AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(size, RATE * 2 * 4))
         }.getOrNull()
         if (record == null || record.state != AudioRecord.STATE_INITIALIZED) {
@@ -61,27 +64,31 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
         }
         peak = 0
         sentences = 0
-        current = Thread({ loop(asr, record) }, "safepause-ears").also { it.start() }
+        val thread = Thread({ loop(asr, record) }, "safepause-ears")
+        current = thread
+        thread.start()
         return true
     }
 
-    fun stop() {
+    fun stop(): Unit {
         current = null
     }
 
-    private fun loop(asr: Asr, record: AudioRecord) {
+    private fun loop(asr: Asr, record: AudioRecord): Unit {
         val window = ShortArray(RATE * WINDOW_S) // [WINDOW_S] giây gần nhất, mẫu mới nhất ở cuối
         val chunk = ShortArray(RATE / 10)
         var filled = 0
         var sinceDecode = 0
         try {
+            if (current !== Thread.currentThread()) return
             record.startRecording()
             check(record.recordingState == AudioRecord.RECORDSTATE_RECORDING)
             while (current === Thread.currentThread()) {
                 val n = record.read(chunk, 0, chunk.size)
+                if (current !== Thread.currentThread()) break
                 check(n > 0)
                 // Android tạm cho micro im (đổi đường âm thanh, app khác giành): đọc ra số 0, nghe tiếp chứ không dừng hẳn;
-                // im suốt thì [peak] < [SILENT_PEAK] và thẻ chẩn đoán nói rõ cho bác.
+                // im suốt thì [status] báo "Micro chưa nhận được tiếng".
                 System.arraycopy(window, n, window, 0, window.size - n)
                 System.arraycopy(chunk, 0, window, window.size - n, n)
                 filled = minOf(window.size, filled + n)
@@ -93,14 +100,19 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
                 sinceDecode = 0
                 val from = window.size - filled
                 if ((from until window.size).none { abs(window[it].toInt()) >= SILENT_PEAK }) continue // im: khỏi tốn pin
-                val said = asr.transcribe(FloatArray(filled) { window[from + it] / 32768f })
+                val samples = FloatArray(filled) { window[from + it] / 32768f }
+                val said = try {
+                    asr.transcribe(samples)
+                } finally {
+                    samples.fill(0f)
+                }
+                if (current !== Thread.currentThread()) return
                 if (said.isNotBlank()) {
                     sentences++
                     heard(said)
                 }
             }
         } catch (_: Exception) {
-            // Micro bị thu hồi giữa chừng (bác tắt quyền, máy chuyển nguồn âm thanh): dừng nghe, cuộc gọi không bị ảnh hưởng.
             val failed = Thread.currentThread()
             main.post {
                 if (current === failed) {
@@ -108,6 +120,7 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
                     onFailure()
                 }
             }
+            // Micro bị thu hồi giữa chừng (bác tắt quyền, máy chuyển nguồn âm thanh): dừng nghe, cuộc gọi không bị ảnh hưởng.
         } finally {
             window.fill(0)
             chunk.fill(0)
@@ -116,11 +129,9 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
         }
     }
 
-    private fun heard(text: String) {
-        val hits = Spotter.hits(text)
-        // Chỉ ghi cụm dấu hiệu, không ghi lời nói (có thể chứa OTP, số tài khoản: luật 1). Chỉ bản debug.
-        if (BuildConfig.DEBUG && hits.isNotEmpty()) Log.d("SafePauseEars", hits.joinToString { it.phrase })
+    private fun heard(text: String): Unit {
         val source = Thread.currentThread()
+        val hits = Spotter.hits(text)
         if (hits.isNotEmpty()) main.post { if (current === source) onHits(hits) }
     }
 
@@ -165,16 +176,21 @@ class Ears(private val onHits: (List<Hit>) -> Unit) {
             private set
         private val waiting = mutableListOf<(Boolean) -> Unit>()
 
-        /** Nạp bộ nhận dạng thẳng từ assets của APK (vài giây). Gọi trên luồng chính; [done] cũng chạy trên luồng chính. */
-        fun load(context: Context, done: (Boolean) -> Unit = {}) {
-            if (model != null) return done(true)
+        /** Share one load and always notify both the call service and the trial screen. */
+        fun load(context: Context, done: (Boolean) -> Unit = {}): Unit {
             check(Looper.myLooper() == Looper.getMainLooper())
+            if (model != null) return done(true)
             waiting.add(done)
             if (waiting.size > 1) return
             val app = context.applicationContext
             Thread {
                 File(app.filesDir, "model-vn").deleteRecursively() // mô hình Vosk của bản trước (~51 MB), không còn dùng
-                val ok = runCatching { model = Asr(app.assets) }.isSuccess
+                val ok = runCatching {
+                    // Reject incomplete installs before entering the native decoder.
+                    val files = app.assets.list("asr").orEmpty().toSet()
+                    check(files.containsAll(listOf("encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt")))
+                    model = Asr(app.assets)
+                }.isSuccess
                 Handler(Looper.getMainLooper()).post {
                     val callbacks = waiting.toList()
                     waiting.clear()

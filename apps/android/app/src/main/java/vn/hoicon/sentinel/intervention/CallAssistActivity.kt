@@ -3,6 +3,7 @@ package vn.hoicon.sentinel.intervention
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,11 +20,35 @@ import androidx.core.service.quicksettings.TileServiceCompat
 import java.util.UUID
 import vn.hoicon.sentinel.R
 import vn.hoicon.sentinel.pause.Dialer
+import vn.hoicon.sentinel.pause.SafePauseActivity
+import vn.hoicon.sentinel.pause.PauseRequest
 import vn.hoicon.sentinel.ui.MotionScreen
 import vn.hoicon.sentinel.ui.NoticePanel
 import vn.hoicon.sentinel.ui.OnboardingScaffold
 import vn.hoicon.sentinel.ui.PrimaryButton
 import vn.hoicon.sentinel.ui.SecondaryButton
+
+/** Independent of the four-question assistant so existing tiles keep their original action. */
+class UrgedTile : TileService() {
+    override fun onStartListening(): Unit {
+        super.onStartListening()
+        qsTile?.apply {
+            state = Tile.STATE_INACTIVE
+            subtitle = getString(R.string.urged_tile_hint)
+            updateTile()
+        }
+    }
+
+    override fun onClick(): Unit {
+        super.onClick()
+        if (isLocked) unlockAndRun { pause() } else pause()
+    }
+
+    private fun pause(): Unit {
+        val intent = SafePauseActivity.intent(this, PauseRequest.manual())
+        TileServiceCompat.startActivityAndCollapse(this, PendingIntentActivityWrapper(this, 61, intent, 0, false))
+    }
+}
 
 class CallAssistTile : TileService() {
     override fun onClick(): Unit {

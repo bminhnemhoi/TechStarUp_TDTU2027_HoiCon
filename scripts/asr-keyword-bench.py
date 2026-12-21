@@ -2,7 +2,7 @@
 lừa đảo khi âm thanh đi qua điện thoại bật loa ngoài không.
 
     uv run --no-project --python 3.12 --with sherpa-onnx --with numpy --with gtts python -X utf8 -I \
-        scripts/asr-keyword-bench.py <thư mục mô hình, mặc định apps/android/callguard/model/asr> <thư mục âm thanh>
+        scripts/asr-keyword-bench.py <thư mục mô hình, mặc định apps/android/callguard/model/sherpa/asr> <thư mục âm thanh>
 
 Đọc 6 câu lừa đảo + 6 câu đời thường bằng giọng máy (gTTS, chỉ gửi đi chính các câu mẫu dưới đây), làm méo bằng ffmpeg
 (băng hẹp điện thoại 300–3400 Hz / 8 kHz, vang phòng, ồn hồng), rồi đếm mức cảnh báo app đưa ra. Giọng máy rõ, đọc chậm:
@@ -140,13 +140,14 @@ def main() -> None:
     model = (
         Path(sys.argv[1])
         if len(sys.argv) > 2
-        else ROOT / "apps/android/callguard/model/asr"
+        else ROOT / "apps/android/callguard/model/sherpa/asr"
     )
     work = Path(sys.argv[-1])
     work.mkdir(parents=True, exist_ok=True)
-    pick = lambda pattern: str(
-        min(model.glob(pattern))
-    )  # tên tệp gốc hoặc tên đã đổi trong app
+
+    def pick(pattern: str) -> str:
+        return str(min(model.glob(pattern)))  # tên tệp gốc hoặc tên đã đổi trong app
+
     rec = sherpa_onnx.OfflineRecognizer.from_transducer(
         encoder=pick("encoder*.onnx"),
         decoder=pick("decoder*.onnx"),

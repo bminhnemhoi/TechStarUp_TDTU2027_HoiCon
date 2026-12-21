@@ -288,7 +288,8 @@ Làm từ trên xuống; không kịp thì cắt từ dưới lên trong từng 
 - O1 tạm: `scripts/public-safepause.sh` (đường hầm Cloudflare, địa chỉ đổi mỗi lần chạy). Đã thử qua HTTPS từ máy tính: các trang, kiểm tin có Claude, cookie `Secure`, `/demo` 404. **Chưa thử trên iPhone bằng 4G.** Địa chỉ ổn định cần tên miền riêng.
 - W5 xong mã, chờ Minh duyệt lời thoại `dieu_tra_vien`. Thêm: `/app/dien-tap` ngoài dev cũng chỉ mở kịch bản `reviewed: true`.
 - W6 một phần: `kind`, ẩn đáp án đã có; người thứ hai sau 60 giây chưa làm.
-- Chờ máy thật: I1, A1. Chưa làm: A2–A5, D1, B3, O2, B4, D2.
+- Android 21/12 · A2 đã có nút mở màn dừng thủ công, ô “Đang bị giục”, thông báo phân biệt số bị gắn cờ và rung hai nhịp. Còn đo rung lúc nhấc máy và thử ô mới ở API 34. A3 đã kiểm tra quay lại đúng ứng dụng trước 60 giây, đổi ứng dụng và hết hạn. A4 dùng SafePause trên giao diện và mở trình quay số bằng số đã chọn. Giữ nguyên bản đồng ý cũ đã băm đến khi được phê duyệt. Xem [kết quả kiểm thử](../062-dong-hanh-tu-dong/evidence.md).
+- I1 chờ máy iPhone. A1 cần 10 cuộc gọi SIM trên máy trưng bày. Chưa làm A5, D1, B3, O2, B4 và D2.
 - Rà soát độc lập 21/12 (bảo mật, người cao tuổi, logic; có người kiểm chứng): đã sửa 1 lỗi nặng (mã OTP bị băm gửi lên khi tên ngân hàng đứng gần), 4 lỗi vừa (chạm hai ngón vượt nút giữ 3 giây, link `/x` lộ tên và lời nhắn của người thân, người cầm link chiếm hết chỗ trả lời, khóa sinh lại mỗi lần chạy) và các lỗi nhỏ về câu chữ, vùng chạm, log.
 
 ## 12. Phải thử trên máy thật

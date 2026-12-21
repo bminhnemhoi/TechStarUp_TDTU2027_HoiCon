@@ -5,7 +5,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import ColumnElement, and_, false, or_, select
+from sqlalchemy import ColumnElement, and_, any_, false, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from hoicon.domain.pii import mask_text
@@ -47,7 +47,14 @@ def summarize(
 
 def circles_of(user_id: uuid.UUID) -> ColumnElement[bool]:
     """Điều kiện trên `SpAlert.circle_id`: vòng do người này lập hoặc đang tham gia."""
-    joined = select(SpCircleMember.circle_id).where(SpCircleMember.user_id == user_id, SpCircleMember.left_at.is_(None))
+    joined = select(SpCircleMember.circle_id).where(
+        SpCircleMember.user_id == user_id,
+        SpCircleMember.left_at.is_(None),
+        or_(
+            SpAlert.notified_members.is_(None),
+            and_(SpCircleMember.can_receive.is_(True), SpCircleMember.id == any_(SpAlert.notified_members)),
+        ),
+    )
     owned = select(SpCircle.id).where(SpCircle.owner_id == user_id)
     return or_(SpAlert.circle_id.in_(joined), SpAlert.circle_id.in_(owned))
 
@@ -160,5 +167,8 @@ async def add_reply(
     )
     session.add(reply)
     alert.status = "answered"
+    if user_id is not None:
+        alert.next_recipient_at = None
+        alert.pending_members = None
     await session.flush()
     return reply

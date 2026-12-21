@@ -21,12 +21,15 @@ class DebugHearReceiver : BroadcastReceiver() {
         val pending = goAsync()
         Thread {
             try {
-                val bytes = File(context.filesDir, wav).readBytes()
+                val input = File(context.filesDir, wav)
+                require(input.canonicalFile.parentFile == context.filesDir.canonicalFile && input.extension == "wav")
+                require(input.length() in 46L..2_000_000L)
+                val bytes = input.readBytes()
                 val pcm = ByteBuffer.wrap(bytes, 44, bytes.size - 44).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
                 val samples = FloatArray(pcm.remaining()) { pcm.get() / 32768f }
                 val started = System.nanoTime()
                 val text = asr.transcribe(samples)
-                Log.d(TAG, "$wav (${(System.nanoTime() - started) / 1_000_000} ms): $text")
+                Log.d(TAG, "ASR ms=${(System.nanoTime() - started) / 1_000_000}")
                 GuardService.debugHear(text)
             } finally {
                 pending.finish()
