@@ -71,6 +71,7 @@ REQUIRED_TRIGGERS = {
     "trg_consents_no_truncate": "consents",
     "trg_incidents_terminal": "incidents",
     "trg_incident_transitions_immutable": "incident_transitions",
+    "trg_sp_consents_immutable": "sp_consents",
 }
 
 logger = logging.getLogger(__name__)

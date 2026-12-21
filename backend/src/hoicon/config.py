@@ -90,6 +90,18 @@ class Settings(BaseSettings):
     reviewed_phones_path: Path | None = None
     url_feed_dir: Path = Path.home() / ".cache" / "hoicon" / "url-feeds"
 
+    # --- SafePause (spec 060) ---
+    # Trần chi LLM/ngày RIÊNG của SafePause: trang công khai bị dội không được làm cạn ngân sách của đồ thị sự cố.
+    sp_llm_daily_budget_usd: float = 2.0
+    # Nhân mọi hạn mức của `/v2` (dev/e2e chạy chung một IP đặt 100; máy chủ thật để 1).
+    sp_limit_factor: int = Field(default=1, ge=1)
+    # Tra ngày lập tên miền qua rdap.org (chỉ gửi tên miền đăng ký, không gửi đường link). False ⇒ không gọi mạng ngoài.
+    sp_rdap_enabled: bool = True
+    # Khóa VAPID của thông báo đẩy (`python -m hoicon.ops.vapid_keys`); thiếu ⇒ `/v2/push/key` trả 404.
+    vapid_public_key: str = ""
+    vapid_private_key: SecretStr | None = None
+    vapid_subject: str = "https://app.hoicon.vn"
+
     @property
     def consent_strict_on(self) -> bool:
         return (not self.is_dev_env) if self.consent_strict is None else self.consent_strict

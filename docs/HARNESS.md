@@ -101,7 +101,20 @@ nhìn/chạm màn hình máy ảo (đánh giá mã nguồn trước khi bật).
 **GitHub CLI:** `gh` 2.102 đăng nhập 08/10 bằng thông tin GitHub đã lưu trong Git Credential Manager
 (`git credential fill | gh auth login --with-token`, token không in ra; scope `repo, workflow, read:org`).
 
-## 8. Việc Minh làm tay
+## 8. Quy trình SafePause (spec 060)
+
+Vòng làm việc cho mỗi đợt: **đặc tả và hợp đồng → phản biện → xây song song → rà soát độc lập → cổng → thử trên máy thật**.
+
+1. `specs/060-safepause-app/spec.md` là hợp đồng duy nhất. Backend và web cùng đọc; đổi API thì sửa đặc tả trước.
+2. `judge` phản biện đặc tả trước khi mã lớn lên. Nghiên cứu ghi vào `docs/research/`, dữ liệu kèm nguồn vào `data/safepause/`.
+3. Ba người xây song song, chia theo thư mục để không giẫm chân: `backend/`, web nền tảng + trang công khai, web ứng dụng + PWA.
+   Một server dev mỗi loại, dùng chung.
+4. Người xây không tự duyệt. `security-privacy-reviewer`, `ux-elder-reviewer`, `qa-eval` đọc mã và ảnh chụp, không đọc lời kể.
+5. Cổng: `python -X utf8 scripts/safepause-gate.py [--e2e] [--ai]`. Kiểm tĩnh chạy song song; test dùng chung DB
+   `hoicon_test` nên chạy một mình; bộ đo AI chạy cuối, một mình, vì nó đo thời gian. Mục bỏ qua không tính là đạt.
+6. Khóa Claude chỉ truyền qua `HOICON_ANTHROPIC_API_KEY` của tiến trình; không ghi ra tệp, không đưa vào prompt tác tử.
+
+## 9. Việc Minh làm tay
 
 - Hook, plugin, 8 subagent, MCP đã nạp (kiểm 08/10: `claude plugin list`, `claude mcp list`). `/hooks` để xem hook.
 - Ủy quyền connector claude.ai (Gmail, Calendar, Drive) nếu muốn dùng — hiện chưa ủy quyền.

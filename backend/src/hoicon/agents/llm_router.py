@@ -11,6 +11,7 @@ import asyncio
 import json
 import logging
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
@@ -21,7 +22,7 @@ from zoneinfo import ZoneInfo
 import anthropic
 from pydantic import BaseModel
 from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from hoicon.config import Settings, get_settings
 from hoicon.db.models import AgentStep
@@ -104,6 +105,7 @@ class LlmRouter:
         fast_model: str,
         daily_budget_usd: Decimal,
         sessions: async_sessionmaker | None = None,
+        spent_today: Callable[[AsyncSession], Awaitable[Decimal]] | None = None,
     ) -> None:
         if fast_model not in MODELS:
             raise ValueError(f"model chưa có trong bảng giá: {fast_model}")
@@ -111,6 +113,7 @@ class LlmRouter:
         self.fast_model = fast_model
         self._budget = daily_budget_usd
         self._sessions = sessions
+        self._spent_today = spent_today  # nguồn chi tiêu khác `agent_steps` (SafePause có sổ và trần riêng, spec 060)
         # Không `sessions` (test đơn vị): đếm chi tiêu trong bộ nhớ tiến trình, reset theo ngày.
         self._spent: dict[date, Decimal] = {}
         # Có `sessions` (spec 003, FR-011): chi tiêu đã ghi = SUM(agent_steps.cost_usd) của ngày giờ Việt Nam (bền qua
@@ -129,6 +132,8 @@ class LlmRouter:
         start = datetime.now(VN).replace(hour=0, minute=0, second=0, microsecond=0)
         query = select(func.coalesce(func.sum(AgentStep.cost_usd), 0)).where(AgentStep.at >= start)
         async with self._sessions() as session:
+            if self._spent_today is not None:
+                return await self._spent_today(session)
             return Decimal(await session.scalar(query))
 
     async def structured[T: BaseModel](

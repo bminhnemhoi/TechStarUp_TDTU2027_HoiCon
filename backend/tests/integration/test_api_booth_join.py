@@ -417,6 +417,11 @@ def test_the_booth_key_name_is_in_the_prod_example_and_the_caddy_log_hides_the_j
     pattern = re.search(r'regexp "([^"]+)"', redact).group(1)  # type: ignore[union-attr]
     assert re.sub(pattern, r"\1REDACTED", "/join/ABCDEF?x=1") == "/join/REDACTED?x=1"
     assert re.sub(pattern, r"\1REDACTED", "/login/tok") == "/login/REDACTED"
+    # SafePause: link người thân và mã mời cũng đăng nhập được
+    for path in ("/x/tok", "/moi/ma", "/v2/shared/tok/reply", "/v2/invites/ma"):
+        assert "tok" not in re.sub(pattern, r"\1REDACTED", path) and "/ma" not in re.sub(pattern, r"\1REDACTED", path)
+    # web chuyển `/moi/<mã>` sang trang đăng ký/đăng nhập ⇒ mã nằm trong chuỗi truy vấn `tiep=`
+    assert re.sub(pattern, r"\1REDACTED", "/dang-ky?tiep=%2Fmoi%2FABCD2345") == "/dang-ky?tiep=%2Fmoi%2FREDACTED"
 
 
 # --- T018: Medium/Low còn lại của rà soát T017 --------------------------------------------------------

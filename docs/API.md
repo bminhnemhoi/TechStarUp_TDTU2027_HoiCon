@@ -246,6 +246,29 @@ qua `require_same_origin`. Tin người giám hộ của sự cố mô phỏng m
 Hạn mức: 10 lượt `POST /v1/sim/runs`/giờ/người giám hộ và 3 lượt đang chạy/gia đình ⇒ 429 + `Retry-After`. Quyết định của người
 giám hộ dùng route có sẵn `POST /v1/incidents/{id}/decision`.
 
+## SafePause `/v2` (spec 060 — phần server đã có)
+
+Hợp đồng: `specs/060-safepause-app/spec.md` mục 6; kiểu dữ liệu đầy đủ ở OpenAPI (`backend/src/hoicon/safepause/schemas.py`). Phiên cookie
+`sp_session`, khách nhận ra bằng cookie `sp_device`; lệnh ghi phải cùng nguồn. Lỗi: `{"detail": "<câu tiếng Việt>", "code": "<mã>"}`; 422 thêm `fields` (tên
+ô sai, không lặp lại giá trị).
+
+Cụ thể hóa thêm so với đặc tả:
+
+| Route | Chi tiết |
+|---|---|
+| `POST /v2/checks` | nhận `ai: false` ("chỉ dùng luật"); sự kiện `rules` có `id: null`, `ai.reason: "pending"`; hỏng giữa luồng ⇒ sự kiện `error` `{detail, code}` |
+| `ai.reason` | `pending` · `quota` · `consent` · `rules_only` · `not_needed` · `not_configured` · `budget` · `timeout` · `unavailable` · `null` |
+| `POST /v2/alerts` (spec 061) | nhận `is_drill` (mặc định `false`); `AlertOut`, `SharedAlert` trả `is_drill`. `true` ⇒ không gắn vòng tin cậy, không đẩy thông báo kể cả khi có người trả lời, lời nhắn mở đầu bằng "[DIỄN TẬP] Không có chuyện thật." |
+| `GET /v2/shared/{token}`, `GET /v2/invites/{code}` | hết hạn ⇒ 410 `expired`; sai mã ⇒ 404 |
+| `GET /v2/shared/{token}` · `POST …/reply` | người cầm link: mọi `replies[].note` = `null`; câu của thành viên có `responder_label` = quan hệ hoặc "Người trong vòng tin cậy" (không tên thật). Trả lời qua link tối đa 3/lời nhắn, tổng 20 ⇒ 409 `too_many_replies`. Người gửi xem `GET /v2/alerts/{id}` vẫn thấy đủ |
+| `GET/POST /v2/golden/incidents` | thêm `GET` để mở lại vụ việc đang dở; `PATCH {steps: {<mã>: bool}}` |
+| `POST /v2/drills/runs…` | cả ba trả cùng một `DrillRunOut` có `is_drill: true`, `can_continue`; nói tiếp sau khi xong ⇒ 409 `drill_over` |
+| `GET /v2/drills`, `POST /v2/drills/runs` | ngoài dev/test chỉ có kịch bản `reviewed: true` trong `drills.vn.json`; kịch bản chưa duyệt ⇒ không có trong danh sách, mở lượt mới ⇒ 404 |
+| `/v2/admin/*` | danh sách: `{items, total, page, page_size}`; có `GET/PATCH` từng phiếu, đơn, tổ chức; mọi thay đổi ghi `sp_audit` |
+
+Vận hành: `python -m hoicon.ops.threat_domains official|import` (nạp dữ liệu tên miền) · `python -m hoicon.ops.make_admin <email>` ·
+`python -m hoicon.ops.vapid_keys` · `python -m hoicon.safepause.evaluate [--no-ai]` · chạy thử ở máy dev: `bash scripts/dev-safepause.sh`.
+
 ## Webhook & khác
 `POST /webhooks/zalo/{bot_id}` · `/demo/*` · `/admin/*` · `/mcp/*` (FastMCP) · `GET /healthz` · `GET /readyz`
 

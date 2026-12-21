@@ -1,11 +1,16 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./sp-tokens.css";
+@import "./sp.css";
 
-/* Token (màu, cỡ chữ, bo góc, chuyển động) sinh từ design-system/hoicon/tokens.json — sửa JSON rồi chạy
-   python3 scripts/gen-design-tokens.py, không sửa tokens.css bằng tay. */
+/* tokens.css: web người giám hộ (trang cũ), sinh từ design-system/hoicon/tokens.json — sửa JSON rồi chạy
+   python3 scripts/gen-design-tokens.py, không sửa bằng tay.
+   sp-tokens.css + sp.css: SafePause (spec 060), viết tay; cách dùng ở apps/web/DESIGN.md. */
 
-body {
-  background: var(--color-background);
-  color: var(--color-foreground);
-  font-family: var(--font-sans);
+@layer base {
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
 }
