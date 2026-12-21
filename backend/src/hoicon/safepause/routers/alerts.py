@@ -6,7 +6,7 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Path, Query, Request, Response, status
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, update
 
 from hoicon.db.session import get_sessionmaker
 from hoicon.safepause import deps
@@ -31,7 +31,6 @@ HOUR = 3600.0
 ALERTS_PER_SENDER, ALERTS_PER_IP = 20, 300
 SHARED_READS_PER_IP, SHARED_REPLIES_PER_IP = 1200, 60
 MAX_REPLIES = 20
-AUTO_PURPOSE = {"risk": "alert_risk", "open": "alert_open", "call": "alert_call"}
 MAX_LINK_REPLIES = 3  # người cầm link không chiếm hết chỗ: thành viên vòng tin cậy luôn còn ≥ 17 chỗ
 
 
@@ -52,7 +51,7 @@ async def create_alert(body: AlertIn, request: Request, response: Response, acto
                 raise ApiError(
                     422, "auto_not_allowed", "Lời nhắn tự động chỉ dành cho tài khoản, không dùng khi diễn tập."
                 )
-            if not (await consents.current(session, actor.user.id))[AUTO_PURPOSE[body.auto]]:
+            if not (await consents.current(session, actor.user.id))[consents.AUTO_PURPOSE[body.auto]]:
                 raise ApiError(403, "no_consent", "Bạn chưa bật tự báo người thân trong Cài đặt.")
         check = await checks.get_owned(session, actor, body.check_id) if body.check_id is not None else None
         circle_id = None
@@ -70,10 +69,12 @@ async def create_alert(body: AlertIn, request: Request, response: Response, acto
             category=check.category if check is not None else None,
             share_token_hash=token_hash,
             is_drill=body.is_drill,
+            auto_mode=body.auto,
             expires_at=datetime.now(UTC) + alerts.TTL,
         )
+        recipient = await notify.take_recipient(session, alert)
         session.add(alert)
-    delivered = await notify.alert_created(alert, actor.user, auto=body.auto)
+    delivered = await notify.alert_created(alert, actor.user, recipient)
     if new_device is not None:
         deps.set_cookie(response, deps.DEVICE_COOKIE, new_device)
     return {
@@ -101,6 +102,25 @@ async def get_alert(alert_id: UUID, actor: CurrentActor) -> dict[str, Any]:
     async with get_sessionmaker()() as session:
         alert = await alerts.get_visible(session, actor, alert_id)
         return (await alerts.render(session, [alert], actor))[0]
+
+
+@router.post("/alerts/{alert_id}/seen", status_code=status.HTTP_204_NO_CONTENT)
+async def mark_seen(alert_id: UUID, user: CurrentUser) -> None:
+    """Chỉ người đã tới lượt mới dừng được lần báo tiếp theo. GET không thay đổi trạng thái."""
+    async with get_sessionmaker().begin() as session:
+        matched = await session.scalar(
+            update(SpAlert)
+            .where(
+                SpAlert.id == alert_id,
+                SpAlert.from_user != user.id,
+                alerts.circles_of(user.id),
+                SpAlert.expires_at > func.now(),
+            )
+            .values(next_recipient_at=None, pending_members=None)
+            .returning(SpAlert.id)
+        )
+        if matched is None:
+            raise deps.not_found("Không tìm thấy lời nhắn này.")
 
 
 @router.post("/alerts/{alert_id}/reply", response_model=Ok)

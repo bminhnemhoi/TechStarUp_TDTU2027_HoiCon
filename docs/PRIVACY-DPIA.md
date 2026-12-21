@@ -82,7 +82,12 @@ Chỉ người ≥ 18 tuổi. Văn bản đồng ý có phiên bản trong `docs
 > (`apps/android/app`) giữ nguyên luật 3. Bản nháp, chưa có ý kiến luật sư; căn cứ như đầu tài liệu (Luật 91/2025/QH15,
 > Nghị định 356/2025 về đánh giá tác động xử lý dữ liệu cá nhân; chưa đối chiếu văn bản gốc, không trích số điều).
 
-### Bản gộp cục bộ SafePause 0.4.0
+### Bản gộp cục bộ SafePause 0.4.1
+
+Khi người dùng giữ “Vẫn tiếp tục”, máy chỉ ghi tạm tên gói và thời điểm trong cửa sổ rủi ro.
+Chỉ cùng ứng dụng được mở lại sau khi rời màn hình dưới 60 giây mới được miễn lời nhắc.
+Hết cửa sổ hoặc có cuộc gọi mới khởi tạo lại cửa sổ thì xóa lựa chọn. Mở màn dừng bằng tay
+không cấp ngoại lệ cho bất kỳ ứng dụng nào.
 
 Bản cài thử `vn.hoicon.sentinel.demo` dùng chung bộ nhận dạng của mục 9. Chỉ biến thể
 `demo` của `:app` khai báo micro và dịch vụ trợ năng. Bản Play không có hai quyền
@@ -93,15 +98,28 @@ này. Bản gộp chỉ dùng cho kiểm thử đã được đồng ý, chưa p
 - Phải có số nhận dạng được từ sàng lọc cuộc gọi đến, chuông và sau đó là chế độ cuộc gọi
   di động. Không tự bật cho cuộc gọi đi, số ẩn hay VoIP. Người dùng thông báo trước và chỉ
   dùng khi người cùng gọi đồng ý. Loa ngoài do người dùng bật.
-- Dữ liệu âm thanh chỉ ở RAM. Các nhãn rủi ro hiển thị trên máy. Không ghi âm hay gửi bản chép.
+- Dữ liệu âm thanh chỉ ở RAM. Sherpa-ONNX xử lý tối đa 6 giây âm thanh mỗi lượt, cách nhau 3 giây.
+  Thẻ chỉ cho biết micro có tiếng, có nhận được lời và các nhãn rủi ro trên máy. Không ghi âm hay gửi bản chép.
   Chỉ lưu mã băm số được đánh dấu trong vùng mã hóa của ứng dụng. Xóa dữ liệu hoặc ghép gia đình
   mới sẽ bỏ cả lựa chọn này và quyền nghe đã lưu trên máy.
 - Chế độ thử dừng khi rời trang hoặc sau 60 giây, không gọi API báo tin. Chỉ cảnh báo đỏ mới
   kích hoạt luồng tự báo bằng giọng nói. Cần đồng ý báo người thân, phiên v2 và người nhận.
   Lời nhắn cố định không có cụm từ khớp, số hay ba chữ số cuối. Phiên v2 tách khỏi mã ghép v1.
-  Không xếp hàng gửi lại khi mất mạng. Lựa chọn nghe lưu tại máy và cập nhật `listen_calls`
+  Tin tự động không xếp hàng gửi lại khi mất mạng. Lựa chọn nghe lưu tại máy và cập nhật `listen_calls`
   khi có phiên v2. Không gửi `listen_all` hay `alert_call`.
 - Nội dung và phạm vi bên dưới mô tả bản riêng của Minh, không phải cấu hình bản gộp.
+
+### Thứ tự người nhận và phản hồi · PR #32
+
+- Mỗi lời nhắn mới chọn tối đa ba thành viên đủ điều kiện trong vòng. Tài khoản được báo mới thấy tin qua hộp thư,
+  bộ đếm và luồng sự kiện. Sau 120 giây chưa xem, máy chủ kiểm tra lại quyền nhận và sự đồng ý trước khi báo tiếp.
+  Mở nội dung trên web bằng tài khoản đã nhận hoặc trả lời bằng tài khoản đó thì dừng. Liên kết chia sẻ không
+  chứng minh tư cách thành viên. Không lưu thời điểm người dùng đọc hay thông tin thiết bị đọc.
+- Nếu người dùng bấm báo từ thẻ giọng nói trong lúc mất mạng, Android chờ tối đa hai phút trước lần gửi đầu.
+  Tiến trình nền kiểm tra lại phiên và quyền. Không gửi lại một yêu cầu có thể đã đến máy chủ. Dữ liệu hẹn giờ gồm
+  mã ngẫu nhiên gắn với phiên, thời điểm, cờ gửi tay hoặc mã lời nhắn. Không chứa token, lời nói, nội dung hay số gọi.
+- Android kiểm tra phản hồi trong tối đa năm phút. Chỉ hiện quyết định từ thành viên đăng nhập, ẩn chi tiết trên
+  màn khóa riêng tư. Nút Gọi ngay mở trình quay số với số người dùng đã chọn trên máy. Người dùng quyết định gọi.
 
 ### Bản tải từ web 0.1
 
@@ -112,7 +130,7 @@ cài app), hiện thẻ nhắc người dùng dừng lại, và nếu họ chọ
 
 | Dữ liệu | Nơi xử lý | Rời máy? | Hạn |
 |---|---|---|---|
-| Âm thanh qua micro trong cuộc gọi (nguồn `VOICE_RECOGNITION`): giọng người dùng, **giọng người gọi (bên thứ ba)** và tiếng xung quanh | Bộ đệm RAM của `Ears.kt`, nhận dạng Vosk tiếng Việt chạy trên máy | Không | Bị ghi đè ngay; không ghi tệp, không lưu bản chép |
+| Âm thanh qua micro trong cuộc gọi (nguồn `VOICE_RECOGNITION`): giọng người dùng, **giọng người gọi (bên thứ ba)** và tiếng xung quanh | Bộ đệm RAM của `Ears.kt`, nhận dạng tiếng Việt sherpa-onnx chạy trên máy | Không | Bị ghi đè ngay; không ghi tệp, không lưu bản chép |
 | Cụm khớp từ điển dấu hiệu (`Spotter.kt`, luật tất định, không LLM) | RAM trong cuộc gọi; hiện trên thẻ | Chỉ trong lời nhắn, khi người dùng chọn báo | Lời nhắn: link 24 giờ (`alerts.TTL`), bản ghi `sp_alerts` xóa 30 ngày sau khi hết hạn (`cleanup.py`) |
 | Số gọi tới (chỉ số **không** có trong danh bạ, do `CallScreeningService` đưa) | h1 + 3 số cuối trong RAM | 3 số cuối, trong lời nhắn | — |
 | h1 các số người dùng đánh dấu lừa đảo | `EncryptedSharedPreferences` (khóa trong Android Keystore) | Không | Tới khi gỡ app hoặc xóa dữ liệu app |

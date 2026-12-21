@@ -9,6 +9,8 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.UUID
+import org.json.JSONArray
 import org.json.JSONObject
 
 internal class AlertFailure(val status: Int) : IOException()
@@ -62,14 +64,28 @@ internal class AlertApi(base: String) {
         return request("me", session, body, "PATCH").first.optJSONObject("consents")?.opt("listen_calls") == enabled
     }
 
-    fun send(session: String, reason: AlertReason, manual: Boolean = false): Boolean {
+    fun setRecipientOrder(session: String, members: List<UUID>): Boolean {
+        require(members.size <= 3 && members.distinct().size == members.size)
+        val ids = JSONArray(members.map(UUID::toString))
+        val response = request("circle/recipient-order", session, JSONObject().put("member_ids", ids), "PUT").first
+        val saved = response.getJSONArray("member_ids")
+        return saved.length() == members.size && members.indices.all { saved.getString(it) == members[it].toString() }
+    }
+
+    fun reply(session: String, alertId: UUID): FamilyReply? =
+        familyReply(request("alerts/$alertId", session).first, alertId)
+
+    fun send(session: String, reason: AlertReason, manual: Boolean = false): Boolean =
+        postAlert(session, reason, manual) != null
+
+    fun postAlert(session: String, reason: AlertReason, manual: Boolean): String? {
         val body = reason.body()
         if (manual) {
             require(reason == AlertReason.VOICE)
             body.remove("auto")
             body.put("message", "Mình cần giúp. Gọi lại cho mình ngay nhé.")
         }
-        return request("alerts", session, body).first.optString("id").isNotBlank()
+        return request("alerts", session, body).first.optString("id").takeIf { it.isNotBlank() }
     }
 
     companion object {

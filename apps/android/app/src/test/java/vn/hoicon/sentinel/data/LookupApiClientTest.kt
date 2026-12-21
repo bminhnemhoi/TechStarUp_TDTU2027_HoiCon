@@ -82,6 +82,14 @@ class LookupApiClientTest {
     }
 
     @Test
+    fun acceptsCurrentSafePauseDisclosure(): Unit {
+        val current = "Đây là trợ lý AI SafePause. Hãy tự xác minh."
+        val client = serve(200, result(disclaimer = current))
+        val out = assertIs<LookupResult.Done>(client.lookupPhone("t", phone, LookupVia.QR))
+        assertEquals(current, out.answer.disclaimer)
+    }
+
+    @Test
     fun noIncidentMeansNoIncidentField() {
         serve(200, result()).lookupPhone("t", phone, LookupVia.QR)
         val body = JSONObject(seen!!.body)

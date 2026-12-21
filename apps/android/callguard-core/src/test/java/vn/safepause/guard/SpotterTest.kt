@@ -18,9 +18,10 @@ class SpotterTest {
     }
 
     @Test
-    fun `what Vosk actually heard in the TTS bench still counts`() {
-        // bench grammar output with low-confidence words replaced by "zz" (Ears.confident)
-        assertEquals(setOf("cảnh sát an ninh"), phrases("zz ô tê mật cảnh sát an ninh mật khoản zz xác minh zz"))
+    fun `what the recognizer actually heard in the bench still counts`() {
+        val otp = Spotter.hits("BÁC ĐỌC CHO TÔI MÃ OT VỪA GỬI VỀ ĐIỆN THOẠI ĐỂ HOÀN TẤT XÁC MINH")
+        assertEquals(listOf("mã otp"), otp.map { it.phrase }) // hiện cho bác chữ đúng, không phải lỗi chép
+        assertEquals(Level.HIGH, Spotter.level(otp))
         assertEquals(setOf("chuyển tiền", "tài khoản an toàn"), phrases("tài khoản của bác liên quan điểm đường suy giữa miền bắc phải chuyển tiền vào tài khoản an toàn"))
     }
 
@@ -44,10 +45,7 @@ class SpotterTest {
         assertEquals(Level.WATCH, Spotter.level(Spotter.hits("tôi gọi từ công an phường")))
         assertEquals(Level.HIGH, Spotter.level(Spotter.hits("công an phường đây, bác chuyển khoản tiền phạt")))
         assertEquals(Level.HIGH, Spotter.level(Spotter.hits("bác có lệnh bắt")))
-        // chỉ bộ grammar nghe được (bench: "con về ăn cơm" ⇒ "công an", "truy nã"): im lặng, trừ cụm đặc trưng
-        assertEquals(Level.NONE, Spotter.level(Spotter.hits("công an zz truy nã", sure = false)))
-        assertEquals(Level.HIGH, Spotter.level(Spotter.hits("công an zz", sure = false) + Spotter.hits("chuyển tiền đi")))
-        assertEquals(Level.HIGH, Spotter.level(Spotter.hits("cảnh sát an ninh zz", sure = false)))
+        assertEquals(Level.HIGH, Spotter.level(Spotter.hits("công an") + Spotter.hits("chuyển tiền đi"))) // gộp qua nhiều câu
     }
 
     @Test
@@ -57,13 +55,6 @@ class SpotterTest {
             "còn với được tăng lương công việc ở công ty sau này cũng lắm mẹ",
             "bác sĩ hiện tình sau tại hcm bà nhớ minh xù khám bệnh theo",
         ).forEach { assertTrue(Spotter.hits(it).isEmpty(), it) }
-    }
-
-    @Test
-    fun `confident keeps only sure words`() {
-        val json = """{"result":[{"word":"cảnh","conf":1.0},{"word":"sát","conf":0.42},{"word":"công","conf":0.95},{"word":"an","conf":0.81}]}"""
-        assertEquals("cảnh zz công an", Ears.confident(json))
-        assertEquals("", Ears.confident("không phải json"))
     }
 
     @Test

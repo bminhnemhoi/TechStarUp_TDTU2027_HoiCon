@@ -14,7 +14,7 @@ import vn.hoicon.sentinel.data.threat.ThreatIndexes
  * @property screenedAtMs earliest start among merged calls (SEC-6: merging never shortens a call).
  * @property latestScreenedAtMs start of the most recent call (absolute window cap counts from here, SEC-9).
  * @property lastInCallAtMs last moment a call was seen ringing/active; the window ends 10 min after it.
- * @property continuedAtMs set when the user chose "Vẫn tiếp tục": no more pauses for this window.
+ * @property continuedAtMs set when the user chose "Vẫn tiếp tục": valid only for a short return to continuedPackage.
  */
 data class ScreenedCall(
     val phone: HashedPhone?,
@@ -27,6 +27,7 @@ data class ScreenedCall(
     val lastInCallAtMs: Long,
     val continuedAtMs: Long? = null,
     val continuedVia: String? = null,
+    val continuedPackage: String? = null,
 ) {
     fun toSignal(inCallNow: Boolean) = CallSignal(
         phone = phone,
@@ -77,6 +78,7 @@ object CallSignalStore {
             .putLong("last_in_call_at", call.lastInCallAtMs)
             .putLong("continued_at", call.continuedAtMs ?: 0L)
             .putString("continued_via", call.continuedVia)
+            .putString("continued_package", call.continuedPackage)
             .apply()
     }
 
@@ -99,6 +101,7 @@ object CallSignalStore {
             lastInCallAtMs = p.getLong("last_in_call_at", 0L),
             continuedAtMs = p.getLong("continued_at", 0L).takeIf { it > 0L },
             continuedVia = p.getString("continued_via", null),
+            continuedPackage = p.getString("continued_package", null),
         )
     }
 

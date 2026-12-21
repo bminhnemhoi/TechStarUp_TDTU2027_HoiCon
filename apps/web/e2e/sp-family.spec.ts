@@ -52,10 +52,34 @@ test("Giờ vàng: gọi đúng ngân hàng, số có dấu *, số chưa xác m
   await shot(page, info.project.name, "gio-vang-02-don");
 });
 
+test("Người thân: trang ở nền không tự xác nhận đã xem", async ({ page }): Promise<void> => {
+  const seen = watch(page);
+  const receipts = (): number => seen.filter((r) => r.method === "POST" && r.url.endsWith("/v2/alerts/a9/seen")).length;
+  const anonymous = { decision: "scam", responder_label: "Khách", from_member: false, note: null };
+  const extra = {
+    "GET /alerts": { items: [{ ...RECEIVED, status: "answered", replies: [anonymous] }] },
+    "POST /alerts/a9/seen": { ok: true },
+  };
+  await mockApi(page, { result: RESULT, replies: [], me: ME, extra });
+  await page.addInitScript((): void => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+  });
+  await page.goto("/app/vong-tin-cay");
+  await page.getByText(RECEIVED.summary).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1300);
+  expect(receipts()).toBe(0);
+  await page.evaluate((): void => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect.poll(receipts).toBe(1);
+});
+
 test("Người thân: thấy lời nhờ, trả lời, mời bằng QR", async ({ page }, info) => {
   const seen = watch(page);
   const extra: Record<string, unknown> = {
     "GET /alerts": { items: [RECEIVED] },
+    "POST /alerts/a9/seen": { ok: true },
     "POST /alerts/a9/reply": { ok: true },
     "GET /push/key": { key: "BPk" },
     "POST /circle/invites": { code: "ABCD2345", url: "/moi/ABCD2345", expires_at: new Date(Date.now() + 6e8).toISOString() },
@@ -63,6 +87,8 @@ test("Người thân: thấy lời nhờ, trả lời, mời bằng QR", async (
   await mockApi(page, { result: RESULT, replies: [], me: ME, extra });
   await page.goto("/app/vong-tin-cay");
   await expect(page.getByRole("heading", { name: "Đang chờ bạn trả lời" })).toBeVisible();
+  await page.getByText(RECEIVED.summary).scrollIntoViewIfNeeded();
+  await expect.poll(() => seen.filter((r) => r.method === "POST" && r.url.endsWith("/v2/alerts/a9/seen")).length).toBe(1);
   await shot(page, info.project.name, "nguoi-than-01");
   await page.getByRole("button", { name: "Mời người thân" }).click();
   await expect(page.getByRole("img", { name: "Mã QR lời mời" })).toBeVisible();

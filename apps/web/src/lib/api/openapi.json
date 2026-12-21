@@ -365,6 +365,43 @@
     }
    }
   },
+  "/v2/alerts/{alert_id}/seen": {
+   "post": {
+    "tags": [
+     "safepause: hỏi người thân"
+    ],
+    "summary": "Mark Seen",
+    "description": "Chỉ người đã tới lượt mới dừng được lần báo tiếp theo. GET không thay đổi trạng thái.",
+    "operationId": "mark_seen_v2_alerts__alert_id__seen_post",
+    "parameters": [
+     {
+      "name": "alert_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Alert Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/v2/alerts/{alert_id}/reply": {
    "post": {
     "tags": [
@@ -905,6 +942,48 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/circle/recipient-order": {
+   "put": {
+    "tags": [
+     "safepause: vòng tin cậy"
+    ],
+    "summary": "Set Recipient Order",
+    "description": "Đổi thứ tự trong vòng của chính mình, giữ nguyên quyền nhận tin của từng người.",
+    "operationId": "set_recipient_order_v2_circle_recipient_order_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RecipientOrder"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecipientOrder"
         }
        }
       }
@@ -9070,6 +9149,19 @@
      "can_receive": {
       "type": "boolean",
       "title": "Can Receive"
+     },
+     "priority": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 3.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Priority"
      }
     },
     "type": "object",
@@ -9778,6 +9870,26 @@
      "execute_after"
     ],
     "title": "ReceiptOut"
+   },
+   "RecipientOrder": {
+    "properties": {
+     "member_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "title": "Member Ids"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "member_ids"
+    ],
+    "title": "RecipientOrder"
    },
    "RegisterIn": {
     "properties": {

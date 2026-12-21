@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from hoicon.safepause.engine import Category, Level
 
@@ -271,11 +271,24 @@ class ConsentsPatch(BaseModel):
     listen_all: bool | None = None
 
 
+class RecipientOrder(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    member_ids: list[UUID] = Field(max_length=3, json_schema_extra={"uniqueItems": True})
+
+    @field_validator("member_ids")
+    @classmethod
+    def distinct(cls, members: list[UUID]) -> list[UUID]:
+        if len(set(members)) != len(members):
+            raise ValueError("Mỗi người chỉ được chọn một lần.")
+        return members
+
+
 class Member(BaseModel):
     id: UUID
     display_name: str
     relation: str | None
     can_receive: bool
+    priority: int | None = Field(default=None, ge=1, le=3)
 
 
 class Circle(BaseModel):

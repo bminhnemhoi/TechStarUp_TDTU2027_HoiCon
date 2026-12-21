@@ -25,14 +25,14 @@ internal class ConsentParts(val ai: String?, val title: String, val paragraphs: 
 
 internal fun consentParts(lines: List<String>): ConsentParts {
     require(lines.isNotEmpty()) { "empty consent text" }
-    val hasAi = lines.size > 1 && lines.first().startsWith(AI_LINE_PREFIX)
+    val hasAi = lines.size > 1 && AI_LINE_PREFIXES.any(lines.first()::startsWith)
     val rest = if (hasAi) lines.drop(1) else lines
     return ConsentParts(ai = if (hasAi) lines.first() else null, title = rest.first(), paragraphs = rest.drop(1))
 }
 
 internal fun consentParts(res: Resources, purpose: String) = consentParts(consentLines(res, purpose))
 
-private const val AI_LINE_PREFIX = "Đây là trợ lý AI SafePause"
+private val AI_LINE_PREFIXES = listOf("Đây là trợ lý AI SafePause", "Đây là trợ lý AI HỏiCon")
 
 @Composable
 internal fun rememberConsentParts(purpose: String): ConsentParts {

@@ -87,6 +87,8 @@ class CallProtectionActivity : ComponentActivity() {
             refresh()
             if (testing && (audio.mode != AudioManager.MODE_NORMAL || !consent || !microphone ||
                     !screening || !connected || CallProtection.trial == null)) stopTrial()
+            val trial = CallProtection.trial
+            if (testing && trial?.listening == true && level == Level.NONE) result = trial.status
             main.postDelayed(this, 700)
         }
     }

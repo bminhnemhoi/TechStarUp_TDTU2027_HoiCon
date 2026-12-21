@@ -96,8 +96,16 @@
     <string name="channel_pause">Nhắc khoan chuyển tiền</string>
     <string name="protecting_title">Đang bảo vệ bác</string>
     <string name="channel_caller">Cảnh báo khi có cuộc gọi</string>
-    <string name="caller_unknown">Số lạ gọi đến</string>
-    <string name="caller_flagged">Số có thể nằm trong danh sách cảnh báo</string>
+    <string name="caller_unknown">Số lạ, chưa có trong danh bạ</string>
+    <string name="caller_flagged">Số này có thể nằm trong danh sách cảnh báo</string>
+    <string name="caller_flagged_advice">Cúp máy rồi tự gọi lại số chính thức.</string>
+    <string name="pause_manual_action">Họ nhắc tới tiền, mã số</string>
+    <string name="pause_title_manual">Bác ơi, cúp máy trước đã</string>
+    <string name="pause_reason_manual">Bác vừa chủ động dừng lại.</string>
+    <string name="pause_body_manual">Nói “Tôi đang bận, tôi sẽ tự gọi lại.” Rồi chạm Kết thúc cuộc gọi. Đừng chuyển tiền hay đọc mã.</string>
+    <string-array name="pause_speech_manual">
+        <item>@string/lookup_dangerous_action</item>
+    </string-array>
     <string name="caller_advice">Đừng đọc mã xác thực hay chuyển tiền theo lời người gọi.</string>
     <string name="protecting_text">Vừa có số lạ gọi. Bác hỏi con trước khi chuyển tiền nhé.</string>
 
@@ -347,6 +355,10 @@
     <!-- E11: Luyện tập nhận biết lừa đảo (Spec 028). Mọi tên cơ quan và số trong bài là hư cấu; màn luôn có [DIỄN TẬP]. -->
     <string name="drill_notif_title">[DIỄN TẬP] Đến giờ luyện tập nhận biết lừa đảo</string>
     <string name="drill_notif_text">Mời bác luyện tập. Không có cuộc gọi thật.</string>
+    <string name="elder_yes">Có</string>
+    <string name="elder_no">Không</string>
+    <string name="elder_unsure">Không rõ</string>
+    <string name="elder_skip">Bác chưa trả lời cũng không sao.</string>
     <string name="drill_badge">[DIỄN TẬP]</string>
     <string name="drill_badge_icon">Biểu tượng mũ tốt nghiệp, bài luyện tập</string>
     <string name="drill_ai">Giọng đọc AI</string>

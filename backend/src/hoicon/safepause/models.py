@@ -11,7 +11,7 @@ from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import CHAR, BigInteger, CheckConstraint, ForeignKey, Index, Numeric, SmallInteger, String, func, text
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from hoicon.db.base import Base
@@ -109,12 +109,14 @@ class SpCircleMember(SpBase):
             postgresql_where=text("left_at IS NULL"),
         ),
         Index("ix_sp_circle_members_user", "user_id"),
+        CheckConstraint("priority BETWEEN 1 AND 3", name="priority"),
     )
 
     circle_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sp_circles.id", ondelete="CASCADE"))
     user_id: Mapped[uuid.UUID] = _user()
     relation: Mapped[str | None] = mapped_column(String(30))
     can_receive: Mapped[bool] = mapped_column(server_default=text("true"))
+    priority: Mapped[int | None] = mapped_column(SmallInteger)
     left_at: Mapped[datetime | None]
 
 
@@ -185,6 +187,7 @@ class SpAlert(SpBase):
         CheckConstraint(f"from_device_hash IS NULL OR {_hex('from_device_hash')}", name="from_device_hash_hex"),
         Index("ix_sp_alerts_from_user", "from_user", "created_at"),
         Index("ix_sp_alerts_expires", "expires_at"),
+        Index("ix_sp_alerts_due", "next_recipient_at", postgresql_where=text("next_recipient_at IS NOT NULL")),
     )
 
     check_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("sp_checks.id", ondelete="SET NULL"))
@@ -199,6 +202,11 @@ class SpAlert(SpBase):
     status: Mapped[str] = mapped_column(String(8), server_default=text("'open'"))
     is_drill: Mapped[bool] = mapped_column(server_default=text("false"))
     expires_at: Mapped[datetime]
+    # NULL preserves visibility of alerts created before sequential delivery.
+    notified_members: Mapped[list[uuid.UUID] | None] = mapped_column(ARRAY(UUID))
+    pending_members: Mapped[list[uuid.UUID] | None] = mapped_column(ARRAY(UUID))
+    next_recipient_at: Mapped[datetime | None]
+    auto_mode: Mapped[str | None] = mapped_column(String(8))
 
 
 class SpAlertReply(SpBase):

@@ -9,8 +9,8 @@ import vn.hoicon.sentinel.sensing.HcSpikeLog
 import vn.hoicon.sentinel.sensing.HcTiming
 
 /** Older API responses prefix the question with an introduction already covered by the visual AI label. */
-internal fun directPrompt(text: String): String =
-    LookupApiClient.AI_DISCLOSURES.fold(text) { rest, prefix -> rest.removePrefix(prefix) }.trimStart()
+internal fun directPrompt(text: String): String = text.removePrefix(LookupApiClient.AI_DISCLOSURE)
+    .removePrefix(LookupApiClient.LEGACY_DISCLOSURE).trimStart()
 
 /**
  * On-device Vietnamese TTS for the safe pause (no network on the critical path). Process-wide so the risk window
