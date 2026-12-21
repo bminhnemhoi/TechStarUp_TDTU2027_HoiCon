@@ -142,7 +142,7 @@ async def me(session: AsyncSession, user: SpUser) -> dict[str, Any]:
         "plan": user.plan,
         "large_text": user.large_text,
         "save_history": user.save_history,
-        "consents": {name: choices[name] for name in ("ai_processing", "history", "push", "alert_risk", "alert_open")},
+        "consents": {name: choices[name] for name in consents.PURPOSES if name != "research"},
         "circle": {"id": circle.id, "name": circle.name, "members": await members_of(session, circle.id)},
         "unread_alerts": unread,
     }

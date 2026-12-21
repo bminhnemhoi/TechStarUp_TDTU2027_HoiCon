@@ -37,6 +37,7 @@ PUBLIC = {
     ("POST", "/v2/shared/{token}/reply"),
     ("POST", "/v2/auth/register"),
     ("POST", "/v2/auth/login"),
+    ("POST", "/v2/auth/app-token"),  # spec 062: app Android đăng nhập lấy token
     ("POST", "/v2/auth/logout"),
     ("GET", "/v2/invites/{code}"),
     ("GET", "/v2/push/key"),

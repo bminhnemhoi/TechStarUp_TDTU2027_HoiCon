@@ -129,10 +129,10 @@ class AlertIn(BaseModel):
     check_id: UUID | None = None
     message: Annotated[str, StringConstraints(strip_whitespace=True, max_length=600)] | None = None
     is_drill: bool = Field(default=False, description="true = diễn tập: chỉ có link, không báo vòng tin cậy")
-    auto: Literal["risk", "open"] | None = Field(
+    auto: Literal["risk", "open", "call"] | None = Field(
         default=None,
-        description="Máy tự gửi theo mức can thiệp: `risk` cần đồng ý alert_risk, `open` cần alert_open. "
-        "Không dùng khi diễn tập.",
+        description="Máy tự gửi theo mức can thiệp: `risk` cần đồng ý alert_risk, `open` cần alert_open, `call` (app "
+        "Android, vừa nghe máy số lạ) cần alert_call. Không dùng khi diễn tập.",
     )
 
 
@@ -255,6 +255,9 @@ class Consents(BaseModel):
     push: bool
     alert_risk: bool
     alert_open: bool
+    alert_call: bool
+    listen_calls: bool
+    listen_all: bool
 
 
 class ConsentsPatch(BaseModel):
@@ -263,6 +266,9 @@ class ConsentsPatch(BaseModel):
     push: bool | None = None
     alert_risk: bool | None = None
     alert_open: bool | None = None
+    alert_call: bool | None = None
+    listen_calls: bool | None = None
+    listen_all: bool | None = None
 
 
 class Member(BaseModel):
@@ -289,6 +295,13 @@ class Me(BaseModel):
     consents: Consents
     circle: Circle | None
     unread_alerts: int
+
+
+class AppToken(BaseModel):
+    """`/v2/auth/app-token`: token phiên cho app điện thoại, gửi lại bằng `Authorization: Bearer` (spec 062)."""
+
+    token: str
+    me: Me
 
 
 class MePatch(BaseModel):

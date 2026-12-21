@@ -9,9 +9,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from hoicon.safepause.models import SpConsent
 
-VERSION = "2026-12-21b"  # phiên bản văn bản ở trang /quyen-rieng-tu
-# alert_risk: tự báo vòng tin cậy khi có dấu hiệu lừa; alert_open: báo cả khi vừa mở nút dừng (mức can thiệp, spec 062).
-PURPOSES = ("ai_processing", "history", "push", "research", "alert_risk", "alert_open")
+VERSION = "2026-12-21c"  # phiên bản văn bản ở trang /quyen-rieng-tu
+# Mức can thiệp (spec 062): alert_risk tự báo vòng tin cậy khi có dấu hiệu lừa; alert_open báo khi vừa mở nút dừng;
+# alert_call báo khi nghe máy số lạ (app Android). listen_calls / listen_all: app Android nghe cuộc gọi số lạ / mọi
+# cuộc gọi trên máy, không ghi âm.
+PURPOSES = (
+    "ai_processing",
+    "history",
+    "push",
+    "research",
+    "alert_risk",
+    "alert_open",
+    "alert_call",
+    "listen_calls",
+    "listen_all",
+)
 
 
 async def current(session: AsyncSession, user_id: uuid.UUID) -> dict[str, bool]:

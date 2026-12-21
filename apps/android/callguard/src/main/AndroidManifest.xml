@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SafePause bản tải từ web (spec 062). Khác bản Play (:app) ở đúng một điểm: có dịch vụ trợ năng để được nghe micro
+  trong cuộc gọi (AudioPolicyService chỉ cho dịch vụ trợ năng thu VOICE_RECOGNITION khi đang gọi). Vẫn KHÔNG khai báo:
+  SMS, nhật ký cuộc gọi, danh bạ, QUERY_ALL_PACKAGES, REQUEST_INSTALL_PACKAGES, Notification Listener. Không ghi âm:
+  âm thanh chỉ đi qua bộ nhận dạng trong RAM rồi bỏ; không lưu bản chép; không gửi giọng nói ra khỏi máy.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Nghe micro trong cuộc gọi, chỉ khi người dùng bật dịch vụ trợ năng SafePause và cho phép micro. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Đăng nhập tài khoản SafePause và gửi lời nhắn tới người thân. Không gửi âm thanh hay bản chép. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Nút "Bật loa ngoài" để micro nghe được người gọi (quyền thường, tự cấp). -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/backup_rules"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Chỉ hệ thống gắn được (BIND_ACCESSIBILITY_SERVICE). Không đọc nội dung màn hình app khác (xml/guard_service). -->
+        <service
+            android:name=".GuardService"
+            android:exported="true"
+            android:label="@string/a11y_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/guard_service" />
+        </service>
+
+        <!-- Xem số gọi đến TRƯỚC khi nghe máy (vai trò sàng lọc cuộc gọi). Luôn cho cuộc gọi đi qua, không chặn. -->
+        <service
+            android:name=".ScreeningService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

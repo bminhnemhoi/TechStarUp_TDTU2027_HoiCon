@@ -27,6 +27,8 @@ PUSH_AUTO_BODY = {
     "pause": "{name} vừa gặp dấu hiệu lừa đảo: bị giục chuyển tiền, đòi mã số hoặc dặn giữ kín. Gọi ngay nhé.",
     "help": "{name} vừa bấm nút dừng của SafePause. Gọi hỏi thăm ngay nhé.",
 }
+# app Android, mức 2: chưa có dấu hiệu gì, chỉ là đang nghe máy số lạ ⇒ không nói "lừa đảo".
+PUSH_CALL_BODY = "{name} đang nghe máy một số lạ. Chưa thấy dấu hiệu lừa đảo, SafePause báo để bạn biết."
 LINK_REPLY_BODY = "Có người trả lời qua link. SafePause chưa xác minh đó là ai."
 
 
@@ -77,7 +79,7 @@ async def _recipients(circle_id: uuid.UUID) -> list[uuid.UUID]:
         return list(rows)
 
 
-async def alert_created(alert: SpAlert, sender: SpUser | None, *, auto: bool = False) -> int:
+async def alert_created(alert: SpAlert, sender: SpUser | None, *, auto: str | None = None) -> int:
     """Báo vòng tin cậy ⇒ số thông báo đẩy gửi được."""
     if alert.circle_id is None or sender is None:
         return 0
@@ -87,12 +89,14 @@ async def alert_created(alert: SpAlert, sender: SpUser | None, *, auto: bool = F
             hub.publish(
                 user_id,
                 "alert",
-                {"id": str(alert.id), "from_name": sender.display_name, "kind": alert.kind, "auto": auto},
+                {"id": str(alert.id), "from_name": sender.display_name, "kind": alert.kind, "auto": auto is not None},
             )
         return await push.send_to(
             people,
             title=PUSH_TITLE,
-            body=(PUSH_AUTO_BODY if auto else PUSH_BODY)[alert.kind].format(name=sender.display_name),
+            body=(PUSH_CALL_BODY if auto == "call" else (PUSH_AUTO_BODY if auto else PUSH_BODY)[alert.kind]).format(
+                name=sender.display_name
+            ),
             url=f"/app/vong-tin-cay?loi-nhan={alert.id}",
         )
     except Exception as exc:

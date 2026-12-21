@@ -47,7 +47,7 @@ const FAQ = [
 ];
 
 const PROMISES = [
-  "Không nghe, không ghi âm cuộc gọi.",
+  "Không ghi âm cuộc gọi. Trang web không nghe cuộc gọi. App Android tải riêng chỉ nghe khi bạn bật, ngay trên máy, không gửi lời nói đi.",
   "Không đọc tin nhắn trong máy. Chỉ xem tin khi bạn bấm gửi.",
   "Ảnh chụp màn hình được đọc chữ ngay trên máy, không gửi đi.",
   "Chưa có tài khoản thì không lưu chữ của tin.",

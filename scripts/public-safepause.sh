@@ -9,7 +9,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-: "${HOICON_ANTHROPIC_API_KEY:?Thiếu khóa Claude. Không có khóa thì app vẫn chạy bằng luật và dữ liệu, nhưng gian cần trợ lý AI.}"
+# SAFEPAUSE_NO_AI=1: chạy thử không có khóa (nghe cuộc gọi, báo người thân chỉ dùng luật); trợ lý AI rơi về câu soạn sẵn.
+[[ -n "${SAFEPAUSE_NO_AI:-}" ]] \
+  || : "${HOICON_ANTHROPIC_API_KEY:?Thiếu khóa Claude. Gian cần trợ lý AI; chỉ thử app thì đặt SAFEPAUSE_NO_AI=1.}"
 CLOUDFLARED="${CLOUDFLARED:-$(command -v cloudflared || ls "$HOME"/AppData/Local/Microsoft/WinGet/Packages/Cloudflare.cloudflared*/cloudflared.exe | head -1)}"
 API_PORT="${API_PORT:-18001}" WEB_PORT="${WEB_PORT:-3101}"
 LOGS="$(mktemp -d)"
@@ -47,6 +49,14 @@ HOICON_ENV=staging HOICON_WEB_BASE_URL="$URL" HOICON_VAPID_SUBJECT="$URL" PORT="
 # dùng infra/compose.prod.yml (có worker).
 for _ in $(seq 90); do curl -fsS "http://127.0.0.1:$API_PORT/healthz" >/dev/null 2>&1 && break; sleep 1; done
 curl -fsS "http://127.0.0.1:$API_PORT/healthz" >/dev/null || { tail -15 "$LOGS/api.log"; echo "API chưa sẵn sàng."; exit 1; }
+
+# App Android (spec 062) khóa cứng địa chỉ máy chủ, mà địa chỉ đường hầm đổi mỗi lần chạy ⇒ dựng lại APK trỏ đúng link này
+# TRƯỚC khi dựng web (Next chỉ phục vụ tệp có trong public/ lúc build). Hỏng thì gỡ APK cũ (trỏ link chết) và chạy tiếp.
+if [[ -z "${SAFEPAUSE_SKIP_APK:-}" ]]; then
+  bash scripts/build-safepause-apk.sh "$URL" --booth >"$LOGS/apk.log" 2>&1 \
+    || { tail -10 "$LOGS/apk.log"; rm -f apps/web/public/tai/SafePause.apk apps/web/public/tai/SafePause.cert.txt
+         echo "Chưa dựng được app Android, trang Cài đặt sẽ hiện 'đang chuẩn bị'."; }
+fi
 
 export HOICON_API_URL="http://127.0.0.1:$API_PORT" SAFEPAUSE_SITE_URL="$URL"
 pnpm --dir apps/web exec next build >"$LOGS/build.log" 2>&1 || { tail -30 "$LOGS/build.log"; echo "Build web hỏng."; exit 1; }
