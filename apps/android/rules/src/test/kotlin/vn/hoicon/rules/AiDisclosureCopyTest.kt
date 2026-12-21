@@ -38,7 +38,7 @@ class AiDisclosureCopyTest {
         assertTrue(speech.size >= 2, "pause_speech should be one item per sentence")
         assertEquals("Bác ơi, khoan chuyển tiền đã.", speech.first())
         assertEquals("Bác ơi, khoan cho người lạ điều khiển điện thoại.", stringArray("pause_speech_remote").first())
-        for (name in listOf("pause_speech", "pause_speech_remote", "welcome_speech", "disclosure_speech", "lookups_consent_speech", "drills_consent_speech")) {
+        for (name in listOf("pause_speech_manual", "pause_speech", "pause_speech_remote", "welcome_speech", "disclosure_speech", "lookups_consent_speech", "drills_consent_speech")) {
             assertTrue(stringArray(name).none(selfIntroduction::containsMatchIn), name)
         }
     }

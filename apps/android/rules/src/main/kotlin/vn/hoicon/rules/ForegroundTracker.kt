@@ -10,10 +10,15 @@ package vn.hoicon.rules
 class ForegroundTracker {
     private class Last(val resumed: Boolean, val atMs: Long)
 
+    private val departures = HashMap<String, Long>()
+
+    fun lastDeparture(packageName: String): Long? = departures[packageName]
+
     private val latest = HashMap<String, Last>()
 
     /** [resumed] = activity resumed; false = paused or stopped. Ties keep the event fed last (Android logs pause first). */
-    fun onEvent(packageName: String, resumed: Boolean, atMs: Long) {
+    fun onEvent(packageName: String, resumed: Boolean, atMs: Long, pause: Boolean = !resumed) {
+        if (pause && atMs > (departures[packageName] ?: 0L)) departures[packageName] = atMs
         val previous = latest[packageName]
         if (previous == null || atMs >= previous.atMs) latest[packageName] = Last(resumed, atMs)
     }

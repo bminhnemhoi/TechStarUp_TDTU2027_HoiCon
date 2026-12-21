@@ -37,6 +37,7 @@ class ListeningService : AccessibilityService() {
         val id: String = callEpisode(screenedAt)
         val cues = DetectedCues()
         var speaker = false
+        var audioStatus: String? = null
         var sent: Boolean? = null
         var sending = false
     }
@@ -112,6 +113,11 @@ class ListeningService : AccessibilityService() {
     private val tick = object : Runnable {
         override fun run(): Unit {
             update(audio.mode)
+            val call = session
+            if (call != null && listening && call.cues.level == Level.NONE && call.audioStatus != ears.status) {
+                call.audioStatus = ears.status
+                render(call)
+            }
             if (session != null) main.postDelayed(this, if (listening) 700 else 200)
         }
     }
@@ -185,7 +191,7 @@ class ListeningService : AccessibilityService() {
         val stop = "Dừng nghe" to ::cancel
         val card = if (call.cues.level == Level.NONE) {
             Card(Tone.CALM, "Đang nghe trên máy",
-                if (call.speaker) emptyList() else listOf("Bật loa ngoài để nghe rõ hai bên."),
+                listOfNotNull(call.audioStatus, if (call.speaker) null else "Bật loa ngoài để nghe rõ hai bên."),
                 primary = stop, secondary = if (call.speaker) null else "Bật loa" to { speakerOn(call) })
         } else {
             val high = call.cues.level == Level.HIGH

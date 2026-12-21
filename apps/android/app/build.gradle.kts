@@ -33,8 +33,8 @@ android {
         applicationId = "vn.hoicon.sentinel"
         minSdk = 29
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.4.1"
         buildConfigField("String", "REVIEWED_HOME_HOSTS", "\"$reviewedHomes\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -111,7 +111,7 @@ android {
 
     // The demo and release variants share the notification fallback without full-screen intents.
     sourceSets.getByName("demo").kotlin.srcDir("src/release/kotlin")
-    sourceSets.getByName("demo").assets.directories.add(rootProject.layout.projectDirectory.dir("callguard/model").asFile.absolutePath)
+    sourceSets.getByName("demo").assets.directories.add(rootProject.layout.projectDirectory.dir("callguard/model/sherpa").asFile.absolutePath)
     listOf("release", "debug").forEach { name ->
         sourceSets.getByName(name).kotlin.directories.add(layout.projectDirectory.dir("src/standard/kotlin").asFile.absolutePath)
     }
@@ -128,6 +128,7 @@ android {
 dependencies {
     implementation(project(":rules"))
     add("demoImplementation", project(":callguard-core"))
+    add("demoImplementation", files("../callguard/libs/sherpa-onnx-2.0.4.aar"))
     implementation(libs.jsoup)
     implementation(libs.okhttp)
 
@@ -192,11 +193,11 @@ tasks.withType<Test>().configureEach {
 }
 
 // Fail before packaging an APK whose "Thử ngay" button could never load the recognizer.
-val voiceAssets = rootProject.layout.projectDirectory.dir("callguard/model/model-vn")
+val voiceAssets = rootProject.layout.projectDirectory.dir("callguard/model/sherpa/asr")
 tasks.matching { it.name == "mergeDemoAssets" }.configureEach {
     val model = voiceAssets
     doFirst {
-        require(listOf("uuid", "am/final.mdl", "graph/HCLr.fst", "graph/Gr.fst", "ivector/final.ie").all {
+        require(listOf("encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt").all {
             model.file(it).asFile.length() > 0
         }) { "Prepare the Vietnamese model with bash scripts/build-safepause-apk.sh --model-only" }
     }

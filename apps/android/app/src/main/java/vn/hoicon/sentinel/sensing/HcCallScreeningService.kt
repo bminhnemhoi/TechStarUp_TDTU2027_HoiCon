@@ -76,7 +76,7 @@ class HcCallScreeningService : CallScreeningService() {
                 "api=${Build.VERSION.SDK_INT}",
         )
         if (!call.trusted) {
-            RiskWindowService.open(this)
+            RiskWindowService.open(this, if (direction == CallDirection.INCOMING && !next.trusted) now else 0L)
             // Observable window state + `risk_window_opened` event: background thread, after the window is open.
             val sentinel = SentinelServices.of(this)
             val signal = call.toSignal(inCallNow = true)

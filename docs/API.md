@@ -71,6 +71,10 @@ Hợp đồng: `events_batch.v1.json` (+ `risk_event.v1.json`), `events_result.v
 
 **`POST /v1/events`** — cần token thiết bị. Thân `{"events": [RiskEvent × 1–50]}`, khớp CHẶT `risk_event.v1.json` (trường lạ, kể cả số điện thoại thô, là lỗi). `family_id`/`device_id` lấy từ token. Một lô = một giao dịch: lưu sự kiện (`ON CONFLICT (id) DO NOTHING` ⇒ gửi lại cả lô hoặc từng sự kiện đều vô hại), rồi mỗi sự kiện MỚI đi qua `IncidentService.correlate_event`. Trả `{"accepted", "duplicates", "incident_id", "incident_opened"}`.
 
+Trong `safe_pause_shown` của Android, khi người dùng tự mở màn dừng từ ô Đang bị giục,
+thông báo hoặc trang chủ, sự kiện không có `app` hay `rule_id`. Không suy ra người dùng
+đã mở ngân hàng. Chỉ mức đã đồng ý báo lúc mở màn dừng mới gửi tự động cho thao tác này.
+
 Spec 062 thêm trường tùy chọn `manual_alerts_only` vào **lô**, không đổi từng sự kiện. App Android mới luôn gửi
 `{"events":[…],"manual_alerts_only":true}`. Khi đó chỉ `ask_child_pressed` mới được xếp tin cho người giám hộ qua
 v1 và vẫn phải có `guardian_alerts`. Các sự kiện khác tiếp tục mở sự cố nhưng không phát cảnh báo nhanh hoặc tự báo

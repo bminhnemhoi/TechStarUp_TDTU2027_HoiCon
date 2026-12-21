@@ -32,7 +32,7 @@ class DetectedCues {
 
     fun accept(batch: List<Hit>): Boolean {
         for (hit in batch) {
-            if (hit.sure || hit.phrase !in hits) hits[hit.phrase] = hit
+            hits.putIfAbsent(hit.phrase, hit)
         }
         val next = Spotter.level(hits.values)
         if (next <= level) return false

@@ -14,8 +14,8 @@ android {
 
 dependencies {
     implementation(project(":rules"))
-    api(libs.vosk.android)
-    implementation("${libs.jna.get().module}:${libs.versions.jna.get()}@aar")
+    // A local AAR cannot be embedded in a library AAR. The two installable apps supply it.
+    compileOnly(files("../callguard/libs/sherpa-onnx-2.0.4.aar"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.org.json)
