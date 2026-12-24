@@ -4,7 +4,6 @@ import android.content.ClipboardManager
 import android.content.Intent
 import vn.hoicon.sentinel.linkguard.ReadOnlyActivity
 import android.os.Bundle
-import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -12,7 +11,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -53,7 +51,7 @@ class LookupActivity : ComponentActivity() {
             MotionScreen(model.step.ordinal, enabled = animate) {
                 when (model.step) {
                     LookupStep.CONSENT -> {
-                        ReadAloud(LookupStep.CONSENT) { resources.getStringArray(R.array.lookups_consent_speech).toList() }
+                        StopSpeechOnLeave(LookupStep.CONSENT)
                         LookupConsentScreen(
                             onAccept = { model.acceptConsent(resources) },
                             onDecline = ::finish,
@@ -73,7 +71,7 @@ class LookupActivity : ComponentActivity() {
                     )
                     LookupStep.RESULT -> model.outcome?.let { outcome ->
                         BackHandler(onBack = ::backToInput)
-                        ReadAloud(outcome) { sentences(outcome) }
+                        StopSpeechOnLeave(outcome)
                         val look = LookupLook.of(outcome)
                         val answer = outcome as? LookupOutcome.Answer
                         SpResultScreen(
@@ -136,15 +134,7 @@ class LookupActivity : ComponentActivity() {
     private fun speak(sentences: List<String>) = Speaker.speak(this, sentences)
 
     @Composable
-    private fun ReadAloud(key: Any, sentences: () -> List<String>) {
-        LaunchedEffect(key) {
-            // TalkBack users already hear the screen; two voices at once is worse than one.
-            val screenReader = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
-            if (!screenReader && model.lastSpoken != key) {
-                model.lastSpoken = key
-                speak(sentences())
-            }
-        }
+    private fun StopSpeechOnLeave(key: Any) {
         DisposableEffect(key) { onDispose { Speaker.stop() } }
     }
 

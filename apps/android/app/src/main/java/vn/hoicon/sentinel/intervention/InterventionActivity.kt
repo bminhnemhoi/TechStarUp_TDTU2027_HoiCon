@@ -127,7 +127,9 @@ internal class InterventionModel(app: Application) : AndroidViewModel(app) {
         val mode = selected
         val session = store.alertSession()
         if (session == null) {
-            login = mode != AlertMode.MANUAL
+            // The account sign-in is useless until a family member is connected: say so instead of asking for a password.
+            if (device == null && mode != AlertMode.MANUAL) notice = R.string.sp_level_not_connected
+            else login = mode != AlertMode.MANUAL
             return
         }
         // Restrict local sharing before any network request, even on a disconnected device.

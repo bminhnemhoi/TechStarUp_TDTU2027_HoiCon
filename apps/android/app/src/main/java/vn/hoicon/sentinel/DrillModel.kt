@@ -33,9 +33,6 @@ class DrillModel(private val app: Application) : AndroidViewModel(app) {
     var ui: DrillUi by mutableStateOf(flow.ui)
         private set
 
-    /** What was last read aloud, so rotating the phone does not read it again. */
-    var lastSpoken: Any? = null
-
     fun start() {
         startedAt = Instant.now().toString()
         flow.start()

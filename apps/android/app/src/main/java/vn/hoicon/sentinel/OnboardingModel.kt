@@ -36,6 +36,9 @@ class OnboardingModel(app: Application) : AndroidViewModel(app) {
         private set
     var pairing by mutableStateOf<PairingUi>(PairingUi.Idle)
         private set
+    /** A family member is connected; false = on-phone protection only, and only that part of the disclosure is asked. */
+    var paired by mutableStateOf(storage.hasValidToken())
+        private set
     var familyName by mutableStateOf(storage.load()?.familyName.orEmpty())
         private set
     var consentPending by mutableStateOf(false)
@@ -44,6 +47,20 @@ class OnboardingModel(app: Application) : AndroidViewModel(app) {
     fun start() {
         step = OnboardingStep.PAIRING
     }
+
+    /** "Để sau" at E2: use the app now, connect a family member later from the home screen. */
+    fun skipFamily() {
+        if (pairing is PairingUi.Loading) return
+        code = ""
+        pairing = PairingUi.Idle
+        step = OnboardingStep.DISCLOSURE
+    }
+
+    /** The app was already in use without a family member: leaving this flow goes back to the home screen, not to E1. */
+    fun canLeave(): Boolean = pairing !is PairingUi.Loading && storage.setupDone()
+
+    /** "Không đồng ý" to the family part: back to the on-phone protection when there was one. */
+    fun dropFamily(): Boolean = storage.dropFamily()
 
     /** "Chưa đồng ý" at E3: nothing is recorded and nothing else is asked; the user can read it again or leave. */
     fun declineDisclosure() {
@@ -83,6 +100,7 @@ class OnboardingModel(app: Application) : AndroidViewModel(app) {
                     pairing = PairingUi.Failed(PairingError.INVALID)
                 } else {
                     familyName = result.session.familyName
+                    paired = true
                     code = ""
                     pairing = PairingUi.Idle
                     step = OnboardingStep.DISCLOSURE
@@ -97,7 +115,7 @@ class OnboardingModel(app: Application) : AndroidViewModel(app) {
 
     /** E3 → E4: remember the acceptance, tell the server, only then does the user see any permission page. */
     fun acceptDisclosure(res: Resources, granted: Set<SensorPermission>) {
-        storage.acceptedDisclosureVersion = ConsentLedger.DISCLOSURE_VERSION
+        if (paired) storage.acceptedDisclosureVersion = ConsentLedger.DISCLOSURE_VERSION else storage.acceptLocalOnly()
         step = OnboardingStep.PERMISSIONS
         syncConsents(res, granted)
     }

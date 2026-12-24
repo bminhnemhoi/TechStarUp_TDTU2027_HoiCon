@@ -112,7 +112,7 @@
     <!-- E7 Dừng an toàn — bản spike sau review UX (ux-elder-reviewer duyệt lại ở P2-05). -->
     <string name="pause_window_title">SafePause — Khoan chuyển tiền đã</string>
     <string name="pause_disclosure">Cảnh báo bằng AI</string>
-    <string name="pause_replay">Nghe lại</string>
+    <string name="pause_replay">Nghe</string>
     <string name="pause_level_high">Cần cẩn thận</string>
     <string name="pause_level_critical">Rất cần cẩn thận</string>
     <string name="pause_title">Bác ơi, khoan chuyển tiền đã</string>
@@ -188,7 +188,7 @@
         <item>Hãy cúp máy, rồi bấm Gọi người thân.</item>
     </string-array>
 
-    <!-- Câu đọc to: mỗi mục là một câu nói riêng, nghỉ 350 ms giữa các câu. Cảnh báo được đọc ngay, nhãn AI hiện trên màn hình. -->
+    <!-- Câu đọc to: mỗi mục là một câu nói riêng, nghỉ 350 ms giữa các câu. Chỉ đọc khi bấm "Nghe"; nhãn AI hiện trên màn hình. -->
     <string-array name="pause_speech">
         <item>Có thể là lừa đảo. Hãy tạm dừng giao dịch.</item>
         <item>Công an và ngân hàng không yêu cầu chuyển tiền qua điện thoại.</item>
@@ -196,7 +196,6 @@
         <item>Sau đó bấm Gọi người thân.</item>
     </string-array>
     <!-- Thêm vào cuối khi SafePause không mở được và chỉ còn thông báo dự phòng. -->
-    <string name="pause_fallback_speech_extra">Chạm vào thông báo ở đầu màn hình.</string>
 
     <!-- Thông báo dự phòng (khi không mở được màn E7). -->
     <string name="elder_question_title">Câu hỏi xác minh</string>
@@ -209,7 +208,7 @@
     <string name="welcome_title">Cùng gia đình tránh lừa đảo</string>
     <string name="welcome_body">Bác nhờ con gửi mã 6 số qua Zalo để kết nối nhé.</string>
     <string name="welcome_start">Kết nối với con</string>
-    <string name="onboarding_listen_again">Nghe lại</string>
+    <string name="onboarding_listen_again">Nghe</string>
     <string-array name="welcome_speech">
         <item>Bác có thể kiểm tra số lạ và đường link trước khi làm theo lời người gọi.</item>
         <item>Bác bấm nút Kết nối với con để bắt đầu nhé.</item>
@@ -394,5 +393,5 @@
     <string name="drill_call_body">Có cuộc gọi đến. Bài tập đã dừng, bác có thể tập sau nhé.</string>
     <string name="drill_expired_body">Bài tập này đã kết thúc. Bác sẽ nhận được lời nhắc khi có bài mới nhé.</string>
     <string name="drill_close">Xong</string>
-    <string name="drill_listen">Nghe lại</string>
+    <string name="drill_listen">Nghe</string>
 </resources>

@@ -52,16 +52,19 @@ val Nunito = FontFamily(
     },
 )
 
-/** Type scale of the prototype (1rem = 16sp). Nothing is below 20sp (rule 15). */
+/**
+ * Compact scale so a screen fits one page without scrolling (Tiến, 24/12/2026: the app is also for students and middle-aged people).
+ * It still follows the system text size. Screens shown during a suspicious call keep the large sizes of rule 15: see [SpUrgent].
+ */
 object SpType {
-    val H1 = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Black, fontSize = 34.sp, lineHeight = 38.sp, letterSpacing = (-0.02).em, color = Sp.Ink)
-    val H2 = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Black, fontSize = 28.sp, lineHeight = 33.sp, letterSpacing = (-0.01).em, color = Sp.Ink)
-    val Title = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, lineHeight = 27.sp, color = Sp.Ink)
-    val Label = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, lineHeight = 24.sp, color = Sp.Ink)
-    val Body = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.Normal, fontSize = 20.sp, lineHeight = 29.sp, color = Sp.Ink2)
+    val H1 = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Black, fontSize = 28.sp, lineHeight = 33.sp, letterSpacing = (-0.02).em, color = Sp.Ink)
+    val H2 = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Black, fontSize = 22.sp, lineHeight = 27.sp, letterSpacing = (-0.01).em, color = Sp.Ink)
+    val Title = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, lineHeight = 23.sp, color = Sp.Ink)
+    val Label = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, lineHeight = 20.sp, color = Sp.Ink)
+    val Body = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 23.sp, color = Sp.Ink2)
     val BodyStrong = Body.copy(fontWeight = FontWeight.SemiBold, color = Sp.Ink)
-    val Ai = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp, color = Sp.Teal)
-    val Button = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 29.sp)
-    val ButtonPlain = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp, color = Sp.Ink)
-    val Number = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Black, fontSize = 34.sp, lineHeight = 36.sp, color = Sp.Ink)
+    val Ai = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 21.sp, color = Sp.Teal)
+    val Button = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 23.sp)
+    val ButtonPlain = TextStyle(fontFamily = BeVietnamPro, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 21.sp, color = Sp.Ink)
+    val Number = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Black, fontSize = 26.sp, lineHeight = 28.sp, color = Sp.Ink)
 }

@@ -34,8 +34,9 @@ import vn.hoicon.sentinel.ui.sp.SpWelcomeScreen
 
 /**
  * First-run flow E1 Chào mừng → E2 Ghép đôi → E3 Công bố nổi bật → E4 Cấp quyền → [MainActivity].
- * [MainActivity] sends the user here until the device is paired and the current disclosure is accepted. The safe-pause
- * path never goes through here and works without it (no network, no pairing needed).
+ * [MainActivity] sends the user here until the current disclosure is accepted. E2 can be skipped: the app then protects on the phone
+ * only, and the home screen reopens E2 later ([EXTRA_CONNECT]); the family part of the disclosure is asked at that moment.
+ * The safe-pause path never goes through here and works without it (no network, no pairing needed).
  */
 class OnboardingActivity : ComponentActivity() {
     private val model: OnboardingModel by viewModels()
@@ -48,6 +49,7 @@ class OnboardingActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (connecting && model.step == OnboardingStep.WELCOME) model.start()
         setContent {
             MotionScreen(model.step.ordinal) {
                 when (model.step) {
@@ -55,11 +57,16 @@ class OnboardingActivity : ComponentActivity() {
                         StopSpeechOnLeave(OnboardingStep.WELCOME)
                         SpWelcomeScreen(
                             onStart = model::start,
-                            notice = if (intent.getBooleanExtra(EXTRA_PURGED, false)) stringResource(R.string.delete_done_welcome) else null,
+                            notice = when {
+                                intent.getBooleanExtra(EXTRA_PURGED, false) -> stringResource(R.string.delete_done_welcome)
+                                intent.getBooleanExtra(EXTRA_WIPED, false) -> stringResource(R.string.sp_delete_local_done)
+                                else -> null
+                            },
                         )
                     }
                     OnboardingStep.PAIRING -> {
-                        BackHandler(onBack = model::backToWelcome)
+                        val back = if (connecting) ::leave else model::backToWelcome
+                        BackHandler(onBack = back)
                         val failed = model.pairing as? PairingUi.Failed
                         SpFamilyScreen(
                             state = SpPairing(
@@ -74,15 +81,20 @@ class OnboardingActivity : ComponentActivity() {
                             onScan = ::scanInvite,
                             onCodeChange = { scanProblem = null; model.onCodeChange(it) },
                             onSubmit = model::submit,
-                            onBack = model::backToWelcome,
+                            onBack = back,
+                            onSkip = if (connecting) null else model::skipFamily,
                         )
                     }
                     OnboardingStep.DISCLOSURE -> {
-                        BackHandler(onBack = model::declineDisclosure)
+                        BackHandler(onBack = ::decline)
                         StopSpeechOnLeave(OnboardingStep.DISCLOSURE)
                         SpDisclosureScreen(
-                            onAccept = { model.acceptDisclosure(resources, granted) },
-                            onDecline = model::declineDisclosure,
+                            localOnly = !model.paired,
+                            onAccept = {
+                                model.acceptDisclosure(resources, granted)
+                                if (connecting) finishOnboarding()
+                            },
+                            onDecline = ::decline,
                         )
                     }
                     OnboardingStep.DISCLOSURE_DECLINED -> SpDeclinedScreen(
@@ -94,10 +106,22 @@ class OnboardingActivity : ComponentActivity() {
                         consentPending = model.consentPending,
                         onOpen = permissions::open,
                         onFinish = ::finishOnboarding,
+                        tried = permissions.tried,
                     )
                 }
             }
         }
+    }
+
+    private val connecting by lazy { intent.getBooleanExtra(EXTRA_CONNECT, false) }
+
+    private fun leave() {
+        if (model.canLeave()) finishOnboarding()
+    }
+
+    /** Refusing the family part never takes away the on-phone protection that was already in use. */
+    private fun decline() {
+        if (model.dropFamily()) finishOnboarding() else model.declineDisclosure()
     }
 
     private val canScan by lazy { QrScan.available(this) }
@@ -144,6 +168,12 @@ class OnboardingActivity : ComponentActivity() {
     companion object {
         /** Set when the server purged the family's data after an E12 delete request: E1 says so. */
         const val EXTRA_PURGED = "purged"
+
+        /** Set by "Xóa trên máy này" of an app without a family member. */
+        const val EXTRA_WIPED = "wiped"
+
+        /** Opened from the home screen of an app that works without a family member, to connect one now. */
+        const val EXTRA_CONNECT = "connect"
     }
 }
 

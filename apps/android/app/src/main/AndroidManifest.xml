@@ -107,6 +107,9 @@
         <package android:name="com.teamviewer.host.market" />
         <package android:name="com.carriez.flutter_hbb" />
         <package android:name="com.google.chromeremotedesktop" />
+        <!-- Đọc đúng chữ của hộp thoại quyền trên máy này để hướng dẫn (SystemWords.kt). -->
+        <package android:name="com.android.permissioncontroller" />
+        <package android:name="com.google.android.permissioncontroller" />
         <!-- Bộ đọc TTS trên máy (Android 11+ phải khai báo để kết nối engine). -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />

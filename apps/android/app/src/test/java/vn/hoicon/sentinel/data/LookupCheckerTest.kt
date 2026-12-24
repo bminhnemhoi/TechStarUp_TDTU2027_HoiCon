@@ -154,6 +154,9 @@ class LookupCheckerTest {
         val gw = FakeGateway(mutableListOf())
         val out = checker(gw, holderWith(flagged.h1), token = null).check(LookupInput.Phone(flagged))
         assertEquals(true, assertIs<LookupOutcome.Offline>(out).possiblyListed)
+        // Nothing on the phone's list: say a family member must be connected, not "try again when online".
+        val unknown = checker(gw, holderWith(flagged.h1), token = null).check(LookupInput.Phone(stranger))
+        assertEquals(LookupOutcome.Notice(NoticeReason.NOT_CONNECTED), unknown)
         assertTrue(gw.incidents.isEmpty())
     }
 

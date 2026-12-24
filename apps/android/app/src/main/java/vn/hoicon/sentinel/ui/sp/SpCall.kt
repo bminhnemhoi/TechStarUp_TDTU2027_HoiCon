@@ -51,7 +51,7 @@ import vn.hoicon.sentinel.ui.SafePauseActions
 
 /** Picture of the incoming-call warning (the real one is drawn by the system dialer + the call-protection overlay). */
 @Composable
-fun SpRingScreen(onClose: () -> Unit) {
+fun SpRingScreen(onClose: () -> Unit) = SpUrgent {
     val say = spSay(R.array.sp_say_ring)
     SpScreen(
         background = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF14322D), Color(0xFF0A2420))),
@@ -88,7 +88,7 @@ fun SpRingScreen(onClose: () -> Unit) {
  * [answer] null = asking, true = signs of a scam ⇒ "Hãy cúp máy", false = no sign yet.
  */
 @Composable
-fun SpAssistScreen(answer: Boolean?, notice: String?, onYes: () -> Unit, onNo: () -> Unit, onCall: () -> Unit, onClose: () -> Unit) {
+fun SpAssistScreen(answer: Boolean?, notice: String?, onYes: () -> Unit, onNo: () -> Unit, onCall: () -> Unit, onClose: () -> Unit) = SpUrgent {
     when (answer) {
         true -> SpHangUpScreen(stringResource(R.string.sp_hang_up_said), notice, live = false, onCall = onCall, onSecondary = onClose, secondary = stringResource(R.string.sp_done))
         false -> {
@@ -148,7 +148,7 @@ private fun SpSignTile(icon: SpIcon, label: String, modifier: Modifier) {
 
 /** "Hãy cúp máy": what to say to the caller, then call family. Used by the assistant and by "nghe cùng". */
 @Composable
-fun SpHangUpScreen(reason: String, notice: String?, live: Boolean, onCall: () -> Unit, onSecondary: () -> Unit, secondary: String) {
+fun SpHangUpScreen(reason: String, notice: String?, live: Boolean, onCall: () -> Unit, onSecondary: () -> Unit, secondary: String) = SpUrgent {
     val say = spSay(R.array.sp_say_heard)
     SpScreen(
         background = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Sp.HighBg, Sp.Bg2)),
@@ -198,7 +198,7 @@ fun SpPauseScreen(
     statusText: String,
     progress: Float,
     actions: SafePauseActions,
-) {
+) = SpUrgent {
     val head = stringResource(
         when {
             remote -> R.string.sp_pause_head_remote
@@ -234,6 +234,7 @@ fun SpPauseScreen(
         },
         gap = 14.dp,
     ) {
+        SpH1(stringResource(R.string.sp_pause_title), color = Sp.HighFg)
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Sp.HighBg).border(2.dp, Color(0xFFF3C9B3), RoundedCornerShape(16.dp))
                 .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -243,7 +244,6 @@ fun SpPauseScreen(
             SpTile(SpIcon.Incoming, bg = Sp.HighAc, fg = Color.White, size = 36.dp, iconSize = 20.dp, radius = 10.dp)
             Text(head, style = SpType.BodyStrong, color = Sp.HighFg)
         }
-        SpH1(stringResource(R.string.sp_pause_title), color = Sp.HighFg)
         SpPurpose(stringResource(if (remote) R.string.sp_pause_rule_remote else R.string.sp_pause_rule), SpIcon.ShieldPlain)
         SpPurpose(stringResource(R.string.sp_pause_password), SpIcon.Key)
         // Calm minute: a bar, never a number of seconds (docs/DESIGN-SYSTEM.md: no countdown that scares).
@@ -299,7 +299,7 @@ private fun SpPauseHold(remote: Boolean, status: HoldToContinue.Status, progress
 
 /** After "Gọi người thân": sent → seen → waiting. */
 @Composable
-fun SpAlertedScreen(name: String?, step: Int, onCall: () -> Unit, onHome: () -> Unit) {
+fun SpAlertedScreen(name: String?, step: Int, onCall: () -> Unit, onHome: () -> Unit) = SpUrgent {
     val say = spSay(R.array.sp_say_alerted)
     SpScreen(
         top = { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { SpAiLine(stringResource(R.string.sp_ai), Modifier.weight(1f)); SpListenMini(say) } },
@@ -308,7 +308,7 @@ fun SpAlertedScreen(name: String?, step: Int, onCall: () -> Unit, onHome: () -> 
             SpButton(stringResource(R.string.sp_go_home), onHome, kind = SpKind.Alt)
         },
     ) {
-        SpCenter { SpSeal(SpIcon.Bell, 84.dp) }
+        SpCenter { SpSeal(SpIcon.Bell, 64.dp) }
         SpH1(if (name != null) stringResource(R.string.sp_alerted_title_named, name) else stringResource(R.string.sp_alerted_title))
         SpCard {
             SpTimelineRow(stringResource(R.string.sp_alerted_sent), done = step >= 1, current = step == 0)
@@ -336,7 +336,7 @@ enum class SpReply { SCAM, CALL, KNOWN }
 
 /** The family member's answer from Zalo/web, as the main line, and one thing to do. */
 @Composable
-fun SpReplyScreen(name: String?, reply: SpReply, onCall: () -> Unit, onHome: () -> Unit) {
+fun SpReplyScreen(name: String?, reply: SpReply, onCall: () -> Unit, onHome: () -> Unit) = SpUrgent {
     val say = spSay(R.array.sp_say_reply)
     val (text, todo, scam) = when (reply) {
         SpReply.SCAM -> Triple(R.string.sp_reply_scam, R.string.sp_reply_todo_scam, true)
@@ -457,23 +457,24 @@ fun SpResultScreen(
         SpAiLine(stringResource(R.string.sp_ai))
         val shape = RoundedCornerShape(24.dp)
         Column(
-            Modifier.fillMaxWidth().clip(shape).background(bg).border(2.dp, ac.copy(alpha = 0.45f), shape).padding(18.dp)
+            Modifier.fillMaxWidth().clip(shape).background(bg).border(2.dp, ac.copy(alpha = 0.45f), shape).padding(16.dp)
                 .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SpTile(icon, bg = ac, fg = Color.White, size = 52.dp, iconSize = 30.dp, radius = 16.dp)
-                Text(title, style = SpType.H2, color = fg, modifier = Modifier.weight(1f))
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = SpType.H2, color = fg)
+                    Text(advice, style = SpType.BodyStrong, color = fg)
+                }
             }
-            Text(advice, style = SpType.BodyStrong, color = fg)
         }
         if (subject != null) SpPurpose("${stringResource(R.string.sp_result_you)}: $subject", SpIcon.Search)
         if (reasons.isNotEmpty()) {
             SpCard {
                 reasons.forEachIndexed { i, r ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.size(32.dp).clip(CircleShape).background(Sp.Butter), contentAlignment = Alignment.Center) {
-                            Text("${i + 1}", style = SpType.Label, color = Sp.Ink)
+                        Box(Modifier.size(24.dp).clip(CircleShape).background(Sp.Butter), contentAlignment = Alignment.Center) {
+                            SpFixedText { Text("${i + 1}", style = SpType.Label.copy(fontSize = SpType.Label.fontSize * 0.875f), color = Sp.Ink) }
                         }
                         Text(r, style = SpType.Body, color = Sp.Ink, modifier = Modifier.weight(1f))
                     }

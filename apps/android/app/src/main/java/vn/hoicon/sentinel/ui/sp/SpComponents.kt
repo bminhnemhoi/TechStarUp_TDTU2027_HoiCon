@@ -1,5 +1,7 @@
 package vn.hoicon.sentinel.ui.sp
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -67,6 +69,18 @@ fun spMotionOn(): Boolean {
     return remember {
         android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
     }
+}
+
+private val LocalSpUrgent = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** Screens of a suspicious call: read in a hurry, so text is 20sp and more, main buttons 24sp and 64dp (rule 15). */
+@Composable
+fun SpUrgent(content: @Composable () -> Unit) {
+    if (LocalSpUrgent.current) return content()
+    val density = LocalDensity.current
+    // Already enlarged by the person: no second enlargement, or the warning itself is pushed off the page.
+    val scale = maxOf(density.fontScale, minOf(density.fontScale * 1.25f, 1.6f))
+    CompositionLocalProvider(LocalSpUrgent provides true, LocalDensity provides Density(density.density, scale), content = content)
 }
 
 /** The prototype's soft two-layer shadow (warm brown, never grey). */
@@ -146,7 +160,7 @@ fun SpBody(text: String, modifier: Modifier = Modifier, color: Color = Sp.Ink2, 
 fun SpAiLine(text: String, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SpIconView(SpIcon.Mark, Sp.Teal, 22.dp)
-        Text(text, style = SpType.Ai)
+        Text(text, style = if (LocalSpUrgent.current) SpType.Ai.copy(fontSize = SpType.Ai.fontSize * 0.85f) else SpType.Ai) // one line beside "Nghe"
     }
 }
 
@@ -157,7 +171,9 @@ fun SpBrandBar(onListen: (() -> Unit)?, listening: Boolean = false, onSettings: 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SpIconView(SpIcon.Mark, Sp.Teal, 28.dp)
-            Text("SafePause", style = SpType.Title.copy(fontSize = SpType.Title.fontSize * 1f), color = Sp.Ink)
+            // The name is a mark, not text to read: it grows with the text size only as far as it stays on one line.
+            val size = with(LocalDensity.current) { minOf(SpType.Title.fontSize.toDp(), 28.dp).toSp() }
+            Text("SafePause", style = SpType.Title.copy(fontSize = size), color = Sp.Ink, maxLines = 1, softWrap = false)
         }
         if (onListen != null) SpListenMini(onListen, listening)
         if (onSettings != null) SpRoundButton(SpIcon.Gear, settingsLabel, onSettings)
@@ -203,7 +219,7 @@ fun SpListenPill(onClick: () -> Unit, listening: Boolean = false, label: String 
 @Composable
 fun SpListenMini(onClick: () -> Unit, listening: Boolean = false, label: String = "Nghe đọc màn này") {
     Box(
-        Modifier.size(52.dp).spShadow(CircleShape, 6.dp).clip(CircleShape).background(if (listening) Sp.Teal else Sp.Paper)
+        Modifier.size(48.dp).spShadow(CircleShape, 6.dp).clip(CircleShape).background(if (listening) Sp.Teal else Sp.Paper)
             .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label; stateDescription = if (listening) "Đang đọc" else "" },
         contentAlignment = Alignment.Center,
@@ -225,7 +241,7 @@ enum class SpKind { Main, Alt, Plain, Warn, Danger }
 
 /**
  * Buttons of the prototype. Main = teal with a 4dp darker edge that the face presses into (the "3D" feel); Alt =
- * paper with a teal ring. 64dp minimum touch height, 24sp bold label (rule 15).
+ * paper with a teal ring. 52dp minimum touch height; 64dp and a 24sp label inside [SpUrgent].
  */
 @Composable
 fun SpButton(
@@ -249,7 +265,12 @@ fun SpButton(
         kind == SpKind.Danger -> Triple(Brush.verticalGradient(listOf(Sp.Paper, Sp.Paper)), Sp.HighFg, Sp.HighAc.copy(alpha = 0.25f))
         else -> Triple(Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)), Sp.Ink, Color.Transparent)
     }
-    val style = if (kind == SpKind.Plain || kind == SpKind.Warn) SpType.ButtonPlain.copy(fontWeight = SpType.Button.fontWeight) else SpType.Button
+    val urgent = LocalSpUrgent.current
+    val style = when {
+        kind == SpKind.Plain || kind == SpKind.Warn -> SpType.ButtonPlain.copy(fontWeight = SpType.Button.fontWeight)
+        urgent -> SpType.Button.copy(fontSize = SpType.Button.fontSize * (24f / 1.25f / 18f)) // 24sp once [SpUrgent] has enlarged it
+        else -> SpType.Button
+    }
     val density = LocalDensity.current
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth().padding(bottom = edgeDp)) {
         // Half-width buttons on a 360 dp phone: drop the icon so the words never break mid-syllable.
@@ -258,7 +279,7 @@ fun SpButton(
             Box(Modifier.matchParentSize().offset(y = edgeDp).clip(shape).background(edge))
         }
         Row(
-            Modifier.fillMaxWidth().heightIn(min = if (kind == SpKind.Warn) 56.dp else 64.dp)
+            Modifier.fillMaxWidth().heightIn(min = if (urgent) 64.dp else if (kind == SpKind.Warn || kind == SpKind.Plain) 48.dp else 52.dp)
                 .graphicsLayer { translationY = with(density) { (edgeDp - 1.dp).toPx() } * sink }
                 .clip(shape).background(face)
                 .then(
@@ -269,14 +290,14 @@ fun SpButton(
                     },
                 )
                 .clickable(interactionSource = press, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
-                .padding(horizontal = if (maxWidth < 200.dp) 10.dp else 20.dp, vertical = 12.dp),
+                .padding(horizontal = if (maxWidth < 200.dp) 10.dp else 20.dp, vertical = if (urgent) 12.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(if (urgent) 12.dp else 8.dp, Alignment.CenterHorizontally),
         ) {
             if (showIcon && icon != null) {
-                val ring = when { !enabled -> Color(0xFFE8D6CB); kind == SpKind.Main -> Color.White.copy(alpha = 0.15f); kind == SpKind.Danger -> Sp.HighBg; else -> Sp.TealTint }
-                Box(Modifier.size(36.dp).clip(CircleShape).background(ring), contentAlignment = Alignment.Center) {
-                    SpIconView(icon, fg, 22.dp)
+                val ring = when { !enabled -> Color(0xFFE8D6CB); kind == SpKind.Main || kind == SpKind.Warn -> Color.White.copy(alpha = 0.18f); kind == SpKind.Danger -> Sp.HighBg; else -> Sp.TealTint }
+                Box(Modifier.size(if (urgent) 36.dp else 28.dp).clip(CircleShape).background(ring), contentAlignment = Alignment.Center) {
+                    SpIconView(icon, fg, if (urgent) 22.dp else 18.dp)
                 }
             }
             Text(text, style = style, color = fg, textAlign = TextAlign.Center)
@@ -305,7 +326,7 @@ fun SpTile(icon: SpIcon, modifier: Modifier = Modifier, bg: Color = Sp.TealTint,
 
 /** Teal brand block with a butter glow in the corner and a dot pattern (home status, done, welcome). */
 @Composable
-fun SpStage(modifier: Modifier = Modifier, warn: Boolean = false, padding: Dp = 20.dp, content: @Composable ColumnScope.() -> Unit) {
+fun SpStage(modifier: Modifier = Modifier, warn: Boolean = false, padding: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) {
     val base = if (warn) Sp.MidFg else Sp.Teal
     val shape = RoundedCornerShape(26.dp)
     Column(
@@ -331,7 +352,7 @@ fun SpStage(modifier: Modifier = Modifier, warn: Boolean = false, padding: Dp = 
                 x += step
             }
         }.padding(padding),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content,
     )
 }
@@ -343,13 +364,13 @@ fun SpShieldLive(icon: SpIcon = SpIcon.Mark, tint: Color = Sp.Butter, ring: Colo
     val t = rememberInfiniteTransition(label = "breathe")
     val k by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "k")
     val phase = if (on) k else 1f
-    Box(Modifier.size(60.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.size(72.dp).graphicsLayer { scaleX = 0.94f + 0.12f * phase; scaleY = scaleX; alpha = 0.5f + 0.5f * phase }
+            Modifier.size(56.dp).graphicsLayer { scaleX = 0.94f + 0.12f * phase; scaleY = scaleX; alpha = 0.5f + 0.5f * phase }
                 .border(2.dp, ring, CircleShape),
         )
-        Box(Modifier.size(60.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
-            SpIconView(icon, tint, 34.dp)
+        Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+            SpIconView(icon, tint, 28.dp)
         }
     }
 }
@@ -372,19 +393,30 @@ fun SpSteps(current: Int, total: Int, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            repeat(total) { i -> Box(Modifier.width(30.dp).height(8.dp).clip(RoundedCornerShape(4.dp)).background(if (i < current) Sp.Teal else Color(0xFFEBD3C5))) }
+        // The bars give way to the count when the text is enlarged, so "2/4" never breaks into three lines.
+        Row(Modifier.weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            repeat(total) { i -> Box(Modifier.weight(1f, fill = false).widthIn(max = 30.dp).fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(if (i < current) Sp.Teal else Color(0xFFEBD3C5))) }
         }
-        Text("$current/$total", style = SpType.Label, color = Sp.Ink2)
+        Text("$current/$total", style = SpType.Label, color = Sp.Ink2, maxLines = 1, softWrap = false)
     }
 }
 
 @Composable
 fun SpNote(text: String, icon: SpIcon = SpIcon.Info, modifier: Modifier = Modifier, tint: Color = Sp.Teal) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        SpIconView(icon, tint, 22.dp, Modifier.padding(top = 3.dp))
+        SpIconView(icon, tint, 20.dp, Modifier.padding(top = 2.dp))
         Text(text, style = SpType.Body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = Sp.Ink2)
     }
+}
+
+/**
+ * Text that belongs to a drawing of a fixed size (a number in a circle, a picture of an Android dialog) keeps that size when the
+ * person enlarges the text; the same words are always on the screen, or in its description, as normal text.
+ */
+@Composable
+fun SpFixedText(content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, 1f)), content = content)
 }
 
 /** Numbered steps (1, 2, 3 in teal circles). */
@@ -393,8 +425,8 @@ fun SpHowTo(items: List<String>, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEachIndexed { i, s ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.padding(top = 1.dp).size(32.dp).clip(CircleShape).background(Sp.Teal), contentAlignment = Alignment.Center) {
-                    Text("${i + 1}", style = SpType.Label, color = Color.White)
+                Box(Modifier.size(24.dp).clip(CircleShape).background(Sp.Teal), contentAlignment = Alignment.Center) {
+                    SpFixedText { Text("${i + 1}", style = SpType.Label.copy(fontSize = SpType.Label.fontSize * 0.875f), color = Color.White) }
                 }
                 Text(s, style = SpType.Body, color = Sp.Ink2)
             }
@@ -406,10 +438,10 @@ fun SpHowTo(items: List<String>, modifier: Modifier = Modifier) {
 @Composable
 fun SpPurpose(text: String, icon: SpIcon = SpIcon.Info, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Sp.TealTint).padding(horizontal = 16.dp, vertical = 14.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Sp.TealTint).padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SpIconView(icon, Sp.Teal, 24.dp, Modifier.padding(top = 2.dp))
+        SpIconView(icon, Sp.Teal, 20.dp, Modifier.padding(top = 2.dp))
         Text(text, style = SpType.Body, color = Sp.Ink2)
     }
 }
@@ -422,7 +454,7 @@ fun SpNotice(text: String, modifier: Modifier = Modifier, urgent: Boolean = fals
     val ring = if (urgent) Color(0xFFF3C9B3) else Color(0xFFF2D9A6)
     val shape = RoundedCornerShape(18.dp)
     Row(
-        modifier.fillMaxWidth().clip(shape).background(bg).border(2.dp, ring, shape).padding(horizontal = 14.dp, vertical = 12.dp),
+        modifier.fillMaxWidth().clip(shape).background(bg).border(2.dp, ring, shape).padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -434,21 +466,23 @@ fun SpNotice(text: String, modifier: Modifier = Modifier, urgent: Boolean = fals
     }
 }
 
-/** Settings row: tile, label + value, chevron (or a trailing control). */
+/** Settings row: tile, label, its value ([side] = on the same line, right), chevron (or a trailing control). */
 @Composable
-fun SpListRow(icon: SpIcon, title: String, value: String?, onClick: (() -> Unit)?, trailing: (@Composable RowScope.() -> Unit)? = null) {
+fun SpListRow(icon: SpIcon, title: String, value: String?, onClick: (() -> Unit)?, side: Boolean = false, trailing: (@Composable RowScope.() -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 72.dp)
+        Modifier.fillMaxWidth().heightIn(min = 52.dp)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SpTile(icon)
+        SpTile(icon, size = 36.dp, iconSize = 20.dp, radius = 12.dp)
+        val beside = side && LocalDensity.current.fontScale <= 1.3f // larger text: the value goes under the label again
         Column(Modifier.weight(1f)) {
             Text(title, style = SpType.BodyStrong.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = Sp.Ink)
-            if (value != null) Text(value, style = SpType.Body, color = Sp.Ink2)
+            if (value != null && !beside) Text(value, style = SpType.Body, color = Sp.Ink2)
         }
+        if (value != null && beside) Text(value, style = SpType.Body, color = Sp.Ink2, textAlign = TextAlign.End)
         if (trailing != null) trailing() else if (onClick != null) SpIconView(SpIcon.Chev, Sp.Ink2, 22.dp)
     }
 }
@@ -461,7 +495,7 @@ fun SpListCard(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-fun SpDivider() = Box(Modifier.fillMaxWidth().padding(start = 72.dp).height(1.dp).background(Sp.Line))
+fun SpDivider() = Box(Modifier.fillMaxWidth().padding(start = 60.dp).height(1.dp).background(Sp.Line))
 
 /** On/off switch drawn like the prototype (teal when on). 64dp wide touch target via the row. */
 @Composable
@@ -480,12 +514,12 @@ fun SpSwitch(on: Boolean, label: String, onToggle: () -> Unit) {
 
 /** Initial in a butter circle (the app never reads contacts, so there is no photo). */
 @Composable
-fun SpAvatar(initial: String, modifier: Modifier = Modifier, size: Dp = 56.dp, waiting: Boolean = false, badge: String? = null) {
+fun SpAvatar(initial: String, modifier: Modifier = Modifier, size: Dp = 48.dp, waiting: Boolean = false, badge: String? = null) {
     Box(modifier.size(size)) {
         Box(
             Modifier.size(size).clip(CircleShape).background(if (waiting) Color(0xFFEFE3DB) else Sp.Butter).border(3.dp, Color.White, CircleShape),
             contentAlignment = Alignment.Center,
-        ) { Text(initial, style = SpType.H2.copy(fontSize = SpType.H2.fontSize * (size.value / 64f)), color = if (waiting) Sp.Ink2 else Sp.Teal) }
+        ) { Text(initial, style = SpType.H2.copy(fontSize = SpType.H2.fontSize * (size.value / 48f)), color = if (waiting) Sp.Ink2 else Sp.Teal) }
         if (badge != null) {
             Box(
                 Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 4.dp).clip(RoundedCornerShape(50)).background(Sp.Teal)
@@ -500,15 +534,15 @@ fun SpAvatar(initial: String, modifier: Modifier = Modifier, size: Dp = 56.dp, w
 fun SpOption(title: String, body: String?, selected: Boolean, onClick: () -> Unit, badge: String? = null) {
     val shape = RoundedCornerShape(18.dp)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(shape).background(if (selected) Sp.TealTint else Sp.Paper)
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(shape).background(if (selected) Sp.TealTint else Sp.Paper)
             .border(if (selected) 3.dp else 2.dp, if (selected) Sp.Teal else Sp.Line, shape)
             .clickable(role = Role.RadioButton, onClick = onClick)
             .semantics { stateDescription = if (selected) "Đã chọn" else "Chưa chọn" }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
-            Modifier.padding(top = 2.dp).size(26.dp).clip(CircleShape).background(Color.White)
+            Modifier.size(24.dp).clip(CircleShape).background(Color.White)
                 .border(if (selected) 8.dp else 3.dp, if (selected) Sp.Teal else Color(0xFFBFA89B), CircleShape),
         )
         Column {

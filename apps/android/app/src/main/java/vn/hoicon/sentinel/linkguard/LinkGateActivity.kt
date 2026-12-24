@@ -133,9 +133,6 @@ class LinkGateActivity : ComponentActivity() {
                 wait--
             }
         }
-        LaunchedEffect(Unit) {
-            if (!official) lifecycle.withResumed { Speaker.speak(this@LinkGateActivity, listOf(advice)) }
-        }
         OnboardingScaffold(
             sideActions = true,
             actions = {

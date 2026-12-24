@@ -1,5 +1,9 @@
 package vn.hoicon.sentinel.ui.sp
 
+import vn.hoicon.sentinel.SystemWords
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -88,46 +93,50 @@ fun SpFamilyScreen(
     onCodeChange: (String) -> Unit,
     onSubmit: () -> Unit,
     onBack: () -> Unit,
+    onSkip: (() -> Unit)? = null,
 ) {
     var typing by rememberSaveable { mutableStateOf(!scanAvailable) }
     LaunchedEffect(state.scanError) { if (state.scanError != null) typing = true }
     if (state.expired && !typing) {
-        SpErrInviteScreen(onScan = if (scanAvailable) onScan else ({ typing = true }), onLater = onBack)
+        SpErrInviteScreen(onScan = if (scanAvailable) onScan else ({ typing = true }), onLater = onSkip ?: onBack)
         return
     }
     val say = spSay(R.array.sp_say_family)
     SpScreen(
-        top = { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { SpSteps(2, 4, Modifier.weight(1f)); SpListenPill(say) } },
+        top = {
+            if (onSkip == null) SpNavBar(stringResource(R.string.sp_family_title), onBack, stringResource(R.string.sp_back), say)
+            else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { SpSteps(2, 4, Modifier.weight(1f)); SpListenPill(say) }
+        },
         dock = {
             if (typing) {
                 SpButton(
                     stringResource(if (state.loading) R.string.sp_loading else R.string.sp_family_connect), onSubmit,
                     enabled = !state.loading && state.code.length == codeLength,
                 )
-                if (scanAvailable) SpButton(stringResource(R.string.sp_family_scan), onScan, kind = SpKind.Plain, icon = SpIcon.Scan)
-                else SpButton(stringResource(R.string.sp_back), onBack, kind = SpKind.Plain)
             } else {
                 SpButton(stringResource(R.string.sp_family_scan), onScan, icon = SpIcon.Scan, enabled = !state.loading)
-                SpButton(stringResource(R.string.sp_family_type), { typing = true }, kind = SpKind.Plain)
             }
+            if (onSkip != null) SpButton(stringResource(R.string.sp_family_skip), onSkip, kind = SpKind.Plain, enabled = !state.loading)
         },
     ) {
-        SpH2(stringResource(R.string.sp_family_title))
+        if (onSkip != null) SpH2(stringResource(R.string.sp_family_title))
         if (typing) {
+            val field = remember { FocusRequester() }
+            LaunchedEffect(Unit) { field.requestFocus() } // "Nhập mã 6 số" means typing now: the number keys open at once
             Text(stringResource(R.string.sp_family_code_label), style = SpType.BodyStrong)
             OutlinedTextField(
                 value = state.code,
                 onValueChange = onCodeChange,
                 singleLine = true,
                 enabled = !state.loading,
-                textStyle = TextStyle(fontFamily = Nunito, fontSize = 36.sp, letterSpacing = 10.sp, textAlign = TextAlign.Center, color = Sp.Ink),
+                textStyle = TextStyle(fontFamily = Nunito, fontSize = 28.sp, letterSpacing = 8.sp, textAlign = TextAlign.Center, color = Sp.Ink),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                 shape = RoundedCornerShape(18.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Sp.Teal, unfocusedBorderColor = Sp.Line, focusedContainerColor = Sp.Paper,
                     unfocusedContainerColor = Sp.Paper, cursorColor = Sp.Teal,
                 ),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).focusRequester(field),
             )
         } else {
             SpCenter { SpQrArt() }
@@ -137,6 +146,8 @@ fun SpFamilyScreen(
         if (notice != null) {
             Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { SpNotice(notice) }
         }
+        if (!typing) SpButton(stringResource(R.string.sp_family_type), { typing = true }, kind = SpKind.Alt)
+        else if (scanAvailable) SpButton(stringResource(R.string.sp_family_scan), onScan, kind = SpKind.Alt, icon = SpIcon.Scan)
     }
 }
 
@@ -161,7 +172,7 @@ fun SpErrInviteScreen(onScan: () -> Unit, onLater: () -> Unit) {
 // ================================================================= Công bố (Play: prominent disclosure)
 
 @Composable
-fun SpDisclosureScreen(onAccept: () -> Unit, onDecline: () -> Unit) {
+fun SpDisclosureScreen(onAccept: () -> Unit, onDecline: () -> Unit, localOnly: Boolean = false) {
     val say = spSay(R.array.sp_say_disclosure)
     SpScreen(
         top = { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { SpSteps(3, 4, Modifier.weight(1f)); SpListenPill(say) } },
@@ -173,12 +184,13 @@ fun SpDisclosureScreen(onAccept: () -> Unit, onDecline: () -> Unit) {
         SpAiLine(stringResource(R.string.sp_ai))
         SpH2(stringResource(R.string.sp_disclosure_title))
         Fact(SpIcon.Incoming, stringResource(R.string.sp_disclosure_watch))
-        Fact(SpIcon.Users, stringResource(R.string.sp_disclosure_send))
+        Fact(SpIcon.Users, stringResource(if (localOnly) R.string.sp_disclosure_local else R.string.sp_disclosure_send))
         Fact(SpIcon.Lock, stringResource(R.string.sp_disclosure_never))
-        // Agreeing records the SHA-256 of these two texts (ConsentSync): every line must be on screen, not only the facts above.
+        // Without a family member only the on-phone text is agreed to; the family one is shown when someone is connected.
+        // Agreeing records the SHA-256 of these texts (ConsentSync): every line must be on screen, not only the facts above.
         SpH3(stringResource(R.string.sp_disclosure_full))
         SpConsentText(ConsentLedger.CORE_PROTECTION, showAi = false)
-        SpConsentText(ConsentLedger.GUARDIAN_ALERTS, showAi = false)
+        if (!localOnly) SpConsentText(ConsentLedger.GUARDIAN_ALERTS, showAi = false)
     }
 }
 
@@ -289,8 +301,22 @@ private fun copyOf(p: SensorPermission): PermCopy = when (p) {
     SensorPermission.BATTERY_UNRESTRICTED -> PermCopy(R.string.sp_perm_battery, R.string.sp_perm_battery_how, R.string.sp_perm_battery_for, SpIcon.Battery, null, null, R.string.sp_perm_battery_page)
 }
 
+/** The name this phone's Settings uses; Android's Vietnamese name when the phone does not tell. */
 @Composable
-fun spPermTitle(p: SensorPermission): String = stringResource(copyOf(p).title)
+fun spPermTitle(p: SensorPermission, words: SystemWords = rememberWords()): String = words.name(p) ?: stringResource(copyOf(p).title)
+
+/** "Bật để SafePause …": why the app asks, said wherever it asks. [short] = the reason only, without the promise that follows it. */
+@Composable
+fun spPermWhy(p: SensorPermission, short: Boolean = false): String {
+    val why = stringResource(R.string.sp_perm_used_for, stringResource(copyOf(p).forWhat))
+    return if (short) why.substringBefore(". ").trimEnd('.') + "." else why
+}
+
+@Composable
+private fun rememberWords(): SystemWords {
+    val context = LocalContext.current
+    return remember(context) { SystemWords(context) }
+}
 
 fun spPermIcon(p: SensorPermission): SpIcon = copyOf(p).icon
 
@@ -302,31 +328,36 @@ fun SpPermList(
     onOpen: ((SensorPermission) -> Unit)? = null,
     onDisable: ((SensorPermission) -> Unit)? = null,
 ) {
+    val words = rememberWords()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SP_PERMISSIONS.forEachIndexed { i, p ->
             val on = p in granted
             val shape = RoundedCornerShape(18.dp)
-            val title = spPermTitle(p)
+            val title = spPermTitle(p, words)
             val tap = if (on) onDisable else onOpen
             val state = stringResource(if (on) R.string.sp_perm_on else R.string.sp_perm_off)
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(shape)
+                Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(shape)
                     .background(if (on) Sp.LowBg else Sp.Paper)
                     .border(if (p == next) 3.dp else 2.dp, if (p == next) Sp.Teal else if (on) Color(0xFFBFE3CF) else Sp.Line, shape)
                     .then(if (tap != null) Modifier.clickableRole { tap(p) } else Modifier)
                     .semantics(mergeDescendants = true) { contentDescription = "$title, $state" }
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                SpTile(copyOf(p).icon, size = 40.dp, iconSize = 22.dp, radius = 12.dp, bg = if (on) Color(0xFFDDF1E6) else Sp.TealTint, fg = if (on) Sp.LowFg else Sp.Teal)
-                Text(title, style = SpType.BodyStrong, modifier = Modifier.weight(1f))
+                SpTile(copyOf(p).icon, size = 32.dp, iconSize = 20.dp, radius = 8.dp, bg = if (on) Color(0xFFDDF1E6) else Sp.TealTint, fg = if (on) Sp.LowFg else Sp.Teal)
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = SpType.BodyStrong)
+                    // In Settings only: during the first run the step that follows gives the reason.
+                    if (!on && onDisable != null) Text(spPermWhy(p, short = true), style = SpType.Body, color = Sp.Ink2)
+                }
                 Box(
-                    Modifier.size(32.dp).clip(CircleShape).background(if (on) Sp.LowAc else if (p == next) Sp.Teal else Color(0xFFEFE3DB)),
+                    Modifier.size(24.dp).clip(CircleShape).background(if (on) Sp.LowAc else if (p == next) Sp.Teal else Color(0xFFEFE3DB)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (on) SpIconView(SpIcon.Check, Color.White, 20.dp)
-                    else Text("${i + 1}", style = SpType.Label, color = if (p == next) Color.White else Sp.Ink2)
+                    if (on) SpIconView(SpIcon.Check, Color.White, 16.dp)
+                    else SpFixedText { Text("${i + 1}", style = SpType.Label, color = if (p == next) Color.White else Sp.Ink2) }
                 }
             }
         }
@@ -334,8 +365,9 @@ fun SpPermList(
 }
 
 /**
- * The whole permission step of the first run: list → one screen per permission (a picture of the dialog or Settings
- * page that opens) → back to the list with a tick → "Đang bảo vệ". The activity detects a grant on resume.
+ * Turns on everything that is missing in one go: one tap starts it, then each permission leads straight to the next one (a
+ * screen with what it is for and a picture of what opens) until "Đang bảo vệ". The activity detects each grant on resume.
+ * First run: starts from the list. [start] (home, Cài đặt): straight at that permission; [onExit] leaves without finishing.
  */
 @Composable
 fun SpPermissionFlow(
@@ -343,18 +375,36 @@ fun SpPermissionFlow(
     consentPending: Boolean,
     onOpen: (SensorPermission) -> Unit,
     onFinish: () -> Unit,
+    tried: SensorPermission? = null,
+    start: SensorPermission? = null,
+    onExit: (() -> Unit)? = null,
 ) {
-    var current by rememberSaveable { mutableIntStateOf(-1) }
+    var current by rememberSaveable { mutableStateOf(start) }
+    var justOn by remember { mutableStateOf(emptySet<SensorPermission>()) }
+    var known by remember { mutableStateOf(granted) }
+    var later by remember { mutableStateOf(emptySet<SensorPermission>()) }
     val missing = SP_PERMISSIONS.filter { it !in granted }
-    // Back from Settings with the permission on: show the list again with its tick.
-    if (current >= 0 && SP_PERMISSIONS[current] in granted) current = -1
+    // One Android dialog can turn on several at once (the caller role also grants notifications and showing over other apps).
+    if (granted != known) {
+        justOn = granted - known
+        known = granted
+    }
+    if (current != null && current in granted) current = missing.firstOrNull { it !in later } ?: missing.firstOrNull()
     if (missing.isEmpty()) {
         SpPermDoneScreen(granted, consentPending, onFinish)
         return
     }
-    if (current >= 0) {
-        androidx.activity.compose.BackHandler { current = -1 }
-        SpPermStepScreen(SP_PERMISSIONS[current], current + 1, SP_PERMISSIONS.size) { onOpen(SP_PERMISSIONS[current]) }
+    current?.let { p ->
+        val leave = onExit ?: { current = null }
+        androidx.activity.compose.BackHandler(onBack = leave)
+        // "Để sau" leaves this one and goes on with the rest; the way out comes after the last one.
+        val skip = {
+            later = later + p
+            justOn = emptySet()
+            val rest = missing.firstOrNull { it !in later }
+            if (rest != null) current = rest else (onExit ?: onFinish)()
+        }
+        SpPermStepScreen(p, granted, justOn, failed = tried == p, onLater = skip) { onOpen(p) }
         return
     }
     val next = missing.first()
@@ -362,50 +412,116 @@ fun SpPermissionFlow(
     SpScreen(
         top = { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { SpSteps(4, 4, Modifier.weight(1f)); SpListenPill(say) } },
         dock = {
-            val n = SP_PERMISSIONS.indexOf(next) + 1
-            SpButton(stringResource(R.string.sp_perms_next, n, SP_PERMISSIONS.size), { current = n - 1 })
+            SpButton(stringResource(if (missing.size == SP_PERMISSIONS.size) R.string.sp_perms_start else R.string.sp_perms_go_on), { current = next })
             if (missing.size < SP_PERMISSIONS.size) SpButton(stringResource(R.string.sp_perms_finish_anyway), onFinish, kind = SpKind.Plain)
         },
         gap = 14.dp,
     ) {
         SpH2(if (missing.size == SP_PERMISSIONS.size) stringResource(R.string.sp_perms_title) else stringResource(R.string.sp_perms_title_n, missing.size))
-        SpPermList(granted, next) { p -> current = SP_PERMISSIONS.indexOf(p) }
+        SpPermList(granted, next, onOpen = { p -> current = p })
         if (consentPending) SpNote(stringResource(R.string.perm_consent_pending), SpIcon.Clock)
     }
 }
 
+/** [failed]: the person came back from the system page and it is still off. [justOn]: what was just turned on. */
 @Composable
-fun SpPermStepScreen(permission: SensorPermission, index: Int, total: Int, onOpen: () -> Unit) {
+fun SpPermStepScreen(
+    permission: SensorPermission,
+    granted: Set<SensorPermission>,
+    justOn: Set<SensorPermission> = emptySet(),
+    failed: Boolean = false,
+    onLater: (() -> Unit)? = null,
+    onOpen: () -> Unit,
+) {
     val c = copyOf(permission)
-    val say = spSay(if (c.dialog != null) R.array.sp_say_perm_dialog else R.array.sp_say_perm_settings)
-    val progress = stringResource(R.string.sp_perm_progress, index, total)
+    val context = LocalContext.current
+    val words = rememberWords()
+    val steps = stepsOf(permission, words)
+    val spoken = listOf(stringResource(c.title) + ".", spPermWhy(permission)) + steps.ifEmpty { listOf(stringResource(c.how)) }
+    val say: () -> Unit = { Speaker.speak(context, spoken) }
+    val progress = stringResource(R.string.sp_perm_progress, SP_PERMISSIONS.indexOf(permission) + 1, SP_PERMISSIONS.size)
     SpScreen(
         top = {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = progress }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    repeat(total) { i ->
-                        Box(Modifier.weight(1f).padding(vertical = 2.dp).heightIn(min = 8.dp).clip(RoundedCornerShape(4.dp)).background(if (i < index) Sp.Teal else Color(0xFFEBD3C5)))
+                    SP_PERMISSIONS.forEach { p ->
+                        Box(Modifier.weight(1f).padding(vertical = 2.dp).heightIn(min = 8.dp).clip(RoundedCornerShape(4.dp)).background(if (p in granted) Sp.Teal else if (p == permission) Sp.Butter else Color(0xFFEBD3C5)))
                     }
                 }
                 SpListenMini(say)
             }
         },
-        dock = { SpButton(stringResource(if (c.dialog != null) R.string.sp_continue else R.string.sp_perm_open_settings), onOpen) },
+        dock = {
+            SpButton(
+                stringResource(if (failed) R.string.sp_perm_again else if (c.dialog != null) R.string.sp_continue else R.string.sp_perm_open_settings), onOpen,
+            )
+            if (onLater != null) SpButton(stringResource(R.string.sp_perm_later), onLater, kind = SpKind.Plain)
+        },
         gap = 14.dp,
     ) {
-        SpH2(stringResource(c.title))
-        SpBody(stringResource(c.how))
-        if (c.dialog != null && c.allow != null) {
-            SpDialogArt(
-                stringResource(R.string.sp_perm_tag_dialog), stringResource(c.dialog), stringResource(R.string.sp_perm_dialog_note),
-                stringResource(R.string.sp_perm_cancel), stringResource(c.allow),
-            )
-        } else if (c.page != null) {
-            SpSettingsArt(stringResource(R.string.sp_perm_tag_settings), stringResource(c.page))
+        if (failed) {
+            Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { SpNotice(
+                if (permission == SensorPermission.BATTERY_UNRESTRICTED && words.batteryRow != null) stringResource(R.string.sp_perm_battery_still_off)
+                else stringResource(R.string.sp_perm_still_off),
+            ) }
+        } else if (justOn.isNotEmpty()) {
+            Row(
+                Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SpIconView(SpIcon.Check, Sp.LowFg, 24.dp)
+                Text(
+                    if (justOn.size == 1) stringResource(R.string.sp_perm_just_on, spPermTitle(justOn.first(), words)) else stringResource(R.string.sp_perm_just_on_n, justOn.size),
+                    style = SpType.BodyStrong, color = Sp.LowFg)
+            }
         }
-        SpPurpose("${stringResource(R.string.sp_perm_used_for)} ${stringResource(c.forWhat)}")
+        SpH2(spPermTitle(permission, words))
+        SpBody(spPermWhy(permission), style = SpType.BodyStrong)
+        if (steps.isEmpty()) SpBody(stringResource(c.how)) else if (steps.size == 1) SpBody(steps.single()) else SpHowTo(steps)
+        SpFixedText { PermArt(permission, c, words) }
         // Granting this permission records its consent purpose (ConsentSync): show the very words that are hashed.
         ConsentLedger.purposeOf(permission)?.let { SpConsentText(it) }
+        // Android turns "show over other apps" on together with this role, so its own step may never be seen: its words are shown here too.
+        if (permission == SensorPermission.CALL_SCREENING_ROLE && SensorPermission.DISPLAY_OVER_APPS !in granted) {
+            SpNote(
+                stringResource(R.string.sp_perm_role_also, spPermTitle(SensorPermission.NOTIFICATIONS, words), spPermTitle(SensorPermission.DISPLAY_OVER_APPS, words)),
+                SpIcon.Info,
+            )
+            SpConsentText(ConsentLedger.OVERLAY_PAUSE)
+        }
+    }
+}
+
+/** What to do on the system page, naming the words this phone shows; empty when they are unknown (the general wording is used). */
+@Composable
+private fun stepsOf(permission: SensorPermission, words: SystemWords): List<String> = when (permission) {
+    SensorPermission.CALL_SCREENING_ROLE -> words.roleSet?.let { listOf(stringResource(R.string.sp_perm_do_role, it)) }
+    SensorPermission.USAGE_ACCESS -> words.usageSwitch?.let { listOf(stringResource(R.string.sp_perm_do_switch, it)) }
+    SensorPermission.DISPLAY_OVER_APPS -> words.overlaySwitch?.let { listOf(stringResource(R.string.sp_perm_do_switch, it)) }
+    SensorPermission.NOTIFICATIONS -> words.dialogAllow?.let { listOf(stringResource(R.string.sp_perm_do_choose_dialog, it)) }
+    SensorPermission.BATTERY_UNRESTRICTED -> words.batteryFree?.let { free ->
+        listOfNotNull(words.batteryRow?.let { stringResource(R.string.sp_perm_do_row, it) }, stringResource(R.string.sp_perm_do_choose, free))
+    }
+}.orEmpty()
+
+@Composable
+private fun PermArt(permission: SensorPermission, c: PermCopy, words: SystemWords) {
+    val settings = stringResource(R.string.sp_perm_tag_settings)
+    when {
+        permission == SensorPermission.CALL_SCREENING_ROLE -> SpDialogArt(
+            stringResource(R.string.sp_perm_tag_dialog), words.roleQuestion ?: stringResource(R.string.sp_perm_screening_dialog), if (words.roleSet == null) stringResource(R.string.sp_perm_dialog_note) else null,
+            stringResource(R.string.sp_perm_cancel), words.roleSet ?: stringResource(R.string.sp_perm_screening_allow),
+            choices = listOf("SafePause"),
+        )
+        c.dialog != null && c.allow != null -> SpDialogArt(
+            stringResource(R.string.sp_perm_tag_dialog), stringResource(c.dialog), stringResource(R.string.sp_perm_dialog_note),
+            stringResource(R.string.sp_perm_cancel), words.dialogAllow ?: stringResource(c.allow),
+        )
+        permission == SensorPermission.BATTERY_UNRESTRICTED ->
+            SpBatteryArt(settings, words.batteryRow, words.batteryFree ?: stringResource(R.string.sp_perm_battery_free))
+        permission == SensorPermission.USAGE_ACCESS && words.usageSwitch != null -> SpSettingsArt(settings, "SafePause", listOf(words.usageSwitch), 0)
+        permission == SensorPermission.DISPLAY_OVER_APPS && words.overlaySwitch != null -> SpSettingsArt(settings, "SafePause", listOf(words.overlaySwitch), 0)
+        c.page != null -> SpSettingsArt(settings, stringResource(c.page))
     }
 }
 
@@ -419,13 +535,15 @@ fun SpPermDoneScreen(granted: Set<SensorPermission>, consentPending: Boolean, on
     ) {
         SpStage {
             Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     SpSnapLogo()
-                    Text(stringResource(R.string.sp_perms_done_title), style = SpType.H2, color = Color.White)
-                    Text(
-                        stringResource(R.string.sp_perms_done_body, SP_PERMISSIONS.count { it in granted }, SP_PERMISSIONS.size),
-                        style = SpType.BodyStrong, color = Sp.Butter,
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.sp_perms_done_title), style = SpType.H2, color = Color.White)
+                        Text(
+                            stringResource(R.string.sp_perms_done_body, SP_PERMISSIONS.count { it in granted }, SP_PERMISSIONS.size),
+                            style = SpType.BodyStrong, color = Sp.Butter,
+                        )
+                    }
                 }
             }
         }

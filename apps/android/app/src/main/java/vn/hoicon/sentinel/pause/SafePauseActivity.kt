@@ -75,8 +75,6 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     private var composeStatus by mutableStateOf<HoldToContinue.Status>(HoldToContinue.Status.Idle)
     private var composeProgress by mutableFloatStateOf(0f)
 
-    private val speakAll = Runnable { Speaker.speak(this, speech()) }
-
     private val countdownTick = object : Runnable {
         override fun run() {
             val elapsed = (SystemClock.elapsedRealtime() - countdownStartedAt) / 1000
@@ -135,13 +133,11 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     private fun onNextFrameShown() {
         val pending = request
         val decor = window.decorView
-        // Keep asset loading, MediaPlayer and TTS binder calls out of the first layout/draw.
         decor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
             override fun onPreDraw(): Boolean {
                 decor.viewTreeObserver.removeOnPreDrawListener(this)
                 if (pending !== request || !isVisible) return true
                 HcTiming.mark("pause_predraw")
-                handler.removeCallbacks(speakAll)
                 return true
             }
         })
@@ -150,9 +146,7 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
             val shownAt = System.currentTimeMillis()
             lastShownAtMs = shownAt
             HcTiming.mark("pause_shown", shownAt)
-            // UX-7: with TalkBack on, let it read the window title before our own voice starts.
-            val touchExploration = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
-            handler.postDelayed(speakAll, if (touchExploration) TALKBACK_SPEECH_DELAY_MS else 0L)
+            // Silent on opening (Tiến, 24/12/2026): the voice starts only from the "Nghe" button.
             Notifications.cancelPauseFallback(this)
             if (!shownRecorded) {
                 shownRecorded = true
@@ -171,7 +165,6 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
 
     override fun onPause() {
         isVisible = false
-        handler.removeCallbacks(speakAll)
         handler.removeCallbacks(countdownTick)
         hold.reset() // a hold or countdown interrupted by leaving the screen never counts
         Speaker.stop()
@@ -445,7 +438,6 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     companion object {
         private const val MANUAL_EPISODE = "manual_episode"
         private const val SPIKE_VIEW_FLAG = "spike_view_pause"
-        private const val TALKBACK_SPEECH_DELAY_MS = 1_500L
         private const val COUNTDOWN_STEP_MS = 1_000L
 
         @Volatile

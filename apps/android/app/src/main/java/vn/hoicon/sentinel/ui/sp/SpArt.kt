@@ -11,6 +11,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -219,9 +220,10 @@ fun SpQrArt(modifier: Modifier = Modifier) {
     val y by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(2_200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "scanY")
     val bits = "111101111100100001101111101001010110110110001011100111101111001101000110100111011101011"
     Box(modifier.spShadow(RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Color.White).padding(18.dp)) {
-        Canvas(Modifier.size(150.dp)) {
+        // Small enough that "Nhập mã 6 số" below stays visible on a 360 × 640 dp phone.
+        Canvas(Modifier.size(84.dp)) {
             val cell = size.width / 9f
-            val gap = 2.5.dp.toPx()
+            val gap = 1.5.dp.toPx()
             for (i in 0 until 81) {
                 if (bits[i] == '1') {
                     val cx = (i % 9) * cell
@@ -268,18 +270,30 @@ private fun SysTag(text: String, modifier: Modifier = Modifier) {
  * dialog follows. Text here is small on purpose (it mimics the system) and the screen says the same thing in 20sp.
  */
 @Composable
-fun SpDialogArt(tag: String, question: String, note: String, cancel: String, allow: String, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().padding(top = 12.dp, bottom = 22.dp).semantics { contentDescription = "$tag: $question $allow" }) {
+fun SpDialogArt(
+    tag: String,
+    question: String,
+    note: String?,
+    cancel: String,
+    allow: String,
+    modifier: Modifier = Modifier,
+    choices: List<String> = emptyList(),
+) {
+    val said = (listOf(question) + choices + allow).joinToString(" ")
+    Box(modifier.fillMaxWidth().padding(top = 12.dp, bottom = 22.dp).semantics { contentDescription = "$tag: $said" }) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 6.dp).shadow(16.dp, RoundedCornerShape(26.dp), ambientColor = Color(0x801A1626))
-                .clip(RoundedCornerShape(26.dp)).background(Color(0xFFECE6F0)).padding(start = 18.dp, end = 18.dp, top = 20.dp, bottom = 14.dp),
+                .clip(RoundedCornerShape(26.dp)).background(Color(0xFFECE6F0)).padding(start = 18.dp, end = 18.dp, top = 36.dp, bottom = 14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Sp.Teal), contentAlignment = Alignment.Center) {
-                SpLogo(Modifier.size(26.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Sp.Teal), contentAlignment = Alignment.Center) {
+                    SpLogo(Modifier.size(26.dp))
+                }
+                Text(question, color = Color(0xFF1D1B20), fontFamily = BeVietnamPro, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp)
             }
-            Text(question, color = Color(0xFF1D1B20), fontFamily = BeVietnamPro, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 21.sp)
-            Text(note, color = Color(0xFF49454F), fontFamily = BeVietnamPro, fontSize = 13.sp)
+            if (choices.isNotEmpty()) Column { choices.forEachIndexed { i, c -> ChoiceRow(c, i == choices.lastIndex) } }
+            if (note != null) Text(note, color = Color(0xFF49454F), fontFamily = BeVietnamPro, fontSize = 13.sp)
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
                 Text(cancel, Modifier.padding(horizontal = 14.dp, vertical = 10.dp), color = Color(0xFF4A4458), fontFamily = BeVietnamPro, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 Text(
@@ -293,23 +307,78 @@ fun SpDialogArt(tag: String, question: String, note: String, cancel: String, all
     }
 }
 
+/**
+ * Picture of the battery page: first the words of the row (not the switch beside them, which would turn the background off),
+ * then the choice to pick. The numbers match the steps on the screen. [row] = null on phones that show the choices at once.
+ */
+@Composable
+fun SpBatteryArt(tag: String, row: String?, choice: String, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().padding(top = 12.dp).semantics { contentDescription = listOfNotNull(tag, row, choice).joinToString(". ") }) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 6.dp).shadow(16.dp, RoundedCornerShape(22.dp), ambientColor = Color(0x801A1626))
+                .clip(RoundedCornerShape(22.dp)).background(Color.White).padding(start = 14.dp, end = 14.dp, top = 36.dp, bottom = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (row != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    row, Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(Color(0xFFFFF8E6)).padding(horizontal = 10.dp, vertical = 12.dp),
+                    color = Color(0xFF1D1B20), fontFamily = BeVietnamPro, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp,
+                )
+                SpHand()
+                Box(Modifier.width(1.dp).height(28.dp).background(Color(0xFFCCCCCC)))
+                Box(Modifier.width(44.dp).height(26.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xFFB9C7C4))) {
+                    Box(Modifier.padding(3.dp).offset(x = 18.dp).size(20.dp).clip(CircleShape).background(Color.White))
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { ChoiceRow(choice, true) }
+                SpHand()
+            }
+        }
+        SysTag(tag, Modifier.offset(x = 22.dp, y = (-12).dp))
+    }
+}
+
+/** One round-button choice as Android draws it, the one to pick highlighted. */
+@Composable
+private fun ChoiceRow(label: String, picked: Boolean) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (picked) Color(0xFFFFF8E6) else Color.Transparent)
+            .padding(horizontal = 8.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            Modifier.size(20.dp).border(2.dp, if (picked) Sp.Teal else Color(0xFF767676), CircleShape).padding(5.dp).clip(CircleShape)
+                .background(if (picked) Sp.Teal else Color.Transparent),
+        )
+        Text(
+            label, color = if (picked) Color(0xFF1D1B20) else Color(0xFF666666), fontFamily = BeVietnamPro,
+            fontWeight = if (picked) FontWeight.Bold else FontWeight.Medium, fontSize = 15.sp,
+        )
+    }
+}
+
 /** Picture of the Settings page with the SafePause row and its switch that flips on by itself. */
 @Composable
-fun SpSettingsArt(tag: String, header: String, modifier: Modifier = Modifier) {
+fun SpSettingsArt(
+    tag: String,
+    header: String,
+    rows: List<String> = listOf("Máy ảnh", "SafePause", "Zalo"),
+    pick: Int = 1,
+    modifier: Modifier = Modifier,
+) {
     val motion = spMotionOn()
     val loop = rememberInfiniteTransition(label = "tog")
     val k by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(2_400, easing = LinearEasing)), label = "togK")
     val on = if (motion) ((k - 0.25f) / 0.15f).coerceIn(0f, 1f) * (1f - ((k - 0.85f) / 0.1f).coerceIn(0f, 1f)) else 1f
-    Box(modifier.fillMaxWidth().padding(top = 12.dp).semantics { contentDescription = "$tag: $header, SafePause" }) {
+    Box(modifier.fillMaxWidth().padding(top = 12.dp).semantics { contentDescription = "$tag: $header, ${rows[pick]}" }) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 6.dp).shadow(16.dp, RoundedCornerShape(22.dp), ambientColor = Color(0x801A1626))
-                .clip(RoundedCornerShape(22.dp)).background(Color.White).padding(start = 14.dp, end = 14.dp, top = 16.dp, bottom = 6.dp),
+                .clip(RoundedCornerShape(22.dp)).background(Color.White).padding(start = 14.dp, end = 14.dp, top = 36.dp, bottom = 6.dp),
         ) {
             Text(header, Modifier.padding(start = 4.dp, bottom = 10.dp), color = Color(0xFF1D1B20), fontFamily = BeVietnamPro, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFEEEEEE)))
-            SetRow("Máy ảnh", 0f, false)
-            SetRow("SafePause", on, true)
-            SetRow("Zalo", 0f, false)
+            rows.forEachIndexed { i, r -> SetRow(r, if (i == pick) on else 0f, i == pick) }
         }
         SysTag(tag, Modifier.offset(x = 22.dp, y = (-12).dp))
         SpHand(Modifier.align(Alignment.CenterEnd).offset(x = 2.dp, y = 22.dp))

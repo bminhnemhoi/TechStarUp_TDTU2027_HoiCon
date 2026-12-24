@@ -221,6 +221,7 @@ internal fun noticeText(reason: NoticeReason): Int = when (reason) {
     NoticeReason.CONSENT_PENDING -> R.string.lookup_notice_consent
     NoticeReason.GENERIC -> R.string.lookup_notice_generic
     NoticeReason.QR_UNREADABLE -> R.string.lookup_notice_qr
+    NoticeReason.NOT_CONNECTED -> R.string.sp_check_not_connected
 }
 
 @Composable

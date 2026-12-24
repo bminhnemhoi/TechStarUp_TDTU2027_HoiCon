@@ -74,3 +74,4 @@ description: "Tasks list — Spec 020 Family Pairing & Consent Ledger (HỏiCon 
 - [x] T024 Cập nhật dòng P2-01 và P2-02 trong `docs/ROADMAP.md` (chuyển sang `☑` nếu hoàn tất hoặc `◐` nếu còn chặn) — FR-013 · Verify: `python3 scripts/check-spec-trace.py`
 - [x] T025 Chạy toàn bộ các cổng kiểm tra: `python3 scripts/check-spec-trace.py` (0 lỗi), `unittest discover -s scripts/tests`, `ruff check`, `pytest` toàn bộ, `gitleaks` diff sạch — SC-006 · Verify: các lệnh trên
 - [x] T026 Tích hợp hai làn vào `tien-collab-dev`, push lên origin và kiểm chứng Draft PR #12 CI xanh — SC-006 · Verify: `gh run list -b tien-collab-dev`
+- [x] T027 [A] Dùng app khi chưa ghép người thân, ghép sau từ trang chính; đi lại luồng cài mới trên MuMu Android 15 — FR-014 · Verify: `./gradlew -p apps/android :app:testDebugUnitTest --tests '*LocalOnlySetupTest'`

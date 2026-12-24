@@ -47,7 +47,10 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
         onUnauthorized = { storage.needsRepair = true },
     )
 
-    var step by mutableStateOf(if (storage.acceptedLookupsVersion == ConsentLedger.VERSION) LookupStep.INPUT else LookupStep.CONSENT)
+    // Without a family member nothing is sent (only transfer QR codes are read, on the phone), so there is nothing to agree to yet.
+    var step by mutableStateOf(
+        if (!storage.hasValidToken() || storage.acceptedLookupsVersion == ConsentLedger.VERSION) LookupStep.INPUT else LookupStep.CONSENT,
+    )
         private set
     var text by mutableStateOf("")
         private set
@@ -62,9 +65,6 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
 
     /** Set once by the activity from its intent; a malformed id is dropped by the client, never sent. */
     var incidentId: String? = null
-
-    /** What was already read aloud (rotation recreates the activity). */
-    var lastSpoken: Any? = null
 
     fun onTextChange(value: String) {
         if (checking) return
@@ -156,7 +156,6 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
     fun backToInput() {
         previewUrl = null
         outcome = null
-        lastSpoken = null
         step = LookupStep.INPUT
     }
 

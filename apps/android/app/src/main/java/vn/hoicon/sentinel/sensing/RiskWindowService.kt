@@ -251,15 +251,7 @@ class RiskWindowService : Service() {
                 // The frame can have committed while NotificationManager was processing the request.
                 if (SafePauseActivity.lastShownAtMs >= requestedAt) {
                     Notifications.cancelPauseFallback(service)
-                    return@withContext
                 }
-                val speechArray = if (request.kind == vn.hoicon.sentinel.pause.PauseKind.REMOTE_CONTROL) {
-                    R.array.pause_speech_remote
-                } else {
-                    R.array.pause_speech
-                }
-                val speech = resources.getStringArray(speechArray).toList() + getString(R.string.pause_fallback_speech_extra)
-                Speaker.speak(service, speech)
             }
         }
     }

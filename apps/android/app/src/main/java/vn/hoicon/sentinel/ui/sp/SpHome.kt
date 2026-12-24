@@ -1,5 +1,7 @@
 package vn.hoicon.sentinel.ui.sp
 
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -67,6 +69,7 @@ data class SpHomeState(
     val noNumber: Boolean = false,
     val callOpened: Boolean = false,
     val deletePending: Boolean = false,
+    val paired: Boolean = true,
 )
 
 @Composable
@@ -79,6 +82,7 @@ fun SpHomeScreen(
     onHistory: () -> Unit,
     onRepair: () -> Unit,
     onDeleteWait: () -> Unit,
+    onConnect: () -> Unit = {},
 ) {
     val missing = SP_PERMISSIONS.filter { it !in state.granted }
     val say = spSay(if (missing.isEmpty()) R.array.sp_say_home else R.array.sp_say_missing)
@@ -94,9 +98,21 @@ fun SpHomeScreen(
             SpNotice(stringResource(R.string.sp_home_repair_body), urgent = true, title = stringResource(R.string.sp_home_repair_title), icon = SpIcon.Refresh)
             SpButton(stringResource(R.string.sp_home_repair), onRepair, kind = SpKind.Alt, icon = SpIcon.Refresh)
         }
-        SpStatusStage(state.granted.count { it in SP_PERMISSIONS }, missing.size, state.windowOpen)
+        // The answer to "Gọi người thân" must be seen: first on the page, and scrolled to when the person was further down.
+        if (state.dialerFailed || state.callOpened || state.noNumber) {
+            val seen = remember { BringIntoViewRequester() }
+            LaunchedEffect(Unit) { seen.bringIntoView() }
+            Column(Modifier.bringIntoViewRequester(seen).semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (state.dialerFailed) SpNotice(stringResource(R.string.sp_home_dialer_failed), icon = SpIcon.Phone)
+                if (state.callOpened && !state.noNumber) SpNotice(stringResource(R.string.sp_home_call_opened), icon = SpIcon.Phone)
+                if (state.noNumber) SpNotice(stringResource(R.string.sp_home_no_number), icon = SpIcon.Phone)
+            }
+        }
+        SpStatusStage(state.granted.count { it in SP_PERMISSIONS }, missing.size, state.windowOpen, onFix = missing.firstOrNull()?.let { p -> { onFix(p) } })
         if (missing.isNotEmpty()) {
-            SpFixCard(missing.first(), onFix)
+            SpFixCard(missing, onFix)
+        } else if (!state.paired) {
+            SpConnectCard(onConnect)
         } else {
             SpRecipientCard(state.familyName, state.recipients, state.level, onSettings)
         }
@@ -104,9 +120,6 @@ fun SpHomeScreen(
             SpStat(state.callsWeek, stringResource(R.string.sp_home_calls), SpIcon.Incoming, onHistory, Modifier.weight(1f))
             SpStat(state.pausesWeek, stringResource(R.string.sp_home_pauses), SpIcon.Shield, onHistory, Modifier.weight(1f))
         }
-        if (state.dialerFailed) SpNotice(stringResource(R.string.sp_home_dialer_failed))
-        if (state.callOpened && !state.noNumber) SpNotice(stringResource(R.string.sp_home_call_opened), icon = SpIcon.Phone)
-        if (state.noNumber) SpNotice(stringResource(R.string.sp_home_no_number), icon = SpIcon.Phone)
         if (state.deletePending) {
             Box(Modifier.clickableRole(onDeleteWait)) { SpNotice(stringResource(R.string.sp_wait_title), icon = SpIcon.Clock) }
         }
@@ -115,7 +128,7 @@ fun SpHomeScreen(
 
 /** The teal status block: breathing shield, one-word state, five pills, the live risk-window line. */
 @Composable
-fun SpStatusStage(on: Int, missing: Int, windowOpen: Boolean) {
+fun SpStatusStage(on: Int, missing: Int, windowOpen: Boolean, onFix: (() -> Unit)? = null) {
     val warn = missing > 0
     val title = when {
         missing == 0 -> stringResource(R.string.sp_home_ok)
@@ -123,7 +136,9 @@ fun SpStatusStage(on: Int, missing: Int, windowOpen: Boolean) {
         else -> stringResource(R.string.sp_home_missing_n, missing)
     }
     val sub = stringResource(R.string.sp_home_ok_sub, on, SP_PERMISSIONS.size)
-    SpStage(warn = warn) {
+    // With very large text the "Bật ngay" button is below the fold: the block that says something is missing opens the same steps.
+    val open = if (onFix == null) Modifier else Modifier.clip(RoundedCornerShape(26.dp)).clickable(role = Role.Button, onClickLabel = stringResource(R.string.sp_home_fix), onClick = onFix)
+    SpStage(open, warn = warn) {
         Row(
             Modifier.semantics(mergeDescendants = true) { contentDescription = "$title. $sub" },
             verticalAlignment = Alignment.CenterVertically,
@@ -139,34 +154,47 @@ fun SpStatusStage(on: Int, missing: Int, windowOpen: Boolean) {
         if (windowOpen) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.14f))
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
                     .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 SpPulseDot(Sp.Butter)
-                Column {
-                    Text(stringResource(R.string.sp_home_window), style = SpType.BodyStrong, color = Color.White)
-                    Text(stringResource(R.string.sp_home_window_sub), style = SpType.Body, color = Color.White)
-                }
+                Text(stringResource(R.string.sp_home_window), style = SpType.BodyStrong, color = Color.White)
             }
         }
     }
 }
 
-/** One missing permission: what is off, what happens because of it, one button to fix it. */
+/** What is off and why it matters; one button goes through every missing permission in a row. */
 @Composable
-private fun SpFixCard(permission: SensorPermission, onFix: (SensorPermission) -> Unit) {
-    val core = permission == SensorPermission.CALL_SCREENING_ROLE || permission == SensorPermission.USAGE_ACCESS
+private fun SpFixCard(missing: List<SensorPermission>, onFix: (SensorPermission) -> Unit) {
+    val permission = missing.first()
+    val many = missing.size > 1
     SpCard(color = Sp.MidBg) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SpTile(spPermIcon(permission), bg = Sp.MidAc, fg = Color.White)
+            SpTile(if (many) SpIcon.Shield else spPermIcon(permission), bg = Sp.MidAc, fg = Color.White)
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.sp_home_fix_off, spPermTitle(permission)), style = SpType.BodyStrong, color = Sp.MidFg)
-                Text(stringResource(if (core) R.string.sp_home_fix_then else R.string.sp_home_fix_then_other), style = SpType.Body, color = Sp.MidFg)
+                Text(if (many) stringResource(R.string.sp_home_fix_many) else spPermTitle(permission), style = SpType.BodyStrong, color = Sp.MidFg, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(if (many) stringResource(R.string.sp_home_fix_many_then) else spPermWhy(permission, short = true), style = SpType.Body, color = Sp.MidFg)
             }
         }
-        SpButton(stringResource(R.string.sp_home_fix), { onFix(permission) }, kind = SpKind.Warn, icon = SpIcon.Refresh)
+        SpButton(stringResource(R.string.sp_home_fix), { onFix(permission) }, kind = SpKind.Warn, icon = SpIcon.Shield)
+    }
+}
+
+/** Nobody connected yet: what still works, what does not, one button to change it. Not a warning: the phone is protected. */
+@Composable
+private fun SpConnectCard(onConnect: () -> Unit) {
+    SpCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SpTile(SpIcon.Users)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.sp_connect_title), style = SpType.Title)
+                Text(stringResource(R.string.sp_connect_body), style = SpType.Body, color = Sp.Ink2)
+            }
+        }
+        SpButton(stringResource(R.string.sp_connect_go), onConnect, kind = SpKind.Alt, icon = SpIcon.Plus)
     }
 }
 
@@ -209,8 +237,8 @@ private fun SpStat(value: Int, label: String, icon: SpIcon, onClick: () -> Unit,
         modifier.spShadow(shape, 6.dp).clip(shape).background(Sp.Paper)
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.sp_home_stats), onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = "$value $label" }
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("$value", style = SpType.Number, color = Sp.Teal)
@@ -251,40 +279,41 @@ fun SpSettingsScreen(
             SpListRow(
                 SpIcon.Users, stringResource(R.string.sp_set_recipients),
                 if (state.recipients == 0) stringResource(R.string.sp_set_recipients_none) else stringResource(R.string.sp_set_recipients_n, state.recipients),
-                onRecipients,
+                onRecipients, side = true,
             )
             SpDivider()
             SpListRow(
                 SpIcon.Bell, stringResource(R.string.sp_set_level),
                 stringResource(
                     when (state.level) {
-                        SpLevel.MANUAL -> R.string.sp_level_manual
-                        SpLevel.RISK -> R.string.sp_level_risk
-                        SpLevel.OPEN -> R.string.sp_level_open
+                        SpLevel.MANUAL -> R.string.sp_set_level_manual
+                        SpLevel.RISK -> R.string.sp_set_level_risk
+                        SpLevel.OPEN -> R.string.sp_set_level_open
                     },
                 ),
-                onLevel,
+                onLevel, side = true,
             )
             SpDivider()
             SpListRow(SpIcon.Phone, stringResource(R.string.sp_set_number),
-                state.callbackTail?.let { stringResource(R.string.sp_set_number_tail, it) } ?: stringResource(R.string.sp_set_number_none), onNumber)
+                state.callbackTail?.let { stringResource(R.string.sp_set_number_tail, it) } ?: stringResource(R.string.sp_set_number_none), onNumber, side = true)
+            if (state.listenLabel != null) {
+                SpDivider()
+                SpListRow(SpIcon.Ear, stringResource(R.string.sp_set_listen), state.listenLabel, onListen, side = true)
+            }
             SpDivider()
-            SpListRow(SpIcon.Ear, stringResource(R.string.sp_set_listen),
-                state.listenLabel ?: stringResource(R.string.sp_set_listen_na), onListen)
-            SpDivider()
-            SpListRow(SpIcon.Shield, stringResource(R.string.guard_title), stringResource(R.string.sp_set_guard_sub), onGuard)
+            SpListRow(SpIcon.Shield, stringResource(R.string.guard_title), null, onGuard)
             if (onDrills != null) {
                 SpDivider()
-                SpListRow(SpIcon.Star, stringResource(R.string.sp_set_drills), stringResource(R.string.sp_set_drills_sub), onDrills)
+                SpListRow(SpIcon.Star, stringResource(R.string.sp_set_drills), null, onDrills)
             }
         }
         SpListCard {
             SpListRow(SpIcon.CheckShield, stringResource(R.string.sp_set_perms),
-                stringResource(R.string.sp_set_perms_n, state.grantedCount, SP_PERMISSIONS.size), onPermissions)
+                stringResource(R.string.sp_set_perms_n, state.grantedCount, SP_PERMISSIONS.size), onPermissions, side = true)
             SpDivider()
-            SpListRow(SpIcon.Clock, stringResource(R.string.sp_set_history), stringResource(R.string.sp_set_history_sub), onHistory)
+            SpListRow(SpIcon.Clock, stringResource(R.string.sp_set_history), null, onHistory)
             SpDivider()
-            SpListRow(SpIcon.Lock, stringResource(R.string.sp_set_data), stringResource(R.string.sp_set_data_sub), onData)
+            SpListRow(SpIcon.Lock, stringResource(R.string.sp_set_data), null, onData)
         }
         SpBody(stringResource(R.string.sp_set_version, state.version), Modifier.fillMaxWidth(), style = SpType.Body.copy(textAlign = TextAlign.Center))
     }
@@ -383,7 +412,7 @@ fun SpDataScreen(
                     val label = consentLabel(purpose).replaceFirstChar { it.uppercase() }
                     SpListRow(
                         if (on) SpIcon.CheckShield else SpIcon.ShieldPlain, label,
-                        stringResource(if (on) R.string.sp_consent_on else R.string.sp_consent_off), null,
+                        if (on) null else stringResource(R.string.sp_consent_off), null,
                     ) { SpSwitch(on, label) { onToggle(purpose, !on) } }
                 }
             }
@@ -396,8 +425,8 @@ fun SpDataScreen(
 private fun SpDataColumn(title: String, items: List<String>, kept: Boolean, modifier: Modifier) {
     val shape = RoundedCornerShape(20.dp)
     Column(
-        modifier.clip(shape).background(if (kept) Sp.TealTint else Sp.HighBg).border(2.dp, if (kept) Color(0xFFBFDCD6) else Color(0xFFF3C9B3), shape).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier.clip(shape).background(if (kept) Sp.TealTint else Sp.HighBg).border(2.dp, if (kept) Color(0xFFBFDCD6) else Color(0xFFF3C9B3), shape).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SpIconView(if (kept) SpIcon.Lock else SpIcon.ShieldPlain, if (kept) Sp.Teal else Sp.HighFg, 22.dp)
@@ -409,7 +438,15 @@ private fun SpDataColumn(title: String, items: List<String>, kept: Boolean, modi
 
 /** E12 delete: held 3 s (rule 4 style), then a 24-hour wait that can be cancelled (spec 038). */
 @Composable
-fun SpDeleteScreen(guardianNotified: Boolean, sending: Boolean, message: String?, onHeld: () -> Unit, onTooShort: () -> Unit, onBack: () -> Unit) {
+fun SpDeleteScreen(
+    guardianNotified: Boolean,
+    sending: Boolean,
+    message: String?,
+    onHeld: () -> Unit,
+    onTooShort: () -> Unit,
+    onBack: () -> Unit,
+    localOnly: Boolean = false,
+) {
     SpScreen(
         top = { SpNavBar(stringResource(R.string.sp_data_title), onBack, stringResource(R.string.sp_back)) },
         dock = {
@@ -422,8 +459,12 @@ fun SpDeleteScreen(guardianNotified: Boolean, sending: Boolean, message: String?
     ) {
         SpCenter { SpErrorArt(SpIcon.Trash) }
         SpH1(stringResource(R.string.sp_delete_title))
-        SpBody(stringResource(R.string.sp_delete_body))
-        SpBody(stringResource(R.string.sp_delete_keep))
+        if (localOnly) {
+            SpBody(stringResource(R.string.sp_delete_local_body))
+        } else {
+            SpBody(stringResource(R.string.sp_delete_body))
+            SpBody(stringResource(R.string.sp_delete_keep))
+        }
         if (guardianNotified) SpNote(stringResource(R.string.sp_delete_guardian), SpIcon.Bell)
         if (message != null) SpNotice(message, urgent = true)
     }
@@ -545,11 +586,11 @@ fun SpHistoryScreen(events: List<SpLocal.Event>, onBack: () -> Unit) {
                         SpLocal.Kind.CALL -> Triple(
                             SpIcon.Incoming,
                             e.tail?.let { stringResource(R.string.sp_hist_call, it) } ?: stringResource(R.string.sp_hist_call_any),
-                            stringResource(R.string.sp_hist_call_sub),
+                            null,
                         )
-                        SpLocal.Kind.ASK -> Triple(SpIcon.Users, stringResource(R.string.sp_hist_ask), stringResource(R.string.sp_hist_ask_sub))
+                        SpLocal.Kind.ASK -> Triple(SpIcon.Users, stringResource(R.string.sp_hist_ask), null)
                     }
-                    SpHistoryRow(icon, title, "$sub · ${spWhen(e.at)}", highlight = e.kind == SpLocal.Kind.PAUSE)
+                    SpHistoryRow(icon, title, listOfNotNull(sub, spWhen(e.at)).joinToString(" · "), highlight = e.kind == SpLocal.Kind.PAUSE)
                 }
             }
         }
@@ -560,12 +601,12 @@ fun SpHistoryScreen(events: List<SpLocal.Event>, onBack: () -> Unit) {
 @Composable
 private fun SpHistoryRow(icon: SpIcon, title: String, sub: String, highlight: Boolean) {
     Row(
-        Modifier.fillMaxWidth().background(if (highlight) Sp.MidBg else Color.Transparent).padding(horizontal = 14.dp, vertical = 12.dp)
+        Modifier.fillMaxWidth().background(if (highlight) Sp.MidBg else Color.Transparent).padding(horizontal = 12.dp, vertical = 8.dp)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SpTile(icon, bg = if (highlight) Sp.MidAc else Sp.TealTint, fg = if (highlight) Color.White else Sp.Teal)
+        SpTile(icon, bg = if (highlight) Sp.MidAc else Sp.TealTint, fg = if (highlight) Color.White else Sp.Teal, size = 36.dp, iconSize = 20.dp, radius = 12.dp)
         Column(Modifier.weight(1f)) {
             Text(title, style = SpType.BodyStrong, color = if (highlight) Sp.MidFg else Sp.Ink)
             Text(sub, style = SpType.Body, color = if (highlight) Sp.MidFg else Sp.Ink2)

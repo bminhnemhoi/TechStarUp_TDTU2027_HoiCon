@@ -1,5 +1,6 @@
 package vn.hoicon.sentinel
 
+import vn.hoicon.sentinel.ui.sp.SpPermissionFlow
 import android.animation.ValueAnimator
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -68,21 +69,25 @@ import vn.hoicon.sentinel.ui.sp.SpSettingsState
 import vn.hoicon.sentinel.ui.sp.SpWaitScreen
 import androidx.compose.ui.res.stringResource
 /**
- * Home = E6 "Đang bảo vệ" (Spec 022). A device that is not paired yet, or has not accepted the current disclosure, is
- * sent to [OnboardingActivity] first (spec 020). Once paired, the background senders (outbox, heartbeat) are
+ * Home = E6 "Đang bảo vệ" (Spec 022). A device that has not accepted the current disclosure is sent to [OnboardingActivity]
+ * first (spec 020). Without a family member only the on-phone protection runs ([paired] = false). Once paired, the background senders (outbox, heartbeat) are
  * scheduled here; they only run with a network and never touch the safe pause.
  */
 class MainActivity : ComponentActivity() {
     private var granted by mutableStateOf(emptySet<SensorPermission>())
     private var familyName by mutableStateOf("")
+    private var paired by mutableStateOf(false)
     private var windowOpen by mutableStateOf(false)
+    private var phoneBack = Page.SETTINGS
     private var askChildSent by mutableStateOf(false)
     private var dialerFailed by mutableStateOf(false)
     private var needsRepair by mutableStateOf(false)
     private var drillsOffer by mutableStateOf(false)
     private var tokens: TokenStorage? = null
-    private enum class Page { HOME, SETTINGS, PHONE, PERMISSIONS, PRIVACY, RECIPIENTS, HISTORY }
+    private enum class Page { HOME, SETTINGS, PHONE, PERMISSIONS, FIX, PRIVACY, RECIPIENTS, HISTORY }
     private var historyBack = Page.HOME
+    private var fixBack = Page.HOME
+    private var fixFirst: SensorPermission? = null
     private var recipients by mutableStateOf(emptyList<SpLocal.Recipient>())
     private var week by mutableStateOf(emptyList<SpLocal.Event>())
     private var level by mutableStateOf(SpLevel.MANUAL)
@@ -125,21 +130,24 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val tokens = TokenStorage.create(this).also { this.tokens = it }
         val session = tokens.load()
-        if (session == null || tokens.acceptedDisclosureVersion != ConsentLedger.DISCLOSURE_VERSION) {
+        if (!tokens.setupDone()) {
             startActivity(Intent(this, OnboardingActivity::class.java))
             finish()
             return
         }
-        familyName = session.familyName
+        familyName = session?.familyName.orEmpty()
+        paired = session != null
         page = Page.entries.firstOrNull { it.name == savedInstanceState?.getString("page") } ?: Page.HOME
         callbackTail = tokens.callbackNumber()?.takeLast(3)
         consents = ConsentSync(tokens, PairingApiClient(BuildConfig.API_BASE_URL))
         switches = ConsentSwitches(tokens)
         privacyDelete = PrivacyDelete(tokens, DataRequestApiClient(BuildConfig.API_BASE_URL))
-        HeartbeatScheduler.schedule(this)
-        ThreatSyncScheduler.schedule(this)
-        OutboxScheduler.schedulePeriodic(this)
-        OutboxScheduler.kick(this) // events queued while the phone was not paired (or offline) go out now
+        if (paired) { // without a family member there is nothing to send or fetch: no background work at all
+            HeartbeatScheduler.schedule(this)
+            ThreatSyncScheduler.schedule(this)
+            OutboxScheduler.schedulePeriodic(this)
+            OutboxScheduler.kick(this) // events queued while offline go out now
+        }
         watchRiskWindow()
         enableEdgeToEdge()
         val launcherStart = savedInstanceState == null && intent.action == Intent.ACTION_MAIN &&
@@ -178,6 +186,7 @@ class MainActivity : ComponentActivity() {
                         page == Page.PHONE -> closeCallback()
                         page == Page.SETTINGS -> page = Page.HOME
                         page == Page.HISTORY -> page = historyBack
+                        page == Page.FIX -> page = fixBack
                         else -> page = Page.SETTINGS
                     }
                 }
@@ -190,11 +199,12 @@ class MainActivity : ComponentActivity() {
                         onRemove = { saveCallback(null) }, onBack = ::closeCallback,
                     )
                     deleteScreen -> SpDeleteScreen(
+                        localOnly = !paired,
                         guardianNotified = switchStates[ConsentLedger.GUARDIAN_ALERTS] == true,
                         sending = deleteSending,
                         message = deleteMessage?.let { stringResource(it) },
-                        onHeld = ::sendDeleteRequest,
-                        onTooShort = { deleteMessage = R.string.delete_too_short },
+                        onHeld = { if (paired) sendDeleteRequest() else wipePhone(OnboardingActivity.EXTRA_WIPED) },
+                        onTooShort = { deleteMessage = if (paired) R.string.delete_too_short else R.string.sp_delete_local_short },
                         onBack = { deleteScreen = false },
                     )
                     pending != null -> ConsentSwitchScreen(
@@ -203,7 +213,11 @@ class MainActivity : ComponentActivity() {
                         onConfirm = { confirmSwitch(pending.first, pending.second) },
                         onBack = { pendingSwitch = null },
                     )
-                    page == Page.PERMISSIONS -> SpPermsManageScreen(granted, permissions::open, permissions::openToDisable) { page = Page.SETTINGS }
+                    page == Page.FIX -> SpPermissionFlow(
+                        granted = granted, consentPending = false, onOpen = permissions::open, onFinish = { page = Page.HOME },
+                        tried = permissions.tried, start = fixFirst, onExit = { page = fixBack },
+                    )
+                    page == Page.PERMISSIONS -> SpPermsManageScreen(granted, { fix(it, Page.PERMISSIONS) }, permissions::openToDisable) { page = Page.SETTINGS }
                     page == Page.PRIVACY && pendingDelete != null -> SpWaitScreen(
                         executeAtMs = pendingDelete, notice = switchNotice, onCancel = ::cancelDeleteRequest, onBack = { page = Page.SETTINGS },
                     )
@@ -223,7 +237,7 @@ class MainActivity : ComponentActivity() {
                             callbackTail = callbackTail, listenLabel = CallProtection.settingsLabel, version = BuildConfig.VERSION_NAME,
                         ),
                         onBack = { page = Page.HOME },
-                        onRecipients = { page = Page.RECIPIENTS },
+                        onRecipients = { if (paired) page = Page.RECIPIENTS else connectFamily() },
                         onLevel = { startActivity(Intent(this@MainActivity, InterventionActivity::class.java)) },
                         onListen = CallProtection.settingsLabel?.let { { CallProtection.open(this@MainActivity) } },
                         onGuard = { startActivity(Intent(this@MainActivity, GuardSettingsActivity::class.java)) },
@@ -235,6 +249,7 @@ class MainActivity : ComponentActivity() {
                     )
                     else -> SpHomeScreen(
                         state = SpHomeState(
+                            paired = paired,
                             familyName = familyName,
                             granted = granted,
                             windowOpen = windowOpen,
@@ -251,10 +266,11 @@ class MainActivity : ComponentActivity() {
                         onCall = ::askChild,
                         onCheck = { startActivity(Intent(this@MainActivity, LookupActivity::class.java)) },
                         onSettings = { page = Page.SETTINGS },
-                        onFix = permissions::open,
+                        onFix = { fix(it, Page.HOME) },
                         onHistory = { historyBack = Page.HOME; page = Page.HISTORY },
                         onRepair = ::reconnect,
                         onDeleteWait = { page = Page.PRIVACY },
+                        onConnect = ::connectFamily,
                     )
                 }
             }
@@ -269,7 +285,8 @@ class MainActivity : ComponentActivity() {
     private fun closeCallback(): Unit {
         callbackError = null
         pendingNumber = null
-        page = Page.SETTINGS
+        page = phoneBack
+        phoneBack = Page.SETTINGS
     }
 
     private fun chooseCallback(): Unit {
@@ -359,13 +376,16 @@ class MainActivity : ComponentActivity() {
     private fun switchNoticeRes(res: Int) { switchNotice = getString(res) }
 
     /** The server refused the token after the waiting time of the request we sent: it has purged, so the phone clears its own data too and goes back to E1. */
-    private fun wipeAfterPurge() {
+    private fun wipeAfterPurge() = wipePhone(OnboardingActivity.EXTRA_PURGED)
+
+    /** Clears what this app keeps on the phone and goes back to E1, which says why ([reason] is an extra of [OnboardingActivity]). */
+    private fun wipePhone(reason: String) {
         SentinelServices.of(this).wipeOutbox()
         vn.hoicon.sentinel.data.drill.PrefsDrillStore(this).clearAll()
         Notifications.cancelDrillInvitation(this)
         SpLocal.clear(this)
         tokens?.clear()
-        startActivity(Intent(this, OnboardingActivity::class.java).putExtra(OnboardingActivity.EXTRA_PURGED, true))
+        startActivity(Intent(this, OnboardingActivity::class.java).putExtra(reason, true))
         finish()
     }
 
@@ -383,6 +403,19 @@ class MainActivity : ComponentActivity() {
     /** A permission the protection needs (one the consent ledger tracks) that is not granted right now. */
     private fun missingCore(): Boolean = SensorPermission.entries.any { ConsentLedger.purposeOf(it) != null && it !in granted }
 
+    /** Guides through [first] and then everything else that is off, instead of dropping the person into a system page. */
+    private fun fix(first: SensorPermission, back: Page) {
+        fixFirst = first
+        fixBack = back
+        page = Page.FIX
+    }
+
+    /** "Kết nối người thân" of an app that works without one yet; [OnboardingActivity] comes back here whatever happens. */
+    private fun connectFamily() {
+        startActivity(Intent(this, OnboardingActivity::class.java).putExtra(OnboardingActivity.EXTRA_CONNECT, true))
+        finish()
+    }
+
     /** The device token was refused: forget the pairing, drop the queued events (they belong to the family being left) and start again from E1. */
     private fun reconnect() {
         SentinelServices.of(this).wipeOutbox()
@@ -395,7 +428,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun refresh() {
-        recipients = SpLocal.recipients(paired = tokens?.load() != null)
+        recipients = SpLocal.recipients(paired)
         week = SpLocal.week(this)
         val first = recipients.firstOrNull()?.relation
         SpLocal.saveCallName(this, if (familyName.isNotBlank() && first != null) "$familyName · $first" else familyName.ifBlank { null })
@@ -405,9 +438,9 @@ class MainActivity : ComponentActivity() {
             if (pd.serverHasPurged(System.currentTimeMillis())) return wipeAfterPurge()
             deletePendingAt = pd.pending()?.executeAfterMs
         }
-        drillsOffer = tokens != null && tokens?.acceptedDrillsVersion != ConsentLedger.VERSION
+        drillsOffer = paired && tokens?.acceptedDrillsVersion != ConsentLedger.VERSION
         granted = SensorPermissions.granted(this)
-        switches?.let { sw -> switchStates = ConsentSwitches.SWITCHABLE.associateWith(sw::isOn) }
+        if (paired) switches?.let { sw -> switchStates = ConsentSwitches.SWITCHABLE.associateWith(sw::isOn) }
         val sync = consents ?: return
         // A permission turned off in Settings becomes a new granted=false ledger row (the ledger only grows).
         val texts = consentTexts(resources)
@@ -431,6 +464,12 @@ class MainActivity : ComponentActivity() {
 
     /** "Hỏi con": queue `ask_child_pressed` for the family and open the dialer so the person can call at once. */
     private fun askChild() {
+        // Nobody to tell and no number yet: an empty keypad helps no one, so choose the number first.
+        if (!paired && callbackTail == null) {
+            phoneBack = Page.HOME
+            page = Page.PHONE
+            return
+        }
         SpLocal.log(this, SpLocal.Kind.ASK)
         week = SpLocal.week(this)
         dialerFailed = !SentinelServices.of(this).askChild(this)

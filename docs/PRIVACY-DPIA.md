@@ -107,6 +107,8 @@ này. Bản gộp chỉ dùng cho kiểm thử đã được đồng ý, chưa p
   Lời nhắn cố định không có cụm từ khớp, số hay ba chữ số cuối. Phiên v2 tách khỏi mã ghép v1.
   Tin tự động không xếp hàng gửi lại khi mất mạng. Lựa chọn nghe lưu tại máy và cập nhật `listen_calls`
   khi có phiên v2. Không gửi `listen_all` hay `alert_call`.
+- Dùng app khi chưa ghép người thân: phiên bản văn bản `core_protection` đã đồng ý chỉ lưu trong vùng mã hóa trên máy; sổ
+  `consents` trên máy chủ có bản ghi khi ghép. Trước lúc đồng ý phần gia đình, sự kiện không được xếp hàng nên không gửi bù.
 - Nội dung và phạm vi bên dưới mô tả bản riêng của Minh, không phải cấu hình bản gộp.
 
 ### Thứ tự người nhận và phản hồi · PR #32
