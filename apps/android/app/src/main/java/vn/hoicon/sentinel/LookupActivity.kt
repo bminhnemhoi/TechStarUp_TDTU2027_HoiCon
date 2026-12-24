@@ -30,6 +30,7 @@ import vn.hoicon.sentinel.ui.QrScan
 import vn.hoicon.sentinel.ui.animateLinkResult
 import vn.hoicon.sentinel.ui.lookupSpeech
 import vn.hoicon.sentinel.ui.noticeText
+import vn.hoicon.sentinel.ui.splitDisclosure
 import vn.hoicon.sentinel.ui.MotionScreen
 
 /**
@@ -90,6 +91,8 @@ class LookupActivity : ComponentActivity() {
                                 if (src.type == "heuristic") stringResource(R.string.lookup_rule_source) else src.name
                             }.orEmpty(),
                             message = askChildMessage?.let { stringResource(it) },
+                            disclaimer = answer?.answer?.disclaimer?.let { splitDisclosure(it).second }?.ifBlank { null }
+                                ?: stringResource(R.string.sp_result_reference),
                             onCall = ::askChild,
                             onDone = ::finish,
                             onListen = { speak(sentences(outcome)) },

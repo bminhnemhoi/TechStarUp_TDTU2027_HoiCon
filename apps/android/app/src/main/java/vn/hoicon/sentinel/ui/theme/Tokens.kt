@@ -3,7 +3,7 @@ package vn.hoicon.sentinel.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-/** Token thiết kế SafePause v1.0.0 (docs/DESIGN-SYSTEM.md); bí danh ở Color.kt/Type.kt. */
+/** Token thiết kế HỏiCon v1.0.0 (docs/DESIGN-SYSTEM.md); bí danh ở Color.kt/Type.kt. */
 object HoiConTokens {
     const val Version = "1.0.0"
     const val FontFamilyName = "Be Vietnam Pro"

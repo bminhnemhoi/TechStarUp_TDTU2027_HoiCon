@@ -1,5 +1,6 @@
 package vn.hoicon.sentinel.ui.sp
 
+import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,10 +35,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -62,6 +65,7 @@ data class SpHomeState(
     val needsRepair: Boolean = false,
     val dialerFailed: Boolean = false,
     val noNumber: Boolean = false,
+    val callOpened: Boolean = false,
     val deletePending: Boolean = false,
 )
 
@@ -101,6 +105,7 @@ fun SpHomeScreen(
             SpStat(state.pausesWeek, stringResource(R.string.sp_home_pauses), SpIcon.Shield, onHistory, Modifier.weight(1f))
         }
         if (state.dialerFailed) SpNotice(stringResource(R.string.sp_home_dialer_failed))
+        if (state.callOpened && !state.noNumber) SpNotice(stringResource(R.string.sp_home_call_opened), icon = SpIcon.Phone)
         if (state.noNumber) SpNotice(stringResource(R.string.sp_home_no_number), icon = SpIcon.Phone)
         if (state.deletePending) {
             Box(Modifier.clickableRole(onDeleteWait)) { SpNotice(stringResource(R.string.sp_wait_title), icon = SpIcon.Clock) }
@@ -233,6 +238,8 @@ fun SpSettingsScreen(
     onRecipients: () -> Unit,
     onLevel: () -> Unit,
     onListen: (() -> Unit)?,
+    onGuard: () -> Unit,
+    onDrills: (() -> Unit)?,
     onNumber: () -> Unit,
     onPermissions: () -> Unit,
     onHistory: () -> Unit,
@@ -264,6 +271,12 @@ fun SpSettingsScreen(
             SpDivider()
             SpListRow(SpIcon.Ear, stringResource(R.string.sp_set_listen),
                 state.listenLabel ?: stringResource(R.string.sp_set_listen_na), onListen)
+            SpDivider()
+            SpListRow(SpIcon.Shield, stringResource(R.string.guard_title), stringResource(R.string.sp_set_guard_sub), onGuard)
+            if (onDrills != null) {
+                SpDivider()
+                SpListRow(SpIcon.Star, stringResource(R.string.sp_set_drills), stringResource(R.string.sp_set_drills_sub), onDrills)
+            }
         }
         SpListCard {
             SpListRow(SpIcon.CheckShield, stringResource(R.string.sp_set_perms),
@@ -277,95 +290,37 @@ fun SpSettingsScreen(
     }
 }
 
-/** Permissions list reached from Settings: same list as the first run, a tap opens the dialog or Settings page. */
+/** Permissions list reached from Settings: a tap turns an item on, or opens the page where one that is on is switched off. */
 @Composable
-fun SpPermsManageScreen(granted: Set<SensorPermission>, onOpen: (SensorPermission) -> Unit, onBack: () -> Unit) {
+fun SpPermsManageScreen(granted: Set<SensorPermission>, onOpen: (SensorPermission) -> Unit, onDisable: (SensorPermission) -> Unit, onBack: () -> Unit) {
     val say = spSay(R.array.sp_say_perms)
     val next = SP_PERMISSIONS.firstOrNull { it !in granted }
     SpScreen(top = { SpNavBar(stringResource(R.string.sp_set_perms), onBack, stringResource(R.string.sp_back), say) }) {
         SpPills(granted.count { it in SP_PERMISSIONS }, SP_PERMISSIONS.size, Sp.Teal)
-        SpPermList(granted, next, onOpen)
-        SpNote(stringResource(R.string.sp_perm_open_settings), SpIcon.Info)
+        SpPermList(granted, next, onOpen, onDisable)
+        SpNote(stringResource(R.string.sp_perm_manage_note), SpIcon.Info)
     }
 }
 
 // ================================================================= 12 Người nhận
 
+/** Who is told. One person today: the family member this phone is paired with. More people need the server first (P2-22). */
 @Composable
-fun SpRecipientsScreen(
-    familyName: String,
-    recipients: List<SpLocal.Recipient>,
-    onChange: (List<SpLocal.Recipient>) -> Unit,
-    onBack: () -> Unit,
-) {
+fun SpRecipientsScreen(familyName: String, recipients: List<SpLocal.Recipient>, onBack: () -> Unit) {
     val say = spSay(R.array.sp_say_recipients)
-    var adding by rememberSaveable { mutableStateOf(false) }
-    if (adding) {
-        SpRecipientAddScreen(onAdd = { onChange(recipients + it); adding = false }, onBack = { adding = false })
-        return
-    }
-    val full = recipients.size >= SpLocal.MAX_RECIPIENTS
-    SpScreen(
-        top = { SpNavBar(stringResource(R.string.sp_rcp_title), onBack, stringResource(R.string.sp_back), say) },
-        dock = {
-            SpButton(
-                stringResource(if (full) R.string.sp_rcp_full else R.string.sp_rcp_add), { adding = true },
-                kind = SpKind.Alt, icon = SpIcon.Plus, enabled = !full,
-            )
-        },
-        gap = 12.dp,
-    ) {
+    SpScreen(top = { SpNavBar(stringResource(R.string.sp_rcp_title), onBack, stringResource(R.string.sp_back), say) }, gap = 12.dp) {
         recipients.forEachIndexed { i, r ->
             val name = spRecipientName(i, r, familyName)
             SpCard(padding = 14.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(36.dp).clip(CircleShape).background(Sp.Teal), contentAlignment = Alignment.Center) {
-                        Text("${i + 1}", style = SpType.Label, color = Color.White)
-                    }
-                    SpAvatar(name.take(1).uppercase(), size = 48.dp, waiting = !r.connected)
+                    SpAvatar(name.take(1).uppercase(), size = 48.dp)
                     Column(Modifier.weight(1f)) {
                         Text(name, style = SpType.BodyStrong.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
-                        Text(
-                            stringResource(if (r.connected) R.string.sp_rcp_connected else R.string.sp_rcp_pending),
-                            style = SpType.Body, color = if (r.connected) Sp.LowFg else Sp.MidFg,
-                        )
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (i > 0) {
-                        val full = stringResource(R.string.sp_rcp_up, name)
-                        SpButton(
-                            stringResource(R.string.sp_rcp_up_short), {
-                                onChange(recipients.toMutableList().also { l -> val x = l.removeAt(i); l.add(i - 1, x) })
-                            },
-                            Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = full }, kind = SpKind.Alt, icon = SpIcon.Up,
-                        )
-                    }
-                    if (recipients.size > 1) {
-                        val full = stringResource(R.string.sp_rcp_remove, name)
-                        SpButton(
-                            stringResource(R.string.sp_rcp_remove_short), { onChange(recipients.filterIndexed { j, _ -> j != i }) },
-                            Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = full }, kind = SpKind.Danger, icon = SpIcon.Trash,
-                        )
+                        Text(stringResource(R.string.sp_rcp_connected), style = SpType.Body, color = Sp.LowFg)
                     }
                 }
             }
         }
-        SpNote(stringResource(R.string.sp_rcp_note), SpIcon.Bell)
-    }
-}
-
-@Composable
-private fun SpRecipientAddScreen(onAdd: (SpLocal.Recipient) -> Unit, onBack: () -> Unit) {
-    val relations = stringArrayResource(R.array.sp_relations)
-    var relation by rememberSaveable { mutableStateOf(relations.first()) }
-    SpScreen(
-        top = { SpNavBar(stringResource(R.string.sp_rcp_add_title), onBack, stringResource(R.string.sp_back)) },
-        dock = { SpButton(stringResource(R.string.sp_rcp_add_save), { onAdd(SpLocal.Recipient(relation, connected = false)) }, icon = SpIcon.Plus) },
-        gap = 10.dp,
-    ) {
-        SpBody(stringResource(R.string.sp_rcp_relation), style = SpType.BodyStrong)
-        relations.forEach { r -> SpOption(r, null, relation == r, { relation = r }) }
         SpNote(stringResource(R.string.sp_rcp_note), SpIcon.Bell)
     }
 }
@@ -468,27 +423,41 @@ fun SpDeleteScreen(guardianNotified: Boolean, sending: Boolean, message: String?
         SpCenter { SpErrorArt(SpIcon.Trash) }
         SpH1(stringResource(R.string.sp_delete_title))
         SpBody(stringResource(R.string.sp_delete_body))
+        SpBody(stringResource(R.string.sp_delete_keep))
         if (guardianNotified) SpNote(stringResource(R.string.sp_delete_guardian), SpIcon.Bell)
         if (message != null) SpNotice(message, urgent = true)
     }
 }
 
+private enum class SpA11yHold { IDLE, WAITING, READY }
+
 /**
  * Hold-to-confirm used where a mistake costs data (delete). The safe pause keeps its own [HoldToContinue] logic;
- * this one is local: 3 s, release early = too short.
+ * this one is local: 3 s, release early = too short. A TalkBack click has no duration, so it starts the same 3-second
+ * wait and only a second click confirms.
  */
 @Composable
 fun SpHoldButton(label: String, holdingLabel: String, danger: Boolean, enabled: Boolean, onHeld: () -> Unit, onTooShort: () -> Unit) {
     var progress by remember { mutableFloatStateOf(0f) }
     var holding by remember { mutableStateOf(false) }
+    var a11y by remember { mutableStateOf(SpA11yHold.IDLE) }
     LaunchedEffect(holding) {
         if (!holding) { progress = 0f; return@LaunchedEffect }
-        val start = System.currentTimeMillis()
+        val start = SystemClock.elapsedRealtime()
         while (holding) {
-            progress = ((System.currentTimeMillis() - start) / 3000f).coerceAtMost(1f)
+            progress = ((SystemClock.elapsedRealtime() - start) / 3000f).coerceAtMost(1f)
             if (progress >= 1f) { holding = false; progress = 0f; onHeld(); break }
             delay(16)
         }
+    }
+    LaunchedEffect(a11y, enabled) {
+        if (!enabled) a11y = SpA11yHold.IDLE
+        else if (a11y == SpA11yHold.WAITING) { delay(3000); a11y = SpA11yHold.READY }
+    }
+    val a11yState = when (a11y) {
+        SpA11yHold.IDLE -> null
+        SpA11yHold.WAITING -> stringResource(R.string.sp_hold_a11y_wait)
+        SpA11yHold.READY -> stringResource(R.string.sp_hold_a11y_ready)
     }
     val fg = if (danger) Sp.HighFg else Sp.Teal
     val shape = RoundedCornerShape(18.dp)
@@ -497,6 +466,7 @@ fun SpHoldButton(label: String, holdingLabel: String, danger: Boolean, enabled: 
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 detectTapGestures(onPress = {
+                    a11y = SpA11yHold.IDLE
                     holding = true
                     tryAwaitRelease()
                     if (holding) { holding = false; onTooShort() }
@@ -505,7 +475,22 @@ fun SpHoldButton(label: String, holdingLabel: String, danger: Boolean, enabled: 
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 contentDescription = label
-                onClick(label) { if (enabled) onHeld(); true }
+                if (a11yState != null) {
+                    stateDescription = a11yState
+                    liveRegion = LiveRegionMode.Polite
+                }
+                if (!enabled) {
+                    disabled()
+                } else {
+                    onClick(label) {
+                        when (a11y) {
+                            SpA11yHold.IDLE -> a11y = SpA11yHold.WAITING
+                            SpA11yHold.WAITING -> Unit
+                            SpA11yHold.READY -> { a11y = SpA11yHold.IDLE; onHeld() }
+                        }
+                        true
+                    }
+                }
             },
         contentAlignment = Alignment.Center,
     ) {

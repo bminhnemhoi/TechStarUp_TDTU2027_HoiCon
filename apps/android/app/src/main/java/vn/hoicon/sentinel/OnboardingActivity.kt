@@ -102,11 +102,11 @@ class OnboardingActivity : ComponentActivity() {
 
     private val canScan by lazy { QrScan.available(this) }
 
-    /** The invite QR (web "Mời") carries the 6-digit code; only the digits are kept and the code submits itself. */
+    /** Only a QR that is exactly the 6-digit code is used ([inviteCode]); it then submits itself. */
     private fun scanInvite() {
         scanProblem = null
         QrScan.scan(this) { raw ->
-            val code = raw?.let { Regex("\\d{6}").find(it)?.value }
+            val code = raw?.let(::inviteCode)
             scanProblem = when {
                 raw == null -> ScanProblem.UNAVAILABLE
                 code == null -> ScanProblem.NOT_INVITE
@@ -146,6 +146,9 @@ class OnboardingActivity : ComponentActivity() {
         const val EXTRA_PURGED = "purged"
     }
 }
+
+/** The pairing code in a scanned QR, or null. Digits inside a link, a bank QR or a phone number are never a code. */
+internal fun inviteCode(raw: String): String? = raw.trim().takeIf { it.length == 6 && it.all { c -> c in '0'..'9' } }
 
 /** A scan that ended without an invite code. [UNAVAILABLE]: Google's scanner did not open (e.g. its module is not downloaded). */
 private enum class ScanProblem(val message: Int) {

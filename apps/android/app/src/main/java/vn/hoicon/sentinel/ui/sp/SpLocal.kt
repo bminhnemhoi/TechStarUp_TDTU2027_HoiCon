@@ -6,28 +6,26 @@ import org.json.JSONObject
 
 /**
  * On-device only data of the redesigned screens (never sent, never logged): the 7-day history behind the two home
- * numbers, and the ordered list of alert recipients.
+ * numbers, and the label of the family member to call.
  *
  * Privacy (CLAUDE.md rule 1): no phone number, no name. A stranger's call keeps only its last 3 digits (the same
  * thing the server is allowed to keep, rule 2); a recipient keeps only the relationship ("Con", "Cháu"…), and the
  * first one shows the family label that pairing already stores. Entries older than 30 days are dropped on write.
  *
- * TODO(Khánh): the recipients list is local until the API can store the order (PR #32 notes).
+ * More than one recipient needs the server first (P2-22 in ROADMAP), so the app does not offer it.
  */
 object SpLocal {
     private const val PREFS = "sp_local"
     private const val KEY_EVENTS = "events"
-    private const val KEY_RECIPIENTS = "recipients"
     private const val KEEP_MS = 30L * 24 * 60 * 60 * 1000
     const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
-    const val MAX_RECIPIENTS = 3
 
     enum class Kind { CALL, PAUSE, ASK }
 
     data class Event(val kind: Kind, val at: Long, val tail: String? = null, val note: String? = null)
 
-    /** [connected] = scanned the invite and can receive alerts; [relation] is one of R.array.sp_relations. */
-    data class Recipient(val relation: String, val connected: Boolean)
+    /** [relation] is one of R.array.sp_relations. */
+    data class Recipient(val relation: String)
 
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -64,24 +62,8 @@ object SpLocal {
 
     // ---------------------------------------------------------------- recipients
 
-    fun recipients(context: Context, paired: Boolean): List<Recipient> {
-        val raw = prefs(context).getString(KEY_RECIPIENTS, null)
-        val stored = raw?.let {
-            runCatching {
-                val array = JSONArray(it)
-                (0 until array.length()).map { i -> array.getJSONObject(i).let { o -> Recipient(o.getString("r"), o.optBoolean("c")) } }
-            }.getOrNull()
-        }
-        if (stored != null) return stored
-        // First run after pairing: the paired family member is recipient 1.
-        return if (paired) listOf(Recipient("Con", connected = true)) else emptyList()
-    }
-
-    fun saveRecipients(context: Context, list: List<Recipient>) {
-        val array = JSONArray()
-        list.take(MAX_RECIPIENTS).forEach { array.put(JSONObject().put("r", it.relation).put("c", it.connected)) }
-        prefs(context).edit().putString(KEY_RECIPIENTS, array.toString()).apply()
-    }
+    /** The paired family member, the only one the server can message today. */
+    fun recipients(paired: Boolean): List<Recipient> = if (paired) listOf(Recipient("Con")) else emptyList()
 
     /**
      * "Lan · Con" for the pause button, cached by MainActivity so the safe pause (<= 3 s, offline) never opens the

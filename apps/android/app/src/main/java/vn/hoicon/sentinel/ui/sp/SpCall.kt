@@ -297,7 +297,7 @@ private fun SpPauseHold(remote: Boolean, status: HoldToContinue.Status, progress
 
 // ================================================================= 9 Đã báo / trả lời / lỗi gửi
 
-/** After "Gọi người thân": sent → seen → waiting; recipient 2 is alerted if nobody looks within 2 minutes. */
+/** After "Gọi người thân": sent → seen → waiting. */
 @Composable
 fun SpAlertedScreen(name: String?, step: Int, onCall: () -> Unit, onHome: () -> Unit) {
     val say = spSay(R.array.sp_say_alerted)
@@ -315,7 +315,6 @@ fun SpAlertedScreen(name: String?, step: Int, onCall: () -> Unit, onHome: () -> 
             SpTimelineRow(stringResource(R.string.sp_alerted_seen), done = step >= 2, current = step == 1)
             SpTimelineRow(stringResource(R.string.sp_alerted_wait), done = false, current = step >= 2)
         }
-        SpNote(stringResource(R.string.sp_alerted_next), SpIcon.Users)
         SpNotice(stringResource(R.string.sp_alerted_todo), icon = SpIcon.Key)
     }
 }
@@ -435,6 +434,7 @@ fun SpResultScreen(
     reasons: List<String>,
     sources: List<String>,
     message: String?,
+    disclaimer: String,
     onCall: () -> Unit,
     onDone: () -> Unit,
     onListen: () -> Unit,
@@ -483,6 +483,7 @@ fun SpResultScreen(
         if (onPreview != null) SpButton(stringResource(R.string.guard_preview), onPreview, kind = SpKind.Alt, icon = SpIcon.Search)
         if (sources.isNotEmpty()) SpNote("${stringResource(R.string.sp_result_sources)}: ${sources.joinToString(", ")}", SpIcon.Info)
         if (message != null) SpNotice(message, icon = SpIcon.Phone)
+        SpBody(disclaimer)
     }
 }
 

@@ -148,11 +148,10 @@ class SpGalleryActivity : ComponentActivity() {
     private fun Show(name: String, close: () -> Unit) {
         val all = SensorPermission.entries.toSet()
         val some = setOf(SensorPermission.CALL_SCREENING_ROLE, SensorPermission.NOTIFICATIONS)
-        val recipients = listOf(SpLocal.Recipient("Con", true), SpLocal.Recipient("Cháu", true), SpLocal.Recipient("Anh chị em", false))
+        val recipients = listOf(SpLocal.Recipient("Con"))
         val now = System.currentTimeMillis()
         val pauseActions = SafePauseActions({}, close, close, {}, {}, {}, {}, close)
         var level by rememberSaveable { mutableStateOf(SpLevel.RISK) }
-        var list by rememberSaveable { mutableStateOf(recipients.map { it.relation to it.connected }) }
         var answer by rememberSaveable { mutableStateOf<Boolean?>(null) }
         val home = SpHomeState("Lan", all, false, SpLevel.RISK, recipients, callsWeek = 3, pausesWeek = 1)
         when (name) {
@@ -181,14 +180,14 @@ class SpGalleryActivity : ComponentActivity() {
             "Kiểm tra số, link" -> SpCheckScreen("", null, false, true, {}, {}, {}, close, close)
             "Kết quả: nguy hiểm" -> SpResultScreen(
                 SpVerdict.DANGER, stringResource(R.string.sp_result_danger), stringResource(R.string.sp_result_danger_link), "vneid-capnhat.top",
-                listOf("Tên miền giả trang dịch vụ công", "Yêu cầu nhập mã OTP", "Mới tạo 3 ngày trước"), listOf("Danh sách nội bộ"), null, close, close, {},
+                listOf("Tên miền giả trang dịch vụ công", "Yêu cầu nhập mã OTP", "Mới tạo 3 ngày trước"), listOf("Danh sách nội bộ"), null, stringResource(R.string.sp_result_reference), close, close, {},
             )
             "Kết quả: cần cẩn thận" -> SpResultScreen(
                 SpVerdict.WARN, stringResource(R.string.sp_result_warn), stringResource(R.string.sp_result_warn_sub), "··· 317",
-                listOf("Nhiều người báo cuộc gọi làm phiền"), emptyList(), null, close, close, {},
+                listOf("Nhiều người báo cuộc gọi làm phiền"), emptyList(), null, stringResource(R.string.sp_result_reference), close, close, {},
             )
-            "Cài đặt" -> SpSettingsScreen(SpSettingsState(3, SpLevel.RISK, 5, "317", null, "0.5.0"), close, {}, {}, null, {}, {}, {}, {})
-            "Người nhận" -> SpRecipientsScreen("Lan", list.map { SpLocal.Recipient(it.first, it.second) }, { l -> list = l.map { it.relation to it.connected } }, close)
+            "Cài đặt" -> SpSettingsScreen(SpSettingsState(1, SpLevel.RISK, 5, "317", null, "0.5.0"), close, {}, {}, null, {}, {}, {}, {}, {}, {})
+            "Người nhận" -> SpRecipientsScreen("Lan", recipients, close)
             "Dữ liệu" -> SpDataScreen(mapOf("guardian_alerts" to true, "lookups" to true), { androidx.compose.ui.res.stringResource(vn.hoicon.sentinel.ui.switchNoun(it)) }, null, { _, _ -> }, close, close)
             "Đã hẹn xóa" -> SpWaitScreen(now + 23 * 3_600_000L, null, close, close)
             "7 ngày qua" -> SpHistoryScreen(

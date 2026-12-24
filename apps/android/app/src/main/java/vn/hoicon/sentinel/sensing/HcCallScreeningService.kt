@@ -10,6 +10,7 @@ import vn.hoicon.rules.CallSignal
 import vn.hoicon.rules.PhoneHasher
 import vn.hoicon.rules.RiskEngine
 import vn.hoicon.sentinel.SentinelServices
+import vn.hoicon.sentinel.ui.sp.SpLocal
 
 /**
  * Bound by Telecom for calls whose number is NOT in the address book (role CALL_SCREENING) — this is the
@@ -64,6 +65,10 @@ class HcCallScreeningService : CallScreeningService() {
             endedAtMs = null,
         )
         if (!shown && direction == CallDirection.INCOMING) Notifications.showCaller(this, flagged)
+        // The home counter and the 7-day history: last 3 digits only, on this phone only, off the call path.
+        if (direction == CallDirection.INCOMING) {
+            SentinelServices.of(this).launch { SpLocal.log(applicationContext, SpLocal.Kind.CALL, tail = hashed?.last3, now = now) }
+        }
         // SEC-6: fold into the window that may already be open — a later call never lowers the risk.
         val stored = CallSignalStore.load(this)
         val open = stored?.toSignal(inCallNow = false)

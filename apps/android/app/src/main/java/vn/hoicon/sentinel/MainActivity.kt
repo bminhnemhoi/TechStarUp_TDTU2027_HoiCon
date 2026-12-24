@@ -51,6 +51,7 @@ import vn.hoicon.sentinel.work.OutboxScheduler
 import vn.hoicon.sentinel.work.ThreatSyncScheduler
 
 import vn.hoicon.sentinel.intervention.InterventionActivity
+import vn.hoicon.sentinel.linkguard.GuardSettingsActivity
 import vn.hoicon.sentinel.ui.sp.SP_PERMISSIONS
 import vn.hoicon.sentinel.ui.sp.SpDataScreen
 import vn.hoicon.sentinel.ui.sp.SpDeleteScreen
@@ -202,7 +203,7 @@ class MainActivity : ComponentActivity() {
                         onConfirm = { confirmSwitch(pending.first, pending.second) },
                         onBack = { pendingSwitch = null },
                     )
-                    page == Page.PERMISSIONS -> SpPermsManageScreen(granted, permissions::open) { page = Page.SETTINGS }
+                    page == Page.PERMISSIONS -> SpPermsManageScreen(granted, permissions::open, permissions::openToDisable) { page = Page.SETTINGS }
                     page == Page.PRIVACY && pendingDelete != null -> SpWaitScreen(
                         executeAtMs = pendingDelete, notice = switchNotice, onCancel = ::cancelDeleteRequest, onBack = { page = Page.SETTINGS },
                     )
@@ -214,10 +215,7 @@ class MainActivity : ComponentActivity() {
                         onDelete = { deleteMessage = null; deleteScreen = true },
                         onBack = { page = Page.SETTINGS },
                     )
-                    page == Page.RECIPIENTS -> SpRecipientsScreen(familyName, recipients, { list ->
-                        recipients = list
-                        SpLocal.saveRecipients(this@MainActivity, list)
-                    }) { page = Page.SETTINGS }
+                    page == Page.RECIPIENTS -> SpRecipientsScreen(familyName, recipients) { page = Page.SETTINGS }
                     page == Page.HISTORY -> SpHistoryScreen(week) { page = historyBack }
                     page == Page.SETTINGS -> SpSettingsScreen(
                         state = SpSettingsState(
@@ -228,6 +226,8 @@ class MainActivity : ComponentActivity() {
                         onRecipients = { page = Page.RECIPIENTS },
                         onLevel = { startActivity(Intent(this@MainActivity, InterventionActivity::class.java)) },
                         onListen = CallProtection.settingsLabel?.let { { CallProtection.open(this@MainActivity) } },
+                        onGuard = { startActivity(Intent(this@MainActivity, GuardSettingsActivity::class.java)) },
+                        onDrills = if (drillsOffer) { { startActivity(Intent(this@MainActivity, DrillConsentActivity::class.java)) } } else null,
                         onNumber = { page = Page.PHONE },
                         onPermissions = { switchNotice = null; page = Page.PERMISSIONS },
                         onHistory = { historyBack = Page.SETTINGS; page = Page.HISTORY },
@@ -245,6 +245,7 @@ class MainActivity : ComponentActivity() {
                             needsRepair = needsRepair,
                             dialerFailed = askChildSent && dialerFailed,
                             noNumber = askChildSent && callbackTail == null,
+                            callOpened = askChildSent && !dialerFailed,
                             deletePending = pendingDelete != null,
                         ),
                         onCall = ::askChild,
@@ -362,6 +363,7 @@ class MainActivity : ComponentActivity() {
         SentinelServices.of(this).wipeOutbox()
         vn.hoicon.sentinel.data.drill.PrefsDrillStore(this).clearAll()
         Notifications.cancelDrillInvitation(this)
+        SpLocal.clear(this)
         tokens?.clear()
         startActivity(Intent(this, OnboardingActivity::class.java).putExtra(OnboardingActivity.EXTRA_PURGED, true))
         finish()
@@ -386,13 +388,14 @@ class MainActivity : ComponentActivity() {
         SentinelServices.of(this).wipeOutbox()
         vn.hoicon.sentinel.data.drill.PrefsDrillStore(this).clearAll()
         Notifications.cancelDrillInvitation(this)
+        SpLocal.clear(this)
         tokens?.clear()
         startActivity(Intent(this, OnboardingActivity::class.java))
         finish()
     }
 
     private fun refresh() {
-        recipients = SpLocal.recipients(this, paired = tokens?.load() != null)
+        recipients = SpLocal.recipients(paired = tokens?.load() != null)
         week = SpLocal.week(this)
         val first = recipients.firstOrNull()?.relation
         SpLocal.saveCallName(this, if (familyName.isNotBlank() && first != null) "$familyName · $first" else familyName.ifBlank { null })

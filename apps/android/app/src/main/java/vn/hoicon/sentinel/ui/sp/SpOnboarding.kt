@@ -296,18 +296,24 @@ fun spPermIcon(p: SensorPermission): SpIcon = copyOf(p).icon
 
 /** Numbered list of the five permissions; the next one has a teal ring, granted ones a green tick. */
 @Composable
-fun SpPermList(granted: Set<SensorPermission>, next: SensorPermission?, onOpen: ((SensorPermission) -> Unit)? = null) {
+fun SpPermList(
+    granted: Set<SensorPermission>,
+    next: SensorPermission?,
+    onOpen: ((SensorPermission) -> Unit)? = null,
+    onDisable: ((SensorPermission) -> Unit)? = null,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SP_PERMISSIONS.forEachIndexed { i, p ->
             val on = p in granted
             val shape = RoundedCornerShape(18.dp)
             val title = spPermTitle(p)
+            val tap = if (on) onDisable else onOpen
             val state = stringResource(if (on) R.string.sp_perm_on else R.string.sp_perm_off)
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(shape)
                     .background(if (on) Sp.LowBg else Sp.Paper)
                     .border(if (p == next) 3.dp else 2.dp, if (p == next) Sp.Teal else if (on) Color(0xFFBFE3CF) else Sp.Line, shape)
-                    .then(if (onOpen != null && !on) Modifier.clickableRole { onOpen(p) } else Modifier)
+                    .then(if (tap != null) Modifier.clickableRole { tap(p) } else Modifier)
                     .semantics(mergeDescendants = true) { contentDescription = "$title, $state" }
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
