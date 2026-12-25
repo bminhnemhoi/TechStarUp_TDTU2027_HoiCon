@@ -109,6 +109,7 @@
     <string name="caller_advice">Thấy nghi ngờ thì bấm vào đây.</string>
     <string name="guard_after_title">Vừa có số lạ gọi</string>
     <string name="guard_after_text">SafePause để ý thêm 10 phút.</string>
+    <string name="guard_after_blind">Chưa nhắc được khi mở ngân hàng. Bấm để bật quyền.</string>
     <string name="guard_off_title">Chưa bảo vệ được</string>
     <string name="guard_off_text">Bấm để bật lại quyền.</string>
     <string name="reminder_title">Vừa có số lạ gọi</string>

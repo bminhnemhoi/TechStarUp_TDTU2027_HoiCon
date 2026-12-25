@@ -36,7 +36,8 @@ class SystemWords(context: Context) {
     @SuppressLint("DiscouragedApi") // another app's resources have no compile-time ids
     private fun word(pkg: String, name: String, vararg args: Any): String? = try {
         val res = pm.getResourcesForApplication(pkg)
-        res.getIdentifier(name, "string", pkg).takeIf { it != 0 }?.let { if (args.isEmpty()) res.getString(it) else res.getString(it, *args) }?.trim()?.takeIf { it.isNotEmpty() && '%' !in it }
+        // Google's permission dialog is installed under its own name but keeps Android's name on its resources.
+        listOf(pkg, AOSP_DIALOG).map { res.getIdentifier(name, "string", it) }.firstOrNull { it != 0 }?.let { if (args.isEmpty()) res.getString(it) else res.getString(it, *args) }?.trim()?.takeIf { it.isNotEmpty() && '%' !in it }
     } catch (_: PackageManager.NameNotFoundException) {
         null
     } catch (_: android.content.res.Resources.NotFoundException) {
@@ -45,6 +46,7 @@ class SystemWords(context: Context) {
 
     private companion object {
         const val SETTINGS = "com.android.settings"
-        val DIALOG = listOf("com.google.android.permissioncontroller", "com.android.permissioncontroller")
+        const val AOSP_DIALOG = "com.android.permissioncontroller"
+        val DIALOG = listOf("com.google.android.permissioncontroller", AOSP_DIALOG)
     }
 }

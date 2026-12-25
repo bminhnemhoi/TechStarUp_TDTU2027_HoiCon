@@ -40,13 +40,13 @@ fi
 AAPT2="$(ls -d "$SDK"/build-tools/*/aapt2"$EXE" 2>/dev/null | sort -V | tail -n 1)"
 APKANALYZER="$SDK/cmdline-tools/latest/bin/apkanalyzer$BAT"
 for tool in "$AAPT2" "$APKANALYZER"; do
-  if [ -z "$tool" ] || [ ! -x "$tool" ]; then
+  if [ -z "$tool" ] || [ ! -f "$tool" ]; then
     echo "UNAVAILABLE: thiếu công cụ Android SDK (aapt2/apkanalyzer) dưới $SDK" >&2
     exit 2
   fi
 done
 command -v java >/dev/null || { echo "UNAVAILABLE: thiếu java (JAVA_HOME)" >&2; exit 2; }
-for tool in unzip zip awk; do
+for tool in unzip awk $([ "$KIND" = aab ] && echo zip); do
   command -v "$tool" >/dev/null || { echo "UNAVAILABLE: thiếu lệnh $tool" >&2; exit 2; }
 done
 
@@ -228,10 +228,10 @@ fi
 # 6. Công khai AI (CLAUDE.md luật 6).
 # (ghi ra tệp rồi mới grep: grep -q thoát sớm làm đường ống dính SIGPIPE và pipefail báo sai)
 "$AAPT2" dump strings "$VIEW" >"$TMP/strings.txt" 2>/dev/null
-if grep -aqF 'Đây là trợ lý AI HỏiCon' "$TMP/strings.txt"; then
-  pass "Công khai AI: có chuỗi \"Đây là trợ lý AI HỏiCon\" trong tài nguyên"
+if grep -aqF 'Đây là trợ lý AI SafePause' "$TMP/strings.txt"; then
+  pass "Công khai AI: có chuỗi \"Đây là trợ lý AI SafePause\" trong tài nguyên"
 else
-  fail "Công khai AI: không thấy \"Đây là trợ lý AI HỏiCon\" trong tài nguyên chuỗi"
+  fail "Công khai AI: không thấy \"Đây là trợ lý AI SafePause\" trong tài nguyên chuỗi"
 fi
 
 # 7. Văn bản đồng ý đã ghim hash (đổi chữ ⇒ phải đổi phiên bản đồng ý).

@@ -265,6 +265,8 @@ class RiskWindowService : Service() {
             HcSpikeLog.w("SafePause activity unavailable")
             if (delayMs > 0) scheduleFallback(request, requestedAt, 0L)
         }
+        // The call's notification may still be popped up, right on top of the pause's title: fold it into the shade.
+        Notifications.showGuard(this, if (guardSaysOver) CallPhase.IDLE else CallPhase.RINGING, flagged(), known(), quiet = true)
     }
 
     private fun scheduleFallback(request: PauseRequest, requestedAt: Long, delayMs: Long): Unit {

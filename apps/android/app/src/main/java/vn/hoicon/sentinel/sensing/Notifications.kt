@@ -88,7 +88,7 @@ object Notifications {
             if (over) Intent(context, MainActivity::class.java) else SafePauseActivity.intent(context, PauseRequest.manual()),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val text = context.getString(guardText(phase, flagged))
+        val text = context.getString(guardText(phase, flagged, SensorPermissions.isGranted(context, SensorPermission.USAGE_ACCESS)))
         return Notification.Builder(context, CHANNEL_CALL)
             .setSmallIcon(if (flagged) R.drawable.ic_risk_warning else R.drawable.ic_stat_shield)
             .apply { if (flagged) setColor(HoiConTokens.Colors.RiskHighAccent.toArgb()) }
@@ -119,7 +119,9 @@ object Notifications {
         else -> R.string.caller_unknown
     }
 
-    internal fun guardText(phase: CallPhase, flagged: Boolean): Int = when {
+    /** Without usage access ([seesApps] false) the app cannot notice a bank opening, so it must not say it keeps watch. */
+    internal fun guardText(phase: CallPhase, flagged: Boolean, seesApps: Boolean): Int = when {
+        phase == CallPhase.IDLE && !seesApps -> R.string.guard_after_blind
         flagged -> R.string.caller_flagged_advice
         phase == CallPhase.IDLE -> R.string.guard_after_text
         else -> R.string.caller_advice

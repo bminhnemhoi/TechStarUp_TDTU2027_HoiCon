@@ -93,7 +93,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            releaseSigning?.let { signingConfig = it }
+            // -PhoiconTestSigning=true: cài thử đúng bản phát hành khi chưa có khóa thật (khóa debug của SDK, như bản demo).
+            // Không đưa bản này cho người dùng: đổi sang khóa thật thì họ phải gỡ app cài lại.
+            signingConfig = releaseSigning
+                ?: if (providers.gradleProperty("hoiconTestSigning").orNull == "true") signingConfigs.getByName("debug") else null
         }
         // Bản dựng cho video và gian trưng bày (spec 012 T016): giống release (R8, BuildConfig.DEBUG = false) nhưng cài song song
         // được (".demo"), nhãn "HỏiCon" và địa chỉ máy chủ qua -PhoiconApiBaseUrl (https).

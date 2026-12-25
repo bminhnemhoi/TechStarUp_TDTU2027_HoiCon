@@ -60,8 +60,11 @@ class TokenStorageTest {
         assertEquals(R.string.guard_after_title, Notifications.guardTitle(CallPhase.IDLE, flagged = false, known = false))
         assertEquals(R.string.caller_known, Notifications.guardTitle(CallPhase.RINGING, flagged = false, known = true))
         assertEquals(R.string.caller_flagged, Notifications.guardTitle(CallPhase.IDLE, flagged = true, known = true))
-        assertEquals(R.string.caller_advice, Notifications.guardText(CallPhase.CONNECTED, false))
-        assertEquals(R.string.caller_flagged_advice, Notifications.guardText(CallPhase.RINGING, true))
+        assertEquals(R.string.caller_advice, Notifications.guardText(CallPhase.CONNECTED, flagged = false, seesApps = false))
+        assertEquals(R.string.caller_flagged_advice, Notifications.guardText(CallPhase.RINGING, flagged = true, seesApps = true))
+        // Without usage access nobody watches after the call: it must not promise that.
+        assertEquals(R.string.guard_after_text, Notifications.guardText(CallPhase.IDLE, flagged = false, seesApps = true))
+        assertEquals(R.string.guard_after_blind, Notifications.guardText(CallPhase.IDLE, flagged = false, seesApps = false))
     }
 
     @Test
