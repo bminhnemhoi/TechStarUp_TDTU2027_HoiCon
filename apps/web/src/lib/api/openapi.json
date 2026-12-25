@@ -860,6 +860,48 @@
     }
    }
   },
+  "/v2/circle/phone-codes": {
+   "post": {
+    "tags": [
+     "safepause: vòng tin cậy"
+    ],
+    "summary": "Create Phone Code",
+    "description": "Mã 6 số để ghép app Android của người thân (`POST /v1/pair`): 15 phút, dùng một lần, xin mã mới thì mã cũ hết.",
+    "operationId": "create_phone_code_v2_circle_phone_codes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PhoneCodeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PhoneCode"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/v2/invites/{code}": {
    "get": {
     "tags": [
@@ -9162,6 +9204,11 @@
        }
       ],
       "title": "Priority"
+     },
+     "is_phone": {
+      "type": "boolean",
+      "title": "Is Phone",
+      "default": false
      }
     },
     "type": "object",
@@ -9465,6 +9512,17 @@
      "expires_in": {
       "type": "integer",
       "title": "Expires In"
+     },
+     "alert_session": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Alert Session"
      }
     },
     "type": "object",
@@ -9598,6 +9656,41 @@
      "expires_at"
     ],
     "title": "PendingQuestionOut"
+   },
+   "PhoneCode": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "expires_at"
+    ],
+    "title": "PhoneCode"
+   },
+   "PhoneCodeIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 20,
+      "minLength": 1,
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "PhoneCodeIn",
+    "description": "`name`: người mời gọi chủ máy là gì (\"Mẹ\", \"Ông ngoại\"); hiện trong lời báo gửi về."
    },
    "PhoneRef": {
     "properties": {

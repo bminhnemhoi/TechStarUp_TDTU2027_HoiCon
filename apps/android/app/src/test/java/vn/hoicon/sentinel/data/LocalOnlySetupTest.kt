@@ -4,6 +4,7 @@ import org.junit.Test
 import vn.hoicon.sentinel.data.consent.ConsentLedger
 import vn.hoicon.sentinel.data.local.DeviceSession
 import vn.hoicon.sentinel.data.local.TokenStorage
+import vn.hoicon.sentinel.intervention.AlertMode
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -53,6 +54,41 @@ class LocalOnlySetupTest {
         assertNull(storage.load())
         assertTrue(storage.setupDone())
         assertEquals(number, storage.callbackNumber())
+    }
+
+    /** One code also brings this phone's own family-alert session (P2-23); reporting still starts switched off. */
+    @Test
+    fun theAlertSessionComesWithTheCodeAndGoesWithTheFamily() {
+        storage.acceptLocalOnly()
+        storage.save(session.copy(alertSession = "s".repeat(43)))
+        assertEquals("s".repeat(43), storage.alertSession())
+        assertEquals(AlertMode.MANUAL, storage.alertMode())
+        assertTrue(storage.dropFamily())
+        assertNull(storage.alertSession())
+        storage.save(session.copy(alertSession = "s".repeat(43)))
+        storage.save(session) // paired again with a code that has no web account behind it
+        assertNull(storage.alertSession())
+    }
+
+    /** "Kết nối lại" must never switch the on-phone protection off, even for a phone that was paired before anything else. */
+    @Test
+    fun reconnectingKeepsTheOnPhoneProtection() {
+        storage.save(session)
+        storage.acceptedDisclosureVersion = ConsentLedger.DISCLOSURE_VERSION
+        storage.setCallback(number)
+        storage.needsRepair = true
+        assertTrue(storage.forgetPairing())
+        assertNull(storage.load())
+        assertFalse(storage.needsRepair)
+        assertTrue(storage.setupDone())
+        assertEquals(number, storage.callbackNumber())
+    }
+
+    @Test
+    fun reconnectingInventsNoAcceptance() {
+        storage.save(session) // the disclosure was never accepted
+        assertFalse(storage.forgetPairing())
+        assertFalse(storage.setupDone())
     }
 
     @Test

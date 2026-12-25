@@ -174,6 +174,9 @@ class PairingCode(Base):
     code_hash: Mapped[str] = mapped_column(String(64))
     expires_at: Mapped[datetime]
     used_at: Mapped[datetime | None]
+    # Tài khoản web đã xin mã này (P2-23): máy nhập mã vào luôn vòng tin cậy của người đó. NULL = mã Zalo như trước.
+    # Khóa ngoại (CASCADE) khai ở `safepause.models`: lệnh vận hành không nạp module đó vẫn ghi được bảng này.
+    invited_by: Mapped[uuid.UUID | None] = mapped_column(index=True)
 
 
 class MessageOut(Base):

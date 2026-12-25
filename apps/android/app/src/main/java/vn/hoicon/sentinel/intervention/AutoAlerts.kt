@@ -19,6 +19,11 @@ internal object AutoAlerts {
     private val attempts = AlertOnce()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    /** Best effort, after the phone has already forgotten the session: outlives the screen that asked for it. */
+    fun leaveCircle(session: String): Unit {
+        scope.launch { runCatching { api.leave(session) } }
+    }
+
     fun trigger(
         context: Context,
         key: String,

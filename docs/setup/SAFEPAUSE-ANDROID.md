@@ -18,6 +18,13 @@
 
 Xem [kết quả kiểm thử và phạm vi nguồn](../../specs/062-dong-hanh-tu-dong/evidence.md).
 
+## Ghép bằng một mã (P2-23)
+
+- Con mở web SafePause → **Người thân → Ghép điện thoại ba mẹ**, đặt tên gọi, đưa mã QR hoặc 6 số. Máy ba mẹ bấm **Kết nối**, quét hoặc nhập mã, đồng ý, rồi chọn **Khi nào báo**. Không cần đăng nhập email.
+- Từ chối ở bước đồng ý thì máy rời vòng ở cả hai phía; phần bảo vệ trên máy vẫn chạy.
+- Thử trên máy ảo: `bash scripts/dev-safepause.sh` đã mở sẵn origin `http://10.0.2.2:18000`. Khởi động lại script là đổi khóa ký, máy phải ghép lại.
+- "Ngân hàng Mẫu" không bao giờ báo người thân. Muốn thử lời báo: `./gradlew :demobank:assembleDebug -PdemobankApplicationId=<mã gói có trong data/bank_apps.vn.json>`, chỉ cài trên máy ảo rồi gỡ.
+
 ## Bản gộp 0.4.1 (#21, #28)
 
 - Chuẩn bị [mô hình nhận diện và máy chủ 0019](../../specs/062-dong-hanh-tu-dong/spec.md#bản-gộp-trên-máy-phát-triển-041). Bản cài trực tiếp dùng cùng mã gói với 0.3.0. Kiểm tra chữ ký trước khi cập nhật để giữ dữ liệu.

@@ -13,6 +13,7 @@ from typing import Any
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from hoicon.db.models import Family, PairingCode
 from hoicon.safepause import deps
 from hoicon.safepause.models import (
     SpAlert,
@@ -108,7 +109,7 @@ async def get_circle(session: AsyncSession, user: SpUser) -> SpCircle:
 
 async def members_of(session: AsyncSession, circle_id: uuid.UUID) -> list[dict[str, Any]]:
     rows = await session.execute(
-        select(SpCircleMember, SpUser.display_name, SpUser.status)
+        select(SpCircleMember, SpUser.display_name, SpUser.status, SpUser.family_id)
         .join(SpUser, SpUser.id == SpCircleMember.user_id)
         .where(SpCircleMember.circle_id == circle_id, SpCircleMember.left_at.is_(None))
         .order_by(SpCircleMember.priority.asc().nulls_last(), SpCircleMember.created_at, SpCircleMember.id)
@@ -120,8 +121,9 @@ async def members_of(session: AsyncSession, circle_id: uuid.UUID) -> list[dict[s
             "relation": member.relation,
             "can_receive": member.can_receive and state == "active",
             "priority": member.priority,
+            "is_phone": family_id is not None,
         }
-        for member, name, state in rows
+        for member, name, state, family_id in rows
     ]
 
 
@@ -210,6 +212,8 @@ async def export(session: AsyncSession, user: SpUser) -> dict[str, Any]:
 async def delete_account(session: AsyncSession, user: SpUser) -> None:
     """Xóa cứng: khóa ngoại CASCADE kéo theo mọi dòng của người dùng. `sp_audit` chỉ còn id."""
     await session.execute(delete(SpLead).where(SpLead.email == user.email))
+    waiting = select(PairingCode.family_id).where(PairingCode.invited_by == user.id, PairingCode.used_at.is_(None))
+    await session.execute(delete(Family).where(Family.id.in_(waiting)))  # gia đình trống của mã chưa ai nhập
     await session.execute(delete(SpUser).where(SpUser.id == user.id))
     session.add(SpAudit(actor_id=user.id, action="account.delete", target=f"user:{user.id}"))
 

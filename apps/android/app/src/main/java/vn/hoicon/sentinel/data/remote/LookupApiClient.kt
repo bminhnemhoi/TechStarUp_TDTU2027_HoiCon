@@ -142,7 +142,7 @@ class LookupApiClient(baseUrl: String, timeoutMs: Int = TIMEOUT_MS) : LookupGate
             kind = kind,
             verdict = verdict,
             confidence = confidence,
-            reasons = json.getJSONArray("reasons").objects().map { LookupReason(it.getString("code"), it.getString("text")) },
+            reasons = json.getJSONArray("reasons").objects().map { LookupReason(it.getString("code"), it.getString("text").replace(OLD_NAME, NEW_NAME)) },
             sources = json.getJSONArray("sources").objects().map {
                 LookupSource(
                     name = it.getString("name"),
@@ -166,6 +166,10 @@ class LookupApiClient(baseUrl: String, timeoutMs: Int = TIMEOUT_MS) : LookupGate
     companion object {
         const val AI_DISCLOSURE = "Đây là trợ lý AI SafePause."
         const val LEGACY_DISCLOSURE = "Đây là trợ lý AI HỏiCon."
+
+        // The server still signs its sentences with the product's old name; this app only ever shows the new one.
+        private const val OLD_NAME = "HỏiCon"
+        private const val NEW_NAME = "SafePause"
         private const val TIMEOUT_MS = 10_000
         private const val MAX_REPLY = 64 * 1024
         private val LEVELS = setOf("low", "medium", "high", "critical")

@@ -49,6 +49,8 @@ Hợp đồng: `pair_request.v1.json` / `pair_response.v1.json`, `consent_record
 
 Thành viên được bảo vệ (`role=protected`) của gia đình được tạo ở lần ghép đầu và dùng lại ở các máy sau.
 
+Mã do tài khoản web xin (`POST /v2/circle/phone-codes`, P2-23): cùng giao dịch tạo thêm tài khoản `/v2` riêng cho máy đó (không email thật, không mật khẩu), vào vòng tin cậy của nhau với người xin mã, và trả thêm `alert_session` (phiên `sp_session` của máy). Không mục đích đồng ý nào tự bật. Mã Zalo như trước: không có `alert_session`.
+
 **`POST /v1/consents`** — cần token thiết bị. Thân `{"items": [...]}` (1–32 mục). Chặt hơn schema chung ở hai điểm: `channel` phải là `app`, và mỗi `purpose` chỉ một lần trong một lô. `family_id`/`member_id` lấy từ token, `recorded_at` do máy chủ đặt. Trả `{"status": "recorded", "count": N, "recorded_at": "<ISO>"}`. 401 không/sai token · 422 sai hợp đồng (cả lô không ghi) · 503 DB lỗi hoặc chưa cấu hình khóa ký. Không có PUT/PATCH/DELETE (405); trigger Postgres chặn sửa/xóa ở cấp CSDL. Rút đồng ý = gửi lại `purpose` với `granted=false`. Riêng rút `lookups` còn **làm sạch dấu vết tra cứu** (spec 026, review #3): trong cùng giao dịch, các dòng `verifications` do thiết bị của người đó gây ra mất `subject_hmac` (đặt về 64 số 0), `last3`, `sources`, `list_version`; dòng vẫn còn (mốc thời gian + kết luận) để sổ đếm hạn mức không bị đặt lại bằng cách rút rồi cấp lại.
 
 **`GET /v1/devices/me`** cần token thiết bị. Trả `device` (id, gia đình, gói dịch vụ `plan`, nền tảng, phiên bản và mốc thời gian) cùng `consents` (dòng mới nhất của mỗi purpose). Không trả token hay băm bí mật. Máy chủ cũ có thể thiếu `plan`. Khi đó Cài đặt hiển thị chưa có thông tin.
@@ -269,6 +271,7 @@ Cụ thể hóa thêm so với đặc tả:
 |---|---|
 | `POST /v2/checks` | nhận `ai: false` ("chỉ dùng luật"); sự kiện `rules` có `id: null`, `ai.reason: "pending"`; hỏng giữa luồng ⇒ sự kiện `error` `{detail, code}` |
 | `ai.reason` | `pending` · `quota` · `consent` · `rules_only` · `not_needed` · `not_configured` · `budget` · `timeout` · `unavailable` · `null` |
+| `POST /v2/circle/phone-codes` | Cần đăng nhập. Thân `{name}` (≤ 20 ký tự, tên gọi người cầm máy). Trả 201 `{code, expires_at}`: 6 số, 15 phút, dùng một lần, xin mã mới thì mã cũ hết. Vòng đủ người trả 409 `circle_full`; tối đa 20 mã/ngày. `GET /v2/me` ghi `is_phone: true` cho thành viên là máy ghép bằng mã; máy này mặc định không nhận lời nhắn. |
 | `PUT /v2/circle/recipient-order` | Chủ vòng gửi [tối đa 3 mã thành viên](schemas/recipient_order.v2.json) đang được phép nhận. Mã phải khác nhau. `[]` đặt lại theo ngày tham gia. Thành viên không hợp lệ trả 409. `GET /v2/me` trả `priority` từ 1 đến 3 hoặc `null`. |
 | `POST /v2/alerts/{alert_id}/seen` | Trả 204 khi thành viên đã tới lượt mở cảnh báo. Gọi lại được, không cần thân yêu cầu. Người gửi và người chưa tới lượt nhận 404. Tải danh sách, xem qua liên kết công khai hay trả lời ẩn danh đều không xác nhận đã xem. |
 | Cảnh báo vòng tin cậy v2 · PR #32 | Chọn tối đa 3 thành viên theo ưu tiên rồi ngày tham gia. Báo người đầu ngay. Sau mỗi 120 giây, chỉ báo người kế tiếp nếu chưa thành viên nào được báo xác nhận xem hay trả lời. Tiếp tục kiểm tra quyền nhận và đồng ý tự gửi. Thay đổi thứ tự áp dụng từ cảnh báo tiếp theo. |

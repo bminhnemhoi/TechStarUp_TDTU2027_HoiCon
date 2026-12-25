@@ -10,12 +10,25 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import CHAR, BigInteger, CheckConstraint, ForeignKey, Index, Numeric, SmallInteger, String, func, text
+from sqlalchemy import (
+    CHAR,
+    BigInteger,
+    CheckConstraint,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Index,
+    Numeric,
+    SmallInteger,
+    String,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from hoicon.db.base import Base
 from hoicon.db.ids import new_id
+from hoicon.db.models import Family, PairingCode
 
 LEVELS = "'unknown', 'low', 'medium', 'high', 'critical'"
 KINDS = "'text', 'link', 'image_text', 'qr', 'phone', 'account'"
@@ -53,7 +66,15 @@ class SpUser(SpBase):
     status: Mapped[str] = mapped_column(String(8), server_default=text("'active'"))
     large_text: Mapped[bool] = mapped_column(server_default=text("false"))
     save_history: Mapped[bool] = mapped_column(server_default=text("true"))
+    # Chỉ có ở tài khoản của một máy ghép bằng mã (P2-23): xóa dữ liệu gia đình `/v1` thì tài khoản này đi theo.
+    family_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey(Family.id, ondelete="CASCADE"), index=True)
     last_login_at: Mapped[datetime | None]
+
+
+# `pairing_codes` thuộc `db.models`, vốn không biết `sp_users`; khai khóa ngoại ở đây để metadata khớp migration 0022.
+PairingCode.__table__.append_constraint(
+    ForeignKeyConstraint(["invited_by"], [SpUser.id], ondelete="CASCADE", name="fk_pairing_codes_invited_by_sp_users")
+)
 
 
 class SpSession(SpBase):

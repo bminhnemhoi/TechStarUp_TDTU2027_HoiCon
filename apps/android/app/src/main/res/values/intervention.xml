@@ -18,7 +18,7 @@
     <string name="alert_sign_in">Đăng nhập SafePause</string>
     <string name="alert_login_info">Dùng tài khoản có người thân trên SafePause. Sau khi đăng nhập, hãy xác nhận lựa chọn.</string>
     <string name="alert_login_error">Chưa đăng nhập được. Kiểm tra email và mật khẩu.</string>
-    <string name="alert_login_again">Phiên đã hết hạn. Hãy đăng nhập lại để bật tự báo.</string>
+    <string name="alert_login_again">Kết nối đã hết hạn. Hãy ghép lại bằng mã mới, hoặc đăng nhập, để bật tự báo.</string>
     <string name="alert_email">Email</string>
     <string name="alert_password">Mật khẩu</string>
     <string name="alert_logout">Ngắt kết nối tài khoản</string>

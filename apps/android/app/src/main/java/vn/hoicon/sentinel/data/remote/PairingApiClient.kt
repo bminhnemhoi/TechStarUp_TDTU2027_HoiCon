@@ -267,12 +267,15 @@ class PairingApiClient(
             familyName = str("family_name") ?: return null,
             accessToken = str("access_token") ?: return null,
             refreshToken = str("refresh_token") ?: return null,
+            // Goes into a Cookie header: anything but the server's own token alphabet is dropped, never sent.
+            alertSession = str("alert_session")?.takeIf { it.matches(ALERT_SESSION) },
         )
     }
 
     companion object {
         /** Batch limit of `POST /v1/events` (spec 021). */
         const val MAX_EVENTS_PER_BATCH = 50
+        private val ALERT_SESSION = Regex("[A-Za-z0-9_-]{32,128}")
         private const val CONSENT_WITHDRAWN = "consent_withdrawn"
 
         /** The body of `POST /v1/heartbeat`; follows docs/schemas/heartbeat.v1.json (a test pins its fixtures). */

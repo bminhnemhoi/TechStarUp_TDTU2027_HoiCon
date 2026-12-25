@@ -26,7 +26,7 @@
 
     <!-- 2 Kết nối người thân -->
     <string name="sp_family_title">Kết nối người thân</string>
-    <string name="sp_family_step1">Người thân mở web SafePause, chọn Mời.</string>
+    <string name="sp_family_step1">Người thân mở web SafePause, bấm Ghép điện thoại ba mẹ.</string>
     <string name="sp_family_step2">Quét mã hiện ra, hoặc nhập mã 6 số.</string>
     <string name="sp_family_scan">Quét mã</string>
     <string name="sp_family_type">Nhập mã 6 số</string>
@@ -39,8 +39,8 @@
 
     <!-- Mã mời hết hạn -->
     <string name="sp_err_invite_title">Mã mời đã hết hạn</string>
-    <string name="sp_err_invite_why">Mã chỉ dùng được trong 10 phút.</string>
-    <string name="sp_err_invite_step1">Nhờ người thân bấm Mời lại trên web SafePause.</string>
+    <string name="sp_err_invite_why">Mã chỉ dùng được trong 15 phút.</string>
+    <string name="sp_err_invite_step1">Nhờ người thân bấm Tạo mã mới trên web SafePause.</string>
     <string name="sp_err_invite_step2">Quét mã mới hiện ra.</string>
     <string name="sp_err_invite_scan">Quét mã mới</string>
 
@@ -271,7 +271,7 @@
     <string name="sp_result_safe_sub">Vẫn không đọc mã OTP cho ai</string>
     <string name="sp_result_unknown">Chưa kiểm tra được</string>
     <string name="sp_result_unknown_sub">Khi không chắc, hỏi người thân trước</string>
-    <string name="sp_result_you">Bạn kiểm tra</string>
+    <string name="sp_result_you">Đã kiểm tra</string>
     <string name="sp_result_official">Trang chính thức</string>
     <string name="sp_result_sources">Nguồn</string>
     <string name="sp_result_reference">Kết quả chỉ để tham khảo.</string>
@@ -334,7 +334,7 @@
     <string name="sp_consents_note">Rút lại được bất cứ lúc nào.</string>
     <string name="sp_consent_withdraw">Rút lại</string>
     <string name="sp_consent_give">Bật lại</string>
-    <string name="sp_consent_off">Đã rút lại</string>
+    <string name="sp_consent_off">Đang tắt</string>
     <string name="sp_delete_title">Xóa toàn bộ dữ liệu?</string>
     <string name="sp_delete_body">SafePause hẹn xóa sau 24 giờ, xóa xong trong 72 giờ. Trong 24 giờ đầu vẫn hủy được.</string>
     <string name="sp_delete_keep">Lịch sử đồng ý vẫn được lưu theo quy định.</string>
@@ -383,7 +383,7 @@
 
     <!-- Câu đọc (giọng Phan Hưng ở bản debug, giọng Android ở bản phát hành) -->
     <string-array name="sp_say_welcome"><item>Lớp bảo vệ chủ động trước lừa đảo qua điện thoại: nhận diện cuộc gọi lạ, tạm dừng giao dịch rủi ro và thông báo người thân. Bấm nút Bắt đầu.</item></string-array>
-    <string-array name="sp_say_family"><item>Kết nối người thân. Người thân mở trang web SafePause và chọn Mời. Bấm Quét mã, rồi đưa camera vào mã hiện ra.</item></string-array>
+    <string-array name="sp_say_family"><item>Kết nối người thân. Người thân mở trang web SafePause, bấm Ghép điện thoại ba mẹ. Bấm Quét mã, rồi đưa camera vào mã hiện ra.</item></string-array>
     <string-array name="sp_say_disclosure"><item>Trước khi bật bảo vệ. Ứng dụng biết khi có số lạ gọi và khi ứng dụng ngân hàng mở. Không ghi âm, không đọc tin nhắn, danh bạ hay số dư.</item></string-array>
     <string-array name="sp_say_level"><item>Chọn khi nào báo người thân. Nên chọn: khi có dấu hiệu lừa đảo. Ứng dụng không gửi số điện thoại hay nội dung cuộc gọi. Chọn xong, bấm Lưu.</item></string-array>
     <string-array name="sp_say_perms"><item>Cần bật đủ năm quyền để ứng dụng hoạt động. Ứng dụng dẫn từng bước và mở đúng chỗ cần bật.</item></string-array>
@@ -405,6 +405,6 @@
     <string-array name="sp_say_privacy"><item>Dữ liệu. Trên máy chỉ lưu ba số cuối của số lạ và các lần nhắc dừng. Không bao giờ lưu ghi âm, tin nhắn, danh bạ, số dư.</item></string-array>
     <string-array name="sp_say_delete_wait"><item>Đã hẹn xóa dữ liệu. Trước giờ xóa, bấm Hủy xóa để giữ lại mọi thứ.</item></string-array>
     <string-array name="sp_say_history"><item>Bảy ngày qua. Lịch sử cuộc gọi lạ và các lần nhắc dừng, chỉ lưu trên máy này.</item></string-array>
-    <string-array name="sp_say_err_invite"><item>Mã mời đã hết hạn. Nhờ người thân bấm Mời lại trên web SafePause, rồi quét mã mới.</item></string-array>
+    <string-array name="sp_say_err_invite"><item>Mã mời đã hết hạn. Nhờ người thân bấm Tạo mã mới trên web SafePause, rồi quét mã mới.</item></string-array>
     <string-array name="sp_say_err_send"><item>Chưa gửi được cho người thân vì máy đang mất mạng. Có mạng lại là SafePause tự gửi. Gọi điện vẫn được.</item></string-array>
 </resources>

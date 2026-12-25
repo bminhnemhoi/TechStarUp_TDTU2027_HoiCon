@@ -29,7 +29,7 @@ tra số/đường link do người dùng tự nhập; `downgrade` dựng lại 
 | Bảng | Cột chính | Ghi chú |
 |---|---|---|
 | `trusted_contacts` | id, family_id, member_id, phone_hmac, phone_kid, last3, label, created_at | **đã có** (`0005`, chưa có API); R0: không cảnh báo; chỉ HMAC + 3 số cuối, CHECK 64 hex |
-| `pairing_codes` | id, family_id, code_hash, expires_at, used_at | **đã có** (`0003`); mã 6 số / QR, hết hạn 15 phút; chỉ lưu `HMAC(pepper, "hoicon:pairing:v1:"+mã)`; unique trên `code_hash` khi `used_at IS NULL` |
+| `pairing_codes` | id, family_id, code_hash, expires_at, used_at, invited_by | **đã có** (`0003`); mã 6 số / QR, hết hạn 15 phút; chỉ lưu `HMAC(pepper, "hoicon:pairing:v1:"+mã)`; unique trên `code_hash` khi `used_at IS NULL`; `invited_by` (`0022`) FK tới `sp_users` (CASCADE): tài khoản web xin mã, NULL = mã Zalo |
 | `action_tokens` | id, incident_id, member_id, token_hash, scope, expires_at, used_at, created_at | **đã có** (`0005`, chưa có API); magic link `/a/[token]`; chỉ lưu băm (unique); `scope` ∈ `incident_decision/guardian_view/drill_debrief`; `incident_id` FK tới `incidents` (CASCADE, từ `0006`) |
 
 ### Sự kiện & sự cố
@@ -164,6 +164,7 @@ nới trần chi), `sp_checks.ai_reason`/`feedback_correct`, `sp_alerts.category
 
 - Email tài khoản và email tổ chức để lại là dữ liệu cá nhân duy nhất ở dạng rõ. Token phiên, cookie thiết bị, mã mời, mã link: chỉ
   SHA-256. Số điện thoại, số tài khoản bị báo: chỉ HMAC + 3 số cuối. Mọi chữ qua `mask_text` trước khi ghi.
+- `0022` thêm `sp_users.family_id` (FK `families`, CASCADE): tài khoản của một máy ghép bằng mã. Mỗi mã một gia đình riêng; xóa dữ liệu trên máy thì tài khoản, phiên và chỗ trong vòng đi theo.
 - `0020` thêm `sp_circle_members.priority` từ 1 đến 3. Khi chưa đặt thứ tự, người tham gia trước được ưu tiên.
 - `0021` lưu trên `sp_alerts` mã thành viên đã nhận (`notified_members`), mã còn chờ (`pending_members`),
   hạn chuyển tiếp (`next_recipient_at`) và loại tự báo (`auto_mode`). Dùng mã lần tham gia để người rời vòng rồi

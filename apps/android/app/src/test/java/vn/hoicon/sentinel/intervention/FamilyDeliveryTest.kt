@@ -99,4 +99,26 @@ class FamilyDeliveryTest {
             server.stop(0)
         }
     }
+
+    @Test fun leavingTheCircleRemovesEveryMemberOnTheServer(): Unit {
+        val id = UUID.randomUUID()
+        val calls = mutableListOf<String>()
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/v2") { exchange ->
+            calls += "${exchange.requestMethod} ${exchange.requestURI.path} ${exchange.requestHeaders.getFirst("Cookie")}"
+            if (exchange.requestMethod == "DELETE") exchange.sendResponseHeaders(204, -1) else {
+                val body = """{"circle":{"members":[{"id":"$id"}]}}""".toByteArray()
+                exchange.sendResponseHeaders(200, body.size.toLong())
+                exchange.responseBody.write(body)
+            }
+            exchange.close()
+        }
+        server.start()
+        try {
+            AlertApi("http://127.0.0.1:${server.address.port}").leave("phone-session")
+        } finally {
+            server.stop(0)
+        }
+        assertEquals(listOf("GET /v2/me sp_session=phone-session", "DELETE /v2/circle/members/$id sp_session=phone-session"), calls)
+    }
 }

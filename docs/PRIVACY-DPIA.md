@@ -236,6 +236,7 @@ và đếm dòng nghi PII — chỉ đếm). Bản chụp 24/10/2026 (21 bảng,
 | `jobs` | hàng đợi (có toàn văn tin gửi) | 30 ngày | văn bản đã che |
 | `messages_out` | đếm hạn mức Zalo | giữ dòng, không cột văn bản | id kênh |
 | `pairing_codes` | mã ghép đôi | 15 phút / một lần | HMAC của mã |
+| `sp_users` của máy ghép bằng mã (P2-23) | để máy ba mẹ tự báo người thân mà không cần email | tới khi máy yêu cầu xóa dữ liệu | tên gọi do người thân đặt (≤ 20 ký tự, đã che số); email giả `@may.invalid` |
 | `revoked_sessions` | thu hồi phiên đăng xuất | tới khi token hết hạn (≤ 7 ngày) | mã phiên ngẫu nhiên |
 | `risk_events` | sự kiện từ thiết bị | 90 ngày | HMAC + 3 số cuối |
 | `threat_indicators` | danh sách lừa đảo | theo phiên bản | HMAC + 3 số cuối |

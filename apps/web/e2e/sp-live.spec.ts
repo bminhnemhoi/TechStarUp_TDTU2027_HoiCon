@@ -146,7 +146,7 @@ test("hai tài khoản: mời, nhận lời, hỏi và trả lời trực tiếp
   expectNoRaw(seen);
 
   await page.goto("/app/lich-su");
-  await expect(page.locator("main")).toContainText("[SĐT ***678]");
+  await expect(page.locator("main")).toContainText("[SĐT ***015]");
   await shot(page, info.project.name, "that-06-lich-su");
   await page.goto("/app/cai-dat");
   await page.getByLabel("Chữ lớn").click();
@@ -166,6 +166,49 @@ test("hai tài khoản: mời, nhận lời, hỏi và trả lời trực tiếp
     await expect.poll(() => who.evaluate(() => fetch("/v2/me").then((response) => response.status))).toBe(401);
   }
   await phone2.close();
+});
+
+test("ghép điện thoại ba mẹ bằng một mã 6 số, máy đó tự báo về cho con", async ({ page, request, playwright, baseURL }, info) => {
+  test.skip((await request.get("/v2/me")).status() === 404, "máy chủ chưa có phần tài khoản");
+  const id = `${Date.now()}${info.project.name}`;
+  const password = `thu-nghiem-${id}`;
+  made.push({ who: page, password });
+  await page.goto(`/dang-ky?tiep=${encodeURIComponent("/app/vong-tin-cay")}`);
+  await page.getByLabel("Tên hiển thị").fill("Con Hùng");
+  await page.getByLabel("Email").fill(`ghep-${id}@example.com`);
+  await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
+  await page.getByText("Tôi đủ 18 tuổi").click({ position: { x: 5, y: 5 } });
+  await page.getByRole("button", { name: "Tạo tài khoản" }).click();
+  await page.waitForURL("**/app/vong-tin-cay");
+
+  await page.getByRole("button", { name: "Ghép điện thoại ba mẹ" }).click();
+  const sheet = page.getByRole("dialog", { name: "Ghép điện thoại ba mẹ" });
+  await sheet.getByRole("button", { name: "Tạo mã ghép" }).click();
+  await expect(sheet.getByRole("alert")).toContainText("Bạn ghi tên gọi");
+  await shot(page, info.project.name, "ghep-01-ten", false);
+  await sheet.getByLabel("Bạn gọi người cầm máy là gì?").fill("Mẹ");
+  await sheet.getByRole("button", { name: "Tạo mã ghép" }).click();
+  await expect(sheet.getByRole("img", { name: "Mã QR để ghép máy" })).toBeVisible();
+  const code = await sheet.getByLabel(/^Mã ghép/).innerText();
+  expect(code).toMatch(/^\d{6}$/);
+  await shot(page, info.project.name, "ghep-02-ma", false);
+
+  // App Android: nhập mã, bật "Khi nào báo", rồi tự báo.
+  const paired = await request.post("/v1/pair", { data: { code, app_version: "0.4.1", rules_version: "0.3.0", platform: "android" } });
+  expect(paired.status()).toBe(200);
+  const { alert_session } = await paired.json();
+  await expect(sheet.getByText("Đã ghép máy của Mẹ")).toBeVisible();
+  await shot(page, info.project.name, "ghep-03-xong", false);
+  await sheet.getByRole("button", { name: "Xong" }).click();
+  await expect(page.getByText("Điện thoại đã ghép")).toBeVisible();
+  await shot(page, info.project.name, "ghep-04-danh-sach", false);
+
+  const phone = await playwright.request.newContext({ baseURL, extraHTTPHeaders: { Cookie: `sp_session=${alert_session}`, Origin: baseURL! } });
+  expect((await phone.patch("/v2/me", { data: { consents: { alert_risk: true } } })).status()).toBe(200);
+  expect((await phone.post("/v2/alerts", { data: { kind: "pause", auto: "risk", message: "Hãy gọi lại cho mình nhé." } })).status()).toBe(201);
+  await expect(page.getByRole("heading", { name: "Đang chờ bạn trả lời" })).toBeVisible({ timeout: 8_000 }); // SSE, không tải lại
+  await shot(page, info.project.name, "ghep-05-loi-bao", false);
+  await phone.dispose();
 });
 
 test("diễn tập với máy chủ thật: mắc bẫy thì được chỉ ra, cúp máy là dừng", async ({ page, request }, info) => {

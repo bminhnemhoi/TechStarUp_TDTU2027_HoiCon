@@ -57,7 +57,7 @@ class LookupApiClientTest {
 
     private fun result(kind: String = "phone", verdict: String = "dangerous", extra: String = "", disclaimer: String = this.disclaimer, confidence: String = "0.9") =
         """{"verification_id":"$verificationId","kind":"$kind","verdict":"$verdict","confidence":$confidence,
-            "reasons":[{"code":"listed_high","text":"Số này nằm trong danh sách cảnh báo."}],
+            "reasons":[{"code":"listed_high","text":"HỏiCon thấy số này trong danh sách cảnh báo."}],
             "sources":[{"name":"Cục An ninh mạng","type":"threat_list","list_version":"0123456789abcdef"},{"name":"Quy tắc SafePause: no_tls","type":"heuristic"}],
             "disclaimer":"$disclaimer","is_demo":false$extra}"""
 
@@ -79,6 +79,7 @@ class LookupApiClientTest {
         assertEquals("0123456789abcdef", out.answer.sources[0].listVersion)
         assertNull(out.answer.sources[1].listVersion)
         assertEquals("listed_high", out.answer.reasons.single().code)
+        assertEquals("SafePause thấy số này trong danh sách cảnh báo.", out.answer.reasons.single().text)
     }
 
     @Test

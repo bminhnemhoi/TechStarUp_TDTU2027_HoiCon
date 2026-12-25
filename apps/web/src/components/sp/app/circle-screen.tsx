@@ -12,6 +12,7 @@ import { QrCode } from "../qr-code";
 import { Button, ButtonLink, EmptyState, ErrorState, Skeleton, TextArea, VerdictBadge } from "../ui";
 import { DECISION, ReplyNote, replier } from "./ask-family";
 import { CallFamily, FamilyPassword } from "./family";
+import { PairPhone } from "./pair-phone";
 import { useLiveEvent, useSession } from "./session";
 import { SignInPrompt } from "./sign-in-prompt";
 
@@ -183,6 +184,7 @@ function People({ me }: { me: Me }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<Member | null>(null);
+  const [pairing, setPairing] = useState(false);
   const others = (me.circle?.members ?? []).filter((member) => member.relation !== "owner" && member.id !== me.id);
 
   async function create() {
@@ -220,8 +222,12 @@ function People({ me }: { me: Me }) {
             <li key={member.id} className="flex min-h-16 items-center justify-between gap-3 py-2">
               <p>
                 <strong className="font-semibold">{member.display_name}</strong>
-                {member.relation && <span className="text-sp-mute">, {member.relation}</span>}
-                {!member.can_receive && <span className="block text-sp-sm text-sp-mute">Đang tắt nhận lời nhờ</span>}
+                {member.relation && !member.is_phone && <span className="text-sp-mute">, {member.relation}</span>}
+                {member.is_phone ? (
+                  <span className="block text-sp-sm text-sp-mute">Điện thoại đã ghép</span>
+                ) : (
+                  !member.can_receive && <span className="block text-sp-sm text-sp-mute">Đang tắt nhận lời nhờ</span>
+                )}
               </p>
               <Button variant="quiet" size="sm" onClick={() => setLeaving(member)}>
                 Gỡ
@@ -232,9 +238,14 @@ function People({ me }: { me: Me }) {
       ) : (
         <p>Chưa có ai. Mời người bạn tin nhất, người sẽ nghe máy khi bạn cần.</p>
       )}
-      <Button icon="plus" busy={busy} busyText="Đang tạo lời mời" className="w-fit" onClick={create}>
-        Mời người thân
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button icon="plus" busy={busy} busyText="Đang tạo lời mời" onClick={create}>
+          Mời người thân
+        </Button>
+        <Button variant="line" icon="phone" onClick={() => setPairing(true)}>
+          Ghép điện thoại ba mẹ
+        </Button>
+      </div>
       {problem && (
         <p role="alert" className="font-semibold text-sp-danger-text">
           {problem}
@@ -243,8 +254,15 @@ function People({ me }: { me: Me }) {
       <Sheet open={invite !== null} onClose={() => setInvite(null)} title="Gửi lời mời">
         {invite && <InviteCard url={invite.url} expires={invite.expires_at} />}
       </Sheet>
+      <Sheet open={pairing} onClose={() => setPairing(false)} title="Ghép điện thoại ba mẹ">
+        {pairing && <PairPhone onDone={() => setPairing(false)} />}
+      </Sheet>
       <Sheet open={leaving !== null} onClose={() => setLeaving(null)} title={`Gỡ ${leaving?.display_name ?? ""}?`}>
-        <p>Họ sẽ không nhận được lời nhờ của bạn nữa. Muốn thêm lại thì gửi lời mời mới.</p>
+        <p>
+          {leaving?.is_phone
+            ? "Máy này sẽ không báo cho bạn nữa. Phần nhắc trên máy đó vẫn chạy. Muốn ghép lại thì tạo mã mới."
+            : "Họ sẽ không nhận được lời nhờ của bạn nữa. Muốn thêm lại thì gửi lời mời mới."}
+        </p>
         <div className="flex flex-wrap gap-3">
           <Button variant="danger" onClick={() => leaving && remove(leaving)}>
             Gỡ khỏi vòng

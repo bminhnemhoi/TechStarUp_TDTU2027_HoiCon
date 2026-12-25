@@ -118,9 +118,11 @@ class PairResponse(BaseModel):
     refresh_token: str
     token_type: Literal["bearer"] = "bearer"  # noqa: S105 — loại token, không phải mật khẩu
     expires_in: int
+    # Phiên `/v2` của máy này, chỉ có khi mã do tài khoản web xin (P2-23): dùng để báo người thân mà không cần email.
+    alert_session: str | None = None
 
 
-@router.post("/pair", response_model=PairResponse)
+@router.post("/pair", response_model=PairResponse, response_model_exclude_none=True)
 async def pair(payload: PairRequest, request: Request) -> PairResponse:
     client = _client_key(request.client.host if request.client else "unknown")
     now = time.monotonic()
@@ -145,7 +147,7 @@ async def pair(payload: PairRequest, request: Request) -> PairResponse:
         logger.info("ghép đôi: mã không dùng được")
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=BAD_CODE)
     _release(client, now)
-    device_id, family_id, member_id, family_name = redeemed
+    device_id, family_id, member_id, family_name, alert_session = redeemed
     logger.info("ghép đôi thành công: thiết bị %s", device_id)
     return PairResponse(
         device_id=str(device_id),
@@ -155,10 +157,11 @@ async def pair(payload: PairRequest, request: Request) -> PairResponse:
         access_token=auth.issue_access_token(device_id, family_id, member_id),
         refresh_token=refresh_token,
         expires_in=auth.ACCESS_TTL_S,
+        alert_session=alert_session,
     )
 
 
-async def _redeem(payload: PairRequest, refresh_hash: str) -> tuple[UUID, UUID, UUID, str] | None:
+async def _redeem(payload: PairRequest, refresh_hash: str) -> tuple[UUID, UUID, UUID, str, str | None] | None:
     """Một giao dịch: khóa mã, khóa gia đình, tạo thiết bị, đánh dấu mã đã dùng. ⇒ None nếu mã không dùng được."""
     async with get_sessionmaker().begin() as session:
         code = (
@@ -188,6 +191,13 @@ async def _redeem(payload: PairRequest, refresh_hash: str) -> tuple[UUID, UUID, 
             member = Member(id=new_id(), family_id=family.id, role="protected")
             session.add(member)
             await session.flush()  # không có relationship() nên ORM không tự sắp thứ tự INSERT theo FK
+        alert_session = None
+        if code.invited_by is not None:
+            from hoicon.safepause.services import phones  # nạp muộn: `safepause.deps` cần `_client_key` của module này
+
+            alert_session = await phones.join(session, family, member, code.invited_by)
+            if alert_session is None:
+                return None
         device = Device(
             id=new_id(),
             family_id=family.id,
@@ -202,4 +212,4 @@ async def _redeem(payload: PairRequest, refresh_hash: str) -> tuple[UUID, UUID, 
         )
         session.add(device)
         code.used_at = func.now()
-        return device.id, family.id, member.id, family.display_name
+        return device.id, family.id, member.id, family.display_name, alert_session

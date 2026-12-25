@@ -69,6 +69,18 @@ class PairingApiClientTest {
     }
 
     @Test
+    fun aCodeFromTheWebAccountBringsTheAlertSession() {
+        assertNull(assertIs<PairResult.Paired>(pair(serve(200, validResponse()))).session.alertSession)
+        val withSession = fixture("pair_response.v1.valid.json").getJSONObject(1).also { it.remove("_name") }
+        val session = assertIs<PairResult.Paired>(pair(serve(200, withSession.toString()))).session
+        assertEquals(withSession.getString("alert_session"), session.alertSession)
+        assertFalse(session.toString().contains("alert"), "never in a log line")
+        // It becomes a Cookie header: anything outside the token alphabet is dropped, the pairing itself still works.
+        val bad = withSession.put("alert_session", "x".repeat(40) + "; other=1")
+        assertNull(assertIs<PairResult.Paired>(pair(serve(200, bad.toString()))).session.alertSession)
+    }
+
+    @Test
     fun missingPlanDoesNotDefaultToFree(): Unit {
         val client = serve(200, """{"device":{"family_id":"family-a"}}""")
         assertNull(client.familyPlan("test-token", "family-a"))

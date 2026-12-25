@@ -2,15 +2,18 @@
 
 import { useEffect, useState } from "react";
 
-/** Mã QR vẽ ngay trên máy, không gọi dịch vụ nào. `path` là đường dẫn trong web hoặc URL đầy đủ. Dùng ở /cai-dat, trang chủ, /demo. */
-export function QrCode({ path, label }: { path: string; label: string }) {
+/**
+ * Mã QR vẽ ngay trên máy, không gọi dịch vụ nào. `path` là đường dẫn trong web hoặc URL đầy đủ. Dùng ở /cai-dat, trang chủ, /demo.
+ * `raw`: ghi đúng chữ trong `path`, không ghép thành link (mã 6 số cho app Android, app chỉ nhận đúng 6 số).
+ */
+export function QrCode({ path, label, raw = false }: { path: string; label: string; raw?: boolean }) {
   const [qr, setQr] = useState<{ d: string; size: number } | null>(null);
   useEffect(() => {
     let alive = true;
     void import("qrcode-generator").then(
       ({ default: qrcode }) => {
         const code = qrcode(0, "M");
-        code.addData(new URL(path, location.origin).href);
+        code.addData(raw ? path : new URL(path, location.origin).href);
         code.make();
         const size = code.getModuleCount();
         let d = "";
@@ -22,7 +25,7 @@ export function QrCode({ path, label }: { path: string; label: string }) {
     return () => {
       alive = false;
     };
-  }, [path]);
+  }, [path, raw]);
   return (
     <div className="aspect-square rounded-sp-lg border border-sp-line bg-white p-5">
       {qr && (
