@@ -18,6 +18,8 @@ import vn.hoicon.sentinel.data.consent.consentTexts
 import vn.hoicon.sentinel.data.local.TokenStorage
 import vn.hoicon.sentinel.data.remote.PairResult
 import vn.hoicon.sentinel.data.remote.PairingApiClient
+import vn.hoicon.sentinel.intervention.AlertMode
+import vn.hoicon.sentinel.intervention.AutoAlerts
 import vn.hoicon.sentinel.sensing.SensorPermission
 import vn.hoicon.sentinel.ui.PairingError
 import vn.hoicon.sentinel.ui.PairingUi
@@ -59,8 +61,14 @@ class OnboardingModel(app: Application) : AndroidViewModel(app) {
     /** The app was already in use without a family member: leaving this flow goes back to the home screen, not to E1. */
     fun canLeave(): Boolean = pairing !is PairingUi.Loading && storage.setupDone()
 
-    /** "Không đồng ý" to the family part: back to the on-phone protection when there was one. */
-    fun dropFamily(): Boolean = storage.dropFamily()
+    /** "Không đồng ý" to the family part: back to the on-phone protection when there was one, and out of the child's circle. */
+    fun dropFamily(): Boolean {
+        val session = storage.alertSession()
+        return storage.dropFamily().also { if (it && session != null) AutoAlerts.leaveCircle(session) }
+    }
+
+    /** Connected by a code from the web account, and "Khi nào báo" still at its silent default. */
+    fun asksAlertLevel(): Boolean = storage.setupDone() && storage.alertSession() != null && storage.alertMode() == AlertMode.MANUAL
 
     /** "Chưa đồng ý" at E3: nothing is recorded and nothing else is asked; the user can read it again or leave. */
     fun declineDisclosure() {
@@ -94,11 +102,14 @@ class OnboardingModel(app: Application) : AndroidViewModel(app) {
             val result = withContext(Dispatchers.IO) {
                 api.pair(entered, appVersion(), RiskEngine.VERSION, Build.MODEL)
             }
+            val before = storage.alertSession()
             when (result) {
                 is PairResult.Paired -> if (!storage.save(result.session)) {
                     // The code is already spent and nothing was stored: the child must send a new one.
                     pairing = PairingUi.Failed(PairingError.INVALID)
                 } else {
+                    // Connecting again: give up the old place, or the child sees the same phone twice.
+                    if (before != null) AutoAlerts.leaveCircle(before)
                     familyName = result.session.familyName
                     paired = true
                     code = ""

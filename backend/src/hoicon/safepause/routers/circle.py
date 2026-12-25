@@ -33,12 +33,14 @@ from hoicon.safepause.schemas import (
     Ok,
     PauseIn,
     PausePatch,
+    PhoneCode,
+    PhoneCodeIn,
     PushIn,
     PushKey,
     RecipientOrder,
     UnsubscribeIn,
 )
-from hoicon.safepause.services import accounts, consents, push
+from hoicon.safepause.services import accounts, consents, phones, push
 from hoicon.safepause.services.notify import hub
 
 router = APIRouter(prefix="/v2", tags=["safepause: vòng tin cậy"])
@@ -60,6 +62,18 @@ async def create_invite(user: CurrentUser) -> dict[str, Any]:
         invite = SpInvite(circle_id=circle.id, code_hash=code_hash, expires_at=deps.now() + INVITE_TTL)
         session.add(invite)
     return {"code": code, "url": f"/moi/{code}", "expires_at": invite.expires_at}
+
+
+@router.post("/circle/phone-codes", response_model=PhoneCode, status_code=status.HTTP_201_CREATED)
+async def create_phone_code(body: PhoneCodeIn, user: CurrentUser, response: Response) -> dict[str, Any]:
+    """Mã 6 số để ghép app Android của người thân (`POST /v1/pair`): 15 phút, dùng một lần, xin mã mới thì mã cũ hết."""
+    deps.enforce("phone_codes", str(user.id), 20, DAY)
+    async with get_sessionmaker().begin() as session:
+        if not await phones.room_left(session, user, MAX_MEMBERS[user.plan]):
+            raise ApiError(409, "circle_full", "Vòng tin cậy của bạn đã đủ người.")
+        code, expires_at = await phones.create_code(session, user, body.name)
+    response.headers["Cache-Control"] = "no-store"
+    return {"code": code, "expires_at": expires_at}
 
 
 async def _invite(session: AsyncSession, code: str, *, lock: bool = False) -> tuple[SpInvite, SpCircle, SpUser]:
@@ -166,6 +180,7 @@ async def update_member(member_id: UUID, body: MemberPatch, user: CurrentUser) -
             "relation": member.relation,
             "can_receive": member.can_receive and person.status == "active",
             "priority": member.priority,
+            "is_phone": person.family_id is not None,
         }
 
 

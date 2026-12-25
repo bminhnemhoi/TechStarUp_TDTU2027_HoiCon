@@ -20,6 +20,8 @@ data class DeviceSession(
     val familyName: String,
     val accessToken: String,
     val refreshToken: String,
+    /** This phone's own family-alert session, when the code came from the web account (P2-23). Stored apart from the rest. */
+    val alertSession: String? = null,
 ) {
     // Tokens must never reach a log line (toString is what a stray `$session` would print).
     override fun toString() = "DeviceSession(deviceId=$deviceId)"
@@ -42,7 +44,7 @@ class TokenStorage(private val prefs: SharedPreferences?) {
         val replacing = load() != null
         return write {
             if (replacing) remove(CALLBACK)
-            remove(ALERT_SESSION)
+            if (session.alertSession == null) remove(ALERT_SESSION) else putString(ALERT_SESSION, session.alertSession)
             remove(DELIVERY_BINDING)
             remove(ALERT_MODE)
             remove(ALERT_VERSION)
@@ -93,6 +95,12 @@ class TokenStorage(private val prefs: SharedPreferences?) {
      */
     fun dropFamily(): Boolean = localOnlyAccepted() && write {
         FAMILY_KEYS.forEach(::remove)
+    }
+
+    /** "Kết nối lại": as [dropFamily], also for a phone that accepted the whole disclosure at once (it holds the on-phone part). */
+    fun forgetPairing(): Boolean {
+        if (acceptedDisclosureVersion == ConsentLedger.DISCLOSURE_VERSION && !acceptLocalOnly()) return false
+        return dropFamily()
     }
 
     internal fun voiceAllowed(): Boolean = read { getString(VOICE_CONSENT, null) } == VOICE_VERSION

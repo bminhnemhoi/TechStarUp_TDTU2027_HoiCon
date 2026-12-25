@@ -67,6 +67,18 @@ class AlertPolicyTest {
     }
 
     @Test
+    fun oneCallReportsOnceHoweverOftenTheBankIsOpened(): Unit {
+        val once = AlertOnce()
+        assertTrue(once.claim(alertEpisode("pause:1000", 7), AlertMode.RISK, AlertReason.FINANCIAL, false))
+        assertFalse(once.claim(alertEpisode("pause:2000", 7), AlertMode.RISK, AlertReason.FINANCIAL, false))
+        // "Có, người gọi bảo chuyển tiền" is news; so is the next call; a pause opened by hand never waits behind an old call.
+        assertTrue(once.claim(alertEpisode("question:q", 7), AlertMode.RISK, AlertReason.ANSWER, false))
+        assertTrue(once.claim(alertEpisode("pause:3000", 8), AlertMode.RISK, AlertReason.FINANCIAL, false))
+        assertTrue(once.claim(alertEpisode("pause:manual:9", 8), AlertMode.OPEN, AlertReason.PAUSE, false))
+        assertEquals("pause:1000", alertEpisode("pause:1000", null))
+    }
+
+    @Test
     fun voiceUsesOneEpisodeAndSharesOnlyTheRiskMessage(): Unit {
         val once = AlertOnce()
         val call = callEpisode(123)

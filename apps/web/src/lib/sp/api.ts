@@ -5,7 +5,7 @@ export type Level = "low" | "medium" | "high" | "critical" | "unknown";
 export type Role = "user" | "admin";
 export type Plan = "free" | "family";
 
-export type Member = { id: string; display_name: string; relation: string | null; can_receive: boolean };
+export type Member = { id: string; display_name: string; relation: string | null; can_receive: boolean; /** Máy Android ghép bằng mã 6 số: chỉ gửi lời báo, không nhận. */ is_phone?: boolean };
 export type Me = {
   id: string;
   email: string;

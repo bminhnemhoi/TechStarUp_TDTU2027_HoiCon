@@ -43,6 +43,7 @@ from hoicon.db.models import (
     Verification,
 )
 from hoicon.jobs.queue import enqueue
+from hoicon.safepause.models import SpUser
 
 logger = logging.getLogger(__name__)
 
@@ -266,6 +267,8 @@ async def _purge(
             await session.execute(delete(PairingCode).where(PairingCode.family_id == family_id))
         ).rowcount
         report["devices"] = (await session.execute(delete(Device).where(Device.family_id == family_id))).rowcount
+        # Tài khoản của máy ghép bằng mã (P2-23): CASCADE sang phiên, vòng tin cậy, đồng ý, lời nhắn đã gửi.
+        report["phone_accounts"] = (await session.execute(delete(SpUser).where(SpUser.family_id == family_id))).rowcount
         # 4) ẩn danh tombstone. `consents` KHÔNG đụng tới.
         anonymized: dict[str, Any] = {
             "alias": TOMBSTONE,

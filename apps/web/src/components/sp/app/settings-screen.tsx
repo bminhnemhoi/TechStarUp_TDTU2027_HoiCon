@@ -133,7 +133,7 @@ function AlertLevelChoice({ me }: { me: Me }) {
   const [pending, setPending] = useState<AlertLevel | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const current = pending ?? levelOf(me.consents);
-  const receivers = me.circle?.members.length ?? 0;
+  const receivers = me.circle?.members.filter((member) => member.can_receive).length ?? 0;
 
   async function choose(level: AlertLevel) {
     setPending(level);

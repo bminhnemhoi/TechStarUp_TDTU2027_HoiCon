@@ -50,6 +50,15 @@ internal class AlertApi(base: String) {
         request("auth/logout", session, JSONObject())
     }
 
+    /** Leave the circle: the server removes both directions, so the child no longer sees this phone as connected. */
+    fun leave(session: String): Unit {
+        val members = me(session).optJSONObject("circle")?.optJSONArray("members") ?: return
+        for (i in 0 until members.length()) {
+            val id = UUID.fromString(members.getJSONObject(i).getString("id"))
+            request("circle/members/$id", session, method = "DELETE")
+        }
+    }
+
     fun me(session: String): JSONObject = request("me", session).first
 
     fun setMode(session: String, mode: AlertMode): Boolean {

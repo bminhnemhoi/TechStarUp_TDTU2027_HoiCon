@@ -24,6 +24,7 @@ import vn.hoicon.sentinel.ui.WelcomeScreen
 import vn.hoicon.sentinel.ui.MotionScreen
 import vn.hoicon.sentinel.ui.PairingError
 import vn.hoicon.sentinel.ui.PairingUi
+import vn.hoicon.sentinel.intervention.InterventionActivity
 import vn.hoicon.sentinel.ui.QrScan
 import vn.hoicon.sentinel.ui.sp.SpDeclinedScreen
 import vn.hoicon.sentinel.ui.sp.SpDisclosureScreen
@@ -160,8 +161,11 @@ class OnboardingActivity : ComponentActivity() {
         DisposableEffect(step) { onDispose { Speaker.stop() } }
     }
 
+    /** Pairing alone reports nothing: ask "Khi nào báo" right away (nothing pre-chosen), on top of the home screen. */
     private fun finishOnboarding() {
-        startActivity(Intent(this, MainActivity::class.java))
+        val home = Intent(this, MainActivity::class.java)
+        if (model.asksAlertLevel()) startActivities(arrayOf(home, Intent(this, InterventionActivity::class.java)))
+        else startActivity(home)
         finish()
     }
 

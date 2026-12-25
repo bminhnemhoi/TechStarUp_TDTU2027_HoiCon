@@ -289,6 +289,7 @@ class Member(BaseModel):
     relation: str | None
     can_receive: bool
     priority: int | None = Field(default=None, ge=1, le=3)
+    is_phone: bool = False  # máy của người thân ghép bằng mã 6 số (P2-23): chỉ gửi lời báo, không nhận
 
 
 class Circle(BaseModel):
@@ -336,6 +337,17 @@ class InviteCreated(BaseModel):
 class InviteInfo(BaseModel):
     circle_name: str
     owner_name: str
+
+
+class PhoneCodeIn(BaseModel):
+    """`name`: người mời gọi chủ máy là gì ("Mẹ", "Ông ngoại"); hiện trong lời báo gửi về."""
+
+    name: Annotated[str, short(20)]
+
+
+class PhoneCode(BaseModel):
+    code: str
+    expires_at: datetime
 
 
 class AcceptIn(BaseModel):

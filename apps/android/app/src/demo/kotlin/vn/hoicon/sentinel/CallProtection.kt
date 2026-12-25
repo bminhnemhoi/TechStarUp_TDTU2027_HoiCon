@@ -15,8 +15,6 @@ import java.util.concurrent.Executors
 import org.json.JSONException
 import vn.hoicon.sentinel.data.local.TokenStorage
 import vn.hoicon.sentinel.intervention.AutoAlerts
-import vn.hoicon.sentinel.intervention.callEpisode
-import vn.hoicon.sentinel.sensing.CallSignalStore
 import vn.safepause.guard.CallerView
 import vn.safepause.guard.Ears
 
@@ -30,8 +28,6 @@ internal object CallProtection : CallSupport {
 
     override val listening: Boolean get() = trial?.listening == true || service?.listening == true
     override val activeKey: String? get() = service?.key
-    override fun pauseEpisode(context: Context): String? =
-        CallSignalStore.load(context)?.latestScreenedAtMs?.let(::callEpisode)
 
     fun microphone(context: Context): Boolean =
         context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED

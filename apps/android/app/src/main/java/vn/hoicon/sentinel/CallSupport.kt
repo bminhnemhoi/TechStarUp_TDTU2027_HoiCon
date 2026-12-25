@@ -8,7 +8,6 @@ internal interface CallSupport {
     val listening: Boolean get() = false
     val cardVisible: Boolean get() = false
     val activeKey: String? get() = null
-    fun pauseEpisode(context: Context): String? = null
     fun open(context: Context): Unit = Unit
     fun marked(context: Context, h1: String): Boolean = false
     fun screen(screenedAt: Long, incoming: Boolean, h1: String?, last3: String?, foreign: Boolean, spoofed: Boolean, flagged: Boolean): Boolean = false

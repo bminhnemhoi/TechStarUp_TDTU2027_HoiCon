@@ -12,6 +12,8 @@ cd "$(dirname "$0")/../backend"
 export UV_CACHE_DIR="${UV_CACHE_DIR:-D:/.uv-cache}"
 export HOICON_ENV="${HOICON_ENV:-dev}"
 export HOICON_WEB_BASE_URL="${HOICON_WEB_BASE_URL:-http://localhost:3100}"
+# App Android bản debug trên máy ảo gọi thẳng máy này qua 10.0.2.2: thiếu dòng này thì mọi lệnh ghi của app bị chặn (CSRF).
+export HOICON_WEB_ORIGINS="${HOICON_WEB_ORIGINS:-http://10.0.2.2:${PORT:-18000}}"
 export HOICON_RUN_WORKER="${HOICON_RUN_WORKER:-false}"
 random() { uv run --no-sync python -c 'import base64, secrets; print(base64.b64encode(secrets.token_bytes(32)).decode())'; }
 export HOICON_PHONE_PEPPER_1="${HOICON_PHONE_PEPPER_1:-$(random)}"

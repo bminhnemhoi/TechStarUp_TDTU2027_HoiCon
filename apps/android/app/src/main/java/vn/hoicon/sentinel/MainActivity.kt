@@ -60,6 +60,7 @@ import vn.hoicon.sentinel.work.HeartbeatScheduler
 import vn.hoicon.sentinel.work.OutboxScheduler
 import vn.hoicon.sentinel.work.ThreatSyncScheduler
 
+import vn.hoicon.sentinel.intervention.AutoAlerts
 import vn.hoicon.sentinel.intervention.InterventionActivity
 import vn.hoicon.sentinel.linkguard.GuardSettingsActivity
 import vn.hoicon.sentinel.ui.sp.SP_PERMISSIONS
@@ -444,15 +445,19 @@ class MainActivity : ComponentActivity() {
         finish()
     }
 
-    /** The device token was refused: forget the pairing, drop the queued events (they belong to the family being left) and start again from E1. */
+    /**
+     * The device token was refused: forget the family (and its queued events) and go straight to the code. The on-phone protection,
+     * the history and the number to call stay, whether or not a new code is entered.
+     */
     private fun reconnect() {
+        val oldPlace = tokens?.alertSession()
         SentinelServices.of(this).wipeOutbox()
         vn.hoicon.sentinel.data.drill.PrefsDrillStore(this).clearAll()
         Notifications.cancelDrillInvitation(this)
-        SpLocal.clear(this)
-        tokens?.clear()
-        startActivity(Intent(this, OnboardingActivity::class.java))
-        finish()
+        SpLocal.saveCallName(this, null)
+        if (tokens?.forgetPairing() != true) tokens?.clear()
+        if (oldPlace != null) AutoAlerts.leaveCircle(oldPlace)
+        connectFamily()
     }
 
     private fun refresh() {

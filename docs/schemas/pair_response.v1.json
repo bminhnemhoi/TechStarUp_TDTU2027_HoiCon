@@ -23,6 +23,12 @@
     "access_token": { "type": "string", "minLength": 1 },
     "refresh_token": { "type": "string", "minLength": 1 },
     "token_type": { "type": "string", "const": "bearer" },
-    "expires_in": { "type": "integer", "minimum": 1 }
+    "expires_in": { "type": "integer", "minimum": 1 },
+    "alert_session": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 128,
+      "description": "Phiên /v2 riêng của máy này, chỉ có khi mã do tài khoản web xin (P2-23). Bí mật như access_token: máy lưu mã hóa, không ghi log."
+    }
   }
 }
