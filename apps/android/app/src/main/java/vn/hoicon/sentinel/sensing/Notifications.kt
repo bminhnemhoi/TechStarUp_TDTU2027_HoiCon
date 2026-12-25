@@ -72,12 +72,6 @@ object Notifications {
         manager.createNotificationChannels(listOf(call, reminder, pause, drills))
     }
 
-    private fun manualAction(context: Context): Notification.Action {
-        val pause = PendingIntent.getActivity(context, 61, SafePauseActivity.intent(context, PauseRequest.manual()),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        return Notification.Action.Builder(null, context.getString(R.string.pause_manual_action), pause).build()
-    }
-
     /**
      * The one notification of a stranger's call: pops up when the phone rings, then stays in the shade until the risk
      * window closes (it is the foreground-service notification). Neutral words: most strangers are not scammers. It never
@@ -102,8 +96,9 @@ object Notifications {
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setSubText(context.getString(R.string.notif_ai_subtext))
-            .addAction(manualAction(context))
-            .setCategory(Notification.CATEGORY_SERVICE)
+            // Not CATEGORY_SERVICE: for two minutes after the phone starts (or leaves flight mode) Android 15 keeps
+            // those from popping up, and a stranger can call right then. A reminder still may.
+            .setCategory(Notification.CATEGORY_REMINDER)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setContentIntent(open)

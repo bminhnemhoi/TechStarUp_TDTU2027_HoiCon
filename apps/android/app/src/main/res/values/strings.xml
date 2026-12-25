@@ -96,17 +96,17 @@
     <string name="channel_pause">Nhắc khoan chuyển tiền</string>
     <string name="channel_caller">Khi có số lạ gọi</string>
     <string name="caller_unknown">Số lạ đang gọi</string>
-    <string name="caller_known">Số bác đã đánh dấu quen</string>
+    <string name="caller_known">Số đã đánh dấu quen</string>
     <string name="caller_flagged">Số nghi lừa đảo</string>
     <string name="caller_flagged_advice">Nên cúp máy ngay.</string>
-    <string name="pause_manual_action">Đang bị giục</string>
+    <string name="pause_manual_action">Nghi lừa đảo</string>
     <string name="pause_title_manual">Bác ơi, cúp máy trước đã</string>
     <string name="pause_reason_manual">Bác vừa chủ động dừng lại.</string>
     <string name="pause_body_manual">Nói “Tôi đang bận, tôi sẽ tự gọi lại.” Rồi chạm Kết thúc cuộc gọi. Đừng chuyển tiền hay đọc mã.</string>
     <string-array name="pause_speech_manual">
         <item>@string/lookup_dangerous_action</item>
     </string-array>
-    <string name="caller_advice">Bị giục thì bấm vào đây.</string>
+    <string name="caller_advice">Thấy nghi ngờ thì bấm vào đây.</string>
     <string name="guard_after_title">Vừa có số lạ gọi</string>
     <string name="guard_after_text">SafePause để ý thêm 10 phút.</string>
     <string name="guard_off_title">Chưa bảo vệ được</string>

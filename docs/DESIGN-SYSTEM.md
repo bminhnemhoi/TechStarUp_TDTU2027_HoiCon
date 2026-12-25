@@ -70,7 +70,7 @@ trắng/`Teal` 9,46 · `Ink`/`Butter` 13,63 · `Teal`/`TealTint` 8,15 · `Low` 7
 (Tiến chốt 24/12/2026; khác luật 15 và FR-007 của spec 022, chờ Minh xác nhận). TalkBack không đổi.
 
 **Thẻ nhắc (ADR-013, chờ Minh xác nhận):** trường hợp `high` hiện thẻ trên app ngân hàng: tiêu đề 27sp, lý do 20sp, nút 18sp/52dp.
-Trường hợp `critical` và "Đang bị giục" giữ toàn màn hình với cỡ `SpUrgent`.
+Trường hợp `critical` và "Nghi lừa đảo" giữ toàn màn hình với cỡ `SpUrgent`.
 
 ## Màu rủi ro và diễn tập — luôn kèm biểu tượng + chữ
 Màu không bao giờ là cách duy nhất báo mức rủi ro (người mù màu, màn nắng): mỗi mức đi với **biểu tượng + từ**. Câu chữ thật
