@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import vn.hoicon.sentinel.R
 import vn.hoicon.sentinel.pause.HoldToContinue
+import vn.hoicon.sentinel.pause.PauseKind
 import vn.hoicon.sentinel.sensing.SensorPermission
 import vn.hoicon.sentinel.ui.SafePauseActions
 import vn.hoicon.sentinel.ui.sp.Sp
@@ -172,8 +173,9 @@ class SpGalleryActivity : ComponentActivity() {
             "Trợ lý cuộc gọi" -> SpAssistScreen(answer, null, { answer = true }, { answer = false }, close, close)
             "Hãy cúp máy" -> SpHangUpScreen(stringResource(R.string.sp_hang_up_heard), stringResource(R.string.sp_alert_sent), true, close, close, stringResource(R.string.sp_heard_stop))
             "Chưa thấy dấu hiệu" -> SpAssistScreen(false, null, {}, {}, close, close)
-            "Màn nhắc" -> SpPauseScreen(false, true, "Lan · Con", 42, HoldToContinue.Status.Idle, "", 0f, pauseActions)
-            "Màn nhắc · điều khiển từ xa" -> SpPauseScreen(true, true, "Lan · Con", 0, HoldToContinue.Status.Idle, "", 0f, pauseActions)
+            "Thẻ nhắc" -> SpPauseScreen(PauseKind.FINANCIAL, true, false, true, true, "Lan · Con", 42, HoldToContinue.Status.Idle, "", 0f, pauseActions)
+            "Màn nhắc" -> SpPauseScreen(PauseKind.FINANCIAL, false, false, true, true, "Lan · Con", 42, HoldToContinue.Status.Idle, "", 0f, pauseActions)
+            "Màn nhắc · điều khiển từ xa" -> SpPauseScreen(PauseKind.REMOTE_CONTROL, false, false, true, true, "Lan · Con", 0, HoldToContinue.Status.Idle, "", 0f, pauseActions)
             "Đã báo người thân" -> SpAlertedScreen("Lan · Con", 1, close, close)
             "Người thân trả lời" -> SpReplyScreen("Lan · Con", SpReply.SCAM, close, close)
             "Mất mạng khi báo" -> SpErrSendScreen("Lan · Con", close, close)

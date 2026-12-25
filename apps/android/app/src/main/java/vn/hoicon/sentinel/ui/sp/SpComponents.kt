@@ -87,6 +87,20 @@ fun SpUrgent(content: @Composable () -> Unit) {
 fun Modifier.spShadow(shape: Shape, elevation: Dp = 10.dp): Modifier =
     shadow(elevation, shape, clip = false, ambientColor = Sp.Shadow.copy(alpha = 0.18f), spotColor = Sp.Shadow.copy(alpha = 0.30f))
 
+/** Clock and navigation icons: [dark] on the light pages, light on dark ones. */
+@Composable
+internal fun SpBarIcons(dark: Boolean) {
+    val view = androidx.compose.ui.platform.LocalView.current
+    if (!view.isInEditMode) androidx.compose.runtime.SideEffect {
+        (view.context as? android.app.Activity)?.window?.let { window ->
+            androidx.core.view.WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = dark
+                isAppearanceLightNavigationBars = dark
+            }
+        }
+    }
+}
+
 /**
  * One screen of the app: peach gradient, content column (scrolls only when it does not fit, e.g. at 200% text)
  * and a dock pinned at the bottom, at most 55% of the height (docs/DESIGN-SYSTEM.md, UX-1).
@@ -105,15 +119,7 @@ fun SpScreen(
     // Short phones (about 640 dp, e.g. 1080x1920 at 480 dpi): tighter spacing, never smaller text.
     val compact = height < 720
     val maxDock = (height * 0.55f).dp
-    val view = androidx.compose.ui.platform.LocalView.current
-    if (!view.isInEditMode) androidx.compose.runtime.SideEffect {
-        (view.context as? android.app.Activity)?.window?.let { window ->
-            androidx.core.view.WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = !darkBars
-                isAppearanceLightNavigationBars = !darkBars
-            }
-        }
-    }
+    SpBarIcons(dark = !darkBars)
     val scroll = rememberScrollState()
     Column(modifier.fillMaxSize().background(background).safeDrawingPadding()) {
         if (top != null) Box(Modifier.padding(start = 20.dp, end = 20.dp, top = if (compact) 4.dp else 8.dp)) { top() }

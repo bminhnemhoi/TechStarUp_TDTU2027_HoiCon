@@ -9,6 +9,13 @@
         <item name="android:windowLightNavigationBar">true</item>
     </style>
 
+    <!-- The pause can be a card with the bank app visible behind it (Tiến, 24/12/2026). It is an ordinary activity, not an overlay. -->
+    <style name="Theme.HoiCon.Pause" parent="Theme.HoiCon">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <!-- Starting window only. SafePauseActivity and notifications keep their own paths. -->
     <style name="Theme.HoiCon.LaunchBase" parent="Theme.HoiCon">
         <item name="android:windowBackground">@drawable/launch_background</item>

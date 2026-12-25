@@ -1,5 +1,6 @@
 package vn.hoicon.sentinel.ui.sp
 
+import vn.hoicon.sentinel.data.local.CallerMarks
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import android.os.SystemClock
@@ -272,6 +273,7 @@ fun SpSettingsScreen(
     onPermissions: () -> Unit,
     onHistory: () -> Unit,
     onData: () -> Unit,
+    onTrial: () -> Unit = {},
 ) {
     val say = spSay(R.array.sp_say_settings)
     SpScreen(top = { SpNavBar(stringResource(R.string.sp_settings), onBack, stringResource(R.string.sp_back), say) }, gap = 14.dp) {
@@ -302,6 +304,8 @@ fun SpSettingsScreen(
             }
             SpDivider()
             SpListRow(SpIcon.Shield, stringResource(R.string.guard_title), null, onGuard)
+            SpDivider()
+            SpListRow(SpIcon.Hand, stringResource(R.string.sp_set_trial), null, onTrial)
             if (onDrills != null) {
                 SpDivider()
                 SpListRow(SpIcon.Star, stringResource(R.string.sp_set_drills), null, onDrills)
@@ -572,7 +576,14 @@ fun SpWaitScreen(executeAtMs: Long, notice: String?, onCancel: () -> Unit, onBac
 // ================================================================= 14 Lịch sử
 
 @Composable
-fun SpHistoryScreen(events: List<SpLocal.Event>, onBack: () -> Unit) {
+fun SpHistoryScreen(
+    events: List<SpLocal.Event>,
+    onBack: () -> Unit,
+    marks: Map<Long, CallerMarks.Mark?> = emptyMap(),
+    talking: Boolean = false,
+    onMark: (Long, CallerMarks.Mark?) -> Unit = { _, _ -> },
+) {
+    var opened by rememberSaveable { mutableStateOf<Long?>(null) }
     val say = spSay(R.array.sp_say_history)
     SpScreen(top = { SpNavBar(stringResource(R.string.sp_hist_title), onBack, stringResource(R.string.sp_back), say) }, gap = 12.dp) {
         if (events.isEmpty()) {
@@ -582,7 +593,7 @@ fun SpHistoryScreen(events: List<SpLocal.Event>, onBack: () -> Unit) {
                 events.forEachIndexed { i, e ->
                     if (i > 0) SpDivider()
                     val (icon, title, sub) = when (e.kind) {
-                        SpLocal.Kind.PAUSE -> Triple(SpIcon.Shield, stringResource(R.string.sp_hist_pause), stringResource(R.string.sp_hist_pause_sub, e.note ?: "ngân hàng"))
+                        SpLocal.Kind.PAUSE -> Triple(SpIcon.Shield, stringResource(R.string.sp_hist_pause), if (e.note == null) stringResource(R.string.sp_hist_pause_self) else stringResource(R.string.sp_hist_pause_sub, e.note))
                         SpLocal.Kind.CALL -> Triple(
                             SpIcon.Incoming,
                             e.tail?.let { stringResource(R.string.sp_hist_call, it) } ?: stringResource(R.string.sp_hist_call_any),
@@ -590,7 +601,14 @@ fun SpHistoryScreen(events: List<SpLocal.Event>, onBack: () -> Unit) {
                         )
                         SpLocal.Kind.ASK -> Triple(SpIcon.Users, stringResource(R.string.sp_hist_ask), null)
                     }
-                    SpHistoryRow(icon, title, listOfNotNull(sub, spWhen(e.at)).joinToString(" · "), highlight = e.kind == SpLocal.Kind.PAUSE)
+                    val line = listOfNotNull(sub, spWhen(e.at)).joinToString(" · ")
+                    // Only a call whose number was not hidden can be marked; [marks] has an entry for exactly those.
+                    val markable = e.kind == SpLocal.Kind.CALL && e.at in marks
+                    SpHistoryRow(
+                        icon, title, line, highlight = e.kind == SpLocal.Kind.PAUSE, mark = marks[e.at],
+                        onClick = if (markable) { { opened = if (opened == e.at) null else e.at } } else null,
+                    )
+                    if (markable && opened == e.at) SpMarkChoice(marks[e.at], talking) { onMark(e.at, it); opened = null }
                 }
             }
         }
@@ -599,9 +617,11 @@ fun SpHistoryScreen(events: List<SpLocal.Event>, onBack: () -> Unit) {
 }
 
 @Composable
-private fun SpHistoryRow(icon: SpIcon, title: String, sub: String, highlight: Boolean) {
+private fun SpHistoryRow(icon: SpIcon, title: String, sub: String, highlight: Boolean, mark: CallerMarks.Mark? = null, onClick: (() -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().background(if (highlight) Sp.MidBg else Color.Transparent).padding(horizontal = 12.dp, vertical = 8.dp)
+        Modifier.fillMaxWidth().background(if (highlight) Sp.MidBg else Color.Transparent)
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = stringResource(R.string.sp_mark), role = Role.Button, onClick = onClick) else Modifier)
+            .heightIn(min = 52.dp).padding(horizontal = 12.dp, vertical = 8.dp)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -611,6 +631,27 @@ private fun SpHistoryRow(icon: SpIcon, title: String, sub: String, highlight: Bo
             Text(title, style = SpType.BodyStrong, color = if (highlight) Sp.MidFg else Sp.Ink)
             Text(sub, style = SpType.Body, color = if (highlight) Sp.MidFg else Sp.Ink2)
         }
+        if (onClick != null) {
+            val scam = mark == CallerMarks.Mark.SCAM
+            Text(
+                stringResource(when (mark) { CallerMarks.Mark.KNOWN -> R.string.sp_mark_known; CallerMarks.Mark.SCAM -> R.string.sp_mark_scam; null -> R.string.sp_mark }),
+                style = SpType.Label, color = if (scam) Sp.HighFg else Sp.Teal,
+            )
+        }
+    }
+}
+
+/** "Số quen" / "Lừa đảo" for one number. Locked while on the line, so a caller cannot talk someone into "Số quen". */
+@Composable
+private fun SpMarkChoice(mark: CallerMarks.Mark?, talking: Boolean, onMark: (CallerMarks.Mark?) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (talking) return@Column SpBody(stringResource(R.string.sp_mark_wait))
+        if (mark != null) return@Column SpButton(stringResource(R.string.sp_mark_clear), { onMark(null) }, kind = SpKind.Alt)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SpButton(stringResource(R.string.sp_mark_known), { onMark(CallerMarks.Mark.KNOWN) }, Modifier.weight(1f), kind = SpKind.Alt)
+            SpButton(stringResource(R.string.sp_mark_scam), { onMark(CallerMarks.Mark.SCAM) }, Modifier.weight(1f), kind = SpKind.Danger)
+        }
+        SpBody(stringResource(R.string.sp_mark_effect))
     }
 }
 

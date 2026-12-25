@@ -1,5 +1,13 @@
 package vn.hoicon.sentinel
 
+import android.widget.Toast
+import vn.hoicon.sentinel.data.local.CallerMarks
+import vn.hoicon.sentinel.pause.PauseRequest
+import vn.hoicon.sentinel.pause.SafePauseActivity
+import vn.hoicon.sentinel.sensing.CallSignalStore
+import vn.hoicon.sentinel.sensing.CallStateMonitor
+import vn.hoicon.sentinel.work.GuardCheck
+import vn.hoicon.sentinel.work.GuardCheckScheduler
 import vn.hoicon.sentinel.ui.sp.SpPermissionFlow
 import android.animation.ValueAnimator
 import android.content.ActivityNotFoundException
@@ -90,6 +98,7 @@ class MainActivity : ComponentActivity() {
     private var fixFirst: SensorPermission? = null
     private var recipients by mutableStateOf(emptyList<SpLocal.Recipient>())
     private var week by mutableStateOf(emptyList<SpLocal.Event>())
+    private var marks by mutableStateOf(emptyMap<Long, CallerMarks.Mark?>())
     private var level by mutableStateOf(SpLevel.MANUAL)
     private var page by mutableStateOf(Page.HOME)
     private var familyPlan by mutableStateOf<String?>(null)
@@ -142,7 +151,8 @@ class MainActivity : ComponentActivity() {
         consents = ConsentSync(tokens, PairingApiClient(BuildConfig.API_BASE_URL))
         switches = ConsentSwitches(tokens)
         privacyDelete = PrivacyDelete(tokens, DataRequestApiClient(BuildConfig.API_BASE_URL))
-        if (paired) { // without a family member there is nothing to send or fetch: no background work at all
+        GuardCheckScheduler.schedule(this) // on this phone only: tells the person when Android switched the protection off
+        if (paired) { // without a family member there is nothing to send or fetch: no other background work
             HeartbeatScheduler.schedule(this)
             ThreatSyncScheduler.schedule(this)
             OutboxScheduler.schedulePeriodic(this)
@@ -230,7 +240,7 @@ class MainActivity : ComponentActivity() {
                         onBack = { page = Page.SETTINGS },
                     )
                     page == Page.RECIPIENTS -> SpRecipientsScreen(familyName, recipients) { page = Page.SETTINGS }
-                    page == Page.HISTORY -> SpHistoryScreen(week) { page = historyBack }
+                    page == Page.HISTORY -> SpHistoryScreen(week, { page = historyBack }, marks, talking = CallStateMonitor.talking(this), onMark = ::markCaller)
                     page == Page.SETTINGS -> SpSettingsScreen(
                         state = SpSettingsState(
                             recipients = recipients.size, level = level, grantedCount = granted.count { it in SP_PERMISSIONS },
@@ -246,6 +256,7 @@ class MainActivity : ComponentActivity() {
                         onPermissions = { switchNotice = null; page = Page.PERMISSIONS },
                         onHistory = { historyBack = Page.SETTINGS; page = Page.HISTORY },
                         onData = { switchNotice = null; page = Page.PRIVACY },
+                        onTrial = { startActivity(SafePauseActivity.intent(this@MainActivity, PauseRequest.trial())) },
                     )
                     else -> SpHomeScreen(
                         state = SpHomeState(
@@ -397,6 +408,21 @@ class MainActivity : ComponentActivity() {
         refresh() // appends the ledger row (or queues it when offline: the next resume retries)
     }
 
+    private fun markCaller(atMs: Long, mark: CallerMarks.Mark?) {
+        val tokens = tokens ?: return
+        if (CallStateMonitor.talking(this)) return // checked again: the call may have started with the choice open
+        lifecycleScope.launch {
+            val (saved, now) = withContext(Dispatchers.IO) { CallerMarks.set(tokens, atMs, mark) to CallerMarks.ofHistory(tokens) }
+            marks = now
+            // Marked right after the call, while the 10 minutes still run: the warning gets stronger at once.
+            // "Số quen" waits for the next call, so nobody can be talked into switching this one off.
+            if (saved && mark == CallerMarks.Mark.SCAM) CallSignalStore.update(this@MainActivity) {
+                if (it.phone?.h1?.let(CallerMarks::isScam) == true) it.copy(flagged = true) else it
+            }
+            if (!saved) Toast.makeText(this@MainActivity, R.string.family_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun canAnimateHome(): Boolean =
         page == Page.HOME && !windowOpen && !askChildSent && !needsRepair && !missingCore()
 
@@ -440,6 +466,8 @@ class MainActivity : ComponentActivity() {
         }
         drillsOffer = paired && tokens?.acceptedDrillsVersion != ConsentLedger.VERSION
         granted = SensorPermissions.granted(this)
+        GuardCheck.seen(this, granted)
+        lifecycleScope.launch { marks = withContext(Dispatchers.IO) { tokens?.let(CallerMarks::ofHistory).orEmpty() } }
         if (paired) switches?.let { sw -> switchStates = ConsentSwitches.SWITCHABLE.associateWith(sw::isOn) }
         val sync = consents ?: return
         // A permission turned off in Settings becomes a new granted=false ledger row (the ledger only grows).

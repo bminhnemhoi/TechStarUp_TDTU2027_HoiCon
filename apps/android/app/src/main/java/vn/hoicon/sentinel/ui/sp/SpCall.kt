@@ -1,5 +1,7 @@
 package vn.hoicon.sentinel.ui.sp
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -8,24 +10,34 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -44,6 +56,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import vn.hoicon.sentinel.R
 import vn.hoicon.sentinel.pause.HoldToContinue
+import vn.hoicon.sentinel.pause.PauseKind
 import vn.hoicon.sentinel.ui.PAUSE_COUNTDOWN_SECONDS
 import vn.hoicon.sentinel.ui.SafePauseActions
 
@@ -183,57 +196,104 @@ fun SpHangUpScreen(reason: String, notice: String?, live: Boolean, onCall: () ->
 
 // ================================================================= 8 Màn nhắc
 
-/**
- * E7, redesigned. Static on purpose: no decoration, no bounce (people under pressure). Same behaviour as the spec 022
- * screen: AI label first, the reason, one rule, the family password, a calm minute with no visible seconds, then
- * "Gọi người thân" (main), "Về màn hình chính", and the quiet hold-3-seconds to continue (rule 4).
- */
+/** The pause: a card over the bank app, or the whole page in the most dangerous cases (`PauseRequest.asCard`). */
 @Composable
 fun SpPauseScreen(
-    remote: Boolean,
+    kind: PauseKind,
+    card: Boolean,
+    trial: Boolean,
     callActive: Boolean,
+    talking: Boolean,
     callName: String?,
     secondsLeft: Int,
     status: HoldToContinue.Status,
     statusText: String,
     progress: Float,
     actions: SafePauseActions,
-) = SpUrgent {
+) {
+    val remote = kind == PauseKind.REMOTE_CONTROL
     val head = stringResource(
         when {
-            remote -> R.string.sp_pause_head_remote
+            card -> if (callActive) R.string.sp_pause_card_active else R.string.sp_pause_card_ended
+            kind == PauseKind.MANUAL -> R.string.sp_pause_head_manual
+            remote && callActive -> R.string.sp_pause_head_remote
+            remote -> R.string.sp_pause_head_remote_ended
             callActive -> R.string.sp_pause_head
             else -> R.string.sp_pause_head_ended
         },
     )
-    val calmDone = secondsLeft <= 0
-    SpScreen(
-        top = {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SpAiLine(stringResource(R.string.sp_ai), Modifier.weight(1f))
-                SpListenMini(actions.onReplay)
-            }
-        },
-        dock = {
-            SpButton(
-                if (callName != null) stringResource(R.string.sp_pause_call_named, callName) else stringResource(R.string.sp_pause_call),
-                actions.onAskChild, icon = SpIcon.Phone,
+    val buttons: @Composable ColumnScope.() -> Unit = {
+        SpButton(
+            when {
+                talking && callName != null -> stringResource(R.string.sp_pause_message_named, callName)
+                talking -> stringResource(R.string.sp_pause_message)
+                callName != null -> stringResource(R.string.sp_pause_call_named, callName)
+                else -> stringResource(R.string.sp_pause_call)
+            },
+            actions.onAskChild, icon = if (talking) SpIcon.Chat else SpIcon.Phone,
+        )
+        SpButton(stringResource(if (card) R.string.sp_pause_leave else R.string.pause_cancel), actions.onCancel, kind = SpKind.Alt)
+        if (status == HoldToContinue.Status.ConfirmReady) {
+            SpButton(stringResource(R.string.pause_confirm_button), actions.onConfirm, kind = SpKind.Plain)
+        } else {
+            SpPauseHold(kind != PauseKind.FINANCIAL, status, progress, actions)
+        }
+        if (statusText.isNotEmpty()) {
+            Text(
+                statusText, style = SpType.Body, color = Sp.Ink2, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
             )
-            SpButton(stringResource(R.string.pause_cancel), actions.onCancel, kind = SpKind.Alt)
-            if (status == HoldToContinue.Status.ConfirmReady) {
-                SpButton(stringResource(R.string.pause_confirm_button), actions.onConfirm, kind = SpKind.Plain)
-            } else {
-                SpPauseHold(remote, status, progress, actions)
+        }
+    }
+    val top: @Composable () -> Unit = {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SpAiLine(stringResource(if (trial) R.string.sp_pause_trial else if (card) R.string.notif_ai_subtext else R.string.sp_ai), Modifier.weight(1f))
+            SpListenMini(actions.onReplay)
+        }
+    }
+    // The card is compact like a notification; only its message is enlarged. The page keeps every large size.
+    if (card) SpPauseCard(top, head, buttons) else SpUrgent { SpPausePage(top, head, remote, secondsLeft, buttons) }
+}
+
+/**
+ * Looks like a notification, stays until a button is pressed. The bank app stays visible behind it but cannot be
+ * touched. The very first frame already shows the whole card; it only settles down a few dp.
+ */
+@Composable
+private fun SpPauseCard(top: @Composable () -> Unit, head: String, buttons: @Composable ColumnScope.() -> Unit) {
+    val drop = remember { Animatable(1f) }
+    val motion = spMotionOn()
+    LaunchedEffect(Unit) { if (motion) drop.animateTo(0f, tween(220, easing = LinearOutSlowInEasing)) else drop.snapTo(0f) }
+    SpBarIcons(dark = false)
+    Box(Modifier.fillMaxSize().background(Sp.Ink.copy(alpha = 0.55f)).safeDrawingPadding().padding(8.dp), contentAlignment = Alignment.TopCenter) {
+        val shape = RoundedCornerShape(28.dp)
+        Column(
+            Modifier.spColumnWidth().graphicsLayer { translationY = -24.dp.toPx() * drop.value }.clip(shape).background(Sp.Paper)
+                .border(2.dp, Sp.HighAc, shape).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            top()
+            SpUrgent {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SpH2(stringResource(R.string.sp_pause_card_title), color = Sp.HighFg)
+                    Text(head, style = SpType.Body, color = Sp.Ink)
+                }
             }
-            if (statusText.isNotEmpty()) {
-                Text(
-                    statusText, style = SpType.Body, color = Sp.Ink2, textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-                )
-            }
-        },
-        gap = 14.dp,
-    ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = buttons)
+        }
+    }
+}
+
+@Composable
+private fun SpPausePage(
+    top: @Composable () -> Unit,
+    head: String,
+    remote: Boolean,
+    secondsLeft: Int,
+    buttons: @Composable ColumnScope.() -> Unit,
+) {
+    val calmDone = secondsLeft <= 0
+    SpScreen(top = top, dock = buttons, gap = 14.dp) {
         SpH1(stringResource(R.string.sp_pause_title), color = Sp.HighFg)
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Sp.HighBg).border(2.dp, Color(0xFFF3C9B3), RoundedCornerShape(16.dp))
@@ -270,7 +330,7 @@ private fun SpPauseHold(remote: Boolean, status: HoldToContinue.Status, progress
     val longLabel = stringResource(R.string.pause_continue_long_click_label)
     val shape = RoundedCornerShape(18.dp)
     Box(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(shape).background(Color.Transparent).border(2.dp, Sp.Line, shape)
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).height(IntrinsicSize.Min).clip(shape).background(Color.Transparent).border(2.dp, Sp.Line, shape)
             .pointerInput(Unit) {
                 detectTapGestures(onPress = {
                     actions.onHoldPress()
@@ -287,7 +347,7 @@ private fun SpPauseHold(remote: Boolean, status: HoldToContinue.Status, progress
             },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.align(Alignment.CenterStart).fillMaxWidth(progress.coerceIn(0f, 1f)).heightIn(min = 64.dp).height(64.dp).background(Sp.Teal.copy(alpha = 0.12f)))
+        Box(Modifier.align(Alignment.CenterStart).fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().background(Sp.Teal.copy(alpha = 0.12f)))
         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SpIconView(SpIcon.Hand, Sp.Ink2, 22.dp)
             Text(if (holding) stringResource(R.string.sp_pause_holding) else label, style = SpType.ButtonPlain, color = Sp.Ink, textAlign = TextAlign.Center)

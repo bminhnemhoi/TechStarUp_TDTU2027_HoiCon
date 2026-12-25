@@ -112,6 +112,23 @@ class TokenStorage(private val prefs: SharedPreferences?) {
         return write { putStringSet(VOICE_MARKED, marked) }
     }
 
+    internal fun knownCallers(): Set<String> = read { getStringSet(KNOWN_CALLERS, null)?.toSet() }.orEmpty()
+
+    internal fun saveMarks(known: Set<String>, scam: Set<String>): Boolean = write {
+        putStringSet(KNOWN_CALLERS, known)
+        putStringSet(VOICE_MARKED, scam)
+    }
+
+    /** Call time to h1, for marking a number from the history. Same 30 days and 200 rows as the history itself. */
+    internal fun recentCallers(): Map<Long, String> = read { getStringSet(RECENT_CALLERS, null) }.orEmpty().mapNotNull { row ->
+        row.substringBefore('|').toLongOrNull()?.to(row.substringAfter('|'))
+    }.toMap()
+
+    internal fun rememberCaller(atMs: Long, h1: String): Boolean {
+        val kept = (recentCallers() + (atMs to h1)).filterKeys { atMs - it < RECENT_KEEP_MS }.toSortedMap().entries.toList().takeLast(200)
+        return write { putStringSet(RECENT_CALLERS, kept.mapTo(mutableSetOf()) { "${it.key}|${it.value}" }) }
+    }
+
     internal fun alertSession(): String? = read { getString(ALERT_SESSION, null) }
 
     /** Only a random handle goes to WorkManager. Old jobs cannot run for another login or pairing. */
@@ -230,6 +247,7 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     fun clear() {
         synchronized(callbackLock) {
             callbackHash = null
+            CallerMarks.forget()
             write { clear() }
         }
     }
@@ -272,6 +290,9 @@ class TokenStorage(private val prefs: SharedPreferences?) {
         private const val VOICE_CONSENT = "listen_calls"
         private const val VOICE_VERSION = "2026-12-21c"
         private const val VOICE_MARKED = "local_marked_callers"
+        private const val KNOWN_CALLERS = "local_known_callers"
+        private const val RECENT_CALLERS = "local_recent_callers"
+        private const val RECENT_KEEP_MS = 30L * 24 * 60 * 60 * 1000
         private const val ALERT_VERSION = "sp_alert_version"
         private const val PENDING_DELETE_ID = "pending_delete_id"
         private const val PENDING_DELETE_AFTER = "pending_delete_after"

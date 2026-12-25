@@ -59,7 +59,7 @@ class AiDisclosureCopyTest {
 
     @Test
     fun everyNotificationHasTheAiSubtext() {
-        assertEquals("Thông báo từ AI", string("notif_ai_subtext"))
+        assertEquals("Trợ lý AI", string("notif_ai_subtext")) // short, or Android cuts the title of the notification
         val source = file("hoicon.appNotifications")
         val builders = Regex("""Notification\.Builder\(""").findAll(source).count()
         val subtexts = Regex("""\.setSubText\(context\.getString\(R\.string\.notif_ai_subtext\)\)""").findAll(source).count()

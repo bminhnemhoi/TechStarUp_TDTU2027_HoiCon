@@ -207,6 +207,17 @@
     <string name="sp_pause_head">Số lạ đang gọi · vừa mở ngân hàng</string>
     <string name="sp_pause_head_ended">Vừa có cuộc gọi lạ · vừa mở ngân hàng</string>
     <string name="sp_pause_head_remote">Số lạ đang gọi · vừa mở ứng dụng điều khiển từ xa</string>
+    <string name="sp_pause_head_remote_ended">Vừa có cuộc gọi lạ · vừa mở ứng dụng điều khiển từ xa</string>
+    <string name="sp_pause_head_manual">Đang bị người gọi giục</string>
+    <string name="sp_pause_card_active">Đang có số lạ gọi</string>
+    <string name="sp_pause_card_ended">Vừa có số lạ gọi</string>
+    <string name="sp_pause_card_title">Khoan chuyển tiền đã</string>
+    <string name="sp_pause_trial">Chạy thử, không báo cho ai.</string>
+    <string name="sp_pause_leave">Thoát ứng dụng</string>
+    <string name="sp_pause_message">Nhắn người thân</string>
+    <string name="sp_pause_message_named">Nhắn %1$s</string>
+    <string name="pause_trial_done">Chạy thử xong. Khi có thật, SafePause sẽ mở sẵn tin nhắn hoặc cuộc gọi.</string>
+    <string name="family_message">Mình đang nghe một số lạ và thấy bị giục. Gọi lại cho mình ngay nhé.</string>
     <string name="sp_pause_title">Có thể là lừa đảo</string>
     <string name="sp_pause_rule">Công an, ngân hàng không gọi đòi chuyển tiền.</string>
     <string name="sp_pause_rule_remote">Công an, ngân hàng không gọi đòi cài ứng dụng.</string>
@@ -284,6 +295,7 @@
     <string name="sp_set_number_tail">··· %1$s</string>
     <string name="sp_set_number_none">Chưa chọn</string>
     <string name="sp_set_drills">Tập nhận biết lừa đảo</string>
+    <string name="sp_set_trial">Chạy thử màn nhắc</string>
     <string name="sp_set_version">Phiên bản %1$s</string>
 
     <!-- 12 Người nhận -->
@@ -344,9 +356,16 @@
     <string name="sp_hist_title">7 ngày qua</string>
     <string name="sp_hist_pause">Đã nhắc dừng</string>
     <string name="sp_hist_pause_sub">Khi mở %1$s</string>
+    <string name="sp_hist_pause_self">Bấm “Đang bị giục”</string>
     <string name="sp_hist_call">Số lạ ··· %1$s</string>
     <string name="sp_hist_call_any">Số lạ</string>
     <string name="sp_hist_ask">Đã nhờ người thân</string>
+    <string name="sp_mark">Đánh dấu</string>
+    <string name="sp_mark_known">Số quen</string>
+    <string name="sp_mark_scam">Lừa đảo</string>
+    <string name="sp_mark_clear">Bỏ đánh dấu</string>
+    <string name="sp_mark_effect">Số quen: lần sau chỉ nhắc nhẹ. Lừa đảo: lần sau cảnh báo mạnh.</string>
+    <string name="sp_mark_wait">Cúp máy rồi mới đánh dấu được.</string>
     <string name="sp_hist_empty">Chưa có cuộc gọi lạ nào trong 7 ngày qua.</string>
     <string name="sp_hist_note">Chỉ lưu trên máy này, tự xóa sau 30 ngày.</string>
 

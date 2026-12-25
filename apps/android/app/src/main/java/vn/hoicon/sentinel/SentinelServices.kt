@@ -14,6 +14,7 @@ import vn.hoicon.sentinel.data.consent.ConsentLedger
 import vn.hoicon.sentinel.data.consent.consentTexts
 import vn.hoicon.sentinel.data.local.SentinelDatabase
 import vn.hoicon.sentinel.data.local.TinkCryptoHelper
+import vn.hoicon.sentinel.data.local.CallerMarks
 import vn.hoicon.sentinel.data.local.TokenStorage
 import vn.hoicon.sentinel.data.outbox.FlushOutcome
 import vn.hoicon.sentinel.data.outbox.OutboxRepository
@@ -60,7 +61,7 @@ class SentinelServices private constructor(private val app: Context) {
         launch { Uuid7.generate() }
         // Load the stored threat list into memory, off the main thread, so onScreenCall only reads a volatile field.
         launch { threatSyncer.loadFromDisk() }
-        launch { TokenStorage.create(app).warmCallback() }
+        launch { TokenStorage.create(app).let { it.warmCallback(); CallerMarks.warm(it) } }
     }
 
     val events = EventFactory(appVersion = BuildConfig.VERSION_NAME, rulesVersion = RiskEngine.VERSION)

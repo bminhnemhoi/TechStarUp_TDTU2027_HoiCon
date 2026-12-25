@@ -21,6 +21,9 @@ Hạn lưu theo `docs/DATA-MODEL.md` §6. Cột "Máy chủ có thực thi?" nó
 | `voice_input` | Giọng nói trả lời "có/không/không biết" qua nhận dạng của Android | — | **Chưa**: chưa có tính năng; chưa có mã ghi/kiểm |
 | `pilot_research` | Heartbeat 15 phút (trạng thái quyền, phiên bản), số liệu thí điểm tổng hợp | `device_heartbeats` 90 ngày | **Chưa**: heartbeat chỉ kiểm `core_protection` |
 
+Chỉ nằm trên máy, không gửi đi (app SafePause, ADR-013): `h1` của số lạ gọi trong 30 ngày để người dùng đánh dấu "Số quen" hoặc
+"Lừa đảo", và danh sách đã đánh dấu; lưu trong kho mã hóa, xóa cùng dữ liệu app.
+
 ## 2. Luồng dữ liệu
 Máy (Android) → máy chủ HỏiCon (VPS, Việt Nam hoặc nơi đội chọn; Caddy HTTPS) → nhà cung cấp LLM (nước ngoài: **chỉ dữ liệu đã che PII**,
 gói trả phí không dùng để huấn luyện — cần xác nhận điều khoản thật khi có khóa API) → Zalo (người giám hộ). Mọi lời gọi LLM đi qua `llm_router`
