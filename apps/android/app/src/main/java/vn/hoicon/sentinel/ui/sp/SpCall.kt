@@ -222,6 +222,14 @@ fun SpPauseScreen(
             else -> R.string.sp_pause_head_ended
         },
     )
+    val hint: @Composable () -> Unit = {
+        if (statusText.isNotEmpty()) {
+            Text(
+                statusText, style = SpType.Body, color = Sp.Ink2, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+    }
     val buttons: @Composable ColumnScope.() -> Unit = {
         SpButton(
             when {
@@ -233,17 +241,15 @@ fun SpPauseScreen(
             actions.onAskChild, icon = if (talking) SpIcon.Chat else SpIcon.Phone,
         )
         SpButton(stringResource(if (card) R.string.sp_pause_leave else R.string.pause_cancel), actions.onCancel, kind = SpKind.Alt)
+        // The hint comes and goes while the finger is down, so it must never move the button away from the finger: that
+        // cancelled every hold. The page's buttons hang from the bottom, the card's from the top.
+        if (!card) hint()
         if (status == HoldToContinue.Status.ConfirmReady) {
             SpButton(stringResource(R.string.pause_confirm_button), actions.onConfirm, kind = SpKind.Plain)
         } else {
             SpPauseHold(kind != PauseKind.FINANCIAL, status, progress, actions)
         }
-        if (statusText.isNotEmpty()) {
-            Text(
-                statusText, style = SpType.Body, color = Sp.Ink2, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        }
+        if (card) hint()
     }
     val top: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

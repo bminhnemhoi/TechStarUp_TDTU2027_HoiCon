@@ -71,6 +71,9 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     /** On the line right now: a second call is hard to place, so the main button writes a message instead. */
     private var talking by mutableStateOf(false)
 
+    /** The person hung up while the pause was open: the words must stop saying a call is on. */
+    private var hungUp by mutableStateOf(false)
+
     // View variant (debug A/B only)
     private var progressBar: View? = null
     private var statusView: TextView? = null
@@ -83,7 +86,9 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
         override fun run() {
             val elapsed = (SystemClock.elapsedRealtime() - countdownStartedAt) / 1000
             secondsLeft = (PAUSE_COUNTDOWN_SECONDS - elapsed).toInt().coerceAtLeast(0)
-            talking = readTalking()
+            val now = readTalking()
+            hungUp = !now && (hungUp || talking)
+            talking = now
             handler.postDelayed(this, COUNTDOWN_STEP_MS) // goes on after the minute: the call can end at any time
         }
     }
@@ -265,7 +270,7 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
                 kind = request.kind,
                 card = request.asCard,
                 trial = request.trial,
-                callActive = request.callActive,
+                callActive = request.callActive && !hungUp,
                 talking = talking,
                 callName = callName,
                 secondsLeft = secondsLeft,
@@ -452,6 +457,7 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     private fun readIntent(intent: Intent?) {
         request = PauseRequest.from(intent)
         talking = readTalking()
+        hungUp = false
     }
 
     companion object {

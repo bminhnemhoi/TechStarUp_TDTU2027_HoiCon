@@ -60,6 +60,15 @@ class GuardVpnService : VpnService() {
             }
         }
 
+        /** "Xóa toàn bộ dữ liệu": both link protections go off with everything else. */
+        fun turnOff(context: Context): Unit {
+            GuardConsent.record(context, GuardPurpose.OPEN_LINKS, false)
+            GuardConsent.recordFilter(context, false)
+            if (status.value == Status.ACTIVE || status.value == Status.STARTING) {
+                context.startService(Intent(context, GuardVpnService::class.java).setAction(STOP))
+            }
+        }
+
         private const val STATUS_CHANNEL = "local_dns"
         private const val ALERT_CHANNEL = "blocked_dns"
         private const val STATUS_ID = 8701
@@ -266,7 +275,8 @@ class GuardVpnService : VpnService() {
     private fun shutdown(): Unit {
         if (closed) return
         closed = true
-        provider?.close()
+        // Closing a live TLS connection writes to the network, which Android forbids (crash) on the main thread.
+        provider?.let { Thread(it::close, "HoiCon-DNS-close").start() }
         if (monitoring) networks.unregisterNetworkCallback(monitor)
         try {
             tunnel?.close()

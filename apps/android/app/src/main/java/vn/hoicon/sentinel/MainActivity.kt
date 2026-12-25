@@ -2,6 +2,7 @@ package vn.hoicon.sentinel
 
 import android.widget.Toast
 import vn.hoicon.sentinel.data.local.CallerMarks
+import vn.hoicon.sentinel.linkguard.GuardVpnService
 import vn.hoicon.sentinel.pause.PauseRequest
 import vn.hoicon.sentinel.pause.SafePauseActivity
 import vn.hoicon.sentinel.sensing.CallSignalStore
@@ -395,6 +396,7 @@ class MainActivity : ComponentActivity() {
         vn.hoicon.sentinel.data.drill.PrefsDrillStore(this).clearAll()
         Notifications.cancelDrillInvitation(this)
         SpLocal.clear(this)
+        GuardVpnService.turnOff(this)
         tokens?.clear()
         startActivity(Intent(this, OnboardingActivity::class.java).putExtra(reason, true))
         finish()

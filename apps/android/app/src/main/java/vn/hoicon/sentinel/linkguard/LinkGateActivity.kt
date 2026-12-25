@@ -1,5 +1,6 @@
 package vn.hoicon.sentinel.linkguard
 
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -43,6 +44,12 @@ import vn.hoicon.sentinel.ui.theme.RiskMediumFg
 class LinkGateActivity : ComponentActivity() {
     private var error by mutableStateOf(false)
     private var forwarding = false
+
+    internal companion object {
+        /** Shows the verdict; never opens the browser by itself. */
+        fun checkOnly(context: Context, link: String): Intent =
+            Intent(Intent.ACTION_SEND, null, context, LinkGateActivity::class.java).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?): Unit {
         super.onCreate(savedInstanceState)

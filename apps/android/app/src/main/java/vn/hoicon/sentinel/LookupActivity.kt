@@ -2,6 +2,7 @@ package vn.hoicon.sentinel
 
 import android.content.ClipboardManager
 import android.content.Intent
+import vn.hoicon.sentinel.linkguard.LinkGateActivity
 import vn.hoicon.sentinel.linkguard.ReadOnlyActivity
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -11,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -46,6 +48,12 @@ class LookupActivity : ComponentActivity() {
         enableEdgeToEdge()
         model.incidentId = intent.getStringExtra(EXTRA_INCIDENT_ID)
         setContent {
+            LaunchedEffect(model.localLink) {
+                model.localLink?.let {
+                    model.localLinkOpened()
+                    startActivity(LinkGateActivity.checkOnly(this@LookupActivity, it))
+                }
+            }
             // Warnings, calls and transfers must be at full contrast on the first frame.
             val animate = model.step != LookupStep.RESULT || model.outcome?.let(::animateLinkResult) == true
             MotionScreen(model.step.ordinal, enabled = animate) {

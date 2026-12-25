@@ -259,7 +259,7 @@
     <string name="sp_check_qr">Quét mã QR</string>
     <string name="sp_check_note">Tin nhắn dài: kiểm tra trên web SafePause.</string>
     <string name="sp_check_go">Kiểm tra</string>
-    <string name="sp_check_not_connected">Kết nối người thân để tra số và link</string>
+    <string name="sp_check_not_connected">Kết nối người thân để tra số. Link thì tra được ngay.</string>
     <string name="sp_check_empty">Nhập hoặc dán một số điện thoại hay đường link.</string>
     <string name="sp_result_title">Kết quả</string>
     <string name="sp_result_danger">Nguy hiểm</string>
@@ -323,7 +323,7 @@
     <!-- 13 Dữ liệu -->
     <string name="sp_data_title">Dữ liệu</string>
     <string name="sp_data_kept">Lưu trên máy</string>
-    <string name="sp_data_kept1">3 số cuối của số lạ đã gọi</string>
+    <string name="sp_data_kept1">3 số cuối của số lạ, số đã đánh dấu (mã hóa)</string>
     <string name="sp_data_kept2">Lần nhắc dừng, câu trả lời của người thân</string>
     <string name="sp_data_never">Không bao giờ lưu</string>
     <string name="sp_data_never1">Ghi âm, tin nhắn, danh bạ, số dư</string>

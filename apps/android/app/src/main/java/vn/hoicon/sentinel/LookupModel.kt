@@ -63,6 +63,10 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
     var previewUrl: String? = null
         private set
 
+    /** A link the server cannot answer for (no family member yet, no network): the activity hands it to the on-device check. */
+    var localLink by mutableStateOf<String?>(null)
+        private set
+
     /** Set once by the activity from its intent; a malformed id is dropped by the client, never sent. */
     var incidentId: String? = null
 
@@ -102,8 +106,9 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
             else -> null
         }
         if (error != null) return
+        val raw = text
         text = ""
-        run(input, LookupVia.TYPED)
+        run(input, LookupVia.TYPED, raw)
     }
 
     /** "Dán đường link": the pasted text goes into the box (the person still presses "Kiểm tra"). */
@@ -125,8 +130,8 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
                 val bank = bankForBin(qr.bankBin, app.resources.getStringArray(R.array.vietqr_banks))
                 show(LookupOutcome.Transfer(qr.payeeName, qr.amountVnd, bank, qr.accountTail))
             }
-            is QrContent.Link -> LookupInput.parse(content.url).let { if (it is LookupInput.Link) run(it, LookupVia.QR) else unreadable() }
-            is QrContent.Phone -> LookupInput.parse(content.number).let { if (it is LookupInput.Phone) run(it, LookupVia.QR) else unreadable() }
+            is QrContent.Link -> LookupInput.parse(content.url).let { if (it is LookupInput.Link) run(it, LookupVia.QR, content.url) else unreadable() }
+            is QrContent.Phone -> LookupInput.parse(content.number).let { if (it is LookupInput.Phone) run(it, LookupVia.QR, "") else unreadable() }
             QrContent.Unreadable -> unreadable()
         }
     }
@@ -138,7 +143,17 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
         step = LookupStep.RESULT
     }
 
-    private fun run(input: LookupInput, via: LookupVia) {
+    fun localLinkOpened() {
+        localLink = null
+    }
+
+    /** [raw] is the whole link, for the check on this phone only: the server gets the cut one in [input]. */
+    private fun run(input: LookupInput, via: LookupVia, raw: String) {
+        val link = if (input is LookupInput.Link) fullLink(raw) else null
+        if (link != null && !storage.hasValidToken()) {
+            localLink = link
+            return
+        }
         previewUrl = (input as? LookupInput.Link)?.takeIf {
             it.hint != vn.hoicon.sentinel.domain.lookup.UrlHint.DOWNLOAD &&
                 it.hint != vn.hoicon.sentinel.domain.lookup.UrlHint.AUTHORITY
@@ -146,8 +161,13 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
         checking = true
         HcTiming.mark("lookup_tapped")
         viewModelScope.launch {
-            outcome = withContext(Dispatchers.IO) { checker.check(input, incidentId, via) }
+            val result = withContext(Dispatchers.IO) { checker.check(input, incidentId, via) }
             checking = false
+            if (link != null && result is LookupOutcome.Offline) {
+                localLink = link
+                return@launch
+            }
+            outcome = result
             step = LookupStep.RESULT
             HcTiming.mark("lookup_result")
         }
@@ -161,7 +181,10 @@ class LookupModel(private val app: Application) : AndroidViewModel(app) {
 
     private fun syncConsents(): ConsentSync.Outcome = consents.run(SensorPermissions.granted(app), consentTexts(app.resources))
 
-    private companion object {
-        const val MAX_INPUT = 2048
+    internal companion object {
+        private const val MAX_INPUT = 2048
+
+        /** People type "vietcombank.com.vn"; the on-device check needs a whole address. */
+        fun fullLink(raw: String): String = raw.trim().let { if ("://" in it) it else "https://$it" }
     }
 }
