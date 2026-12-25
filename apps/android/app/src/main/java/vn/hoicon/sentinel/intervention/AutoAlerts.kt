@@ -12,6 +12,7 @@ import vn.hoicon.sentinel.BuildConfig
 import vn.hoicon.sentinel.CallProtection
 import vn.hoicon.sentinel.SentinelServices
 import vn.hoicon.sentinel.data.local.TokenStorage
+import vn.hoicon.sentinel.sensing.CallSignalStore
 
 /** Automatic alerts never queue or reuse the v1 token. A manual request can wait for connectivity before its first POST. */
 internal object AutoAlerts {
@@ -35,9 +36,7 @@ internal object AutoAlerts {
     ): Unit {
         if (drill || key.isBlank() || (manual && reason != AlertReason.VOICE)) return
         val app = context.applicationContext
-        val episode = CallProtection.activeKey ?: if (key.startsWith("pause:")) {
-            CallProtection.pauseEpisode(app) ?: key
-        } else key
+        val episode = CallProtection.activeKey ?: alertEpisode(key, CallSignalStore.load(app)?.latestScreenedAtMs)
         scope.launch {
             val store = TokenStorage.create(app)
             fun failed(): Unit {

@@ -50,6 +50,10 @@ internal enum class AlertReason(val purpose: AlertPurpose, val message: String) 
  * The key is never transmitted. A second screened call has a different timestamp. */
 internal fun callEpisode(screenedAt: Long): String = "screened:$screenedAt"
 
+/** Opening the bank again during the same call is the same episode. A pause the person opened by hand is its own: the stored call may be old. */
+internal fun alertEpisode(key: String, screenedAt: Long?): String =
+    if (screenedAt != null && key.startsWith("pause:") && !key.startsWith("pause:manual:")) callEpisode(screenedAt) else key
+
 /** An episode is consumed before the first POST. No delayed alerts or retry after an ambiguous response. */
 internal class AlertOnce {
     private val attempts = linkedMapOf<String, CompletableDeferred<Boolean>>()
