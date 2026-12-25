@@ -7,6 +7,7 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
+import vn.hoicon.sentinel.linkguard.GuardVpnService
 import vn.hoicon.sentinel.sensing.Notifications
 import vn.hoicon.sentinel.sensing.SensorPermission
 import vn.hoicon.sentinel.sensing.SensorPermissions
@@ -25,12 +26,14 @@ object GuardCheck {
     fun seen(context: Context, granted: Set<SensorPermission>) {
         prefs(context).edit().putStringSet("on", granted.mapTo(mutableSetOf()) { it.name }).apply()
         Notifications.cancelGuardOff(context)
+        GuardVpnService.resume(context)
     }
 
     internal fun lost(before: Set<String>, granted: Set<SensorPermission>): Set<SensorPermission> =
         CORE.filterTo(mutableSetOf()) { it.name in before && it !in granted }
 
     fun run(context: Context) {
+        GuardVpnService.resume(context)
         val before = prefs(context).getStringSet("on", null).orEmpty().toSet()
         val lost = lost(before, SensorPermissions.granted(context))
         if (lost.isEmpty()) return

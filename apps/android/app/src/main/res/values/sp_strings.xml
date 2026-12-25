@@ -295,6 +295,7 @@
     <string name="sp_set_number_tail">··· %1$s</string>
     <string name="sp_set_number_none">Chưa chọn</string>
     <string name="sp_set_drills">Tập nhận biết lừa đảo</string>
+    <string name="sp_no_voice">Máy chưa có giọng đọc tiếng Việt.</string>
     <string name="sp_set_trial">Chạy thử màn nhắc</string>
     <string name="sp_set_version">Phiên bản %1$s</string>
 

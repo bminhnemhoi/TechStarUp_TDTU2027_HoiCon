@@ -18,7 +18,6 @@ import vn.hoicon.sentinel.intervention.AlertReason
 import vn.hoicon.sentinel.intervention.AutoAlerts
 import vn.hoicon.sentinel.pause.Dialer
 import vn.hoicon.sentinel.pause.Speaker
-import vn.hoicon.sentinel.sensing.Notifications
 import vn.safepause.guard.CallGate
 import vn.safepause.guard.CallerView
 import vn.safepause.guard.Card
@@ -158,7 +157,7 @@ class ListeningService : AccessibilityService() {
         cancel()
         val card = Card(Tone.WATCH, "Chưa nghe được", listOf("Bác có thể mở trợ lý cuộc gọi bằng tay."),
             primary = "Đóng" to ::cancel)
-        if (!show(card)) Notifications.showCaller(this, false)
+        show(card) // refused: the call's own notification is still there, with the button that opens the pause
         main.postDelayed(close, 12_000)
     }
 
