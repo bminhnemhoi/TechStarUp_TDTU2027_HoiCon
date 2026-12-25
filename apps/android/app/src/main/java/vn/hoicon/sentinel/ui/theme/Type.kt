@@ -16,17 +16,17 @@ val BeVietnamPro = FontFamily(
     Font(R.font.be_vietnam_pro_bold, FontWeight.Bold),
 )
 
-private fun style(size: Int, lineSize: Int, weight: Int) = TextStyle(
-    fontFamily = BeVietnamPro,
+private fun style(size: Int, lineSize: Int, weight: Int, family: FontFamily = BeVietnamPro) = TextStyle(
+    fontFamily = family,
     fontWeight = FontWeight(weight),
     fontSize = size.sp,
     lineHeight = lineSize.sp,
 )
 
 private val tokens = HoiConTokens.Type
-private val display = style(tokens.DisplaySp, tokens.DisplayLineSp, tokens.DisplayWeight)
-private val headline = style(tokens.HeadlineSp, tokens.HeadlineLineSp, tokens.HeadlineWeight)
-private val title = style(tokens.TitleSp, tokens.TitleLineSp, tokens.TitleWeight)
+private val display = style(tokens.DisplaySp, tokens.DisplayLineSp, 900, vn.hoicon.sentinel.ui.sp.Nunito)
+private val headline = style(tokens.HeadlineSp, tokens.HeadlineLineSp, 900, vn.hoicon.sentinel.ui.sp.Nunito)
+private val title = style(tokens.TitleSp, tokens.TitleLineSp, 800, vn.hoicon.sentinel.ui.sp.Nunito)
 private val bodyLarge = style(tokens.BodyLargeSp, tokens.BodyLargeLineSp, tokens.BodyLargeWeight)
 private val body = style(tokens.BodySp, tokens.BodyLineSp, tokens.BodyWeight)
 private val button = style(tokens.ButtonSp, tokens.ButtonLineSp, tokens.ButtonWeight)

@@ -9,6 +9,8 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import vn.hoicon.rules.AnswerPulse
+import vn.hoicon.rules.CallPhase
+import vn.hoicon.sentinel.BuildConfig
 import android.os.Build
 import android.telephony.PhoneStateListener
 import android.telephony.TelephonyCallback
@@ -89,6 +91,31 @@ class CallStateMonitor(private val context: Context) {
     fun connected(): Boolean {
         telephonyState?.let { return it == TelephonyManager.CALL_STATE_OFFHOOK }
         return lastAudioMode == AudioManager.MODE_IN_CALL
+    }
+
+    /** One reading for the talk clock. */
+    fun phase(): CallPhase {
+        if (BuildConfig.DEBUG) simulated?.let { return it }
+        return when {
+            !inCall() -> CallPhase.IDLE
+            connected() -> CallPhase.CONNECTED
+            else -> CallPhase.RINGING
+        }
+    }
+
+    companion object {
+        /** Debug builds only: the scenario receiver plays a call on devices without a SIM (MuMu, Test Lab). */
+        @Volatile var simulated: CallPhase? = null
+
+        /**
+         * Is the person on the line right now, in a phone call or an app call (Zalo…)? Only picks "message" over "call"
+         * on the pause; the risk window itself never listens to app calls (SEC-9).
+         */
+        fun talking(context: Context): Boolean {
+            if (BuildConfig.DEBUG) simulated?.let { return it == CallPhase.CONNECTED }
+            val mode = context.getSystemService(AudioManager::class.java).mode
+            return mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION
+        }
     }
 
     private fun onAudioMode(mode: Int) {

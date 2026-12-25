@@ -32,7 +32,7 @@ class LookupCheckerTest {
     private fun answer(kind: LookupKind = LookupKind.PHONE, verdict: LookupVerdict = LookupVerdict.DANGEROUS) = LookupAnswer(
         verificationId = "01851bd2-0000-7000-8000-0000000000aa", kind = kind, verdict = verdict, confidence = 0.9,
         reasons = listOf(LookupReason("listed_high", "…")), sources = emptyList(),
-        disclaimer = "Đây là trợ lý AI HỏiCon.", incidentLevel = null, isDemo = false,
+        disclaimer = "Đây là trợ lý AI SafePause.", incidentLevel = null, isDemo = false,
     )
 
     private class FakeGateway(var results: MutableList<LookupResult>) : LookupGateway {
@@ -154,6 +154,9 @@ class LookupCheckerTest {
         val gw = FakeGateway(mutableListOf())
         val out = checker(gw, holderWith(flagged.h1), token = null).check(LookupInput.Phone(flagged))
         assertEquals(true, assertIs<LookupOutcome.Offline>(out).possiblyListed)
+        // Nothing on the phone's list: say a family member must be connected, not "try again when online".
+        val unknown = checker(gw, holderWith(flagged.h1), token = null).check(LookupInput.Phone(stranger))
+        assertEquals(LookupOutcome.Notice(NoticeReason.NOT_CONNECTED), unknown)
         assertTrue(gw.incidents.isEmpty())
     }
 

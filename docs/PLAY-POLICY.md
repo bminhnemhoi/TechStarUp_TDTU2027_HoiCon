@@ -10,7 +10,7 @@
 | Vai trò `CALL_SCREENING` | biết cuộc gọi từ **số lạ** (hệ thống chỉ gọi `onScreenCall` cho số không có trong danh bạ), gắn nhãn số bị gắn cờ | — (vai trò người dùng cấp) | **đang dùng** (P1-S1) |
 | ~~`READ_PHONE_STATE`~~ | ~~trạng thái cuộc gọi~~ | — | **không dùng** — `AudioManager.mode` đủ (ADR-007) |
 | `PACKAGE_USAGE_STATS` (quyền đặc biệt) | biết app tài chính lên tiền cảnh **chỉ trong cửa sổ rủi ro ≤ 10 phút** | giải trình trong Data safety + mô tả trong app | **đang dùng** |
-| `SYSTEM_ALERT_WINDOW` | **chỉ** để được mở SafePause từ nền (miễn trừ BAL) — **không vẽ overlay**, không đè app ngân hàng | — | **đang dùng** |
+| `SYSTEM_ALERT_WINDOW` | **chỉ** để được mở SafePause từ nền (miễn trừ BAL), gồm việc tự quay lại app sau khi người dùng vừa bật quyền trong Cài đặt — **không vẽ overlay**, không đè app ngân hàng | — | **đang dùng** |
 | `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_SPECIAL_USE` | cửa sổ rủi ro ≤ 10 phút sau cuộc gọi số lạ; property `PROPERTY_SPECIAL_USE_FGS_SUBTYPE` mô tả mục đích | **khai báo FGS specialUse + video minh họa** trong Play Console | **đang dùng** |
 | Miễn tối ưu pin (người dùng tự đặt "Không giới hạn") | Android 15+ không cho mở FGS từ nền nếu thiếu (đã đo trên API 36) | **không** dùng quyền `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` — mở màn danh sách cài đặt pin (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`) | **đang dùng** (onboarding E3) |
 | `POST_NOTIFICATIONS` | thông báo "HỏiCon đang bảo vệ" + thông báo dự phòng khi SafePause không hiện | — | **đang dùng** |

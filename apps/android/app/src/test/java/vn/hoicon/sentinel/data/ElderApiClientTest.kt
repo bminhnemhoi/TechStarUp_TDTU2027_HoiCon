@@ -94,7 +94,7 @@ class ElderApiClientTest {
             """{
                 "incident_id": "01851bd2-0000-7000-8000-000000000001",
                 "question_id": "q_caller_authority",
-                "text": "Đây là trợ lý AI HỏiCon. Người đang gọi có tự xưng là công an không ạ?",
+                "text": "Đây là trợ lý AI SafePause. Người đang gọi có tự xưng là công an không ạ?",
                 "is_drill": false,
                 "answers": ["yes", "no", "unsure"],
                 "expires_at": "2026-10-16T12:01:00Z"
@@ -105,7 +105,7 @@ class ElderApiClientTest {
         val q = result.question
         assertEquals("01851bd2-0000-7000-8000-000000000001", q.incidentId)
         assertEquals("q_caller_authority", q.questionId)
-        assertEquals("Đây là trợ lý AI HỏiCon. Người đang gọi có tự xưng là công an không ạ?", q.text)
+        assertEquals("Đây là trợ lý AI SafePause. Người đang gọi có tự xưng là công an không ạ?", q.text)
         assertEquals(false, q.isDrill)
         assertEquals(listOf("yes", "no", "unsure"), q.answers)
     }

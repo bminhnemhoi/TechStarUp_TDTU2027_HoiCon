@@ -31,7 +31,6 @@ def prompts() -> list[str]:
                 # Match Android's getStringArray when two screens share a reviewed clip.
                 text = item.text or ""
                 lines.append(strings[text.removeprefix("@string/")] if text.startswith("@string/") else text)
-    lines.append(strings["pause_fallback_speech_extra"])
     for key, value in strings.items():
         if key.startswith("lookup_") and (key.endswith("_action") or key.startswith("lookup_notice_")):
             lines.append(value)

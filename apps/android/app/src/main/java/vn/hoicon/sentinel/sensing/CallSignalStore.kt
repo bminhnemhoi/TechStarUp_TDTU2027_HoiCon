@@ -2,8 +2,10 @@ package vn.hoicon.sentinel.sensing
 
 import android.content.Context
 import vn.hoicon.rules.CallDirection
+import vn.hoicon.rules.CallPhase
 import vn.hoicon.rules.CallSignal
 import vn.hoicon.rules.HashedPhone
+import vn.hoicon.rules.TalkClock
 import vn.hoicon.sentinel.BuildConfig
 import vn.hoicon.sentinel.data.local.TokenStorage
 import vn.hoicon.sentinel.data.threat.ThreatIndexes
@@ -14,6 +16,8 @@ import vn.hoicon.sentinel.data.threat.ThreatIndexes
  * @property screenedAtMs earliest start among merged calls (SEC-6: merging never shortens a call).
  * @property latestScreenedAtMs start of the most recent call (absolute window cap counts from here, SEC-9).
  * @property lastInCallAtMs last moment a call was seen ringing/active; the window ends 10 min after it.
+ * @property talk how long the person really talked, for fewer false alarms (rules 0.3.0). Its `activeAtMs` mirrors [lastInCallAtMs].
+ * @property known every number behind this window was marked "Số quen" by the person.
  * @property continuedAtMs set when the user chose "Vẫn tiếp tục": valid only for a short return to continuedPackage.
  */
 data class ScreenedCall(
@@ -28,7 +32,15 @@ data class ScreenedCall(
     val continuedAtMs: Long? = null,
     val continuedVia: String? = null,
     val continuedPackage: String? = null,
+    val talk: TalkClock = TalkClock(activeAtMs = lastInCallAtMs),
+    val known: Boolean = false,
 ) {
+    /** The next reading of the call state; same object when nothing changed (nothing to store). */
+    fun tick(nowMs: Long, reading: CallPhase): ScreenedCall {
+        val next = talk.tick(nowMs, reading)
+        return if (next == talk) this else copy(talk = next, lastInCallAtMs = next.activeAtMs)
+    }
+
     fun toSignal(inCallNow: Boolean) = CallSignal(
         phone = phone,
         direction = direction,
@@ -37,11 +49,13 @@ data class ScreenedCall(
         startedAtMs = screenedAtMs,
         endedAtMs = if (inCallNow) null else lastInCallAtMs,
         latestStartAtMs = latestScreenedAtMs,
+        talkedMs = talk.trusted,
+        known = known,
     )
 
     companion object {
         /** A window rebuilt from a merged [CallSignal] (new risk ⇒ any earlier "Vẫn tiếp tục" no longer applies). */
-        fun from(signal: CallSignal, verificationStatus: Int, nowMs: Long) = ScreenedCall(
+        fun from(signal: CallSignal, verificationStatus: Int, nowMs: Long, phase: CallPhase = CallPhase.IDLE) = ScreenedCall(
             phone = signal.phone,
             direction = signal.direction,
             verificationStatus = verificationStatus,
@@ -50,6 +64,9 @@ data class ScreenedCall(
             screenedAtMs = signal.startedAtMs,
             latestScreenedAtMs = signal.latestStartAtMs,
             lastInCallAtMs = nowMs,
+            // The new call has not been seen ringing yet: its talk time counts only once the phone reports it.
+            talk = TalkClock(signal.talkedMs, heard = phase != CallPhase.IDLE, phase = phase, activeAtMs = nowMs),
+            known = signal.known,
         )
     }
 }
@@ -79,6 +96,10 @@ object CallSignalStore {
             .putLong("continued_at", call.continuedAtMs ?: 0L)
             .putString("continued_via", call.continuedVia)
             .putString("continued_package", call.continuedPackage)
+            .putLong("talked_ms", call.talk.talkedMs ?: -1L)
+            .putBoolean("talk_heard", call.talk.heard)
+            .putString("talk_phase", call.talk.phase.name)
+            .putBoolean("known", call.known)
             .apply()
     }
 
@@ -90,6 +111,7 @@ object CallSignalStore {
         val direction = runCatching { CallDirection.valueOf(p.getString("direction", null) ?: "") }
             .getOrDefault(CallDirection.INCOMING)
         val screenedAt = p.getLong("screened_at", 0L)
+        val lastInCallAt = p.getLong("last_in_call_at", 0L)
         return ScreenedCall(
             phone = if (h1 != null && last3 != null) HashedPhone(h1, last3) else null,
             direction = direction,
@@ -98,10 +120,17 @@ object CallSignalStore {
             trusted = p.getBoolean("trusted", false),
             screenedAtMs = screenedAt,
             latestScreenedAtMs = p.getLong("latest_screened_at", screenedAt),
-            lastInCallAtMs = p.getLong("last_in_call_at", 0L),
+            lastInCallAtMs = lastInCallAt,
             continuedAtMs = p.getLong("continued_at", 0L).takeIf { it > 0L },
             continuedVia = p.getString("continued_via", null),
             continuedPackage = p.getString("continued_package", null),
+            talk = TalkClock(
+                talkedMs = p.getLong("talked_ms", -1L).takeIf { it >= 0 },
+                heard = p.getBoolean("talk_heard", false),
+                phase = CallPhase.entries.firstOrNull { it.name == p.getString("talk_phase", null) } ?: CallPhase.IDLE,
+                activeAtMs = lastInCallAt,
+            ),
+            known = p.getBoolean("known", false),
         )
     }
 

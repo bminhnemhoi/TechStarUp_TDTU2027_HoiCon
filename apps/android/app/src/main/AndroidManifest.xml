@@ -16,7 +16,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <!-- Thông báo "HỏiCon đang bảo vệ" + thông báo dự phòng khi không mở được SafePause. -->
+    <!-- Thông báo "SafePause đang bảo vệ" + thông báo dự phòng khi không mở được SafePause. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- "Hiển thị trên ứng dụng khác": chỉ để được MỞ SafePauseActivity từ nền (miễn trừ BAL). Không vẽ overlay. -->
@@ -107,6 +107,9 @@
         <package android:name="com.teamviewer.host.market" />
         <package android:name="com.carriez.flutter_hbb" />
         <package android:name="com.google.chromeremotedesktop" />
+        <!-- Đọc đúng chữ của hộp thoại quyền trên máy này để hướng dẫn (SystemWords.kt). -->
+        <package android:name="com.android.permissioncontroller" />
+        <package android:name="com.google.android.permissioncontroller" />
         <!-- Bộ đọc TTS trên máy (Android 11+ phải khai báo để kết nối engine). -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
@@ -226,6 +229,7 @@
         <activity android:name=".pause.AskChildActivity" android:exported="false" android:excludeFromRecents="true" />
         <activity
             android:name=".pause.SafePauseActivity"
+            android:theme="@style/Theme.HoiCon.Pause"
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"

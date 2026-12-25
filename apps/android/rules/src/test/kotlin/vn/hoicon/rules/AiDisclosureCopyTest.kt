@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
  * Reads app sources as text (this module is pure JVM); paths come from Gradle.
  */
 class AiDisclosureCopyTest {
-    private val selfIntroduction = Regex("HỏiCon|trợ lý AI", RegexOption.IGNORE_CASE)
+    private val selfIntroduction = Regex("SafePause|HỏiCon|trợ lý AI", RegexOption.IGNORE_CASE)
 
     private fun file(property: String): String {
         val path = assertNotNull(System.getProperty(property), "$property not set by Gradle")
@@ -43,8 +43,8 @@ class AiDisclosureCopyTest {
         assertEquals(string("lookup_dangerous_action"), manual)
         assertTrue(manual.contains("đừng chuyển tiền") && manual.contains("đừng đọc mã"))
         assertTrue(manual.contains(string("pause_ask_child")))
-        assertEquals("Bác ơi, khoan chuyển tiền đã.", speech.first())
-        assertEquals("Bác ơi, khoan cho người lạ điều khiển điện thoại.", stringArray("pause_speech_remote").first())
+        assertEquals("Có thể là lừa đảo. Hãy tạm dừng giao dịch.", speech.first())
+        assertEquals("Có thể là lừa đảo. Không cho người lạ điều khiển điện thoại.", stringArray("pause_speech_remote").first())
         for (name in listOf("pause_speech_manual", "pause_speech", "pause_speech_remote", "welcome_speech", "disclosure_speech", "lookups_consent_speech", "drills_consent_speech")) {
             assertTrue(stringArray(name).none(selfIntroduction::containsMatchIn), name)
         }
@@ -59,7 +59,7 @@ class AiDisclosureCopyTest {
 
     @Test
     fun everyNotificationHasTheAiSubtext() {
-        assertEquals("Thông báo từ AI", string("notif_ai_subtext"))
+        assertEquals("Trợ lý AI", string("notif_ai_subtext")) // short, or Android cuts the title of the notification
         val source = file("hoicon.appNotifications")
         val builders = Regex("""Notification\.Builder\(""").findAll(source).count()
         val subtexts = Regex("""\.setSubText\(context\.getString\(R\.string\.notif_ai_subtext\)\)""").findAll(source).count()

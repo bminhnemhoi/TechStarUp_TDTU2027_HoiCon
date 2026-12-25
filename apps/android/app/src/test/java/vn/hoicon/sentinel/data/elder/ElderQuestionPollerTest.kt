@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 
 /** Spec 024 T013 without Firebase: the phone pulls `pending-question` itself after the events opened an incident. */
 class ElderQuestionPollerTest {
-    private val question = ElderQuestion("inc-1", "q_asked_transfer", "Đây là trợ lý AI HỏiCon. Bác có đang được yêu cầu chuyển tiền không ạ?", false, listOf("yes", "no", "unsure"), "")
+    private val question = ElderQuestion("inc-1", "q_asked_transfer", "Đây là trợ lý AI SafePause. Bác có đang được yêu cầu chuyển tiền không ạ?", false, listOf("yes", "no", "unsure"), "")
     private val pauses = ArrayList<Long>()
 
     @Test

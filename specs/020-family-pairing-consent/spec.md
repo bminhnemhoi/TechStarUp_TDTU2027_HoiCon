@@ -77,6 +77,7 @@ Trước khi hệ thống Android hiện bất kỳ hộp thoại xin quyền nh
 - **FR-011**: Tuyệt đối không ghi nhận số điện thoại thô hay tên thật không mã hóa.
 - **FR-012**: Kiểm thử hợp đồng JSON Schema với bộ fixture valid/invalid cho cả 3 schema.
 - **FR-013**: Cập nhật `docs/DATA-MODEL.md`, `docs/API.md`, và đánh dấu tiến độ trong `docs/ROADMAP.md` (P2-01, P2-02 sang `◐`).
+- **FR-014** (24/12/2026): Màn E2 có lối "Để sau, vào dùng trước". Khi chưa ghép, app chỉ hỏi văn bản `core_protection`, chỉ bảo vệ trên máy, không chạy việc nền gửi hay tải dữ liệu, và trang chính ghi rõ chưa báo được cho người thân. Khi ghép sau, app hỏi thêm phần gửi cho gia đình; không đồng ý thì xóa kết nối trên máy và giữ phần bảo vệ trên máy.
 
 ---
 

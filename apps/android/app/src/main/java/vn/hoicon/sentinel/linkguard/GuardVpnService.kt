@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.content.Intent
 import android.net.DnsResolver
@@ -26,6 +27,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import vn.hoicon.sentinel.R
+import vn.hoicon.sentinel.sensing.HcSpikeLog
 
 /** Only 192.0.2.2/32 goes to TUN. The app itself uses the underlying network, avoiding recursive DNS. */
 class GuardVpnService : VpnService() {
@@ -41,6 +43,32 @@ class GuardVpnService : VpnService() {
         val providerBlocks = MutableStateFlow(0)
         val providerFailures = MutableStateFlow(0)
         val usingFallback = MutableStateFlow(false)
+
+        /**
+         * The person turned the filter on and never off, but its process died (memory, an update, a restart of the phone).
+         * Quiet when Android refuses a background start: the next open of the app or the next check tries again.
+         */
+        fun resume(context: Context): Unit {
+            if (status.value == Status.ACTIVE || status.value == Status.STARTING) return
+            if (!GuardConsent.filterAccepted(context) || prepare(context) != null) return
+            // Checked before the start: a foreground service that gives up at once crashes the app.
+            if (strictDns(context.getSystemService(ConnectivityManager::class.java))) return
+            try {
+                context.startForegroundService(Intent(context, GuardVpnService::class.java))
+            } catch (_: IllegalStateException) {
+                HcSpikeLog.w("dns filter resume refused")
+            }
+        }
+
+        /** "Xóa toàn bộ dữ liệu": both link protections go off with everything else. */
+        fun turnOff(context: Context): Unit {
+            GuardConsent.record(context, GuardPurpose.OPEN_LINKS, false)
+            GuardConsent.recordFilter(context, false)
+            if (status.value == Status.ACTIVE || status.value == Status.STARTING) {
+                context.startService(Intent(context, GuardVpnService::class.java).setAction(STOP))
+            }
+        }
+
         private const val STATUS_CHANNEL = "local_dns"
         private const val ALERT_CHANNEL = "blocked_dns"
         private const val STATUS_ID = 8701
@@ -81,12 +109,14 @@ class GuardVpnService : VpnService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == STOP) {
+            GuardConsent.recordFilter(this, false)
             shutdown()
             stopSelf()
             return START_NOT_STICKY
         }
-        if (tunnel != null) return START_NOT_STICKY
-        if (intent == null || !GuardConsent.filterAccepted(this) || prepare(this) != null ||
+        if (tunnel != null) return START_STICKY
+        // A null intent is Android bringing the filter back after it killed the process.
+        if (!GuardConsent.filterAccepted(this) || prepare(this) != null ||
             strictDns(getSystemService(ConnectivityManager::class.java))) {
             fail()
             return START_NOT_STICKY
@@ -121,7 +151,7 @@ class GuardVpnService : VpnService() {
         } catch (_: IllegalArgumentException) {
             fail()
         }
-        return START_NOT_STICKY
+        return if (tunnel != null) START_STICKY else START_NOT_STICKY
     }
 
     private fun readLoop(fd: ParcelFileDescriptor): Unit {
@@ -238,13 +268,15 @@ class GuardVpnService : VpnService() {
     }
 
     override fun onRevoke(): Unit {
+        GuardConsent.recordFilter(this, false)
         stopSelf()
     }
 
     private fun shutdown(): Unit {
         if (closed) return
         closed = true
-        provider?.close()
+        // Closing a live TLS connection writes to the network, which Android forbids (crash) on the main thread.
+        provider?.let { Thread(it::close, "HoiCon-DNS-close").start() }
         if (monitoring) networks.unregisterNetworkCallback(monitor)
         try {
             tunnel?.close()
@@ -255,7 +287,6 @@ class GuardVpnService : VpnService() {
         pending.clear()
         getSystemService(NotificationManager::class.java).cancel(BLOCK_ID)
         if (status.value != Status.ERROR) status.value = Status.OFF
-        GuardConsent.recordFilter(this, false)
     }
 
     override fun onDestroy(): Unit {

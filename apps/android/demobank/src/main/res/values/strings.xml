@@ -31,7 +31,7 @@
     <string name="otp_body">Mã Smart OTP (mô phỏng): 246 810\nNgân hàng thật KHÔNG BAO GIỜ hỏi mã này qua điện thoại.</string>
     <string name="otp_verify">Xác thực (mô phỏng)</string>
     <string name="done_title">Giao dịch mô phỏng đã xong</string>
-    <string name="done_body">Không có đồng tiền thật nào được chuyển. Đây là ứng dụng để thử HỏiCon.</string>
+    <string name="done_body">Không có đồng tiền thật nào được chuyển. Đây là ứng dụng để thử SafePause.</string>
     <string name="home">Về trang chủ</string>
     <string name="error_required">Vui lòng nhập đủ số tài khoản và số tiền.</string>
 </resources>

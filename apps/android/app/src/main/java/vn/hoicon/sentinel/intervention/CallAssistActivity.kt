@@ -26,6 +26,7 @@ import vn.hoicon.sentinel.ui.MotionScreen
 import vn.hoicon.sentinel.ui.NoticePanel
 import vn.hoicon.sentinel.ui.OnboardingScaffold
 import vn.hoicon.sentinel.ui.PrimaryButton
+import vn.hoicon.sentinel.ui.sp.SpAssistScreen
 import vn.hoicon.sentinel.ui.SecondaryButton
 
 /** Independent of the four-question assistant so existing tiles keep their original action. */
@@ -81,35 +82,14 @@ class CallAssistActivity : ComponentActivity() {
                 }
             }
             MotionScreen(depth = if (answer == null) 0 else 1, enabled = !yes) {
-                OnboardingScaffold(actions = {
-                    if (answer == null) {
-                        PrimaryButton(getString(R.string.call_yes), { answer = true })
-                        SecondaryButton(getString(R.string.call_no), { answer = false })
-                    } else {
-                        PrimaryButton(getString(R.string.call_dial), {
-                            if (!Dialer.open(this@CallAssistActivity)) notice = R.string.e6_dialer_failed
-                        })
-                        SecondaryButton(getString(R.string.call_close), ::finish)
-                    }
-                }) {
-                    Text(getString(R.string.call_tile), style = MaterialTheme.typography.bodyMedium)
-                    when (answer) {
-                        null -> {
-                            Text(getString(R.string.call_question), style = MaterialTheme.typography.headlineSmall)
-                            Text(getString(R.string.call_private), style = MaterialTheme.typography.bodyMedium)
-                        }
-                        true -> {
-                            Text(getString(R.string.call_end), style = MaterialTheme.typography.headlineSmall)
-                            Text(getString(R.string.call_say), style = MaterialTheme.typography.bodyLarge)
-                            NoticePanel(getString(R.string.call_warning))
-                        }
-                        false -> {
-                            Text(getString(R.string.call_unsure), style = MaterialTheme.typography.headlineSmall)
-                            Text(getString(R.string.call_verify), style = MaterialTheme.typography.bodyLarge)
-                        }
-                    }
-                    notice?.let { NoticePanel(getString(it)) }
-                }
+                SpAssistScreen(
+                    answer = answer,
+                    notice = notice?.let { getString(it) },
+                    onYes = { answer = true },
+                    onNo = { answer = false },
+                    onCall = { if (!Dialer.open(this@CallAssistActivity)) notice = R.string.e6_dialer_failed },
+                    onClose = ::finish,
+                )
             }
         }
     }

@@ -1,14 +1,14 @@
-# Văn bản đồng ý · `core_protection` · Nhờ HỏiCon trông chừng giúp bác
+# Văn bản đồng ý · `core_protection` · Nhờ SafePause trông chừng giúp bác
 
 > **BẢN NHÁP — chờ Minh duyệt.** Chưa được đưa cho người dùng thật. Phiên bản và sha256: xem `manifest.json`.
 
 <!-- BEGIN-TEXT -->
-Đây là trợ lý AI HỏiCon.
-Nhờ HỏiCon trông chừng giúp bác
-Sau cuộc gọi với số lạ, HỏiCon để ý 10 phút. HỏiCon xem bác có mở ứng dụng ngân hàng, ví điện tử, chứng khoán hay ứng dụng điều khiển điện thoại từ xa không. Ngoài lúc đó, HỏiCon không xem bác dùng ứng dụng nào.
-Nếu thấy dấu hiệu đáng ngờ, HỏiCon nhắc bác dừng lại một chút. Bác vẫn là người quyết định.
-HỏiCon không nghe, không ghi âm cuộc gọi, không đọc tin nhắn và danh bạ. HỏiCon không biết số dư, giao dịch hay mã xác thực (OTP) của bác.
-HỏiCon giữ thông tin về từng cuộc gọi lạ tối đa 90 ngày, ghi chép các lần nhắc dừng lại tối đa 12 tháng. HỏiCon không bán thông tin của bác.
+Đây là trợ lý AI SafePause.
+Nhờ SafePause trông chừng giúp bác
+Sau cuộc gọi với số lạ, SafePause để ý 10 phút. SafePause xem bác có mở ứng dụng ngân hàng, ví điện tử, chứng khoán hay ứng dụng điều khiển điện thoại từ xa không. Ngoài lúc đó, SafePause không xem bác dùng ứng dụng nào.
+Nếu thấy dấu hiệu đáng ngờ, SafePause nhắc bác dừng lại một chút. Bác vẫn là người quyết định.
+SafePause không nghe, không ghi âm cuộc gọi, không đọc tin nhắn và danh bạ. SafePause không biết số dư, giao dịch hay mã xác thực (OTP) của bác.
+SafePause giữ thông tin về từng cuộc gọi lạ tối đa 90 ngày, ghi chép các lần nhắc dừng lại tối đa 12 tháng. SafePause không bán thông tin của bác.
 Muốn dừng hay xóa thông tin, bác nhờ người đã hướng dẫn bác hoặc con bác. Bác chưa đồng ý cũng không sao.
 <!-- END-TEXT -->
 

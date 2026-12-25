@@ -3,11 +3,11 @@
 > **BẢN NHÁP — chờ Minh duyệt.** Chưa được đưa cho người dùng thật. Phiên bản và sha256: xem `manifest.json`.
 
 <!-- BEGIN-TEXT -->
-Đây là trợ lý AI HỏiCon.
+Đây là trợ lý AI SafePause.
 Tập nhận biết lừa đảo (chỉ là diễn tập)
-HỏiCon xin phép thỉnh thoảng mời bác tập nhận biết cuộc gọi lừa đảo. Tối đa 2 lần mỗi tháng, chỉ trong khung giờ con bác đã đặt, và HỏiCon báo trước cho bác.
+SafePause xin phép thỉnh thoảng mời bác tập nhận biết cuộc gọi lừa đảo. Tối đa 2 lần mỗi tháng, chỉ trong khung giờ con bác đã đặt, và SafePause báo trước cho bác.
 Đó là cuộc gọi giả. Tên cơ quan và số điện thoại đều bịa ra, và trên màn hình luôn có chữ "ĐÂY LÀ DIỄN TẬP".
-Bác từ chối hay dừng giữa chừng bất cứ lúc nào cũng không sao. HỏiCon không báo đó như một vụ lừa đảo thật.
+Bác từ chối hay dừng giữa chừng bất cứ lúc nào cũng không sao. SafePause không báo đó như một vụ lừa đảo thật.
 Con bác sẽ biết bác đã chọn gì ở từng bước, để cùng trò chuyện với bác chứ không phải để chấm điểm.
 Bác chưa đồng ý cũng không sao.
 <!-- END-TEXT -->

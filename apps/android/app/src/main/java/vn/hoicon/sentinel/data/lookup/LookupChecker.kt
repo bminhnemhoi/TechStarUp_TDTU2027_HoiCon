@@ -56,7 +56,7 @@ sealed interface LookupOutcome {
     data class Notice(val reason: NoticeReason) : LookupOutcome
 }
 
-enum class NoticeReason { RATE_LIMITED, CONSENT_PENDING, GENERIC, QR_UNREADABLE }
+enum class NoticeReason { RATE_LIMITED, CONSENT_PENDING, GENERIC, QR_UNREADABLE, NOT_CONNECTED }
 
 /**
  * Runs one check (Spec 026 FR-011): asks the server, and when the server cannot be reached falls back to the bucket
@@ -82,7 +82,8 @@ class LookupChecker(
             else -> return LookupOutcome.Notice(NoticeReason.GENERIC)
         }
         val offline = LookupOutcome.Offline(kind, subject, possiblyListed = input is LookupInput.Phone && index.current.contains(input.phone.h1))
-        val token = accessToken() ?: return offline
+        // Not "try again when online": the check needs a family member connected first. A number already on the phone's list still warns.
+        val token = accessToken() ?: return if (offline.possiblyListed) offline else LookupOutcome.Notice(NoticeReason.NOT_CONNECTED)
 
         fun call(incident: String?): LookupResult = when (input) {
             is LookupInput.Phone -> gateway.lookupPhone(token, input.phone, via, incident)

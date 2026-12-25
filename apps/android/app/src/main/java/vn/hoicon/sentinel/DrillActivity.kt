@@ -3,7 +3,6 @@ package vn.hoicon.sentinel
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -11,7 +10,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -52,7 +50,7 @@ class DrillActivity : ComponentActivity() {
                     is DrillUi.Debrief -> BackHandler(onBack = ::complete)
                     else -> Unit
                 }
-                ReadAloud(ui)
+                StopSpeechOnLeave(ui)
                 DrillScreen(
                     ui = ui,
                     onStart = model::start,
@@ -126,21 +124,11 @@ class DrillActivity : ComponentActivity() {
     private fun speak(ui: DrillUi) = Speaker.speak(this, sentences(ui))
 
     @Composable
-    private fun ReadAloud(ui: DrillUi) {
-        // One read per screen: the feedback after a choice is a new thing to hear, so it is part of the key.
+    private fun StopSpeechOnLeave(ui: DrillUi) {
+        // The feedback after a choice is a new thing to hear, so it is part of the key.
         val key = when (ui) {
             is DrillUi.Step -> Triple(ui.index, ui.feedback?.chosenId, "step")
             else -> ui
-        }
-        // Wait until the risk window has been read once: speaking first and learning of a call afterwards talks over it.
-        val known = model.riskWindowKnown
-        LaunchedEffect(key, known) {
-            // TalkBack users already hear the screen; two voices at once is worse than one.
-            val screenReader = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
-            if (known && !screenReader && !model.realCallOn && model.lastSpoken != key) {
-                model.lastSpoken = key
-                speak(ui)
-            }
         }
         // Never cut the safe pause's own words: only stop what this screen said.
         DisposableEffect(key) { onDispose { if (!model.realCallOn) Speaker.stop() } }

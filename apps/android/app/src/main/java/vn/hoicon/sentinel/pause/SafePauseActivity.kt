@@ -36,6 +36,7 @@ import vn.hoicon.sentinel.SentinelServices
 import vn.hoicon.sentinel.domain.events.EventTiming
 import vn.hoicon.sentinel.domain.events.RiskEventType
 import vn.hoicon.sentinel.sensing.CallSignalStore
+import vn.hoicon.sentinel.sensing.CallStateMonitor
 import vn.hoicon.sentinel.sensing.HcSpikeLog
 import vn.hoicon.sentinel.sensing.HcTiming
 import vn.hoicon.sentinel.intervention.AlertReason
@@ -45,6 +46,8 @@ import vn.hoicon.sentinel.ui.PAUSE_COUNTDOWN_SECONDS
 import vn.hoicon.sentinel.ui.SafePauseActions
 import vn.hoicon.sentinel.ui.SafePauseScreen
 import vn.hoicon.sentinel.ui.theme.HoiConTheme
+import vn.hoicon.sentinel.ui.sp.SpLocal
+import vn.hoicon.sentinel.ui.sp.SpPauseScreen
 
 /**
  * E7 "Khoan chuyển tiền đã" (Spec 022). Opened directly by RiskWindowService on top of the bank (or remote-control)
@@ -65,6 +68,12 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     private var shownRecorded = false
     private var manualEpisode = 0L
 
+    /** On the line right now: a second call is hard to place, so the main button writes a message instead. */
+    private var talking by mutableStateOf(false)
+
+    /** The person hung up while the pause was open: the words must stop saying a call is on. */
+    private var hungUp by mutableStateOf(false)
+
     // View variant (debug A/B only)
     private var progressBar: View? = null
     private var statusView: TextView? = null
@@ -73,13 +82,14 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     private var composeStatus by mutableStateOf<HoldToContinue.Status>(HoldToContinue.Status.Idle)
     private var composeProgress by mutableFloatStateOf(0f)
 
-    private val speakAll = Runnable { Speaker.speak(this, speech()) }
-
     private val countdownTick = object : Runnable {
         override fun run() {
             val elapsed = (SystemClock.elapsedRealtime() - countdownStartedAt) / 1000
             secondsLeft = (PAUSE_COUNTDOWN_SECONDS - elapsed).toInt().coerceAtLeast(0)
-            if (secondsLeft > 0) handler.postDelayed(this, COUNTDOWN_STEP_MS)
+            val now = readTalking()
+            hungUp = !now && (hungUp || talking)
+            talking = now
+            handler.postDelayed(this, COUNTDOWN_STEP_MS) // goes on after the minute: the call can end at any time
         }
     }
 
@@ -133,13 +143,11 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     private fun onNextFrameShown() {
         val pending = request
         val decor = window.decorView
-        // Keep asset loading, MediaPlayer and TTS binder calls out of the first layout/draw.
         decor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
             override fun onPreDraw(): Boolean {
                 decor.viewTreeObserver.removeOnPreDrawListener(this)
                 if (pending !== request || !isVisible) return true
                 HcTiming.mark("pause_predraw")
-                handler.removeCallbacks(speakAll)
                 return true
             }
         })
@@ -148,14 +156,13 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
             val shownAt = System.currentTimeMillis()
             lastShownAtMs = shownAt
             HcTiming.mark("pause_shown", shownAt)
-            // UX-7: with TalkBack on, let it read the window title before our own voice starts.
-            val touchExploration = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
-            handler.postDelayed(speakAll, if (touchExploration) TALKBACK_SPEECH_DELAY_MS else 0L)
+            // Silent on opening (Tiến, 24/12/2026): the voice starts only from the "Nghe" button.
             Notifications.cancelPauseFallback(this)
-            if (!shownRecorded) {
+            if (!shownRecorded && !request.trial) {
                 shownRecorded = true
                 val pauseMs = if (request.appAtMs > 0) (shownAt - request.appAtMs).coerceAtLeast(0) else null
                 record(RiskEventType.SAFE_PAUSE_SHOWN, shownAt, EventTiming(pauseMs = pauseMs))
+                handler.post { SpLocal.log(this, SpLocal.Kind.PAUSE, note = if (request.manual) null else getString(appKind(request.category))) }
                 if (request.manual) {
                     AutoAlerts.trigger(this, "pause:manual:$manualEpisode", AlertReason.PAUSE)
                 } else if (request.appAtMs > 0 && request.packageName != "vn.hoicon.demobank") {
@@ -168,7 +175,6 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
 
     override fun onPause() {
         isVisible = false
-        handler.removeCallbacks(speakAll)
         handler.removeCallbacks(countdownTick)
         hold.reset() // a hold or countdown interrupted by leaving the screen never counts
         Speaker.stop()
@@ -256,12 +262,17 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
 
     // ---- rendering -----------------------------------------------------------------------------------------
 
+    private val callName by lazy { SpLocal.callName(this) }
+
     private fun renderCompose() = setContent {
         HoiConTheme {
-            SafePauseScreen(
-                level = request.level,
+            SpPauseScreen(
                 kind = request.kind,
-                reason = reasonText(),
+                card = request.asCard,
+                trial = request.trial,
+                callActive = request.callActive && !hungUp,
+                talking = talking,
+                callName = callName,
                 secondsLeft = secondsLeft,
                 status = composeStatus,
                 statusText = statusText(composeStatus),
@@ -282,6 +293,7 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
 
     /** Framework Views: the spec 001 layout, kept as the debug A/B variant (no calm minute, no cancel button). */
     private fun renderViews() {
+        window.setBackgroundDrawableResource(R.color.sp_bg) // the theme is see-through for the card
         setContentView(R.layout.activity_safe_pause)
         bindTexts()
         findViewById<View>(R.id.pause_replay).setOnClickListener { replay() }
@@ -348,19 +360,28 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
         Speaker.speak(this, speech())
     }
 
-    /** "Hỏi con": queue `ask_child_pressed` for the family, then open the dialer so the person can call right away. */
+    /** Queue `ask_child_pressed` for the family, then open a ready message (on the line) or the dialer. */
     private fun askChild() {
+        if (request.trial) {
+            Toast.makeText(applicationContext, R.string.pause_trial_done, Toast.LENGTH_LONG).show()
+            return finish()
+        }
         HcTiming.mark("ask_child_pressed")
+        SpLocal.log(this, SpLocal.Kind.ASK)
         record(RiskEventType.ASK_CHILD_PRESSED, System.currentTimeMillis())
-        if (!Dialer.open(this)) Toast.makeText(applicationContext, R.string.e6_dialer_failed, Toast.LENGTH_LONG).show()
+        val opened = (readTalking() && FamilyMessage.open(this)) || Dialer.open(this)
+        if (!opened) Toast.makeText(applicationContext, R.string.e6_dialer_failed, Toast.LENGTH_LONG).show()
         finish()
     }
+
+    private fun readTalking(): Boolean = request.trial || CallStateMonitor.talking(this)
 
     /**
      * "Về màn hình chính": back to the home screen, which takes the bank (or remote-control) app out of
      * the way. We cannot, and do not, touch the other app (CLAUDE.md rule 3).
      */
     private fun cancel() {
+        if (request.trial) return finish()
         HcTiming.mark("pause_cancelled")
         record(RiskEventType.SAFE_PAUSE_CANCELLED, System.currentTimeMillis())
         try {
@@ -381,6 +402,7 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
     }
 
     private fun recordUnsafe(type: RiskEventType, atMs: Long, timing: EventTiming?) {
+        if (request.trial) return
         val services = SentinelServices.of(this)
         val call = if (request.manual) null else CallSignalStore.load(this)?.toSignal(inCallNow = request.callActive)
         services.record(
@@ -434,12 +456,13 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
 
     private fun readIntent(intent: Intent?) {
         request = PauseRequest.from(intent)
+        talking = readTalking()
+        hungUp = false
     }
 
     companion object {
         private const val MANUAL_EPISODE = "manual_episode"
         private const val SPIKE_VIEW_FLAG = "spike_view_pause"
-        private const val TALKBACK_SPEECH_DELAY_MS = 1_500L
         private const val COUNTDOWN_STEP_MS = 1_000L
 
         @Volatile

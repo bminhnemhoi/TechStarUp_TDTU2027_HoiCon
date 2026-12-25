@@ -11,7 +11,7 @@ import vn.hoicon.sentinel.R
 import vn.hoicon.sentinel.data.consent.ConsentLedger
 
 /**
- * E12 (Spec 038): the confirmation after "Tắt" ("Tắt …? HỏiCon sẽ không … nữa."), and the words again before `guardian_alerts` is
+ * E12 (Spec 038): the confirmation after "Tắt" ("Tắt …? SafePause sẽ không … nữa."), and the words again before `guardian_alerts` is
  * switched back on. Two buttons, "Quay lại" never records anything (and is the solid one when turning off). The other purposes switch back on through their own screens.
  */
 @Composable

@@ -6,13 +6,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.AndroidViewModel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import android.app.Application
-import android.view.accessibility.AccessibilityManager
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -27,7 +25,7 @@ import vn.hoicon.sentinel.ui.DrillConsentScreen
 import vn.hoicon.sentinel.ui.theme.HoiConTheme
 
 /**
- * Asks, just in time and only when the person opens it from E6, whether HỏiCon may invite her/him to practice calls
+ * Asks, just in time and only when the person opens it from E6, whether SafePause may invite her/him to practice calls
  * (purpose `drills`). Never exported; nothing here is on the safe-pause path. "Để lúc khác" just closes it.
  */
 class DrillConsentActivity : ComponentActivity() {
@@ -38,8 +36,6 @@ class DrillConsentActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             HoiConTheme {
-                val screenReader = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
-                LaunchedEffect(Unit) { if (!screenReader && !model.spoken) { model.spoken = true; speak() } }
                 DisposableEffect(Unit) { onDispose { Speaker.stop() } }
                 DrillConsentScreen(
                     adultConfirmed = model.adultConfirmed,
@@ -65,7 +61,6 @@ class DrillConsentModel(private val app: Application) : AndroidViewModel(app) {
         private set
     var needsAdultNotice by mutableStateOf(false)
         private set
-    var spoken = false
 
     fun setAdult(value: Boolean) {
         adultConfirmed = value

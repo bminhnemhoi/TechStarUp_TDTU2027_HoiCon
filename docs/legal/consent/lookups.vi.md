@@ -1,14 +1,14 @@
-# Văn bản đồng ý · `lookups` · Nhờ HỏiCon kiểm tra giúp bác
+# Văn bản đồng ý · `lookups` · Nhờ SafePause kiểm tra giúp bác
 
 > **BẢN NHÁP — chờ Minh duyệt.** Chưa được đưa cho người dùng thật. Phiên bản và sha256: xem `manifest.json`.
 
 <!-- BEGIN-TEXT -->
-Đây là trợ lý AI HỏiCon.
-Nhờ HỏiCon kiểm tra giúp bác
-Khi bác nhờ, HỏiCon kiểm tra số điện thoại hay đường link xem có trong danh sách cảnh báo lừa đảo không.
-HỏiCon không gửi số đầy đủ, chỉ gửi 3 số cuối và một mã thay cho số. Với đường link, HỏiCon chỉ gửi địa chỉ trang web, bỏ phần có thông tin riêng của bác.
-HỏiCon không bao giờ nói một số là "an toàn". Chưa có trong danh sách chỉ nghĩa là chưa có thông tin. Còn băn khoăn, bác gọi hỏi con bác trước khi làm theo.
-Mỗi lần kiểm tra được ghi lại tối đa 90 ngày để không bị kẻ xấu lợi dụng. HỏiCon không bán thông tin của bác.
+Đây là trợ lý AI SafePause.
+Nhờ SafePause kiểm tra giúp bác
+Khi bác nhờ, SafePause kiểm tra số điện thoại hay đường link xem có trong danh sách cảnh báo lừa đảo không.
+SafePause không gửi số đầy đủ, chỉ gửi 3 số cuối và một mã thay cho số. Với đường link, SafePause chỉ gửi địa chỉ trang web, bỏ phần có thông tin riêng của bác.
+SafePause không bao giờ nói một số là "an toàn". Chưa có trong danh sách chỉ nghĩa là chưa có thông tin. Còn băn khoăn, bác gọi hỏi con bác trước khi làm theo.
+Mỗi lần kiểm tra được ghi lại tối đa 90 ngày để không bị kẻ xấu lợi dụng. SafePause không bán thông tin của bác.
 Nếu con bác đang được báo về một cuộc gọi lạ và kết quả đáng lo, con bác sẽ biết bác vừa kiểm tra.
 Bác chưa đồng ý cũng không sao.
 <!-- END-TEXT -->

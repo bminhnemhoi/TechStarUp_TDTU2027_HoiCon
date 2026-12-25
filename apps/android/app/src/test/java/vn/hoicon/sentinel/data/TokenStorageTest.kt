@@ -9,6 +9,7 @@ import vn.hoicon.sentinel.data.local.DeviceSession
 import vn.hoicon.sentinel.data.local.TokenStorage
 import vn.hoicon.rules.PhoneHasher
 import vn.hoicon.rules.CallDirection
+import vn.hoicon.rules.CallPhase
 import vn.hoicon.sentinel.sensing.trustedCallback
 import vn.hoicon.sentinel.sensing.Notifications
 import vn.hoicon.sentinel.R
@@ -55,10 +56,15 @@ class TokenStorageTest {
         assertFalse(trustedCallback(CallDirection.INCOMING, flagged = false, selected = true))
         assertFalse(trustedCallback(CallDirection.OUTGOING, flagged = true, selected = true))
         assertFalse(trustedCallback(CallDirection.OUTGOING, flagged = false, selected = false))
-        assertEquals(R.string.caller_unknown, Notifications.callerTitle(false))
-        assertEquals(R.string.caller_flagged, Notifications.callerTitle(true))
-        assertEquals(R.string.caller_advice, Notifications.callerText(false))
-        assertEquals(R.string.caller_flagged_advice, Notifications.callerText(true))
+        assertEquals(R.string.caller_unknown, Notifications.guardTitle(CallPhase.RINGING, flagged = false, known = false))
+        assertEquals(R.string.guard_after_title, Notifications.guardTitle(CallPhase.IDLE, flagged = false, known = false))
+        assertEquals(R.string.caller_known, Notifications.guardTitle(CallPhase.RINGING, flagged = false, known = true))
+        assertEquals(R.string.caller_flagged, Notifications.guardTitle(CallPhase.IDLE, flagged = true, known = true))
+        assertEquals(R.string.caller_advice, Notifications.guardText(CallPhase.CONNECTED, flagged = false, seesApps = false))
+        assertEquals(R.string.caller_flagged_advice, Notifications.guardText(CallPhase.RINGING, flagged = true, seesApps = true))
+        // Without usage access nobody watches after the call: it must not promise that.
+        assertEquals(R.string.guard_after_text, Notifications.guardText(CallPhase.IDLE, flagged = false, seesApps = true))
+        assertEquals(R.string.guard_after_blind, Notifications.guardText(CallPhase.IDLE, flagged = false, seesApps = false))
     }
 
     @Test

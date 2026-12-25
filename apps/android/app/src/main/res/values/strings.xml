@@ -23,7 +23,7 @@
     <string name="settings_cancel_group">Xem yêu cầu xóa</string>
     <string name="hello_ai_disclosure">Hướng dẫn bằng AI</string>
     <!-- Phụ đề (subText) của MỌI thông báo. -->
-    <string name="notif_ai_subtext">Thông báo từ AI</string>
+    <string name="notif_ai_subtext">Trợ lý AI</string>
 
     <!-- Màn quyền dành cho nhà phát triển (spike P1-S1), chưa phải màn E3 cho người cao tuổi. -->
     <string name="perm_screen_intro">Giải thích các quyền</string>
@@ -91,28 +91,35 @@
     <string name="perm_battery_why">Để điện thoại không tự tắt SafePause.</string>
 
     <!-- Cửa sổ rủi ro (foreground service): không nói "10 phút" để không gây áp lực thời gian. -->
-    <string name="channel_protecting">Đang để ý giúp bác</string>
+    <string name="channel_reminder">Nhắc nhẹ</string>
     <string name="channel_drills">Luyện tập</string>
     <string name="channel_pause">Nhắc khoan chuyển tiền</string>
-    <string name="protecting_title">Đang bảo vệ bác</string>
-    <string name="channel_caller">Cảnh báo khi có cuộc gọi</string>
-    <string name="caller_unknown">Số lạ, chưa có trong danh bạ</string>
-    <string name="caller_flagged">Số này có thể nằm trong danh sách cảnh báo</string>
-    <string name="caller_flagged_advice">Cúp máy rồi tự gọi lại số chính thức.</string>
-    <string name="pause_manual_action">Họ nhắc tới tiền, mã số</string>
+    <string name="channel_caller">Khi có số lạ gọi</string>
+    <string name="caller_unknown">Số lạ đang gọi</string>
+    <string name="caller_known">Số đã đánh dấu quen</string>
+    <string name="caller_flagged">Số nghi lừa đảo</string>
+    <string name="caller_flagged_advice">Nên cúp máy ngay.</string>
+    <string name="pause_manual_action">Nghi lừa đảo</string>
     <string name="pause_title_manual">Bác ơi, cúp máy trước đã</string>
     <string name="pause_reason_manual">Bác vừa chủ động dừng lại.</string>
     <string name="pause_body_manual">Nói “Tôi đang bận, tôi sẽ tự gọi lại.” Rồi chạm Kết thúc cuộc gọi. Đừng chuyển tiền hay đọc mã.</string>
     <string-array name="pause_speech_manual">
         <item>@string/lookup_dangerous_action</item>
     </string-array>
-    <string name="caller_advice">Đừng đọc mã xác thực hay chuyển tiền theo lời người gọi.</string>
-    <string name="protecting_text">Vừa có số lạ gọi. Bác hỏi con trước khi chuyển tiền nhé.</string>
+    <string name="caller_advice">Thấy nghi ngờ thì bấm vào đây.</string>
+    <string name="guard_after_title">Vừa có số lạ gọi</string>
+    <string name="guard_after_text">SafePause để ý thêm 10 phút.</string>
+    <string name="guard_after_blind">Chưa nhắc được khi mở ngân hàng. Bấm để bật quyền.</string>
+    <string name="guard_off_title">Chưa bảo vệ được</string>
+    <string name="guard_off_text">Bấm để bật lại quyền.</string>
+    <string name="reminder_title">Vừa có số lạ gọi</string>
+    <string name="reminder_text">Đừng chuyển tiền theo lời họ.</string>
+    <string name="reminder_known_text">Có nhắc chuyển tiền thì tự gọi lại để hỏi.</string>
 
     <!-- E7 Dừng an toàn — bản spike sau review UX (ux-elder-reviewer duyệt lại ở P2-05). -->
     <string name="pause_window_title">SafePause — Khoan chuyển tiền đã</string>
     <string name="pause_disclosure">Cảnh báo bằng AI</string>
-    <string name="pause_replay">Nghe lại</string>
+    <string name="pause_replay">Nghe</string>
     <string name="pause_level_high">Cần cẩn thận</string>
     <string name="pause_level_critical">Rất cần cẩn thận</string>
     <string name="pause_title">Bác ơi, khoan chuyển tiền đã</string>
@@ -183,25 +190,24 @@
     <string name="pause_reason_remote_active">Bác vừa mở ứng dụng điều khiển từ xa khi đang nghe số lạ.</string>
     <string name="pause_reason_remote_ended">Bác vừa mở ứng dụng điều khiển từ xa sau cuộc gọi lạ.</string>
     <string-array name="pause_speech_remote">
-        <item>Bác ơi, khoan cho người lạ điều khiển điện thoại.</item>
-        <item>Công an, ngân hàng không bao giờ bảo cài ứng dụng điều khiển từ xa.</item>
-        <item>Bác cúp máy, bấm Về màn hình chính, rồi bấm nút Hỏi con.</item>
+        <item>Có thể là lừa đảo. Không cho người lạ điều khiển điện thoại.</item>
+        <item>Công an và ngân hàng không yêu cầu cài ứng dụng điều khiển từ xa.</item>
+        <item>Hãy cúp máy, rồi bấm Gọi người thân.</item>
     </string-array>
 
-    <!-- Câu đọc to: mỗi mục là một câu nói riêng, nghỉ 350 ms giữa các câu. Cảnh báo được đọc ngay, nhãn AI hiện trên màn hình. -->
+    <!-- Câu đọc to: mỗi mục là một câu nói riêng, nghỉ 350 ms giữa các câu. Chỉ đọc khi bấm "Nghe"; nhãn AI hiện trên màn hình. -->
     <string-array name="pause_speech">
-        <item>Bác ơi, khoan chuyển tiền đã.</item>
-        <item>Công an, ngân hàng không bao giờ bảo chuyển tiền qua điện thoại.</item>
-        <item>Bác hỏi người gọi mật khẩu gia đình trước nhé.</item>
-        <item>Rồi bác bấm nút Hỏi con.</item>
+        <item>Có thể là lừa đảo. Hãy tạm dừng giao dịch.</item>
+        <item>Công an và ngân hàng không yêu cầu chuyển tiền qua điện thoại.</item>
+        <item>Hãy hỏi người gọi mật khẩu gia đình.</item>
+        <item>Sau đó bấm Gọi người thân.</item>
     </string-array>
     <!-- Thêm vào cuối khi SafePause không mở được và chỉ còn thông báo dự phòng. -->
-    <string name="pause_fallback_speech_extra">Bác chạm vào thông báo ở đầu màn hình nhé.</string>
 
     <!-- Thông báo dự phòng (khi không mở được màn E7). -->
     <string name="elder_question_title">Câu hỏi xác minh</string>
     <string name="elder_question_text">Chạm để trả lời, chỉ vài giây.</string>
-    <string name="fallback_title">Bác ơi, khoan chuyển tiền đã</string>
+    <string name="fallback_title">Khoan chuyển tiền đã</string>
     <string name="fallback_text">Hỏi con trước nhé. Chạm vào đây để xem.</string>
     <string name="fallback_big_text">Đừng chuyển tiền theo lời người gọi. Chạm để hỏi con.</string>
 
@@ -209,7 +215,7 @@
     <string name="welcome_title">Cùng gia đình tránh lừa đảo</string>
     <string name="welcome_body">Bác nhờ con gửi mã 6 số qua Zalo để kết nối nhé.</string>
     <string name="welcome_start">Kết nối với con</string>
-    <string name="onboarding_listen_again">Nghe lại</string>
+    <string name="onboarding_listen_again">Nghe</string>
     <string-array name="welcome_speech">
         <item>Bác có thể kiểm tra số lạ và đường link trước khi làm theo lời người gọi.</item>
         <item>Bác bấm nút Kết nối với con để bắt đầu nhé.</item>
@@ -394,5 +400,5 @@
     <string name="drill_call_body">Có cuộc gọi đến. Bài tập đã dừng, bác có thể tập sau nhé.</string>
     <string name="drill_expired_body">Bài tập này đã kết thúc. Bác sẽ nhận được lời nhắc khi có bài mới nhé.</string>
     <string name="drill_close">Xong</string>
-    <string name="drill_listen">Nghe lại</string>
+    <string name="drill_listen">Nghe</string>
 </resources>

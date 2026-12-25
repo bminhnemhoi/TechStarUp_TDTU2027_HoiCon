@@ -39,6 +39,39 @@ CI chạy `gen-design-tokens.py --check` (quên bước 2 ⇒ đỏ) và unittes
 ⇒ **không có chữ trắng trên nền cam hoặc xanh lá** (4,47:1 và 5,23:1). Nút chính dùng nền navy. Chữ cam/xanh lá dùng biến thể
 `*_text`. `brand.orange_text` cũ `#B04A17` (5,47:1) bị thay vì không đạt 7:1.
 
+## Giao diện app SafePause "Khiên ấm" (22/12/2026)
+Bản làm lại toàn bộ giao diện app Android theo bản mẫu `docs/design/safepause-app` (PR #32; nhánh `feat/ui-safepause-redesign`).
+Màn mới (`ui/sp/*`) dùng `object Sp` và `SpType` trong `apps/android/app/src/main/java/vn/hoicon/sentinel/ui/sp/SpTheme.kt`,
+**chưa** sinh từ `tokens.json` (việc còn nợ: đưa các giá trị dưới đây vào `tokens.json` rồi chạy generator). Chỉ giao diện sáng.
+
+| Token (`Sp.`) | Giá trị | Dùng |
+|---|---|---|
+| `Bg` / `Bg2` / `Card` / `Paper` | `#FFF6F0` / `#FFEDE3` / `#FFE9DD` / `#FFFDFB` | nền màn, nền phụ, thẻ, ô nhập |
+| `Ink` / `Ink2` | `#1A1626` / `#5A3E36` | chữ chính / chữ thân |
+| `Teal` (+ `TealTop`, `TealEdge`) | `#0A4F46` | nút chính (chữ trắng), câu công khai AI |
+| `TealTint` | `#E3F1EE` | nền ô thông tin |
+| `Butter` | `#FFE15A` | mảng vui (đã xong, đang bảo vệ), **chỉ chữ `Ink` trên nền này** |
+| `Coral` | `#FF6E4F` | **không phải chữ**: chấm, vạch, hình (2,59:1 trên `Bg`) |
+| `Low*` / `Mid*` / `High*` | chữ `#13603F` · `#7A4A00` · `#8C2F10` trên nền `#F0F9F4` · `#FFF8E6` · `#FFF7F2` | mức rủi ro, luôn kèm biểu tượng + chữ |
+| `Focus` | `#005FCC` | vòng focus |
+
+Tương phản đo được (WCAG, 22/12/2026): `Ink`/`Bg` 16,59 · `Ink2`/`Bg` 9,05 · `Ink2`/`Card` 8,25 · `Teal`/`Bg` 8,87 ·
+trắng/`Teal` 9,46 · `Ink`/`Butter` 13,63 · `Teal`/`TealTint` 8,15 · `Low` 7,06 · `Mid` 7,06 · `High` 7,84 — mọi cặp chữ ≥ 7:1.
+
+**Chữ:** tiêu đề, số, nhãn đậm dùng **Nunito** (OFL 1.1, đóng gói trong `res/font`, chạy offline); chữ thân và nút dùng
+**Be Vietnam Pro**. Hai cỡ:
+- **Màn thường (gọn, Tiến chốt 24/12/2026, khác luật 15, chờ Minh xác nhận):** H1 28sp, H2 22sp, Title 18sp, Label và thân 16sp,
+  nút chính 18sp đậm, cao tối thiểu 52dp (nút phụ 48dp). Lý do: app dùng cho cả sinh viên và người trung niên, mỗi màn nên vừa một
+  trang, không phải vuốt (đo ở 360 × 640 dp). Chữ vẫn theo cỡ chữ hệ thống, dùng được ở 200%.
+- **Màn lúc có cuộc gọi đáng ngờ (`SpUrgent`: màn dừng, trợ lý cuộc gọi, hãy cúp máy, đã báo, người thân trả lời):** giữ luật 15,
+  thân 20sp, nút chính 24sp đậm, cao 64dp. Riêng dòng công khai AI 17sp để nằm trên một dòng.
+**Giọng chữ:** câu trung tính, không xưng hô; câu công khai AI "Đây là trợ lý AI SafePause." đứng đầu các màn cần.
+**Âm thanh:** không màn nào tự đọc, kể cả màn dừng an toàn, cảnh báo link và khi mở từ thông báo; chỉ đọc khi bấm nút "Nghe"
+(Tiến chốt 24/12/2026; khác luật 15 và FR-007 của spec 022, chờ Minh xác nhận). TalkBack không đổi.
+
+**Thẻ nhắc (ADR-013, chờ Minh xác nhận):** trường hợp `high` hiện thẻ trên app ngân hàng: tiêu đề 27sp, lý do 20sp, nút 18sp/52dp.
+Trường hợp `critical` và "Nghi lừa đảo" giữ toàn màn hình với cỡ `SpUrgent`.
+
 ## Màu rủi ro và diễn tập — luôn kèm biểu tượng + chữ
 Màu không bao giờ là cách duy nhất báo mức rủi ro (người mù màu, màn nắng): mỗi mức đi với **biểu tượng + từ**. Câu chữ thật
 nằm ở `strings.xml`/web, không nằm trong tokens.json; cột cuối chỉ là gợi ý cho spec màn hình.
@@ -71,8 +104,8 @@ Mọi tỷ lệ trên do `scripts/tests/test_design_tokens.py` đo bằng công 
   token cho `:demobank` (app ngân hàng giả cố ý không mang thương hiệu HỏiCon).
 
 ## Chuẩn cho người cao tuổi (bắt buộc)
-Chữ ≥ 20sp · nút chính ≥ 24sp đậm · vùng chạm ≥ 64dp · ≤ 2 hành động chính/màn · tương phản ≥ 7:1 · dùng được ở cỡ chữ
-200% · màn quan trọng tự đọc to · nhãn TalkBack tiếng Việt · không đếm ngược gây hoảng.
+(Màn thường của app SafePause dùng cỡ gọn hơn, xem "Khiên ấm" ở trên.) Chữ ≥ 20sp · nút chính ≥ 24sp đậm · vùng chạm ≥ 64dp · ≤ 2 hành động chính/màn · tương phản ≥ 7:1 · dùng được ở cỡ chữ
+200% · màn quan trọng có nút "Nghe" · nhãn TalkBack tiếng Việt · không đếm ngược gây hoảng.
 
 **Nút bấm là chính, giọng nói chỉ bổ trợ.** Mọi hành động trả lời (có / không / không biết, gọi cho con, tiếp tục) phải làm
 được bằng nút bấm; giọng nói (đọc to, và nếu sau này có: trả lời bằng giọng) chỉ là lớp thêm, không bao giờ là cách duy nhất —

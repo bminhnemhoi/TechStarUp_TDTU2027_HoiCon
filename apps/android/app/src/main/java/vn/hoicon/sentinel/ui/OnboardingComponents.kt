@@ -44,6 +44,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import vn.hoicon.sentinel.R
+import vn.hoicon.sentinel.ui.sp.Sp
+import vn.hoicon.sentinel.ui.sp.SpButton
+import vn.hoicon.sentinel.ui.sp.SpCard
+import vn.hoicon.sentinel.ui.sp.SpKind
+import vn.hoicon.sentinel.ui.sp.SpNotice
+import vn.hoicon.sentinel.ui.sp.SpType
 import vn.hoicon.sentinel.ui.theme.BrandNavy
 import vn.hoicon.sentinel.ui.theme.HoiConTokens
 import vn.hoicon.sentinel.ui.theme.RiskMediumAccent
@@ -54,7 +60,7 @@ import vn.hoicon.sentinel.ui.theme.SurfaceWhite
 
 private val TouchMin = HoiConTokens.Size.TouchMinDp.dp
 private val ButtonHeight = (HoiConTokens.Size.TouchMinDp + 8).dp
-private val Gutter = HoiConTokens.Size.SpaceXlDp.dp
+private val Gutter = 20.dp
 private val Radius = HoiConTokens.Size.RadiusCardDp.dp
 
 /**
@@ -71,7 +77,7 @@ internal fun OnboardingScaffold(
     actions: @Composable ColumnScope.() -> Unit,
     body: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(modifier = modifier.fillMaxSize(), color = Sp.Bg) {
         val screen = LocalWindowInfo.current.containerDpSize
         // On a short, wide phone, stacked bottom actions can leave only a single line of content visible.
         if (sideActions && pinned == null && screen.width >= 600.dp && screen.height < 500.dp) {
@@ -93,7 +99,7 @@ internal fun OnboardingScaffold(
             }
             return@Surface
         }
-        Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+        Column(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Sp.Bg, Sp.Bg2))).safeDrawingPadding()) {
             val scroll = rememberScrollState()
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 Column(
@@ -111,7 +117,7 @@ internal fun OnboardingScaffold(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(32.dp)
-                                .background(Brush.verticalGradient(listOf(Color.Transparent, SurfaceWhite))),
+                                .background(Brush.verticalGradient(listOf(Color.Transparent, Sp.Bg2))),
                         )
                         if (scrollHint) {
                             // On a solid strip so it never prints over the faded words.
@@ -119,9 +125,9 @@ internal fun OnboardingScaffold(
                                 text = stringResource(R.string.onboarding_scroll_hint),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = BrandNavy,
+                                color = Sp.Ink,
                                 textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth().background(SurfaceWhite).padding(horizontal = 12.dp, vertical = 4.dp),
+                                modifier = Modifier.fillMaxWidth().background(Sp.Bg2).padding(horizontal = 12.dp, vertical = 4.dp),
                             )
                         }
                     }
@@ -135,7 +141,6 @@ internal fun OnboardingScaffold(
                     content = pinned,
                 )
             }
-            HorizontalDivider()
             Column(
                 modifier = Modifier.padding(start = Gutter, top = HoiConTokens.Size.SpaceMdDp.dp, end = Gutter, bottom = HoiConTokens.Size.SpaceLgDp.dp),
                 verticalArrangement = Arrangement.spacedBy(HoiConTokens.Size.SpaceSmDp.dp),
@@ -145,92 +150,34 @@ internal fun OnboardingScaffold(
     }
 }
 
-/** The one main action of a screen: navy, 24sp bold label, >= 72dp tall. */
+/** The one main action of a screen: SafePause teal button with its pressed edge, 24sp bold label, >= 64dp tall. */
 @Composable
 internal fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val press = rememberPressSource()
-    Button(
-        interactionSource = press,
-        onClick = onClick,
-        shape = RoundedCornerShape(HoiConTokens.Size.RadiusButtonDp.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = BrandNavy, contentColor = SurfaceWhite),
-        modifier = modifier.pressMotion(press).fillMaxWidth().heightIn(min = ButtonHeight),
-    ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
-    }
+    SpButton(text = text, onClick = onClick, modifier = modifier, kind = SpKind.Main)
 }
 
 @Composable
 internal fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val press = rememberPressSource()
-    OutlinedButton(
-        interactionSource = press,
-        onClick = onClick,
-        shape = RoundedCornerShape(HoiConTokens.Size.RadiusButtonDp.dp),
-        border = BorderStroke(2.dp, BrandNavy),
-        modifier = modifier.pressMotion(press).fillMaxWidth().heightIn(min = TouchMin),
-    ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge, color = BrandNavy, textAlign = TextAlign.Center)
-    }
+    SpButton(text = text, onClick = onClick, modifier = modifier, kind = SpKind.Alt)
 }
 
 /** Amber by default. Urgent warnings also name the danger in words. */
 @Composable
 internal fun NoticePanel(text: String, modifier: Modifier = Modifier, urgent: Boolean = false): Unit {
-    val accent = if (urgent) HoiConTokens.Colors.RiskCriticalAccent else RiskMediumAccent
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius))
-            .background(if (urgent) HoiConTokens.Colors.RiskCriticalBg else RiskMediumBg)
-            .border(2.dp, accent, RoundedCornerShape(Radius))
-            .padding(HoiConTokens.Size.SpaceLgDp.dp)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    ) {
-        Image(
-            painter = painterResource(R.drawable.ic_stat_shield),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(accent),
-            modifier = Modifier.size(40.dp),
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (urgent) HoiConTokens.Colors.RiskCriticalFg else RiskMediumFg,
-            modifier = Modifier.padding(start = HoiConTokens.Size.SpaceMdDp.dp),
-        )
-    }
+    SpNotice(text = text, modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite }, urgent = urgent)
 }
 
-/** One numbered-free "card" of a list (E3 commitments, E4 summary): title + words on the muted surface. */
+/** One "card" of a list (E3 commitments, E4 summary): title + words on paper. */
 @Composable
 internal fun InfoCard(title: String, body: String, modifier: Modifier = Modifier, bodyBold: Boolean = false) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(HoiConTokens.Size.SpaceSmDp.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius))
-            .background(SurfaceMuted)
-            .padding(HoiConTokens.Size.SpaceLgDp.dp)
-            .semantics(mergeDescendants = true) {},
-    ) {
-        Text(text = title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-        Text(text = body, style = MaterialTheme.typography.bodyMedium, fontWeight = if (bodyBold) FontWeight.Bold else null)
+    SpCard(modifier.semantics(mergeDescendants = true) {}) {
+        Text(text = title, style = SpType.Label.copy(fontSize = SpType.Title.fontSize), modifier = Modifier.semantics { heading() })
+        Text(text = body, style = if (bodyBold) SpType.BodyStrong else SpType.Body)
     }
 }
 
-/** "Nghe lại" as a small control inside the text (not in the action bar, which keeps its two main actions). */
+/** A secondary control inside the text (not in the action bar, which keeps its two main actions). */
 @Composable
 internal fun ListenButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val press = rememberPressSource()
-    OutlinedButton(
-        interactionSource = press,
-        onClick = onClick,
-        shape = RoundedCornerShape(HoiConTokens.Size.RadiusButtonDp.dp),
-        border = BorderStroke(2.dp, BrandNavy),
-        modifier = modifier.pressMotion(press).heightIn(min = TouchMin),
-    ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge, color = BrandNavy)
-    }
+    SpButton(text = text, onClick = onClick, modifier = modifier, kind = SpKind.Alt)
 }

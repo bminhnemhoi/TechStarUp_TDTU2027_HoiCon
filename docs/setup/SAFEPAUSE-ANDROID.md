@@ -21,7 +21,7 @@ Xem [kết quả kiểm thử và phạm vi nguồn](../../specs/062-dong-hanh-t
 ## Bản gộp 0.4.1 (#21, #28)
 
 - Chuẩn bị [mô hình nhận diện và máy chủ 0019](../../specs/062-dong-hanh-tu-dong/spec.md#bản-gộp-trên-máy-phát-triển-041). Bản cài trực tiếp dùng cùng mã gói với 0.3.0. Kiểm tra chữ ký trước khi cập nhật để giữ dữ liệu.
-- Có thể thêm ô **Đang bị giục** trong phần chỉnh sửa Cài đặt nhanh. Ô này mở ngay màn dừng kể cả khi chưa mở ngân hàng. Ô **Trợ lý cuộc gọi** vẫn mở bộ câu hỏi.
+- Có thể thêm ô **Nghi lừa đảo** trong phần chỉnh sửa Cài đặt nhanh. Ô này mở ngay màn dừng kể cả khi chưa mở ngân hàng. Ô **Trợ lý cuộc gọi** vẫn mở bộ câu hỏi.
 - Chỉ thử trên cuộc gọi SIM đến từ số ngoài danh bạ khi cả hai bên đồng ý. Kiểm tra ứng dụng sàng lọc đang được chọn, quyền micro và trợ năng trong **Cài đặt → Bảo vệ cuộc gọi**. Dùng hai tài khoản thử khi kiểm tra báo người thân. Khôi phục các quyền đã thay đổi sau buổi thử.
 
 ## Đối chiếu trước Issue #23

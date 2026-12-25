@@ -23,6 +23,17 @@
           Mô phỏng "vừa có số lạ gọi" cho máy không có SIM (Firebase Test Lab, :latency). Quyền DUMP
           (signature|privileged|development) ⇒ chỉ shell/adb, root hoặc app hệ thống gửi được; app thường không.
         -->
+        <!-- "Xem các màn": mọi màn giao diện mới với dữ liệu mẫu, giả lập số lạ gọi (máy ảo không có SIM như MuMu). -->
+        <activity android:name=".debug.SpGalleryActivity"
+            android:exported="true"
+            android:label="SP · Xem các màn"
+            android:theme="@style/Theme.HoiCon"
+            android:taskAffinity="vn.hoicon.sentinel.gallery">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <receiver
             android:name=".debug.ScenarioReceiver"
             android:exported="true"

@@ -221,10 +221,11 @@ internal fun noticeText(reason: NoticeReason): Int = when (reason) {
     NoticeReason.CONSENT_PENDING -> R.string.lookup_notice_consent
     NoticeReason.GENERIC -> R.string.lookup_notice_generic
     NoticeReason.QR_UNREADABLE -> R.string.lookup_notice_qr
+    NoticeReason.NOT_CONNECTED -> R.string.sp_check_not_connected
 }
 
 @Composable
-private fun subject(outcome: LookupOutcome): String {
+internal fun subject(outcome: LookupOutcome): String {
     if (outcome is LookupOutcome.Transfer) {
         val bank = outcome.bank ?: stringResource(R.string.lookup_bank_unknown)
         val destination = stringResource(R.string.lookup_transfer_destination, bank, outcome.accountTail)

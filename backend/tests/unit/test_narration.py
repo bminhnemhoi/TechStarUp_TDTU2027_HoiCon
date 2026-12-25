@@ -11,7 +11,7 @@ CLIP_LIST = Path(__file__).with_name("narration-clips.txt")
 
 def test_demo_recordings_cover_static_copy() -> None:
     lines = prompts()
-    assert {"Bác ơi, khoan chuyển tiền đã.", "3", "2", "1"} <= set(lines)
+    assert {"Có thể là lừa đảo. Hãy tạm dừng giao dịch.", "3", "2", "1"} <= set(lines)
     assert all("HỏiCon" not in line and "trợ lý AI" not in line for line in lines)
     assert any(line.startswith("[DIỄN TẬP]") for line in lines)
     assert CLIP_LIST.read_text(encoding="utf-8").splitlines() == sorted(clip_name(line) for line in lines)

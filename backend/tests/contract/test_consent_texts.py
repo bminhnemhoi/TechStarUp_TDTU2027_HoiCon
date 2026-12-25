@@ -21,7 +21,7 @@ def doc(text: str, *, extra: str = "") -> str:
     return f"# T\n> {ct.DRAFT_BANNER}\n\n{ct.BEGIN}\n{text}\n{ct.END}\n\n## Điểm chờ quyết\n- x\n{extra}"
 
 
-GOOD = "Đây là trợ lý AI HỏiCon.\nHỏiCon xin phép bác một việc nhỏ.\nBác có thể tắt bất cứ lúc nào."
+GOOD = "Đây là trợ lý AI SafePause.\nSafePause xin phép bác một việc nhỏ.\nBác có thể tắt bất cứ lúc nào."
 
 
 # ---------- tệp thật trong repo ----------
@@ -163,7 +163,7 @@ def test_every_text_must_say_how_to_decline_or_stop(exit_phrase: str) -> None:
 
 def test_ai_opening_required_only_for_ai_purposes() -> None:
     no_ai = "HỏiCon xin phép bác một việc nhỏ. Bác tắt được bất cứ lúc nào."
-    assert any("Đây là trợ lý AI HỏiCon" in p for p in ct.style_problems(no_ai, "lookups"))
+    assert any("Đây là trợ lý AI SafePause" in p for p in ct.style_problems(no_ai, "lookups"))
     assert ct.style_problems(no_ai, "overlay_pause") == []
     assert set(ct.AI_PURPOSES) <= set(PURPOSES)
 

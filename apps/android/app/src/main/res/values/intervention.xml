@@ -26,11 +26,11 @@
     <string name="alert_privacy">Hãy kiểm tra kết nối gia đình và quyền báo người thân trong Cài đặt.</string>
     <string name="alert_saved_mode">Đã lưu trên máy · %1$s</string>
     <string name="call_tile">Trợ lý cuộc gọi</string>
-    <string name="urged_tile">Đang bị giục</string>
-    <string name="urged_tile_add">Thêm ô Đang bị giục</string>
+    <string name="urged_tile">Nghi lừa đảo</string>
+    <string name="urged_tile_add">Thêm ô Nghi lừa đảo</string>
     <string name="urged_tile_hint">Mở lời nhắc khoan chuyển tiền</string>
-    <string name="urged_tile_help">Mở Cài đặt nhanh, chọn Chỉnh sửa rồi thêm “Đang bị giục”.</string>
-    <string name="urged_tile_added">Đã có ô Đang bị giục trong Cài đặt nhanh.</string>
+    <string name="urged_tile_help">Mở Cài đặt nhanh, chọn Chỉnh sửa rồi thêm “Nghi lừa đảo”.</string>
+    <string name="urged_tile_added">Đã có ô Nghi lừa đảo trong Cài đặt nhanh.</string>
     <string name="call_tile_add">Thêm ô Trợ lý cuộc gọi</string>
     <string name="call_tile_help">Kéo xuống từ đầu màn hình, chọn chỉnh sửa rồi thêm “Trợ lý cuộc gọi”.</string>
     <string name="call_tile_added">Đã có nút Trợ lý cuộc gọi trong Cài đặt nhanh.</string>

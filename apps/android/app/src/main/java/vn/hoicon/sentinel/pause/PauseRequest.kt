@@ -33,7 +33,15 @@ data class PauseRequest(
     val callActive: Boolean,
     val manual: Boolean = false,
     val screenedAtMs: Long = 0L,
+    /** "Chạy thử" from Settings: shows the real pause, but nothing is recorded, sent or dialled. */
+    val trial: Boolean = false,
 ) {
+    /**
+     * A card over the bank app instead of a whole page (Tiến, 24/12/2026). The most dangerous cases keep the page: a
+     * flagged number, a remote-control app, more than 5 minutes with a stranger, and a person who asked for help.
+     */
+    val asCard: Boolean get() = kind == PauseKind.FINANCIAL && level < RiskLevel.CRITICAL
+
     val kind: PauseKind get() = when {
         manual -> PauseKind.MANUAL
         ruleId == RuleId.R5 -> PauseKind.REMOTE_CONTROL
@@ -44,6 +52,7 @@ data class PauseRequest(
 
     fun putInto(intent: Intent): Intent = intent
         .putExtra(EXTRA_MANUAL, manual)
+        .putExtra(EXTRA_TRIAL, trial)
         .putExtra(EXTRA_SCREENED_AT, screenedAtMs)
         .putExtra(EXTRA_LEVEL, level.wire)
         .putExtra(EXTRA_CATEGORY, category.wire)
@@ -57,7 +66,12 @@ data class PauseRequest(
             RiskLevel.HIGH, AppCategory.OTHER, null, "", 0L, callActive = false, manual = true,
         )
 
+        fun trial(): PauseRequest = PauseRequest(
+            RiskLevel.HIGH, AppCategory.BANK, RuleId.R1, "", 0L, callActive = true, trial = true,
+        )
+
         private const val EXTRA_MANUAL = "manual"
+        private const val EXTRA_TRIAL = "trial"
         private const val EXTRA_SCREENED_AT = "screened_at"
         private const val EXTRA_LEVEL = "level"
         private const val EXTRA_CATEGORY = "category"
@@ -69,6 +83,7 @@ data class PauseRequest(
         /** Tolerant: a missing or unknown extra falls back to the safe default (a HIGH pause about a bank app). */
         fun from(intent: Intent?): PauseRequest = if (intent?.getBooleanExtra(EXTRA_MANUAL, false) == true) manual() else PauseRequest(
             screenedAtMs = intent?.getLongExtra(EXTRA_SCREENED_AT, 0L) ?: 0L,
+            trial = intent?.getBooleanExtra(EXTRA_TRIAL, false) ?: false,
             level = RiskLevel.entries.firstOrNull { it.wire == intent?.getStringExtra(EXTRA_LEVEL) } ?: RiskLevel.HIGH,
             category = AppCategory.entries.firstOrNull { it.wire == intent?.getStringExtra(EXTRA_CATEGORY) } ?: AppCategory.BANK,
             ruleId = RuleId.entries.firstOrNull { it.name == intent?.getStringExtra(EXTRA_RULE) },
