@@ -83,9 +83,10 @@ object Notifications {
      * window closes (it is the foreground-service notification). Neutral words: most strangers are not scammers. It never
      * opens the app by itself; touching it opens the pause.
      *
-     * [quiet] updates the words without popping up again.
+     * [quiet] updates the words without popping up again. A number the person marked as [known] is named as such, and
+     * never pops up.
      */
-    fun guard(context: Context, phase: CallPhase, flagged: Boolean, quiet: Boolean): Notification {
+    fun guard(context: Context, phase: CallPhase, flagged: Boolean, known: Boolean, quiet: Boolean): Notification {
         ensureChannels(context)
         val over = phase == CallPhase.IDLE
         val open = PendingIntent.getActivity(
@@ -97,7 +98,7 @@ object Notifications {
         return Notification.Builder(context, CHANNEL_CALL)
             .setSmallIcon(if (flagged) R.drawable.ic_risk_warning else R.drawable.ic_stat_shield)
             .apply { if (flagged) setColor(HoiConTokens.Colors.RiskHighAccent.toArgb()) }
-            .setContentTitle(context.getString(guardTitle(phase, flagged)))
+            .setContentTitle(context.getString(guardTitle(phase, flagged, known)))
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setSubText(context.getString(R.string.notif_ai_subtext))
@@ -108,7 +109,7 @@ object Notifications {
             .setContentIntent(open)
             .apply {
                 // What NotificationCompat.setSilent(true) does: the platform builder has no such method.
-                if (quiet) setGroup("quiet").setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
+                if (quiet || (known && !flagged)) setGroup("quiet").setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
                 }
@@ -116,8 +117,9 @@ object Notifications {
             .build()
     }
 
-    internal fun guardTitle(phase: CallPhase, flagged: Boolean): Int = when {
+    internal fun guardTitle(phase: CallPhase, flagged: Boolean, known: Boolean): Int = when {
         flagged -> R.string.caller_flagged
+        known -> R.string.caller_known
         phase == CallPhase.IDLE -> R.string.guard_after_title
         else -> R.string.caller_unknown
     }
@@ -128,13 +130,13 @@ object Notifications {
         else -> R.string.caller_advice
     }
 
-    fun showGuard(context: Context, phase: CallPhase, flagged: Boolean, quiet: Boolean): Unit =
-        notify(context, ID_PROTECTING, guard(context, phase, flagged, quiet))
+    fun showGuard(context: Context, phase: CallPhase, flagged: Boolean, known: Boolean, quiet: Boolean): Unit =
+        notify(context, ID_PROTECTING, guard(context, phase, flagged, known, quiet))
 
     fun cancelGuard(context: Context): Unit = manager(context).cancel(ID_PROTECTING)
 
     /** After a short call, or a number marked as known: one vibration and a line, never a screen. */
-    fun showReminder(context: Context) {
+    fun showReminder(context: Context, known: Boolean) {
         ensureChannels(context)
         val tap = PendingIntent.getActivity(
             context, 6, SafePauseActivity.intent(context, PauseRequest.manual()),
@@ -142,8 +144,8 @@ object Notifications {
         )
         val reminder = Notification.Builder(context, CHANNEL_REMINDER)
             .setSmallIcon(R.drawable.ic_stat_shield)
-            .setContentTitle(context.getString(R.string.reminder_title))
-            .setContentText(context.getString(R.string.reminder_text))
+            .setContentTitle(context.getString(if (known) R.string.caller_known else R.string.reminder_title))
+            .setContentText(context.getString(if (known) R.string.reminder_known_text else R.string.reminder_text))
             .setSubText(context.getString(R.string.notif_ai_subtext))
             .setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(tap)

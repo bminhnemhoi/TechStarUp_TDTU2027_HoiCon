@@ -15,7 +15,7 @@ Báo nhầm nhiều thì người dùng gỡ app. Mỗi cuộc gọi còn sinh h
 | Nghe dưới 30 giây và đã cúp, rồi mở ngân hàng | Thông báo nhẹ, rung một cái (`medium`) |
 | Đang nghe, hoặc đã nghe từ 30 giây, rồi mở ngân hàng | Thẻ nhắc trên app ngân hàng (`high`) |
 | Số bị cảnh báo hoặc bị đánh dấu "Lừa đảo"; nghe hơn 5 phút; mở app điều khiển từ xa | Toàn màn hình (`critical`) |
-| Số đánh dấu "Số quen" | Thông báo nhẹ; riêng app điều khiển từ xa vẫn toàn màn hình |
+| Số đánh dấu "Số quen" | Lúc gọi: thông báo ghi "Số bác đã đánh dấu quen", không bung ra. Mở ngân hàng: thông báo nhẹ; riêng app điều khiển từ xa vẫn toàn màn hình |
 
 1. **Thời gian nghe** do `TalkClock` cộng từ trạng thái cuộc gọi (không thêm quyền). Không chắc thì để `null`, và luật đọc
    theo hướng **chặt hơn** như bản 0.2.0. App bị hệ thống tắt giữa cuộc gọi cũng rơi vào nhánh này.

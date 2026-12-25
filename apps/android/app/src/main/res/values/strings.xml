@@ -96,6 +96,7 @@
     <string name="channel_pause">Nhắc khoan chuyển tiền</string>
     <string name="channel_caller">Khi có số lạ gọi</string>
     <string name="caller_unknown">Số lạ đang gọi</string>
+    <string name="caller_known">Số bác đã đánh dấu quen</string>
     <string name="caller_flagged">Số nghi lừa đảo</string>
     <string name="caller_flagged_advice">Nên cúp máy ngay.</string>
     <string name="pause_manual_action">Đang bị giục</string>
@@ -112,6 +113,7 @@
     <string name="guard_off_text">Bấm để bật lại quyền.</string>
     <string name="reminder_title">Vừa có số lạ gọi</string>
     <string name="reminder_text">Đừng chuyển tiền theo lời họ.</string>
+    <string name="reminder_known_text">Có nhắc chuyển tiền thì tự gọi lại để hỏi.</string>
 
     <!-- E7 Dừng an toàn — bản spike sau review UX (ux-elder-reviewer duyệt lại ở P2-05). -->
     <string name="pause_window_title">SafePause — Khoan chuyển tiền đã</string>

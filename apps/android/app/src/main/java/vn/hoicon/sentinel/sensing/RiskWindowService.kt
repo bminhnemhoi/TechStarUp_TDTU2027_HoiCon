@@ -96,7 +96,7 @@ class RiskWindowService : Service() {
         val quiet = intent == null || intent.getBooleanExtra(EXTRA_QUIET, false)
         guardSaysOver = quiet && !callState.inCall()
         if (wantsForeground) foreground = tryStartForeground(quiet) || foreground
-        if (!foreground) Notifications.showGuard(this, CallPhase.RINGING, flagged(), quiet)
+        if (!foreground) Notifications.showGuard(this, CallPhase.RINGING, flagged(), known(), quiet)
         callState.armAnswerPulse(intent?.getLongExtra(EXTRA_INCOMING, 0L) ?: 0L)
         HcTiming.mark(if (foreground) "window_opened" else "window_opened_bg")
         HcSpikeLog.i("window open fgs=$foreground restart=${intent == null} saw=${Settings.canDrawOverlays(this)}")
@@ -120,10 +120,12 @@ class RiskWindowService : Service() {
 
     private fun flagged(): Boolean = CallSignalStore.load(this)?.flagged == true
 
+    private fun known(): Boolean = CallSignalStore.load(this)?.known == true
+
     private fun tryStartForeground(quiet: Boolean): Boolean = try {
         // A real call is on: a practice invitation still waiting in the shade must not be tapped now (Spec 028 FR-008).
         Notifications.cancelDrillInvitation(this)
-        val notification = Notifications.guard(this, if (guardSaysOver) CallPhase.IDLE else CallPhase.RINGING, flagged(), quiet)
+        val notification = Notifications.guard(this, if (guardSaysOver) CallPhase.IDLE else CallPhase.RINGING, flagged(), known(), quiet)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
                 Notifications.ID_PROTECTING,
@@ -245,7 +247,7 @@ class RiskWindowService : Service() {
         if (callAt == remindedCallAtMs) return
         remindedCallAtMs = callAt
         HcTiming.mark("reminder_shown")
-        Notifications.showReminder(this)
+        Notifications.showReminder(this, known())
     }
 
     private fun showPause(request: PauseRequest) {
@@ -290,7 +292,7 @@ class RiskWindowService : Service() {
         // while it still pops up would make Android fold it away at once.
         if (guardSaysOver == inCall) {
             guardSaysOver = !inCall
-            Notifications.showGuard(this, if (inCall) CallPhase.CONNECTED else CallPhase.IDLE, signal.flagged, quiet = true)
+            Notifications.showGuard(this, if (inCall) CallPhase.CONNECTED else CallPhase.IDLE, signal.flagged, signal.known, quiet = true)
         }
         sentinel.launch { if (inCall) sentinel.riskWindow.onCallActive() else sentinel.riskWindow.onCallEnded(signal, now) }
     }
