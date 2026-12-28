@@ -12,6 +12,8 @@
     <string name="alert_save">Đồng ý và lưu</string>
     <string name="alert_disable">Tắt tự báo</string>
     <string name="alert_offline">Đã giảm mức báo trên máy này. Khi có mạng, hãy lưu lại để cập nhật tài khoản.</string>
+    <string name="alert_reconfirm">Ứng dụng vừa cập nhật điều khoản báo người thân nên tạm chuyển về “Tôi tự quyết”. Bác chọn lại mức tự báo và bấm lưu nhé.</string>
+    <string name="alert_reconfirm_short">Cần xác nhận lại mức tự báo</string>
     <string name="alert_saved">Đã lưu lựa chọn.</string>
     <string name="alert_failed">Chưa lưu được. Kiểm tra mạng rồi thử lại.</string>
     <string name="alert_wait">Đang kết nối…</string>

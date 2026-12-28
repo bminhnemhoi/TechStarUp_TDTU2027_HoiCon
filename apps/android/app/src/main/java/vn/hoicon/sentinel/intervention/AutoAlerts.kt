@@ -50,37 +50,37 @@ internal object AutoAlerts {
             if (!allowed()) return@launch failed()
             var posting = false
             var claimed = false
-            val sent = try {
+            var sent = false
+            try {
                 val me = api.me(session)
                 val remote = AlertMode.fromMe(me)
                 // A web downgrade to risk-only must still allow a later explicit "yes" on this screen.
                 if (!manual && !remote.permits(reason.purpose)) return@launch failed()
                 if (!allowed()) return@launch failed()
-                if (!manual) {
-                    claimed = attempts.claim(episode, store.alertMode(), reason, drill)
-                    if (!claimed) {
-                        // A pause or a financial hint can reach the server before the voice warning.
-                        // Reuse its actual outcome, including an ambiguous network failure.
-                        if (reason == AlertReason.VOICE) result?.invoke(attempts.outcome(episode)?.await() == true)
-                        return@launch
-                    }
+                claimed = attempts.claim(episode, store.alertMode(), reason, drill, manual = manual)
+                if (!claimed) {
+                    // A pause, financial hint, or manual tap can reach the server before another trigger.
+                    // Reuse its actual outcome, including an ambiguous network failure.
+                    if (reason == AlertReason.VOICE) result?.invoke(attempts.outcome(episode)?.await() == true)
+                    return@launch
                 }
                 posting = true
-                AlertApi.hasRecipient(me) && FamilyDelivery.post(app, session, reason, manual)
+                sent = AlertApi.hasRecipient(me) && FamilyDelivery.post(app, session, reason, manual)
             } catch (failure: AlertFailure) {
                 if (failure.status == 401 && store.alertSession() == session) store.saveAlerts(null, AlertMode.MANUAL)
-                false
+                sent = false
             } catch (_: IOException) {
                 // A failed POST might already have reached the family. Retry only a user action blocked before it.
                 if (onQueued != null && allowed() && canQueueManual(
                         manual, posting, app.getSystemService(ConnectivityManager::class.java).activeNetwork == null,
                     ) &&
                     FamilyDelivery.schedule(app, session, null)) onQueued()
-                false
+                sent = false
             } catch (_: JSONException) {
-                false
+                sent = false
+            } finally {
+                if (claimed) attempts.outcome(episode)?.complete(sent)
             }
-            if (claimed) attempts.outcome(episode)?.complete(sent)
             result?.invoke(sent)
         }
     }

@@ -93,6 +93,7 @@ class MainActivity : ComponentActivity() {
     private var dialerFailed by mutableStateOf(false)
     private var needsRepair by mutableStateOf(false)
     private var drillsOffer by mutableStateOf(false)
+    private var alertReconfirmNeeded by mutableStateOf(false)
     private var tokens: TokenStorage? = null
     private enum class Page { HOME, SETTINGS, PHONE, PERMISSIONS, FIX, PRIVACY, RECIPIENTS, HISTORY }
     private var historyBack = Page.HOME
@@ -245,7 +246,7 @@ class MainActivity : ComponentActivity() {
                     page == Page.HISTORY -> SpHistoryScreen(week, { page = historyBack }, marks, talking = CallStateMonitor.talking(this), onMark = ::markCaller)
                     page == Page.SETTINGS -> SpSettingsScreen(
                         state = SpSettingsState(
-                            recipients = recipients.size, level = level, grantedCount = granted.count { it in SP_PERMISSIONS },
+                            recipients = recipients.size, level = level, reconfirm = alertReconfirmNeeded, grantedCount = granted.count { it in SP_PERMISSIONS },
                             callbackTail = callbackTail, listenLabel = CallProtection.settingsLabel, version = BuildConfig.VERSION_NAME,
                         ),
                         onBack = { page = Page.HOME },
@@ -271,6 +272,7 @@ class MainActivity : ComponentActivity() {
                             callsWeek = week.count { it.kind == SpLocal.Kind.CALL },
                             pausesWeek = week.count { it.kind == SpLocal.Kind.PAUSE },
                             needsRepair = needsRepair,
+                            reconfirm = alertReconfirmNeeded,
                             dialerFailed = askChildSent && dialerFailed,
                             noNumber = askChildSent && callbackTail == null,
                             callOpened = askChildSent && !dialerFailed,
@@ -467,6 +469,7 @@ class MainActivity : ComponentActivity() {
         SpLocal.saveCallName(this, if (familyName.isNotBlank() && first != null) "$familyName · $first" else familyName.ifBlank { null })
         level = tokens?.alertMode()?.let { m -> SpLevel.entries[m.level] } ?: SpLevel.MANUAL
         needsRepair = tokens?.needsRepair ?: false
+        alertReconfirmNeeded = tokens?.alertReconfirmNeeded() == true
         privacyDelete?.let { pd ->
             if (pd.serverHasPurged(System.currentTimeMillis())) return wipeAfterPurge()
             deletePendingAt = pd.pending()?.executeAfterMs

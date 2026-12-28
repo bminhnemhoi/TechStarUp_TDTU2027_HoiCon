@@ -66,6 +66,8 @@ data class SpHomeState(
     val callsWeek: Int,
     val pausesWeek: Int,
     val needsRepair: Boolean = false,
+    /** The consent text changed, so auto-alerts went back to manual until the person chooses again. */
+    val reconfirm: Boolean = false,
     val dialerFailed: Boolean = false,
     val noNumber: Boolean = false,
     val callOpened: Boolean = false,
@@ -99,6 +101,7 @@ fun SpHomeScreen(
             SpNotice(stringResource(R.string.sp_home_repair_body), urgent = true, title = stringResource(R.string.sp_home_repair_title), icon = SpIcon.Refresh)
             SpButton(stringResource(R.string.sp_home_repair), onRepair, kind = SpKind.Alt, icon = SpIcon.Refresh)
         }
+        if (state.reconfirm) SpNotice(stringResource(R.string.alert_reconfirm), icon = SpIcon.Bell)
         // The answer to "Gọi người thân" must be seen: first on the page, and scrolled to when the person was further down.
         if (state.dialerFailed || state.callOpened || state.noNumber) {
             val seen = remember { BringIntoViewRequester() }
@@ -258,6 +261,7 @@ data class SpSettingsState(
     val callbackTail: String?,
     val listenLabel: String?,
     val version: String,
+    val reconfirm: Boolean = false,
 )
 
 @Composable
@@ -287,7 +291,7 @@ fun SpSettingsScreen(
             SpListRow(
                 SpIcon.Bell, stringResource(R.string.sp_set_level),
                 stringResource(
-                    when (state.level) {
+                    if (state.reconfirm) R.string.alert_reconfirm_short else when (state.level) {
                         SpLevel.MANUAL -> R.string.sp_set_level_manual
                         SpLevel.RISK -> R.string.sp_set_level_risk
                         SpLevel.OPEN -> R.string.sp_set_level_open
