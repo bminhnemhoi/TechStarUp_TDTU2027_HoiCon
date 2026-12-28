@@ -1,0 +1,127 @@
+/* Màn trợ lý cuộc gọi: /goi và màn 5 của /demo (spec 061). Hai màn đầu nền mực; cúp máy xong thì trang mở ra nền giấy. */
+@layer components {
+  .sp-call {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 1rem;
+    background: var(--color-sp-ink);
+    padding: max(1rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left));
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: var(--color-sp-on-ink);
+  }
+  .sp-call > * {
+    width: 100%;
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+  .sp-call[data-tone="paper"] {
+    background: var(--color-sp-paper);
+    color: var(--color-sp-ink);
+  }
+  .sp-call[data-tone="paper"] > .sp-call-body {
+    padding-inline: 0;
+  }
+  .sp-call[data-tone="ink"] > .sp-call-body {
+    padding-bottom: 0.25rem;
+  }
+  .sp-call[data-tone="ink"] > .sp-call-body:last-child {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  html:has(.sp > .sp-call[data-tone="ink"]),
+  body:has(.sp > .sp-call[data-tone="ink"]) {
+    background: var(--color-sp-ink);
+  }
+
+  /* Câu để đọc lên: thứ to nhất màn, mực trên giấy để liếc là thấy khi máy vừa rời tai. */
+  .sp-call-say {
+    border-radius: 0.75rem 0.75rem 3rem 0.75rem;
+    background: var(--color-sp-paper);
+    padding: 1rem 1.25rem 1.1rem;
+    font-family: var(--font-serif);
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.28;
+    color: var(--color-sp-ink);
+    text-wrap: pretty;
+  }
+  /* Hai chỗ cần bấm trên iPhone, vẽ đúng màu máy hiện: ô xanh ở mép trên, nút đỏ. Chữ bên cạnh đã nói đủ. */
+  .sp-call-keys {
+    display: grid;
+    flex: none;
+    justify-items: center;
+    gap: 0.35rem;
+  }
+  .sp-call-keys i:first-child {
+    width: 2.75rem;
+    height: 1.1rem;
+    border-radius: 999px;
+    background: #34c759;
+  }
+  .sp-call-keys i:last-child {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border-radius: 999px;
+    background: #d70015;
+    color: #fff;
+    rotate: 135deg;
+  }
+  .sp-call > footer {
+    position: sticky;
+    /* Dính ở chân khi màn cao hơn 42rem. Máy thấp hoặc chữ phóng to thì nằm cuối trang, không che câu để nói và nút. */
+    bottom: clamp(-9999px, (100dvh - 42rem) * 1000, 0px);
+    border-top: 1px solid var(--color-sp-ink-line);
+    background: var(--color-sp-ink);
+    padding-block: 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .sp-call summary {
+    cursor: pointer;
+    list-style: none;
+    text-wrap: balance;
+  }
+  .sp-call summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp-call-steps {
+    display: grid;
+    gap: 0.5rem;
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+  .sp-call-steps ::marker {
+    font-weight: 700;
+    color: var(--color-sp-stop-text);
+  }
+
+  /* Tấm biển: chữ chiếm cả màn, đọc được từ 2 m. Cỡ chữ theo khung nhìn nên không đổi theo chế độ chữ lớn. */
+  .sp-call-sign {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 0.5rem;
+    background: var(--color-sp-paper);
+    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+  .sp-call-sign h1 {
+    align-self: center;
+    /* Trần theo chiều cao: 4 dòng × 1.32 cộng dòng chú thích vẫn vừa iPhone SE có thanh Safari (375 × 548). */
+    font-size: min(21vw, 13dvh);
+    font-weight: 700;
+    /* Chữ hoa có dấu cả trên lẫn dưới: ở 1.18 chấm của "MẸ" chạm dấu sắc "MÁY" dòng dưới. 1.32 chừa khoảng 0,1em. */
+    line-height: 1.32;
+    text-align: center;
+    text-wrap: balance;
+  }
+  @media (orientation: landscape) {
+    .sp-call-sign h1 {
+      font-size: min(13vw, 20dvh); /* 2 dòng, còn chỗ cho chú thích */
+    }
+  }
+}

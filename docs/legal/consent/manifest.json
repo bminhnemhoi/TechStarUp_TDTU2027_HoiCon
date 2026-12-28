@@ -1,0 +1,76 @@
+{
+  "version_scheme": "YYYY.MM-vN",
+  "released": [],
+  "purposes": [
+    {
+      "purpose": "core_protection",
+      "file": "core_protection.vi.md",
+      "version": "2026.10-v3",
+      "sha256": "2eab7670712a987f15df9a4534e47a25e2a17af542f03e3f96517a28feceffb8",
+      "status": "draft"
+    },
+    {
+      "purpose": "call_screening",
+      "file": "call_screening.vi.md",
+      "version": "2026.10-v3",
+      "sha256": "0c184a38559f3ffeb7d82d0b680b3d9ea98b02a66e9800ebf02a82f12203458e",
+      "status": "draft"
+    },
+    {
+      "purpose": "usage_monitoring",
+      "file": "usage_monitoring.vi.md",
+      "version": "2026.10-v3",
+      "sha256": "e13cfb1868a48bc37872ebf39ac60db4e67ad1ec083b0c92301f903fe76f4815",
+      "status": "draft"
+    },
+    {
+      "purpose": "overlay_pause",
+      "file": "overlay_pause.vi.md",
+      "version": "2026.10-v3",
+      "sha256": "8de1bb05853d6848a369aac10fcdf2cac6592a04b2be2ecbe7606268ad0d4ac8",
+      "status": "draft"
+    },
+    {
+      "purpose": "guardian_alerts",
+      "file": "guardian_alerts.vi.md",
+      "version": "2026.10-v4",
+      "sha256": "a765f91f2b4ab1c3d2b926b9c2818ecb4929e42e8e90d07e42fd902f1985852a",
+      "status": "draft"
+    },
+    {
+      "purpose": "llm_processing",
+      "file": "llm_processing.vi.md",
+      "version": "2026.10-v3",
+      "sha256": "c288c951ebe4e8df9cd8942ebe103c3f726200d4d9e2db94a7a85d65e1dbbafb",
+      "status": "draft"
+    },
+    {
+      "purpose": "voice_input",
+      "file": "voice_input.vi.md",
+      "version": "2026.10-v3",
+      "sha256": "f1b3e4725c686b8bf835acf738d8b58c9303a9f1055bd9504da869f7c5ed1052",
+      "status": "draft"
+    },
+    {
+      "purpose": "drills",
+      "file": "drills.vi.md",
+      "version": "2026.10-v3",
+      "sha256": "054849a16641b12948b8cf2203f79fc5da601756302bf12f1fd594e91095fbc5",
+      "status": "draft"
+    },
+    {
+      "purpose": "pilot_research",
+      "file": "pilot_research.vi.md",
+      "version": "2026.12-v4",
+      "sha256": "c827f0dbf0c5c99456482ad7480e0c1d4be59128301379bdd7379edaab8ed458",
+      "status": "draft"
+    },
+    {
+      "purpose": "lookups",
+      "file": "lookups.vi.md",
+      "version": "2026.10-v3",
+      "sha256": "6f37e95376c62e937bbb77c5e7b23cc73ecf056a6250a4072ce9527fcc733aef",
+      "status": "draft"
+    }
+  ]
+}

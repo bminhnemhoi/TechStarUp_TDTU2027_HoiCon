@@ -4,6 +4,13 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.media.AudioManager
+import android.media.AudioAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import vn.hoicon.rules.AnswerPulse
+import vn.hoicon.rules.CallPhase
+import vn.hoicon.sentinel.BuildConfig
 import android.os.Build
 import android.telephony.PhoneStateListener
 import android.telephony.TelephonyCallback
@@ -21,11 +28,34 @@ import android.telephony.TelephonyManager
 class CallStateMonitor(private val context: Context) {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val telephony = context.getSystemService(TelephonyManager::class.java)
+    private val pulse = AnswerPulse()
     private var lastAudioMode = Int.MIN_VALUE
     private var telephonyState: Int? = null
     private var telephonyCallback: TelephonyCallback? = null
     private var phoneStateListener: PhoneStateListener? = null
     private var modeListener: AudioManager.OnModeChangedListener? = null
+
+    /** Only armed by the incoming SIM screening path. Restarts and scenario receivers have no timestamp. */
+    fun armAnswerPulse(screenedAt: Long): Unit {
+        pulse.arm(screenedAt, incoming = screenedAt > 0L, trusted = false, drill = false)
+        sampleAnswerPulse(audio.mode)
+    }
+
+    private fun sampleAnswerPulse(mode: Int): Unit {
+        if (!pulse.observe(System.currentTimeMillis(), mode == AudioManager.MODE_RINGTONE,
+                mode == AudioManager.MODE_IN_CALL || telephonyState == TelephonyManager.CALL_STATE_OFFHOOK)) return
+        val vibrator = if (Build.VERSION.SDK_INT >= 31) {
+            context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else context.getSystemService(Vibrator::class.java)
+        if (vibrator?.hasVibrator() != true) return
+        try {
+            val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT).build()
+            vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 250, 200, 250), -1), attributes)
+            HcTiming.mark("vibrate_answered")
+        } catch (error: SecurityException) {
+            HcSpikeLog.w("answer vibration unavailable", error)
+        }
+    }
 
     fun start() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -63,16 +93,43 @@ class CallStateMonitor(private val context: Context) {
         return lastAudioMode == AudioManager.MODE_IN_CALL
     }
 
+    /** One reading for the talk clock. */
+    fun phase(): CallPhase {
+        if (BuildConfig.DEBUG) simulated?.let { return it }
+        return when {
+            !inCall() -> CallPhase.IDLE
+            connected() -> CallPhase.CONNECTED
+            else -> CallPhase.RINGING
+        }
+    }
+
+    companion object {
+        /** Debug builds only: the scenario receiver plays a call on devices without a SIM (MuMu, Test Lab). */
+        @Volatile var simulated: CallPhase? = null
+
+        /**
+         * Is the person on the line right now, in a phone call or an app call (Zalo…)? Only picks "message" over "call"
+         * on the pause; the risk window itself never listens to app calls (SEC-9).
+         */
+        fun talking(context: Context): Boolean {
+            if (BuildConfig.DEBUG) simulated?.let { return it == CallPhase.CONNECTED }
+            val mode = context.getSystemService(AudioManager::class.java).mode
+            return mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION
+        }
+    }
+
     private fun onAudioMode(mode: Int) {
         if (mode == lastAudioMode) return
         lastAudioMode = mode
         HcTiming.mark("audio_mode_$mode")
+        sampleAnswerPulse(mode)
     }
 
     private fun onTelephonyState(state: Int) {
         if (state == telephonyState) return
         telephonyState = state
         HcTiming.mark("tel_state_$state")
+        sampleAnswerPulse(audio.mode)
     }
 
     private fun startTelephonyCallback() {

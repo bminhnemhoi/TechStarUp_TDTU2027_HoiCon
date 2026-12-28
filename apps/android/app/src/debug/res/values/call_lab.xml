@@ -1,0 +1,11 @@
+<resources>
+    <string name="lab_checking">Đang kiểm tra tiếng Việt…</string>
+    <string name="lab_unavailable">Máy không có dịch vụ nhận giọng nói tại chỗ.</string>
+    <string name="lab_installed">Đã cài tiếng Việt trên máy.</string>
+    <string name="lab_missing">Dịch vụ không liệt kê vi-VN trong các ngôn ngữ đã cài.</string>
+    <string name="lab_inconclusive">Chưa xác định được hỗ trợ tiếng Việt (lỗi %1$d).</string>
+    <string name="lab_denied">Hệ thống từ chối kiểm tra.</string>
+    <string name="lab_status">Đo trên máy · Không thu âm\n\n%1$s\n\n%2$s</string>
+    <string name="lab_visible">Android báo màn hình này đang được chia sẻ hoặc ghi lại.</string>
+    <string name="lab_hidden">Android chưa báo có chia sẻ màn hình này.</string>
+</resources>

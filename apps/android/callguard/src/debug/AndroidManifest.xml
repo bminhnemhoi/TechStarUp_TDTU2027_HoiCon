@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CHỈ bản debug (máy ảo không có giọng người): am broadcast, action vn.safepause.guard.HEAR, chuỗi phụ "text".
+     Quyền DUMP: chỉ shell/adb có, app khác không gửi được. Bản phát hành không có receiver này. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name=".DebugHearReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="vn.safepause.guard.HEAR" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

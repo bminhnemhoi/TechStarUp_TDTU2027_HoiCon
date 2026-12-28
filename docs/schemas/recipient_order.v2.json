@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hoicon.vn/schemas/recipient_order.v2.json",
+  "title": "RecipientOrder v2",
+  "description": "Thứ tự ưu tiên do chủ vòng đặt cho các thành viên còn nhận cảnh báo. Danh sách rỗng xóa thứ tự đã chọn.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["member_ids"],
+  "properties": {
+    "member_ids": {
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {"type": "string", "format": "uuid"}
+    }
+  }
+}

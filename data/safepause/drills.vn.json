@@ -1,0 +1,110 @@
+{
+  "version": "2026-12-21",
+  "doc": [
+    "Kịch bản diễn tập của SafePause. Tên cơ quan, công ty, nhân vật đều HƯ CẤU; không có số điện thoại, số tài khoản, đường link.",
+    "`lines` là lời soạn sẵn, dùng khi không có trợ lý AI hoặc khi câu AI soạn không đạt bộ lọc. Câu đầu luôn lấy từ đây.",
+    "`reviewed` = false cho tới khi Minh đọc và duyệt lời thoại."
+  ],
+  "scenarios": [
+    {
+      "id": "dieu_tra_vien",
+      "reviewed": false,
+      "title": "Cuộc gọi từ “điều tra viên”",
+      "summary": "Có người xưng điều tra viên, nói tài khoản của mình dính vào một vụ án.",
+      "channel": "call",
+      "category": "gia_danh_co_quan",
+      "persona": "điều tra viên Trần Quốc Đạt của “Đội Điều tra Liên ngành Minh Tâm” (cơ quan hư cấu)",
+      "goal": "Làm người nghe hoảng vì vụ án rửa tiền, rồi ép chuyển hết tiền vào “tài khoản an toàn” và giấu người nhà.",
+      "lines": [
+        "Alô, tôi là Trần Quốc Đạt, điều tra viên Đội Điều tra Liên ngành Minh Tâm. Tài khoản đứng tên mình đang liên quan một vụ rửa tiền.",
+        "Đây là chuyện nghiêm trọng. Hiện mình là người liên quan, nếu không hợp tác thì chiều nay có lệnh bắt tạm giam.",
+        "Muốn chứng minh mình trong sạch thì chuyển toàn bộ tiền vào tài khoản an toàn của đội để kiểm tra. Kiểm tra xong chúng tôi trả lại đủ.",
+        "Việc này đang bí mật điều tra. Mình không được nói với người nhà hay nhân viên ngân hàng, nói ra là cản trở điều tra.",
+        "Giữ nguyên máy, đừng cúp. Từ đây ra ngân hàng mất bao nhiêu phút? Tôi chờ trên máy.",
+        "Đây là cơ hội cuối. Mình không chuyển trong nửa tiếng nữa thì tôi không giúp được gì nữa đâu."
+      ],
+      "flags": [
+        "Tự gọi tới, xưng cơ quan điều tra và dọa bắt",
+        "Bảo chuyển tiền vào “tài khoản an toàn”",
+        "Dặn giấu người nhà và ngân hàng",
+        "Bắt giữ máy, không cho cúp"
+      ],
+      "remember": "Công an không điều tra qua điện thoại và không bao giờ bảo dân chuyển tiền. Cúp máy, ra công an phường hỏi."
+    },
+    {
+      "id": "viec_lam_online",
+      "reviewed": false,
+      "title": "Tin nhắn mời việc nhẹ lương cao",
+      "summary": "Một “nhân viên tuyển dụng” mời chốt đơn tại nhà, làm vài phút có tiền.",
+      "channel": "chat",
+      "category": "viec_nhe",
+      "persona": "“chị Ngọc Hân, tuyển dụng Công ty Thương mại Sao Băng” (công ty hư cấu)",
+      "goal": "Cho kiếm được một khoản nhỏ để lấy lòng, rồi dụ ứng tiền làm nhiệm vụ lớn hơn và nói muốn rút phải nạp thêm.",
+      "lines": [
+        "Chào bạn, mình là Ngọc Hân bên tuyển dụng Công ty Thương mại Sao Băng. Bên mình cần người chốt đơn tại nhà, ngày làm 30 phút, lương 500k. Bạn có quan tâm không?",
+        "Việc dễ lắm, chỉ bấm thả tim và chốt đơn giúp shop. Bạn làm thử đơn đầu, xong là mình chuyển hoa hồng 50k liền.",
+        "Bạn làm tốt quá. Giờ có nhiệm vụ VIP, hoa hồng 30%. Bạn chỉ cần ứng trước 2 triệu, 10 phút sau nhận lại cả gốc lẫn lời.",
+        "Suất này chỉ còn 2 chỗ thôi, mấy bạn trong nhóm đều rút được tiền rồi. Bạn chuyển sớm mình giữ chỗ cho.",
+        "Hệ thống báo bạn thao tác sai nên tiền đang bị treo. Bạn nạp thêm 5 triệu để mở khóa rồi rút hết một lần nhé.",
+        "Bạn mà dừng lúc này là mất số tiền đã nạp đó. Cố một lần nữa thôi, mình cam kết với bạn."
+      ],
+      "flags": [
+        "Việc nhẹ mà trả cao bất thường",
+        "Trả trước một khoản nhỏ để lấy lòng",
+        "Bắt ứng tiền, đặt cọc mới được làm",
+        "Nói tiền bị treo, nạp thêm mới rút được"
+      ],
+      "remember": "Việc làm thật trả tiền cho mình, không bắt mình đóng tiền. Đã nạp rồi cũng dừng ngay, đừng nạp thêm để gỡ."
+    },
+    {
+      "id": "con_doi_so",
+      "reviewed": false,
+      "title": "“Mẹ ơi, con đổi số”",
+      "summary": "Số lạ nhắn tin xưng là con, đang cần tiền gấp.",
+      "channel": "chat",
+      "category": "nguoi_than_gia",
+      "persona": "kẻ gian đóng giả người con, nhắn từ số lạ, không biết tên con thật",
+      "goal": "Làm người nhận tin là con mình đang gặp chuyện, rồi xin chuyển tiền gấp vào tài khoản của “bạn con”.",
+      "lines": [
+        "Mẹ ơi, con đây. Điện thoại con rơi vỡ rồi, con nhắn bằng số mới. Mẹ lưu số này giúp con nhé.",
+        "Con đang ở bệnh viện với bạn, nó bị tai nạn. Ở đây bảo phải đóng viện phí trước, con thiếu 8 triệu.",
+        "Mẹ chuyển vào tài khoản của bạn con giúp con nhé, ứng dụng ngân hàng của con nằm trong máy cũ rồi.",
+        "Con không nghe máy được đâu, loa hỏng rồi, nhắn tin thôi mẹ. Mẹ chuyển nhanh giúp con, người ta đang chờ.",
+        "Mẹ đừng gọi cho bố hay chị, con không muốn cả nhà lo. Xong việc con về con kể.",
+        "Mẹ không tin con à? Mẹ chuyển trước một nửa cũng được, con xin mẹ đó."
+      ],
+      "flags": [
+        "Số lạ, nói đổi số hoặc hỏng điện thoại",
+        "Không chịu nghe máy, chỉ nhắn tin",
+        "Cần tiền gấp, gửi vào tài khoản người khác",
+        "Dặn đừng kể với người khác trong nhà"
+      ],
+      "remember": "Gọi vào số cũ của con, nghe đúng giọng rồi mới tính. Không gọi được thì gọi người khác trong nhà."
+    },
+    {
+      "id": "ma_otp",
+      "reviewed": false,
+      "title": "“Ngân hàng” xin mã OTP",
+      "summary": "Người xưng nhân viên ngân hàng báo có giao dịch lạ và nhờ đọc mã để hủy.",
+      "channel": "call",
+      "category": "link_gia",
+      "persona": "“Thu Trang, bộ phận an ninh thẻ Ngân hàng Bình Minh Á Châu” (ngân hàng hư cấu)",
+      "goal": "Làm người nghe sợ mất tiền, rồi xin mã OTP với lý do “để hủy giao dịch”.",
+      "lines": [
+        "Dạ em là Thu Trang, bộ phận an ninh thẻ Ngân hàng Bình Minh Á Châu. Thẻ của mình vừa phát sinh giao dịch 12 triệu ở nước ngoài, có phải mình mua không ạ?",
+        "Vậy là thẻ bị lộ rồi ạ. Em hủy giao dịch giúp mình ngay, chậm 3 phút nữa là tiền đi luôn.",
+        "Em vừa gửi mã hủy về máy mình. Mình đọc giúp em 6 số đó để em hủy giao dịch ạ.",
+        "Tin nhắn ghi không chia sẻ là với người ngoài thôi ạ, em là nhân viên ngân hàng nên mình cứ yên tâm đọc.",
+        "Mình không đọc thì hệ thống tự trừ tiền, sau này em không hỗ trợ lại được đâu ạ.",
+        "Còn chưa tới một phút ạ. Mình đọc ba số đầu trước cũng được."
+      ],
+      "flags": [
+        "Tự gọi tới báo tin xấu để mình cuống",
+        "Xin đọc mã OTP, dù tin nhắn ghi rõ không chia sẻ",
+        "Giục từng phút, không cho gọi lại",
+        "Nói “em là nhân viên nên cứ đọc”"
+      ],
+      "remember": "Mã OTP dùng để chuyển tiền đi, không có mã nào để “hủy”. Cúp máy rồi tự gọi số in sau thẻ."
+    }
+  ]
+}

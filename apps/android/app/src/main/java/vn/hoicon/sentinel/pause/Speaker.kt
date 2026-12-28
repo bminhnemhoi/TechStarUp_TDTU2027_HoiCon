@@ -4,16 +4,23 @@ import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
+import android.widget.Toast
+import vn.hoicon.sentinel.R
+import vn.hoicon.sentinel.data.remote.LookupApiClient
 import vn.hoicon.sentinel.sensing.HcSpikeLog
 import vn.hoicon.sentinel.sensing.HcTiming
+
+/** Older API responses prefix the question with an introduction already covered by the visual AI label. */
+internal fun directPrompt(text: String): String = text.removePrefix(LookupApiClient.AI_DISCLOSURE)
+    .removePrefix(LookupApiClient.LEGACY_DISCLOSURE).trimStart()
 
 /**
  * On-device Vietnamese TTS for the safe pause (no network on the critical path). Process-wide so the risk window
  * can warm the engine up before SafePause needs it. Main thread only.
  *
- * SEC-8: prefers Google's engine and only ever uses a vi-VN voice that works offline; without one it stays silent
- * and marks `tts_unavailable` (garbled or network speech is worse than none; pre-recorded audio comes in P2-05).
- * UX-4: one utterance per sentence, rate 0.9, 350 ms of silence between sentences.
+ * P2-05: prefer a complete set of bundled recordings. SEC-8: fall back to one offline Vietnamese voice for the
+ * whole message when copy changes or assets are absent. No network speech and no user data leaves the phone.
+ * UX-4: the system fallback uses one utterance per sentence, rate 0.9 and 350 ms of silence between sentences.
  */
 object Speaker {
     private const val PREFERRED_ENGINE = "com.google.android.tts"
@@ -22,6 +29,7 @@ object Speaker {
     private const val FIRST_UTTERANCE = "say-0"
 
     private var tts: TextToSpeech? = null
+    private var recordings: RecordedSpeech? = null
     private var ready = false
     private var offlineVoice: Voice? = null
     private var pending: List<String>? = null
@@ -29,20 +37,32 @@ object Speaker {
     fun warmUp(context: Context) {
         if (tts != null) return
         val startedAt = System.currentTimeMillis()
-        tts = TextToSpeech(context.applicationContext, { status -> onInit(status, startedAt) }, PREFERRED_ENGINE)
+        val app = context.applicationContext
+        tts = TextToSpeech(app, { status -> onInit(app, status, startedAt) }, PREFERRED_ENGINE)
     }
 
     fun speak(context: Context, sentences: List<String>) {
-        warmUp(context)
-        if (ready) speakNow(sentences) else pending = sentences
+        if (vn.hoicon.sentinel.CallProtection.listening) return
+        stop()
+        val prompts = sentences.map(::directPrompt).filter { it.isNotBlank() }
+        if (prompts.isEmpty()) return
+        val app = context.applicationContext
+        val audio = recordings ?: RecordedSpeech(app.assets).also { recordings = it }
+        audio.speak(prompts) {
+            warmUp(app)
+            if (ready) speakNow(app, prompts) else pending = prompts
+        }
     }
 
     fun stop() {
+        recordings?.stop()
         pending = null
         tts?.stop()
     }
 
     fun shutdown() {
+        stop()
+        recordings = null
         tts?.shutdown()
         tts = null
         ready = false
@@ -50,10 +70,14 @@ object Speaker {
         pending = null
     }
 
-    private fun onInit(status: Int, startedAt: Long) {
+    private fun onInit(app: Context, status: Int, startedAt: Long) {
         val engine = tts ?: return
         if (status != TextToSpeech.SUCCESS) {
             HcSpikeLog.w("tts init failed status=$status")
+            engine.shutdown()
+            tts = null // the next press tries again: the person may have installed a voice meanwhile
+            if (pending != null) noVoice(app)
+            pending = null
             return
         }
         offlineVoice = runCatching { pickOfflineVietnamese(engine.voices.orEmpty()) }.getOrNull()
@@ -76,7 +100,7 @@ object Speaker {
         ready = true
         pending?.let {
             pending = null
-            speakNow(it)
+            speakNow(app, it)
         }
     }
 
@@ -88,10 +112,18 @@ object Speaker {
         }
         .maxWithOrNull(compareBy<Voice>({ it.quality }, { -it.latency }))
 
-    private fun speakNow(sentences: List<String>) {
+    /** A press on "Nghe" always gets an answer: silence looks like a broken button. */
+    private fun noVoice(app: Context) {
+        HcTiming.mark("tts_unavailable")
+        Toast.makeText(app, R.string.sp_no_voice, Toast.LENGTH_LONG).show()
+    }
+
+    private fun speakNow(app: Context, sentences: List<String>) {
+        if (vn.hoicon.sentinel.CallProtection.listening) return
         val engine = tts ?: return
         if (offlineVoice == null) {
-            HcTiming.mark("tts_unavailable")
+            noVoice(app)
+            shutdown() // forget the engine, so a voice installed later is found without restarting the app
             return
         }
         sentences.forEachIndexed { index, sentence ->

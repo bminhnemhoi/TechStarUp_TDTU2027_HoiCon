@@ -1,0 +1,832 @@
+{
+  "version": "2026-12-21",
+  "note": "Chỉ gồm tên miền tự mở được ngày 21/12/2026 qua HTTPS có chứng chỉ hợp lệ. Riêng hdbank.com.vn, mbbank.com.vn, pgbank.com.vn, saigonbank.com.vn, scb.com.vn, vcbneo.com.vn, vib.com.vn chặn truy cập tự động: xác nhận bằng tên tổ chức ghi trong chứng chỉ TLS. Khớp chính xác hoặc khớp tên miền con (x.<domain>), không khớp chuỗi con. Cố ý KHÔNG đưa vào zalo.me, facebook.com, tiktok.com, t.me, docs.google.com: tên miền thật nhưng nội dung do người dùng tạo, kẻ gian dùng hằng ngày. Sàn TMĐT và app gọi xe: tên miền thật không có nghĩa người bán thật.",
+  "domains": [
+    {
+      "domain": "vietcombank.com.vn",
+      "org": "Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)",
+      "kind": "bank",
+      "source_url": "https://www.vietcombank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "bidv.com.vn",
+      "org": "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam (BIDV)",
+      "kind": "bank",
+      "source_url": "https://bidv.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vietinbank.vn",
+      "org": "Ngân hàng TMCP Công Thương Việt Nam (VietinBank)",
+      "kind": "bank",
+      "source_url": "https://www.vietinbank.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "agribank.com.vn",
+      "org": "Ngân hàng Nông nghiệp và Phát triển Nông thôn Việt Nam (Agribank)",
+      "kind": "bank",
+      "source_url": "https://www.agribank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "techcombank.com",
+      "org": "Ngân hàng TMCP Kỹ Thương Việt Nam (Techcombank)",
+      "kind": "bank",
+      "source_url": "https://techcombank.com/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "mbbank.com.vn",
+      "org": "Ngân hàng TMCP Quân đội (MB)",
+      "kind": "bank",
+      "source_url": "https://mbbank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "acb.com.vn",
+      "org": "Ngân hàng TMCP Á Châu (ACB)",
+      "kind": "bank",
+      "source_url": "https://acb.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vpbank.com.vn",
+      "org": "Ngân hàng TMCP Việt Nam Thịnh Vượng (VPBank)",
+      "kind": "bank",
+      "source_url": "https://www.vpbank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "tpb.vn",
+      "org": "Ngân hàng TMCP Tiên Phong (TPBank)",
+      "kind": "bank",
+      "source_url": "https://tpb.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "sacombank.com.vn",
+      "org": "Ngân hàng TMCP Sài Gòn Thương Tín (Sacombank)",
+      "kind": "bank",
+      "source_url": "https://www.sacombank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "hdbank.com.vn",
+      "org": "Ngân hàng TMCP Phát triển TP.HCM (HDBank)",
+      "kind": "bank",
+      "source_url": "https://hdbank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vib.com.vn",
+      "org": "Ngân hàng TMCP Quốc tế Việt Nam (VIB)",
+      "kind": "bank",
+      "source_url": "https://www.vib.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "shb.com.vn",
+      "org": "Ngân hàng TMCP Sài Gòn - Hà Nội (SHB)",
+      "kind": "bank",
+      "source_url": "https://www.shb.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "seabank.com.vn",
+      "org": "Ngân hàng TMCP Đông Nam Á (SeABank)",
+      "kind": "bank",
+      "source_url": "https://www.seabank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "msb.com.vn",
+      "org": "Ngân hàng TMCP Hàng Hải Việt Nam (MSB)",
+      "kind": "bank",
+      "source_url": "https://www.msb.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "ocb.com.vn",
+      "org": "Ngân hàng TMCP Phương Đông (OCB)",
+      "kind": "bank",
+      "source_url": "https://www.ocb.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "eximbank.com.vn",
+      "org": "Ngân hàng TMCP Xuất Nhập khẩu Việt Nam (Eximbank)",
+      "kind": "bank",
+      "source_url": "https://eximbank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "lpbank.com.vn",
+      "org": "Ngân hàng TMCP Lộc Phát Việt Nam (LPBank)",
+      "kind": "bank",
+      "source_url": "https://lpbank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "namabank.com.vn",
+      "org": "Ngân hàng TMCP Nam Á (Nam A Bank)",
+      "kind": "bank",
+      "source_url": "https://www.namabank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "abbank.vn",
+      "org": "Ngân hàng TMCP An Bình (ABBANK)",
+      "kind": "bank",
+      "source_url": "https://www.abbank.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "ncb-bank.vn",
+      "org": "Ngân hàng TMCP Quốc Dân (NCB)",
+      "kind": "bank",
+      "source_url": "https://www.ncb-bank.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "baca-bank.vn",
+      "org": "Ngân hàng TMCP Bắc Á (BAC A BANK)",
+      "kind": "bank",
+      "source_url": "https://www.baca-bank.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "bvbank.net.vn",
+      "org": "Ngân hàng TMCP Bản Việt (BVBank)",
+      "kind": "bank",
+      "source_url": "https://bvbank.net.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "kienlongbank.com",
+      "org": "Ngân hàng TMCP Kiên Long (KienlongBank)",
+      "kind": "bank",
+      "source_url": "https://kienlongbank.com/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "pvcombank.com.vn",
+      "org": "Ngân hàng TMCP Đại Chúng Việt Nam (PVcomBank)",
+      "kind": "bank",
+      "source_url": "https://www.pvcombank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "scb.com.vn",
+      "org": "Ngân hàng TMCP Sài Gòn (SCB)",
+      "kind": "bank",
+      "source_url": "https://www.scb.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "saigonbank.com.vn",
+      "org": "Ngân hàng TMCP Sài Gòn Công Thương (Saigonbank)",
+      "kind": "bank",
+      "source_url": "https://saigonbank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vietabank.com.vn",
+      "org": "Ngân hàng TMCP Việt Á (VietABank)",
+      "kind": "bank",
+      "source_url": "https://vietabank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vietbank.com.vn",
+      "org": "Ngân hàng TMCP Việt Nam Thương Tín (Vietbank)",
+      "kind": "bank",
+      "source_url": "https://www.vietbank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "pgbank.com.vn",
+      "org": "Ngân hàng TMCP Thịnh vượng và Phát triển (PGBank)",
+      "kind": "bank",
+      "source_url": "https://www.pgbank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "gpbank.com.vn",
+      "org": "Ngân hàng TNHH MTV Kỷ Nguyên Thịnh Vượng (GPBank)",
+      "kind": "bank",
+      "source_url": "https://www.gpbank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vcbneo.com.vn",
+      "org": "Ngân hàng số VCBNeo (thuộc Vietcombank)",
+      "kind": "bank",
+      "source_url": "https://www.vcbneo.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vikkibank.vn",
+      "org": "Ngân hàng số Vikki (Vikki Bank)",
+      "kind": "bank",
+      "source_url": "https://vikkibank.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "cake.vn",
+      "org": "Ngân hàng số Cake by VPBank",
+      "kind": "bank",
+      "source_url": "https://cake.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "timo.vn",
+      "org": "Ngân hàng số Timo by BVBank",
+      "kind": "bank",
+      "source_url": "https://timo.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "liobank.vn",
+      "org": "Ngân hàng số Liobank của OCB",
+      "kind": "bank",
+      "source_url": "https://liobank.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "shinhan.com.vn",
+      "org": "Ngân hàng TNHH MTV Shinhan Việt Nam",
+      "kind": "bank",
+      "source_url": "https://shinhan.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "hsbc.com.vn",
+      "org": "Ngân hàng TNHH MTV HSBC (Việt Nam)",
+      "kind": "bank",
+      "source_url": "https://www.hsbc.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "sc.com",
+      "org": "Ngân hàng Standard Chartered",
+      "kind": "bank",
+      "source_url": "https://www.sc.com/vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "uob.com.vn",
+      "org": "Ngân hàng TNHH MTV United Overseas Bank (Việt Nam)",
+      "kind": "bank",
+      "source_url": "https://www.uob.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "publicbank.com.vn",
+      "org": "Ngân hàng TNHH MTV Public Việt Nam",
+      "kind": "bank",
+      "source_url": "https://publicbank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "cimbbank.com.vn",
+      "org": "Ngân hàng TNHH MTV CIMB Việt Nam",
+      "kind": "bank",
+      "source_url": "https://www.cimbbank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vrbank.com.vn",
+      "org": "Ngân hàng Liên doanh Việt - Nga (VRB)",
+      "kind": "bank",
+      "source_url": "https://vrbank.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vbsp.org.vn",
+      "org": "Ngân hàng Chính sách xã hội",
+      "kind": "bank",
+      "source_url": "https://vbsp.org.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "momo.vn",
+      "org": "MoMo",
+      "kind": "wallet",
+      "source_url": "https://www.momo.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "zalopay.vn",
+      "org": "Zalopay",
+      "kind": "wallet",
+      "source_url": "https://zalopay.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "viettelmoney.vn",
+      "org": "Viettel Money",
+      "kind": "wallet",
+      "source_url": "https://viettelmoney.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vnpay.vn",
+      "org": "VNPAY",
+      "kind": "wallet",
+      "source_url": "https://vnpay.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vnptpay.vn",
+      "org": "VNPT Money",
+      "kind": "wallet",
+      "source_url": "https://vnptpay.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vnptmoney.vn",
+      "org": "VNPT Money",
+      "kind": "wallet",
+      "source_url": "https://vnptmoney.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "shopeepay.vn",
+      "org": "ShopeePay",
+      "kind": "wallet",
+      "source_url": "https://shopeepay.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "mobifonemoney.vn",
+      "org": "MobiFone Money",
+      "kind": "wallet",
+      "source_url": "https://mobifonemoney.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "payoo.vn",
+      "org": "Payoo",
+      "kind": "wallet",
+      "source_url": "https://payoo.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "napas.com.vn",
+      "org": "Công ty CP Thanh toán Quốc gia Việt Nam (NAPAS)",
+      "kind": "wallet",
+      "source_url": "https://napas.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "bocongan.gov.vn",
+      "org": "Bộ Công an",
+      "kind": "gov",
+      "source_url": "https://bocongan.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "mps.gov.vn",
+      "org": "Bộ Công an",
+      "kind": "gov",
+      "source_url": "https://www.mps.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vneid.gov.vn",
+      "org": "Định danh điện tử VNeID (Bộ Công an)",
+      "kind": "gov",
+      "source_url": "https://vneid.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "dichvucong.gov.vn",
+      "org": "Cổng Dịch vụ công Quốc gia",
+      "kind": "gov",
+      "source_url": "https://dichvucong.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "dichvucong.bocongan.gov.vn",
+      "org": "Cổng Dịch vụ công Bộ Công an",
+      "kind": "gov",
+      "source_url": "https://dichvucong.bocongan.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "csgt.bocongan.gov.vn",
+      "org": "Cục Cảnh sát giao thông",
+      "kind": "gov",
+      "source_url": "https://csgt.bocongan.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "csgt.vn",
+      "org": "Cục Cảnh sát giao thông (chuyển về csgt.bocongan.gov.vn)",
+      "kind": "gov",
+      "source_url": "https://www.csgt.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "gdt.gov.vn",
+      "org": "Cục Thuế (Bộ Tài chính)",
+      "kind": "gov",
+      "source_url": "https://www.gdt.gov.vn/wps/portal",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "thuedientu.gdt.gov.vn",
+      "org": "Thuế điện tử",
+      "kind": "gov",
+      "source_url": "https://thuedientu.gdt.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "canhan.gdt.gov.vn",
+      "org": "Thuế điện tử cho cá nhân",
+      "kind": "gov",
+      "source_url": "https://canhan.gdt.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "hoadondientu.gdt.gov.vn",
+      "org": "Hóa đơn điện tử",
+      "kind": "gov",
+      "source_url": "https://hoadondientu.gdt.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "tracuunnt.gdt.gov.vn",
+      "org": "Tra cứu người nộp thuế",
+      "kind": "gov",
+      "source_url": "https://tracuunnt.gdt.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "dichvucong.gdt.gov.vn",
+      "org": "Dịch vụ công thuế",
+      "kind": "gov",
+      "source_url": "https://dichvucong.gdt.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "baohiemxahoi.gov.vn",
+      "org": "Bảo hiểm xã hội Việt Nam",
+      "kind": "gov",
+      "source_url": "https://baohiemxahoi.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "dichvucong.baohiemxahoi.gov.vn",
+      "org": "Dịch vụ công Bảo hiểm xã hội Việt Nam",
+      "kind": "gov",
+      "source_url": "https://dichvucong.baohiemxahoi.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "sbv.gov.vn",
+      "org": "Ngân hàng Nhà nước Việt Nam",
+      "kind": "gov",
+      "source_url": "https://www.sbv.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "chinhphu.vn",
+      "org": "Cổng Thông tin điện tử Chính phủ",
+      "kind": "gov",
+      "source_url": "https://chinhphu.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "mst.gov.vn",
+      "org": "Bộ Khoa học và Công nghệ",
+      "kind": "gov",
+      "source_url": "https://mst.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "moh.gov.vn",
+      "org": "Bộ Y tế",
+      "kind": "gov",
+      "source_url": "https://moh.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "mof.gov.vn",
+      "org": "Bộ Tài chính",
+      "kind": "gov",
+      "source_url": "https://www.mof.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "moit.gov.vn",
+      "org": "Bộ Công Thương",
+      "kind": "gov",
+      "source_url": "https://www.moit.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "customs.gov.vn",
+      "org": "Hải quan Việt Nam",
+      "kind": "gov",
+      "source_url": "https://www.customs.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "toaan.gov.vn",
+      "org": "Tòa án nhân dân",
+      "kind": "gov",
+      "source_url": "https://www.toaan.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vksndtc.gov.vn",
+      "org": "Viện kiểm sát nhân dân tối cao",
+      "kind": "gov",
+      "source_url": "https://vksndtc.gov.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "evn.com.vn",
+      "org": "Tập đoàn Điện lực Việt Nam (EVN)",
+      "kind": "gov",
+      "source_url": "https://www.evn.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "evnhanoi.vn",
+      "org": "Tổng công ty Điện lực TP Hà Nội",
+      "kind": "gov",
+      "source_url": "https://evnhanoi.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "evnhcmc.vn",
+      "org": "Tổng công ty Điện lực TP.HCM",
+      "kind": "gov",
+      "source_url": "https://www.evnhcmc.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "npc.com.vn",
+      "org": "Tổng công ty Điện lực miền Bắc",
+      "kind": "gov",
+      "source_url": "https://www.npc.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "cpc.vn",
+      "org": "Tổng công ty Điện lực miền Trung",
+      "kind": "gov",
+      "source_url": "https://www.cpc.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "evnspc.vn",
+      "org": "Tổng công ty Điện lực miền Nam",
+      "kind": "gov",
+      "source_url": "https://evnspc.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "shopee.vn",
+      "org": "Shopee Việt Nam",
+      "kind": "shop",
+      "source_url": "https://shopee.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "lazada.vn",
+      "org": "Lazada Việt Nam",
+      "kind": "shop",
+      "source_url": "https://www.lazada.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "tiki.vn",
+      "org": "Tiki",
+      "kind": "shop",
+      "source_url": "https://tiki.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "thegioididong.com",
+      "org": "Thế Giới Di Động",
+      "kind": "shop",
+      "source_url": "https://www.thegioididong.com/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "dienmayxanh.com",
+      "org": "Điện máy XANH",
+      "kind": "shop",
+      "source_url": "https://www.dienmayxanh.com/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "bachhoaxanh.com",
+      "org": "Bách hóa XANH",
+      "kind": "shop",
+      "source_url": "https://www.bachhoaxanh.com/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "cellphones.com.vn",
+      "org": "CellphoneS",
+      "kind": "shop",
+      "source_url": "https://cellphones.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "fptshop.com.vn",
+      "org": "FPT Shop",
+      "kind": "shop",
+      "source_url": "https://fptshop.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "hasaki.vn",
+      "org": "Hasaki",
+      "kind": "shop",
+      "source_url": "https://www.hasaki.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "concung.com",
+      "org": "Con Cưng",
+      "kind": "shop",
+      "source_url": "https://concung.com/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "viettel.vn",
+      "org": "Viettel",
+      "kind": "telecom",
+      "source_url": "https://viettel.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vietteltelecom.vn",
+      "org": "Viettel Telecom",
+      "kind": "telecom",
+      "source_url": "https://vietteltelecom.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "viettel.com.vn",
+      "org": "Tập đoàn Viettel",
+      "kind": "telecom",
+      "source_url": "https://viettel.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vnpt.vn",
+      "org": "VNPT",
+      "kind": "telecom",
+      "source_url": "https://vnpt.vn/ho-tro",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vnpt.com.vn",
+      "org": "VNPT",
+      "kind": "telecom",
+      "source_url": "https://vnpt.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vinaphone.com.vn",
+      "org": "VinaPhone (VNPT)",
+      "kind": "telecom",
+      "source_url": "https://vinaphone.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "mobifone.vn",
+      "org": "MobiFone",
+      "kind": "telecom",
+      "source_url": "https://www.mobifone.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vietnamobile.com.vn",
+      "org": "Vietnamobile",
+      "kind": "telecom",
+      "source_url": "https://vietnamobile.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "fpt.vn",
+      "org": "FPT Telecom",
+      "kind": "telecom",
+      "source_url": "https://fpt.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "ghn.vn",
+      "org": "Giao Hàng Nhanh",
+      "kind": "delivery",
+      "source_url": "https://ghn.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "ghtk.vn",
+      "org": "Giao Hàng Tiết Kiệm",
+      "kind": "delivery",
+      "source_url": "https://ghtk.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "giaohangtietkiem.vn",
+      "org": "Giao Hàng Tiết Kiệm",
+      "kind": "delivery",
+      "source_url": "https://giaohangtietkiem.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "viettelpost.vn",
+      "org": "Viettel Post",
+      "kind": "delivery",
+      "source_url": "https://viettelpost.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "viettelpost.com.vn",
+      "org": "Viettel Post",
+      "kind": "delivery",
+      "source_url": "https://viettelpost.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vnpost.vn",
+      "org": "Bưu điện Việt Nam (Vietnam Post)",
+      "kind": "delivery",
+      "source_url": "https://vnpost.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "vietnampost.vn",
+      "org": "Bưu điện Việt Nam (Vietnam Post)",
+      "kind": "delivery",
+      "source_url": "https://vietnampost.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "ems.com.vn",
+      "org": "Chuyển phát nhanh Bưu điện (EMS)",
+      "kind": "delivery",
+      "source_url": "https://www.ems.com.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "jtexpress.vn",
+      "org": "J&T Express Việt Nam",
+      "kind": "delivery",
+      "source_url": "https://jtexpress.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "spx.vn",
+      "org": "SPX Express",
+      "kind": "delivery",
+      "source_url": "https://spx.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "ninjavan.co",
+      "org": "Ninja Van",
+      "kind": "delivery",
+      "source_url": "https://www.ninjavan.co/vi-vn",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "best-inc.vn",
+      "org": "BEST Express Việt Nam",
+      "kind": "delivery",
+      "source_url": "https://best-inc.vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "ahamove.com",
+      "org": "Ahamove",
+      "kind": "delivery",
+      "source_url": "https://ahamove.com/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "grab.com",
+      "org": "Grab",
+      "kind": "delivery",
+      "source_url": "https://www.grab.com/vn/",
+      "checked_at": "2026-12-21"
+    },
+    {
+      "domain": "be.com.vn",
+      "org": "Be",
+      "kind": "delivery",
+      "source_url": "https://be.com.vn/",
+      "checked_at": "2026-12-21"
+    }
+  ]
+}

@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "test-results/**",
+    "playwright-report/**",
+    "public/ocr/**", // tesseract.js đã nén sẵn, không phải mã của dự án
   ]),
 ]);
 

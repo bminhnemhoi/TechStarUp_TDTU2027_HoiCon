@@ -1,0 +1,496 @@
+{
+  "version": "2026-12-21",
+  "note": [
+    "Sổ tay xử lý KHI ĐANG NGHE MÁY. Chạy hoàn toàn trên máy, không cần mạng, không cần AI. Căn cứ và giới hạn: docs/research/R12-lua-dao-qua-so-dien-thoai.md.",
+    "Mọi câu hỏi viết theo chiều “Có” = có dấu hiệu. Ba nút: Có / Không / Không rõ. “Có” ở một câu là đủ để dừng, không hỏi tiếp.",
+    "muc_neu_co là mức sàn (medium|high|critical). “Không” và “Không rõ” giữ mức unknown, KHÔNG BAO GIỜ thành low.",
+    "ma_luat, ma_luat_nen tham chiếu `code` trong rules.vn.json, chỉ để giải thích và thống kê.",
+    "kenh_goi_lai tham chiếu `banks:<id>` (dấu * = cho người dùng chọn), `agencies:<id>` trong banks.vn.json và `domains:<domain>` trong official_domains.vn.json. Không chép số vào tệp này.",
+    "Đang nghe máy thì chỉ hiện chữ lớn, không tự đọc to: bật loa ngoài thì đầu dây bên kia có thể nghe thấy.",
+    "Câu chữ của đội SafePause viết từ cảnh báo đã dẫn, chưa thử với người cao tuổi."
+  ],
+  "chung": {
+    "cau_noi_lai_nhanh": "Tôi đang bận. Tôi cúp máy, lát tôi tự gọi lại.",
+    "khi_tra_loi_khong": "Chưa thấy dấu hiệu rõ. Nếu còn phân vân, cứ cúp máy rồi tự gọi lại bằng số mình có sẵn.",
+    "cau_tran_an": "Cúp máy là việc bình thường. Không ai trách mình vì muốn hỏi lại cho chắc."
+  },
+  "kich_ban": [
+    {
+      "id": "cong_an",
+      "ten": "Xưng công an, viện kiểm sát, tòa án",
+      "ma_luat_nen": [
+        "claims_authority"
+      ],
+      "cau_hoi_nhan_dien": [
+        {
+          "cau": "Họ có bảo chuyển tiền, rút tiền hay đọc mã ngân hàng không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "asks_transfer",
+            "asks_otp"
+          ]
+        },
+        {
+          "cau": "Họ có dặn giấu người nhà, hoặc bắt giữ máy suốt không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "secrecy",
+            "keep_line"
+          ]
+        },
+        {
+          "cau": "Họ có dọa bắt, hay gọi video mặc quân phục không?",
+          "muc_neu_co": "high",
+          "ma_luat": [
+            "threat_arrest"
+          ]
+        }
+      ],
+      "dau_hieu": [
+        "Nói mình có tên trong vụ ma túy, rửa tiền, nợ ngân hàng",
+        "Chuyển từ gọi điện sang gọi video Zalo, mặc quân phục",
+        "Bảo chuyển hết tiền để “chứng minh không liên quan”",
+        "Có khi mở đầu là “nhà mạng” báo nợ cước, khóa SIM, rồi chuyển máy sang “công an”"
+      ],
+      "cau_noi_lai": "Tôi sẽ tự đến công an phường hỏi. Giờ tôi cúp máy.",
+      "viec_lam_ngay": [
+        "Cúp máy. Việc thật thì ra công an phường vẫn giải quyết được.",
+        "Gọi một người nhà, kể lại cuộc gọi vừa rồi.",
+        "Đến công an xã, phường gần nhất để hỏi. Chưa chuyển đồng nào."
+      ],
+      "kenh_goi_lai": [
+        "agencies:cong_an_xa",
+        "agencies:113",
+        "domains:bocongan.gov.vn"
+      ],
+      "nguon": [
+        {
+          "ten": "CafeF 08/12/2026: hai vụ giả công an gọi video Zalo tại Hà Tĩnh, Hưng Yên",
+          "url": "https://cafef.vn/nguoi-hay-goi-video-zalo-chu-y-thong-bao-moi-nhat-tu-cong-an-188261208213850606.chn"
+        },
+        {
+          "ten": "CafeF 03/10/2026: người dân ghé công an xã trên đường ra ngân hàng, giữ được tiền",
+          "url": "https://cafef.vn/thong-bao-moi-nhat-toi-tat-ca-nguoi-dan-ve-goi-dien-qua-zalo-188261003140935962.chn"
+        },
+        {
+          "ten": "CafeF 03/08/2026: giả nhà mạng báo nợ cước rồi chuyển sang giả công an",
+          "url": "https://cafef.vn/nhan-cuoc-goi-video-tu-zalo-nguyen-van-nam-nguoi-phu-nu-sn-1966-lap-tuc-di-trinh-bao-cong-an-188260803065339531.chn"
+        }
+      ]
+    },
+    {
+      "id": "thue",
+      "ten": "Xưng cơ quan thuế",
+      "ma_luat_nen": [
+        "claims_authority"
+      ],
+      "cau_hoi_nhan_dien": [
+        {
+          "cau": "Họ có xin mã OTP, mật khẩu, ảnh căn cước hay số tài khoản không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "asks_otp",
+            "personal_info"
+          ]
+        },
+        {
+          "cau": "Họ có gửi đường link hoặc bảo cài ứng dụng không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "install_app",
+            "link_push"
+          ]
+        },
+        {
+          "cau": "Họ có bảo nộp tiền vào tài khoản cá nhân không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "asks_transfer"
+          ]
+        }
+      ],
+      "dau_hieu": [
+        "Nói phải cập nhật mã số thuế, hoàn thuế, nộp phạt ngay",
+        "Gửi link hoặc tệp cài đặt qua Zalo, tin nhắn",
+        "Xin mã OTP hoặc ảnh căn cước qua điện thoại"
+      ],
+      "cau_noi_lai": "Tôi sẽ tự xem trên eTax Mobile. Tôi cúp máy đây.",
+      "viec_lam_ngay": [
+        "Cúp máy. Không bấm link họ gửi.",
+        "Tự mở eTax Mobile có sẵn trong máy, hoặc trang của ngành thuế, để xem thông báo.",
+        "Chưa rõ thì ra cơ quan thuế nơi mình nộp thuế để hỏi."
+      ],
+      "kenh_goi_lai": [
+        "domains:thuedientu.gdt.gov.vn",
+        "domains:dichvucong.gdt.gov.vn",
+        "domains:gdt.gov.vn"
+      ],
+      "nguon": [
+        {
+          "ten": "CafeF 21/08/2026: Thuế TP Hà Nội không xin OTP, mật khẩu, căn cước qua điện thoại",
+          "url": "https://cafef.vn/co-quan-thue-co-thong-bao-quan-trong-den-nguoi-dan-188260821055236969.chn"
+        },
+        {
+          "ten": "Tạp chí Kinh tế - Tài chính: Thuế TP Hà Nội cảnh báo giả mạo cơ quan thuế",
+          "url": "https://thuehaiquan.tapchikinhtetaichinh.vn/thue-tp-ha-noi-canh-bao-khan-ve-tinh-trang-gia-mao-thong-tin-co-quan-thue-164860.html"
+        }
+      ]
+    },
+    {
+      "id": "dien_luc",
+      "ten": "Xưng điện lực, dọa cắt điện",
+      "ma_luat_nen": [
+        "claims_brand"
+      ],
+      "cau_hoi_nhan_dien": [
+        {
+          "cau": "Họ có bảo tải ứng dụng ngoài kho ứng dụng, hoặc chia sẻ màn hình không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "install_app"
+          ]
+        },
+        {
+          "cau": "Họ có bảo kết bạn Zalo, quét mã QR, hay chuyển vào tài khoản cá nhân không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "move_channel",
+            "asks_transfer"
+          ]
+        },
+        {
+          "cau": "Họ có dọa cắt điện ngay nếu không trả tiền liền không?",
+          "muc_neu_co": "medium",
+          "ma_luat": [
+            "account_lock_threat",
+            "urgency"
+          ]
+        }
+      ],
+      "dau_hieu": [
+        "Báo nợ tiền điện, dọa cắt điện trong hôm nay",
+        "Bảo kết bạn Zalo để nhận mã QR",
+        "Gửi link hoặc tệp cài “ứng dụng điện lực”"
+      ],
+      "cau_noi_lai": "Tôi sẽ tự xem hóa đơn điện. Tôi cúp máy đây.",
+      "viec_lam_ngay": [
+        "Cúp máy. Chưa chuyển tiền, chưa cài gì.",
+        "Tự mở ứng dụng hoặc trang của điện lực nơi mình ở để xem hóa đơn.",
+        "Lỡ cài ứng dụng lạ: tắt mạng, rồi dùng máy khác gọi ngân hàng."
+      ],
+      "kenh_goi_lai": [
+        "domains:evn.com.vn",
+        "domains:evnhanoi.vn",
+        "domains:evnhcmc.vn",
+        "domains:npc.com.vn",
+        "domains:cpc.vn",
+        "domains:evnspc.vn"
+      ],
+      "nguon": [
+        {
+          "ten": "Pháp Luật TP.HCM: giả điện lực, dọa cắt điện",
+          "url": "https://plo.vn/ky-nguyen-so/canh-giac-chieu-tro-gia-mao-dien-luc-dien-chua-cat-tien-da-bay-post848285.html"
+        },
+        {
+          "ten": "CafeF 11/09/2026: các kiểu mạo danh ngành điện",
+          "url": "https://cafef.vn/muon-kieu-mao-danh-nganh-dien-luc-de-lua-dao-khach-hang-188260911160010301.chn"
+        },
+        {
+          "ten": "Tuổi Trẻ 18/07/2025: EVNHANOI gọi có hiện tên, không dùng số cá nhân",
+          "url": "https://tuoitre.vn/canh-bao-cuoc-goi-gia-mao-nhan-vien-dien-luc-doa-cat-dien-20250718115809762.htm"
+        }
+      ]
+    },
+    {
+      "id": "ngan_hang",
+      "ten": "Xưng ngân hàng: nâng cấp, cập nhật khuôn mặt",
+      "ma_luat_nen": [
+        "claims_bank"
+      ],
+      "cau_hoi_nhan_dien": [
+        {
+          "cau": "Họ có xin mã OTP, mật khẩu hay số trên thẻ không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "asks_otp"
+          ]
+        },
+        {
+          "cau": "Họ có gửi link, bảo cài ứng dụng, hay chia sẻ màn hình không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "install_app",
+            "link_push"
+          ]
+        },
+        {
+          "cau": "Họ có gọi video để quay mặt, chụp căn cước không?",
+          "muc_neu_co": "high",
+          "ma_luat": [
+            "verify_info",
+            "personal_info"
+          ]
+        }
+      ],
+      "dau_hieu": [
+        "Gọi đến để “hỗ trợ” cập nhật khuôn mặt, nâng cấp tài khoản",
+        "Xin ảnh căn cước, gọi video quay khuôn mặt",
+        "Gửi link cài ứng dụng không nằm trong kho ứng dụng"
+      ],
+      "cau_noi_lai": "Tôi sẽ tự gọi số in sau thẻ. Tôi cúp máy đây.",
+      "viec_lam_ngay": [
+        "Cúp máy. Không đọc mã nào cho ai.",
+        "Tự gọi số in sau thẻ, hoặc chọn ngân hàng của mình trong danh sách.",
+        "Lỡ đọc mã rồi: gọi ngân hàng ngay, nhờ tạm khóa tài khoản."
+      ],
+      "kenh_goi_lai": [
+        "banks:*"
+      ],
+      "nguon": [
+        {
+          "ten": "Techcombank: cảnh báo lợi dụng cập nhật sinh trắc học để lừa đảo",
+          "url": "https://techcombank.com/thong-tin/thong-bao/canh-bao-loi-dung-cap-nhat-sinh-trac-hoc-de-lua-dao"
+        },
+        {
+          "ten": "VnBusiness: SHB cảnh báo giả hỗ trợ đăng ký sinh trắc học",
+          "url": "https://vnbusiness.vn/shb-canh-bao-thu-doan-lua-dao-moi-gia-mao-ho-tro-dang-ky-xac-thuc-sinh-trac-hoc.html"
+        }
+      ]
+    },
+    {
+      "id": "shipper",
+      "ten": "Xưng người giao hàng",
+      "ma_luat_nen": [
+        "delivery_problem"
+      ],
+      "cau_hoi_nhan_dien": [
+        {
+          "cau": "Họ có nói chuyển nhầm vào “tài khoản hội viên”, sẽ bị trừ tiền hằng tháng không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "subscription_charge",
+            "wrong_transfer"
+          ]
+        },
+        {
+          "cau": "Họ có gửi link hoặc số “tổng đài” để hủy đăng ký không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "link_push"
+          ]
+        },
+        {
+          "cau": "Họ có bảo chuyển khoản khi mình chưa cầm hàng không?",
+          "muc_neu_co": "high",
+          "ma_luat": [
+            "asks_transfer"
+          ]
+        }
+      ],
+      "dau_hieu": [
+        "Đòi chuyển trước một khoản nhỏ khi mình vắng nhà",
+        "Nói chuyển nhầm nên “mỗi tháng bị trừ vài triệu”",
+        "Đưa link hoặc số lạ để “hủy đăng ký hội viên”"
+      ],
+      "cau_noi_lai": "Tôi chưa cầm hàng thì chưa trả tiền. Tôi cúp máy.",
+      "viec_lam_ngay": [
+        "Cúp máy. Không bấm link, không gọi số họ đưa.",
+        "Tự mở ứng dụng mua hàng, xem có đơn thật không.",
+        "Lỡ chuyển vài chục nghìn thì dừng ở đó. Không có gì phải “hủy”."
+      ],
+      "kenh_goi_lai": [
+        "domains:ghn.vn",
+        "domains:ghtk.vn",
+        "domains:viettelpost.vn",
+        "domains:vnpost.vn",
+        "domains:jtexpress.vn",
+        "domains:spx.vn"
+      ],
+      "nguon": [
+        {
+          "ten": "Báo Lào Cai: từ cuộc gọi xin chuyển 10.000 đồng, mất 1,5 tỷ đồng",
+          "url": "https://baolaocai.vn/tu-cuoc-goi-shipper-noi-chuyen-10000-dong-nguoi-phu-nu-o-ha-noi-mat-luon-15-ty-post649652.html"
+        },
+        {
+          "ten": "Người Quan Sát: Công an Nghệ An cảnh báo giả shipper",
+          "url": "https://nguoiquansat.vn/cong-an-phat-canh-bao-ve-thu-doan-lua-dao-moi-lien-quan-den-shipper-262036.html"
+        },
+        {
+          "ten": "VnExpress: lừa đảo giả shipper",
+          "url": "https://vnexpress.net/lua-dao-online-gia-shipper-4898853.html"
+        }
+      ]
+    },
+    {
+      "id": "con_gap_nan",
+      "ten": "Báo con cháu tai nạn, cần tiền gấp",
+      "ma_luat_nen": [
+        "emergency_relative"
+      ],
+      "cau_hoi_nhan_dien": [
+        {
+          "cau": "Họ có bảo chuyển tiền ngay để mổ, để cấp cứu không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "asks_transfer",
+            "urgency"
+          ]
+        },
+        {
+          "cau": "Họ có bảo đừng gọi cho con, cho thầy cô lúc này không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "secrecy"
+          ]
+        },
+        {
+          "cau": "Có phải số lạ, hoặc người xưng là con nhưng nói đổi số không?",
+          "muc_neu_co": "high",
+          "ma_luat": [
+            "relative_new_number"
+          ]
+        }
+      ],
+      "dau_hieu": [
+        "Xưng thầy cô, y tá, bác sĩ, báo con đang cấp cứu",
+        "Đòi chuyển viện phí trong vài phút",
+        "Chuyển xong lại đòi thêm lần nữa"
+      ],
+      "cau_noi_lai": "Tôi gọi cho cháu và thầy cô trước. Tôi cúp máy.",
+      "viec_lam_ngay": [
+        "Cúp máy, gọi con theo số đã lưu trong máy.",
+        "Chưa được thì gọi thầy cô, bạn của con, hoặc người nhà ở gần.",
+        "Muốn chắc thì tự đến bệnh viện. Bệnh viện lo cứu người trước, không đợi chuyển khoản."
+      ],
+      "kenh_goi_lai": [
+        "agencies:113",
+        "agencies:cong_an_xa"
+      ],
+      "nguon": [
+        {
+          "ten": "Znews: Bộ Công an cảnh báo cuộc gọi báo con đang cấp cứu",
+          "url": "https://znews.vn/bo-cong-an-canh-bao-thu-doan-goi-dien-lua-dao-con-dang-cap-cuu-post1412199.html"
+        },
+        {
+          "ten": "Báo Lào Cai: phụ huynh bị lừa chuyển tiền vì “con cần mổ gấp”",
+          "url": "https://baolaocai.vn/nhieu-phu-huynh-bi-lua-chuyen-tien-vi-con-can-mo-gap-post365253.html"
+        }
+      ]
+    },
+    {
+      "id": "bat_coc_online",
+      "ten": "Bắt ở một mình, hoặc báo người thân bị bắt cóc",
+      "ma_luat_nen": [],
+      "cau_hoi_nhan_dien": [
+        {
+          "cau": "Họ có bảo vào phòng kín, thuê nhà nghỉ, hay ở một mình không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "isolate"
+          ]
+        },
+        {
+          "cau": "Họ có bắt bật camera suốt, hoặc cấm nói với người nhà không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "keep_line",
+            "secrecy"
+          ]
+        },
+        {
+          "cau": "Họ có nói đang giữ người thân và đòi tiền không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "asks_transfer"
+          ]
+        }
+      ],
+      "dau_hieu": [
+        "Đọc đúng tên, trường lớp, số căn cước để làm mình tin",
+        "Bảo rời nhà, thuê phòng, cắt liên lạc với mọi người",
+        "Dùng hình ảnh của người bị ép để đòi tiền gia đình"
+      ],
+      "cau_noi_lai": "Tôi phải gọi cho người nhà trước. Tôi cúp máy.",
+      "viec_lam_ngay": [
+        "Cúp máy, tắt camera, ra chỗ có người.",
+        "Gọi ngay cho người nhà theo số đã lưu trong máy.",
+        "Báo công an, kể cả khi họ dọa. Nói rõ mình hoặc người thân đang ở đâu."
+      ],
+      "kenh_goi_lai": [
+        "agencies:113",
+        "agencies:cong_an_xa"
+      ],
+      "nguon": [
+        {
+          "ten": "Nhân Dân: ngăn chặn tội phạm “bắt cóc online”",
+          "url": "https://nhandan.vn/ngan-chan-toi-pham-bat-coc-online-post952500.html"
+        },
+        {
+          "ten": "Luật sư Việt Nam: cảnh báo “bắt cóc online” nhằm vào người trẻ (10/2026)",
+          "url": "https://lsvn.vn/canh-bao-thu-doan-lua-dao-bat-coc-online-nham-vao-nguoi-tre-a181921.html"
+        },
+        {
+          "ten": "Tuổi Trẻ 15/07/2025: gọi người nhà dọa bắt cóc, đòi tiền chuộc",
+          "url": "https://tuoitre.vn/canh-bao-lua-dao-goi-dien-cho-nguoi-nha-de-doa-bat-coc-tong-tien-yeu-cau-dua-tien-chuoc-20250715224120849.htm"
+        }
+      ]
+    },
+    {
+      "id": "lay_lai_tien",
+      "ten": "Hứa lấy lại tiền đã bị lừa",
+      "ma_luat_nen": [
+        "recover_money"
+      ],
+      "cau_hoi_nhan_dien": [
+        {
+          "cau": "Họ có đòi đóng phí, đặt cọc trước khi trả tiền không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "asks_deposit"
+          ]
+        },
+        {
+          "cau": "Họ có xin mã OTP, số tài khoản, hay gửi link không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "asks_otp",
+            "link_push"
+          ]
+        },
+        {
+          "cau": "Họ có tự tìm đến, xưng công an mạng hoặc luật sư không?",
+          "muc_neu_co": "high",
+          "ma_luat": [
+            "claims_authority"
+          ]
+        }
+      ],
+      "dau_hieu": [
+        "Biết trước chuyện mình từng mất tiền",
+        "Đòi phí “xác minh”, “mở khóa”, “hoàn tiền”",
+        "Đóng xong lại có thêm khoản phí khác"
+      ],
+      "cau_noi_lai": "Tôi sẽ hỏi công an nơi tôi trình báo. Tôi cúp máy.",
+      "viec_lam_ngay": [
+        "Cúp máy. Không đóng khoản phí nào.",
+        "Hỏi lại đúng nơi mình đã trình báo, và ngân hàng của mình.",
+        "Chưa trình báo thì mang biên lai đến công an xã, phường."
+      ],
+      "kenh_goi_lai": [
+        "agencies:cong_an_xa",
+        "agencies:vneid",
+        "banks:*"
+      ],
+      "nguon": [
+        {
+          "ten": "CafeF 31/08/2026: Công an Đà Nẵng cảnh báo “lừa đảo lần hai”",
+          "url": "https://cafef.vn/canh-giac-voi-lua-dao-lan-hai-sau-khi-mat-tien-188260831155826124.chn"
+        },
+        {
+          "ten": "Báo Lào Cai: Bộ Công an cảnh báo mạo danh công an, công ty luật lấy lại tiền",
+          "url": "https://baolaocai.vn/bo-cong-an-canh-bao-thu-doan-mao-danh-cong-an-cong-ty-luat-lay-lai-tien-bi-lua-post382871.html"
+        }
+      ]
+    }
+  ]
+}

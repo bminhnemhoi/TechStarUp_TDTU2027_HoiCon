@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>SafePause – Mô hình kinh doanh và kế hoạch (tờ A4 tại gian)</title>
+<!-- Số liệu: FACTS.md mục D, H và BRIEF-V2 mục 4, 6. Rủi ro: bảng rủi ro trong thuyết minh. Không thêm số mới ở đây. -->
+<style>
+@font-face { font-family: "Source Serif 4"; src: url("../assets/fonts/SourceSerif4-VF.ttf"); font-weight: 200 900; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("../assets/fonts/BeVietnamPro-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("../assets/fonts/BeVietnamPro-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("../assets/fonts/BeVietnamPro-SemiBold.ttf"); font-weight: 600; }
+:root { --ink: #14273F; --navy: #1F3A5F; --paper: #FBF8F3; --line: rgba(20,39,63,.22); --accent: #C4561D; --accent-ink: #843410;
+  --tint: #F8E9DD; --muted: #4C5869; --n3: #A9B5C5; --safe: #1E7B53; }
+@page { size: 297mm 210mm; margin: 0; }
+* { box-sizing: border-box; margin: 0; }
+html, body { background: #777; }
+.side { width: 297mm; height: 210mm; background: var(--paper); color: var(--ink); padding: 9mm 11mm 7mm; overflow: hidden;
+  font: 400 13.3px/1.42 "Be Vietnam Pro", sans-serif; display: flex; flex-direction: column; break-after: page; }
+.side:last-child { break-after: auto; }
+b { font-weight: 600; }
+header { display: flex; align-items: center; gap: 16px; border-bottom: 2px solid var(--ink); padding-bottom: 6px; margin-bottom: 10px; }
+header img { height: 58px; margin-left: -8px; }
+header h1 { font: 600 25px/1.1 "Source Serif 4", serif; }
+header p { margin-left: auto; text-align: right; color: var(--muted); font-size: 11px; }
+h2 { font: 600 19px/1.2 "Source Serif 4", serif; margin-bottom: 5px; }
+ul { list-style: none; padding: 0; }
+li + li { margin-top: 7px; }
+footer { margin-top: auto; padding-top: 6px; font-size: 11.6px; color: var(--muted); }
+
+.canvas { flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: 1fr 1fr .72fr; border: 1.5px solid var(--ink); min-height: 0; }
+.canvas > div { padding: 9px 11px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.kp { grid-area: 1 / 1 / 3 / 3; } .ka { grid-area: 1 / 3 / 2 / 5; } .kr { grid-area: 2 / 3 / 3 / 5; }
+.vp { grid-area: 1 / 5 / 3 / 7; background: var(--ink); color: var(--paper); }
+.cr { grid-area: 1 / 7 / 2 / 9; } .ch { grid-area: 2 / 7 / 3 / 9; } .cs { grid-area: 1 / 9 / 3 / 11; }
+.co { grid-area: 3 / 1 / 4 / 6; } .rv { grid-area: 3 / 6 / 4 / 11; background: var(--tint); }
+.vp li { font-size: 14.6px; } .vp li + li { margin-top: 9px; }
+.two { columns: 2; column-gap: 20px; } .two li { break-inside: avoid; margin: 0 0 5px; }
+
+.back { flex: 1; display: grid; grid-template-columns: 1fr 1.02fr 1.2fr; gap: 22px; min-height: 0; }
+.back > section + section { border-left: 1px solid var(--line); padding-left: 22px; }
+.step { padding: 7px 0; border-top: 1px solid var(--line); }
+.step:first-of-type { border-top: 0; padding-top: 0; }
+.step > b { display: block; color: var(--accent-ink); }
+.gate { color: var(--muted); }
+svg { display: block; width: 100%; margin: 4px 0 8px; }
+svg text { font-family: "Be Vietnam Pro", sans-serif; fill: var(--ink); }
+table { border-collapse: collapse; width: 100%; }
+td { vertical-align: top; padding: 5.5px 0; border-top: 1px solid var(--line); }
+tr:first-child td { border-top: 0; padding-top: 0; }
+td:first-child { width: 43%; padding-right: 12px; font-weight: 600; }
+.say { background: var(--tint); padding: 8px 10px; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="side">
+  <header>
+    <img src="../assets/logos/brand-lockup.svg" alt="SafePause">
+    <h1>Mô hình kinh doanh</h1>
+    <p>Nhóm Fprinciples, Khoa Công nghệ thông tin, Trường Đại học Tôn Đức Thắng<br>TDTU's InnoStartup Challenge 2026–2027</p>
+  </header>
+  <div class="canvas">
+    <div class="kp"><h2>Đối tác chính</h2>
+      <ul><li>Trường Đại học Tôn Đức Thắng, Đoàn – Hội</li><li>Zalo, nhà cung cấp mô hình AI</li><li>Nguồn cảnh báo: nTrust, Chống Lừa Đảo, công an</li><li>Ngân hàng, ví, công ty bảo hiểm</li><li>Chương trình tài trợ, vườn ươm</li><li class="gate" style="margin-top:12px">Tất cả là mục tiêu. Nhóm chưa có thỏa thuận nào.</li></ul></div>
+    <div class="ka"><h2>Hoạt động chính</h2>
+      <ul><li>Vận hành, đo độ trễ và báo nhầm</li><li>Thí điểm với gia đình, công bố số đo</li><li>Cập nhật thủ đoạn mới</li><li>Chiến dịch Tết, mùa tân sinh viên</li></ul></div>
+    <div class="kr"><h2>Nguồn lực chính</h2>
+      <ul><li>Ba kỹ sư, sinh viên năm ba</li><li>Bản thử nghiệm năm lớp</li><li>110 kịch bản lừa đảo tiếng Việt</li><li>Mạng lưới sinh viên và gia đình</li></ul></div>
+    <div class="vp"><h2>Giá trị mang lại</h2>
+      <ul><li><b>Một nhịp dừng</b> ngay lúc sắp mất tiền, trên máy, không cần mạng</li><li><b>Một ý kiến thứ hai</b> từ AI và người thân</li><li><b>Một nơi để hỏi</b> cho tin nhắn, đường link, ảnh chụp, mã QR, số tài khoản</li><li><b>Biết làm gì tiếp</b> khi lỡ chuyển tiền</li><li>Không nghe cuộc gọi. Chỉ xem tin khi người dùng bấm gửi.</li></ul></div>
+    <div class="cr"><h2>Quan hệ khách hàng</h2>
+      <ul><li>Mỗi người mời 1–4 người thân</li><li>Diễn tập ngắn, lặp lại</li><li>Đồng ý từng mục đích, rút lại được</li></ul></div>
+    <div class="ch"><h2>Kênh</h2>
+      <ul><li>Sinh viên cài cho cả nhà</li><li>Zalo, trang web</li><li>Trường, Đoàn – Hội</li><li>Google Play sau thí điểm</li></ul></div>
+    <div class="cs"><h2>Khách hàng</h2>
+      <ul><li><b>Gia đình có người lớn tuổi.</b> Người trả tiền: con 25–45 tuổi</li><li><b>Sinh viên 18–22 tuổi</b> và phụ huynh</li><li><b>Trường học, doanh nghiệp</b></li><li><b>Ngân hàng, ví, bảo hiểm, nhà mạng</b></li><li><b>Nhà tài trợ</b> chương trình cộng đồng</li></ul></div>
+    <div class="co"><h2>Chi phí</h2>
+      <ul class="two"><li>Nhân sự là khoản lớn nhất</li><li>Máy chủ, AI, giọng nói, tin Zalo: khoảng 6.900 đồng mỗi gia đình trả phí mỗi tháng (ước tính)</li><li>Truyền thông cộng đồng</li><li>Pháp lý, bảo mật</li></ul></div>
+    <div class="rv"><h2>Doanh thu</h2>
+      <ul class="two"><li><b>Cá nhân:</b> 0 đồng</li><li><b>Gia đình:</b> 49.000 đồng/tháng hoặc 490.000 đồng/năm</li><li><b>Đối tác:</b> 5.000 đồng/người dùng/tháng và phí triển khai</li><li><b>Trường, doanh nghiệp:</b> theo đầu người, chưa khảo sát giá</li><li><b>Tài trợ</b> chương trình cộng đồng</li></ul></div>
+  </div>
+  <footer>Giá là đề xuất của nhóm, chưa qua khảo sát. Gói năm đang cao hơn Truecaller Family (455.000 đồng/năm trên App Store Việt Nam).</footer>
+</div>
+
+<div class="side">
+  <header>
+    <img src="../assets/logos/brand-lockup.svg" alt="SafePause">
+    <h1>Kế hoạch, dòng tiền, rủi ro</h1>
+    <p>Cá nhân dùng miễn phí để tạo mạng lưới.<br>Gia đình trả cho sự yên tâm. Tổ chức trả cho quy mô.</p>
+  </header>
+  <div class="back">
+    <section>
+      <h2>Kế hoạch triển khai</h2>
+      <div class="step"><b>Trước 07/01/2027</b>5 gia đình dùng thử, có văn bản đồng ý. Chấm máy kiểm bằng tin nhắn Việt thật. Đo trên hai máy Android khác hãng.</div>
+      <div class="step"><b>Tới giữa 2027: bàn đạp</b>Sinh viên cài cho cha mẹ, ông bà. Miễn phí. Doanh thu đầu tiên từ chương trình cộng đồng có tài trợ.<div class="gate">Đi tiếp khi ba số đo đạt ngưỡng: tỷ lệ cấp quyền, tỷ lệ người thân trả lời, tỷ lệ báo nhầm.</div></div>
+      <div class="step"><b>2027–2028: mở kênh</b>Gói trường học, doanh nghiệp, gia đình. Đối tác đầu tiên.<div class="gate">Đi tiếp khi có pháp nhân, một đối tác trả phí, và người dùng ở lại.</div></div>
+      <div class="step"><b>Từ 2029: nền tảng</b>Ngân hàng, ví, nhà mạng, bảo hiểm. Nước Đông Nam Á đầu tiên.<div class="gate">Đi tiếp khi hiệu quả được bên thứ ba kiểm chứng.</div></div>
+      <div class="step"><b>Vốn</b>32,65 triệu đồng cho giai đoạn cuộc thi, là vốn tự có. Vòng hạt giống 2 tỷ đồng dự kiến quý II/2027, chưa có nhà đầu tư.</div>
+    </section>
+    <section>
+      <h2>Dòng tiền dự báo</h2>
+      <!-- thang: 25 px = 1 tỷ đồng; gốc y = 258. Cột chi phí = biến đổi + cố định (FACTS mục D) -->
+      <svg viewBox="0 0 340 318" role="img" aria-label="Doanh thu 0,46; 3,24; 9,59 tỷ đồng và chi phí 0,84; 3,92; 8,26 tỷ đồng trong ba năm 2027, 2028, 2029">
+        <g font-size="11.5">
+          <rect x="0" y="0" width="11" height="11" fill="#1F3A5F"/><text x="17" y="10">Doanh thu</text>
+          <rect x="92" y="0" width="11" height="11" fill="#A9B5C5"/><text x="109" y="10">Chi phí</text>
+          <text x="340" y="10" text-anchor="end" style="fill:#4C5869">tỷ đồng</text>
+        </g>
+        <line x1="0" x2="340" y1="258.5" y2="258.5" stroke="#14273F"/>
+        <g font-size="12.5" font-weight="600" text-anchor="middle">
+          <rect x="14" y="246.6" width="38" height="11.4" fill="#1F3A5F"/><text x="33" y="241">0,46</text>
+          <rect x="56" y="237" width="38" height="21" fill="#A9B5C5"/><text x="75" y="231">0,84</text>
+          <rect x="130" y="177" width="38" height="81" fill="#1F3A5F"/><text x="149" y="171">3,24</text>
+          <rect x="172" y="160" width="38" height="98" fill="#A9B5C5"/><text x="191" y="154">3,92</text>
+          <rect x="246" y="18.4" width="38" height="239.6" fill="#1F3A5F"/><text x="265" y="33" style="fill:#FBF8F3">9,59</text>
+          <rect x="288" y="51.4" width="38" height="206.6" fill="#A9B5C5"/><text x="307" y="66">8,26</text>
+          <text x="54" y="277">2027</text><text x="170" y="277">2028</text><text x="286" y="277">2029</text>
+        </g>
+        <g font-size="11.5" text-anchor="middle">
+          <text x="54" y="295">lỗ 0,38</text><text x="170" y="295">lỗ 0,68</text><text x="286" y="295" style="fill:#1E7B53;font-weight:600">lãi 1,32</text>
+          <text x="170" y="313" style="fill:#4C5869">trước thuế, lãi vay và khấu hao</text>
+        </g>
+      </svg>
+      <ul>
+        <li><b>Hòa vốn năm 2029</b> khi doanh thu đạt khoảng 7,4 tỷ đồng, bằng 77% kế hoạch.</li>
+        <li><b>Thu hồi hết lỗ cũ</b> vào cuối năm 2029. Lúc lỗ sâu nhất: khoảng 1,06 tỷ đồng, cuối 2028.</li>
+        <li><b>Mỗi gia đình trả phí</b> mang về 45.000 đồng/tháng, tốn 6.900 đồng.</li>
+      </ul>
+      <p class="say"><b>Điểm yếu nhất:</b> 64% doanh thu 2029 đến từ đối tác, mà nhóm chưa có đối tác nào. Nếu tới lúc đó vẫn không có, năm 2029 lỗ khoảng 2,4 tỷ đồng.</p>
+    </section>
+    <section>
+      <h2>Rủi ro và cách ứng phó</h2>
+      <table>
+        <tr><td>Báo nhầm gây phiền, bỏ sót gây mất tiền</td><td>Người dùng luôn đi tiếp được. AI không bao giờ nói “an toàn”. Công bố kết quả chấm.</td></tr>
+        <tr><td>Doanh thu chậm, chưa có đối tác</td><td>Khảo sát giá trước khi bán. Bắt đầu từ ví, bảo hiểm, ngân hàng số bằng thí điểm nhỏ có số liệu.</td></tr>
+        <tr><td>Ngân hàng, ví tự làm cảnh báo</td><td>Làm phần họ không thấy: lúc trước giao dịch, người thân, và sau khi mất tiền.</td></tr>
+        <tr><td>Google, Apple đưa tính năng về Việt Nam</td><td>Tập trung vào người thân, xác minh, diễn tập và thủ đoạn tại Việt Nam.</td></tr>
+        <tr><td>iPhone không cho ứng dụng biết đang có cuộc gọi</td><td>Hỏi một câu khi mở app ngân hàng, và kiểm tin khi người dùng chủ động gửi.</td></tr>
+        <tr><td>Lộ dữ liệu cá nhân</td><td>Che số ngay trên máy. Máy chủ chỉ giữ mã băm và ba số cuối. Không ghi âm.</td></tr>
+        <tr><td>Kẻ gian mạo danh SafePause</td><td>Không gửi đường link qua SMS. Mọi tin đều nói rõ là trợ lý AI. Nhà có mật khẩu riêng.</td></tr>
+        <tr><td>Ba sinh viên, nhiều việc, lịch thi</td><td>Danh sách cắt giảm định sẵn. Không cắt: đồng ý, che dữ liệu, khoảng dừng.</td></tr>
+      </table>
+    </section>
+  </div>
+  <footer>Tài chính là dự báo của nhóm theo kịch bản cơ sở. Kịch bản thận trọng năm 2029: doanh thu 4,05 tỷ đồng, lỗ 0,76 tỷ đồng.</footer>
+</div>
+
+</body>
+</html>

@@ -1,5 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Nền trắng khi khởi động; màu và chữ thật do Compose HoiConTheme quyết định. -->
-    <style name="Theme.HoiCon" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Nền trắng khi khởi động; chữ Be Vietnam Pro đóng gói trong APK (offline) cho cả màn View lẫn Compose. -->
+    <style name="Theme.HoiCon" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:windowBackground">@color/sp_bg</item>
+        <item name="android:colorAccent">@color/sp_teal</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <!-- The pause can be a card with the bank app visible behind it (Tiến, 24/12/2026). It is an ordinary activity, not an overlay. -->
+    <style name="Theme.HoiCon.Pause" parent="Theme.HoiCon">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <!-- Starting window only. SafePauseActivity and notifications keep their own paths. -->
+    <style name="Theme.HoiCon.LaunchBase" parent="Theme.HoiCon">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+    <style name="Theme.HoiCon.Launch" parent="Theme.HoiCon.LaunchBase" />
+
+    <!-- Only for screens opened from inside SafePause. Alerts keep the system transition. -->
+    <style name="Theme.HoiCon.Detail" parent="Theme.HoiCon">
+        <item name="android:windowAnimationStyle">@style/DetailTransition</item>
+    </style>
+    <style name="DetailTransition" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/detail_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/detail_underlay</item>
+        <item name="android:activityCloseEnterAnimation">@anim/detail_underlay</item>
+        <item name="android:activityCloseExitAnimation">@anim/detail_exit</item>
+    </style>
 </resources>

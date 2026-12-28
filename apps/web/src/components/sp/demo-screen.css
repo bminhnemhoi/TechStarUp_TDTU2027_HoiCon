@@ -1,0 +1,199 @@
+/* /demo (spec 061 mục 7). Khung tím `.sp-drill` ở sp-app.css, hộp phím tắt `.sp-phone-menu` ở (site)/site.css. */
+@layer components {
+  .sp-try {
+    flex: 1;
+    display: grid;
+    width: 100%;
+    max-width: 32rem;
+    margin-inline: auto;
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+  .sp-try > .sp-drill {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-width: 0;
+    min-height: 100dvh;
+  }
+  .sp-try-stage {
+    display: grid;
+    grid-template-rows: 1fr;
+    min-width: 0;
+  }
+  .sp-try-stage:has(> .sp-try-bar) {
+    grid-template-rows: auto 1fr;
+  }
+  .sp-try-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.6rem 1rem;
+    font-size: var(--text-sp-sm);
+    line-height: 1.4;
+  }
+  .sp-try-tag {
+    border: 2px dashed var(--color-sp-drill-text);
+    border-radius: var(--radius-sp-sm);
+    padding: 0.1rem 0.6rem;
+    font-weight: 700;
+    color: var(--color-sp-drill-text);
+  }
+  .sp-try-tag[data-real="true"] {
+    border-style: solid;
+    background: var(--color-sp-drill-text);
+    color: #fff;
+  }
+
+  .sp-try-phone {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    gap: 2rem;
+    border-radius: 0 0 calc(var(--radius-sp-lg) - 3px) calc(var(--radius-sp-lg) - 3px);
+    background: var(--color-sp-ink);
+    padding: 2rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+    color: var(--color-sp-on-ink);
+  }
+  .sp-try-ring {
+    position: relative;
+    display: grid;
+    width: 7rem;
+    height: 7rem;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--color-sp-ink-raised);
+  }
+  .sp-try-ring::before,
+  .sp-try-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--color-sp-on-ink-mute);
+    border-radius: inherit;
+    animation: sp-try-ring 1.8s ease-out infinite;
+  }
+  .sp-try-ring::after {
+    animation-delay: 0.9s;
+  }
+  .sp-try-ring svg {
+    animation: sp-try-shake 1.8s ease-in-out infinite;
+  }
+
+  .sp-try-call {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+    padding: 0.75rem 1rem 1.25rem;
+  }
+  .sp-try-call[data-bank="true"] {
+    margin: 0 1rem 1rem;
+    border-radius: var(--radius-sp-lg);
+    background: var(--color-sp-sheet);
+    padding: 1.25rem 1rem;
+  }
+  .sp-try-call[data-bank="true"] .sp-drill-line {
+    background: var(--color-sp-drill-tint);
+  }
+  .sp-try-call .sp-drill-line {
+    max-width: 94%;
+    animation: sp-step var(--sp-med) var(--ease-sp);
+  }
+  .sp-try-call .sp-drill-line[data-old="true"] {
+    color: #3f495a; /* câu đã qua: nhạt hơn nhưng vẫn ≥ 7:1 */
+  }
+  .sp-try .sp-phone-menu {
+    margin: 0;
+  }
+  .sp-try .sp-phone-menu p {
+    padding: 1.25rem;
+    font-size: 1.25rem;
+    line-height: 1.45;
+    font-weight: 600;
+    color: var(--color-sp-ink);
+  }
+  .sp-try .sp-phone-menu button {
+    min-height: 4rem;
+    font-size: 1.25rem;
+    color: #063b80;
+  }
+
+  .sp-try-float {
+    position: sticky;
+    /* Như nút AssistiveTouch: luôn trong tầm tay. Máy thấp hoặc chữ phóng to thì nằm sau lời thoại, không che chữ. */
+    bottom: clamp(-9999px, (100dvh - 30rem) * 1000, max(0.75rem, env(safe-area-inset-bottom)));
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    pointer-events: none;
+  }
+  .sp-try-float p {
+    border-radius: var(--radius-sp);
+    background: var(--color-sp-drill-tint);
+    padding: 0.25rem 0.6rem;
+    font-size: var(--text-sp-base);
+    font-weight: 600;
+  }
+  .sp-try-float button {
+    display: grid;
+    width: 4.25rem;
+    height: 4.25rem;
+    flex: none;
+    place-items: center;
+    border-radius: 1.25rem;
+    background: rgb(11 21 35 / 0.86);
+    box-shadow: 0 10px 24px -10px rgb(11 21 35 / 0.7);
+    pointer-events: auto;
+  }
+  .sp-try-float button span {
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 0.4rem solid rgb(255 255 255 / 0.45);
+    border-radius: 999px;
+    background: #fff content-box;
+    outline: 0.3rem solid rgb(255 255 255 / 0.18);
+  }
+
+  /* Component /goi nằm trong khung tím: cao vừa khung, không tràn ra cả trang. */
+  .sp-try .sp-call {
+    min-height: 100%;
+    border-radius: 0 0 calc(var(--radius-sp-lg) - 3px) calc(var(--radius-sp-lg) - 3px);
+  }
+  .sp-try .sp-call > footer {
+    position: static; /* khung tím đã chiếm đầu màn: chân dính sẽ che nút "Tôi đã cúp máy" */
+    border-radius: inherit;
+  }
+}
+@keyframes sp-try-ring {
+  to {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+@keyframes sp-try-shake {
+  0%,
+  40%,
+  100% {
+    rotate: 0deg;
+  }
+  10%,
+  30% {
+    rotate: -12deg;
+  }
+  20% {
+    rotate: 12deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-try-ring::before,
+  .sp-try-ring::after,
+  .sp-try-ring svg,
+  .sp-try .sp-drill-line,
+  .sp-try .sp-phone-menu {
+    animation: none !important;
+  }
+}

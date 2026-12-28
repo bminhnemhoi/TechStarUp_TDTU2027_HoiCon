@@ -3,9 +3,9 @@ name: web
 on:
   push:
     branches: [main]
-    paths: ["apps/web/**", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".github/workflows/web.yml"]
+    paths: ["apps/web/**", "design-system/**", "docs/schemas/**", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".github/workflows/web.yml"]
   pull_request:
-    paths: ["apps/web/**", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".github/workflows/web.yml"]
+    paths: ["apps/web/**", "design-system/**", "docs/schemas/**", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".github/workflows/web.yml"]
 
 permissions:
   contents: read
@@ -22,12 +22,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: pnpm
+      # tokens.css sinh từ design-system/hoicon/tokens.json (spec 010): sửa tay ⇒ đỏ.
+      - run: python3 scripts/gen-design-tokens.py --check
       - run: pnpm install --frozen-lockfile
       - run: pnpm --dir apps/web typecheck
       - run: pnpm --dir apps/web lint
       - run: pnpm --dir apps/web build
+      # E2E web người giám hộ (spec 027): mạng được chặn bằng fixture hợp đồng nên không cần API/DB; `live.spec.ts` tự bỏ
+      # qua khi không có HOICON_E2E_LIVE=1. Chạy trên bản đã build (`next start`).
+      - run: pnpm --dir apps/web exec playwright install --with-deps chromium
+      - run: pnpm --dir apps/web e2e

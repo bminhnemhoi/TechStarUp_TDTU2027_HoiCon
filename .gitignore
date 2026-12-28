@@ -35,6 +35,7 @@ build/
 local.properties
 *.apk
 *.aab
+/apps/android/app/src/demo/assets/narration/*.mp3
 .cxx/
 .externalNativeBuild/
 captures/
@@ -60,3 +61,9 @@ docs/proposal/src/fig_*.png
 docs/proposal/src/out/
 docs/proposal/src/node_modules/
 *.log
+
+# Vân tay khóa ký do scripts/build-safepause-apk.sh ghi ra cạnh APK (sinh lại mỗi lần dựng)
+apps/web/public/tai/SafePause.cert.txt
+
+# Bản mẫu app (docs/design/safepause-app) do scripts/public-safepause.sh chép sang lúc dựng gian
+apps/web/public/ban-mau/

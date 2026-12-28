@@ -1,0 +1,635 @@
+/* Chỉ cho trang công khai (nhóm (site)). Thành phần dùng chung nằm ở ../sp.css. */
+@layer components {
+  /* ---- Ảnh mở đầu: nửa phải của dấu tạm dừng ---- */
+  .sp-home-photo {
+    position: relative;
+    grid-area: 1 / 1;
+    min-height: inherit;
+    height: 100%;
+  }
+  .sp-home-photo::after {
+    content: "";
+    position: absolute;
+    inset: 35% 0 0;
+    background: linear-gradient(to bottom, transparent, rgb(20 26 20 / 0.82) 78%);
+  }
+  .sp-ask[data-open="true"] .sp-home-photo figcaption {
+    visibility: hidden;
+  }
+  .sp-home-photo figcaption {
+    position: absolute;
+    z-index: 1;
+    inset: auto clamp(1.25rem, 8vw, 6.5rem) clamp(1.25rem, 3vw, 2.75rem) clamp(1.25rem, 3vw, 2.5rem);
+    font-family: var(--font-serif);
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+    font-weight: 600;
+    line-height: 1.22;
+    color: #fff;
+    text-wrap: balance;
+  }
+
+  /* ---- Câu chuyện: hai mảng mực ép vào, bật ra thành dấu dừng, rồi rút ---- */
+  .sp-story {
+    --squeeze: 0vw;
+  }
+  .sp-story[data-step="0"] {
+    --squeeze: 2vw;
+  }
+  .sp-story[data-step="1"] {
+    --squeeze: 5.5vw;
+  }
+  .sp-story[data-step="2"] {
+    --squeeze: 9.5vw;
+  }
+  .sp-story[data-step="3"] {
+    --squeeze: 4.5vw;
+  }
+  .sp-story-walls {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .sp-story-walls div {
+    position: sticky;
+    top: 0;
+    height: min(100dvh, 100%);
+    overflow: hidden;
+  }
+  .sp-story-walls span {
+    position: absolute;
+    inset-block: 4dvh;
+    width: 30vw;
+    background: var(--color-sp-ink);
+    transition:
+      transform 900ms var(--ease-sp),
+      background-color 400ms;
+  }
+  .sp-story-walls span:first-child {
+    left: -30vw;
+    border-radius: 0 0.75rem 0.75rem 0;
+    transform: translateX(var(--squeeze));
+  }
+  .sp-story-walls span:last-child {
+    right: -30vw;
+    border-radius: 0.75rem 0 0 0.75rem;
+    transform: translateX(calc(var(--squeeze) * -1));
+  }
+  .sp-story[data-step="3"] .sp-story-walls span:last-child {
+    background: var(--color-sp-stop-fill);
+  }
+  .sp-story-step {
+    display: grid;
+    width: min(38rem, 100% - 2 * max(var(--sp-gutter), 12.5vw));
+    align-content: center;
+    margin-inline: auto;
+    padding-block: 1.25rem;
+    transition: opacity 400ms;
+  }
+  .sp-story[data-step]:not([data-step="-1"]) .sp-story-step[data-on="false"] {
+    opacity: 0.6;
+  }
+  .sp-story-note {
+    color: var(--color-sp-mute);
+  }
+  .sp-story-note time {
+    margin-right: 0.35rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-sp-stop-text);
+  }
+  .sp-story-step blockquote {
+    margin-top: 0.5rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 0.95rem + 2.3vw, 2.875rem);
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .sp-story-pause {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .sp-story-pause .sp-mark {
+    margin-left: -0.75rem; /* khung hình có chừa chỗ cho hai nửa tách ra */
+  }
+  @media (min-width: 62rem) {
+    .sp-story-step {
+      min-height: 64dvh;
+    }
+    .sp-story-step blockquote {
+      margin-top: 1.25rem;
+    }
+    .sp-story[data-step="0"] {
+      --squeeze: 5vw;
+    }
+    .sp-story[data-step="1"] {
+      --squeeze: 13vw;
+    }
+    .sp-story[data-step="2"] {
+      --squeeze: 24vw;
+    }
+    .sp-story[data-step="3"] {
+      --squeeze: 16vw;
+    }
+  }
+
+  /* ---- Cuộc gọi: năm nhịp, hai máy (call-beats.tsx). Mỗi nhịp là hai mảng và cái khe; hai máy làm như nhau thì khe khép lại. ---- */
+  .sp-beats {
+    margin-top: 1.5rem;
+  }
+  .sp-beats-head,
+  .sp-beat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--sp-gap);
+  }
+  .sp-beats-head {
+    position: sticky; /* cuộn tới nhịp thứ năm vẫn biết cột nào là máy nào */
+    top: 0;
+    z-index: 1;
+    border-bottom: 1px solid var(--color-sp-ink);
+    background: var(--color-sp-paper);
+    padding-block: 0.5rem;
+    font-weight: 700;
+  }
+  .sp-beat {
+    row-gap: 0.5rem;
+    border-bottom: 1px solid var(--color-sp-line);
+    padding-block: 0.875rem 1rem;
+  }
+  .sp-beat-say {
+    grid-column: 1 / -1;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: pretty;
+  }
+  /* Tên nhịp đứng đầu dòng như giờ trong đoạn kể chuyện phía trên. */
+  .sp-beat-say span {
+    margin-right: 0.4rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-sp-stop-text);
+  }
+  .sp-beat-cell {
+    border-radius: 0.75rem 0.75rem 0.75rem 1.5rem;
+    background: var(--color-sp-ink);
+    padding: 0.625rem 0.75rem 0.75rem;
+    font-size: var(--text-sp-base);
+    line-height: 1.45;
+    color: var(--color-sp-on-ink);
+  }
+  .sp-beat-cell[data-side="android"] {
+    border-radius: 0.75rem 0.75rem 1.5rem 0.75rem;
+  }
+  .sp-beat-cell[data-side="both"] {
+    grid-column: 1 / -1;
+    border-radius: 0.75rem 0.75rem 1.5rem 1.5rem;
+  }
+  .sp-beat-cell[data-stop="true"] {
+    background: var(--color-sp-stop-fill);
+    font-weight: 600;
+    color: #fff;
+  }
+  /* Máy không làm được gì: chỉ còn đường viền của mảng. */
+  .sp-beat-cell[data-off="true"] {
+    border: 2px dashed var(--color-sp-edge);
+    background: none;
+    color: var(--color-sp-mute);
+  }
+  @media (min-width: 62rem) {
+    .sp-beats {
+      margin-top: 2.5rem;
+    }
+    .sp-beats-head,
+    .sp-beat {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .sp-beats-head span:first-child {
+      grid-column: 2;
+    }
+    .sp-beat {
+      align-items: start;
+      padding-block: 1.25rem;
+    }
+    .sp-beat-say {
+      grid-column: 1;
+      padding-right: 1.5rem;
+      font-size: 1.75rem;
+      line-height: 1.25;
+    }
+    .sp-beat-say span {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+    .sp-beat-cell {
+      min-height: 100%;
+      padding: 1rem 1.25rem 1.25rem;
+      font-size: var(--text-sp-lead);
+    }
+    .sp-beat-cell[data-side="both"] {
+      grid-column: 2 / -1;
+    }
+  }
+  /* Cuộn tới đâu, hai mảng ép vào tới đó; nhịp hai máy làm như nhau thì khe khép lại. Chỉ dịch chỗ, không làm mờ chữ. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .sp-beat-cell {
+        animation: sp-beat-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+      .sp-beat-cell[data-side="ios"] {
+        --sp-beat-from: -0.75rem 0;
+      }
+      .sp-beat-cell[data-side="android"] {
+        --sp-beat-from: 0.75rem 0;
+      }
+      .sp-beat-cell[data-side="both"] {
+        animation-name: sp-beat-close;
+      }
+    }
+  }
+
+  /* ---- Điện thoại ---- */
+  .sp-demo {
+    display: grid;
+    height: 100%;
+    gap: 1.75rem;
+    padding: clamp(1.75rem, 4.5vw, 4.5rem) clamp(1.25rem, 4.5vw, 4.5rem) 0;
+  }
+  .sp-demo-text {
+    display: grid;
+    align-content: start;
+    gap: 0.875rem;
+  }
+  .sp-demo-phone {
+    position: relative;
+    align-self: end;
+    justify-self: center;
+    width: 18.5rem;
+    max-width: 100%;
+  }
+  .sp-demo-hint {
+    position: absolute;
+    inset: auto 0 1rem;
+    z-index: 2;
+    text-align: center;
+    font-size: var(--text-sp-sm);
+    font-weight: 600;
+    color: var(--color-sp-ink);
+    pointer-events: none;
+  }
+  .sp-phone {
+    margin-bottom: -1.25rem; /* phần dưới tràn khỏi mảng: lúc rung không hở đáy */
+    padding-bottom: 1.25rem;
+    border: 0.6rem solid #0b1523;
+    border-bottom: 0;
+    border-radius: 2.9rem 2.9rem 0 0;
+    background: #0b1523;
+    box-shadow: 0 30px 60px -24px rgb(5 12 22 / 0.65);
+  }
+  .sp-phone-screen {
+    position: relative;
+    height: 20.75rem;
+    overflow: hidden;
+    border-radius: 2.3rem 2.3rem 0 0;
+    background: #f4f1ea;
+    color: var(--color-sp-ink);
+    line-height: 1.45;
+    transition: background-color var(--sp-med);
+  }
+  .sp-phone-screen[data-dark="true"] {
+    background: var(--color-sp-ink);
+    color: var(--color-sp-on-ink);
+  }
+  .sp-phone-screen::before {
+    content: "";
+    position: absolute;
+    top: 0.55rem;
+    left: 50%;
+    z-index: 3;
+    width: 5.2rem;
+    height: 1.35rem;
+    translate: -50% 0;
+    border-radius: 1rem;
+    background: #0b1523;
+  }
+  .sp-phone[data-nudge="true"] {
+    animation: sp-backtap 620ms var(--ease-sp);
+  }
+  .sp-phone-page {
+    animation: sp-page-in 520ms var(--ease-sp);
+  }
+  .sp-bubble {
+    width: fit-content;
+    max-width: 88%;
+    border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
+    background: #fff;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.875rem;
+  }
+  .sp-phone-app {
+    display: grid;
+    width: 3.1rem;
+    height: 3.1rem;
+    place-items: center;
+    border-radius: 0.85rem;
+    background: #fff;
+    transition: scale var(--sp-fast);
+  }
+  .sp-phone-app[data-on="true"] {
+    background: var(--color-sp-ink);
+    color: #fff;
+  }
+  .sp-phone-app[data-tap="true"] {
+    animation: sp-press 450ms var(--ease-sp);
+  }
+  .sp-phone-menu {
+    overflow: hidden;
+    min-height: max-content;
+    margin-bottom: 1.5rem;
+    border-radius: 1.1rem;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 16px 34px -14px rgb(5 12 22 / 0.45);
+    animation: sp-page-in 420ms var(--ease-sp);
+  }
+  .sp-phone-menu p {
+    padding: 1rem 1.1rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .sp-phone-menu button {
+    display: block;
+    width: 100%;
+    min-height: 2.9rem;
+    border-top: 1px solid var(--color-sp-line);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #0a4a9e;
+  }
+  .sp-phone-menu button:hover {
+    background: var(--color-sp-sand);
+  }
+  @media (min-width: 40rem) {
+    .sp-phone-screen {
+      height: 29rem;
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 61.99rem), (min-width: 78rem) {
+    .sp-demo {
+      grid-template-columns: minmax(0, 1fr) 18.5rem;
+      gap: 2rem;
+    }
+    .sp-slab + .sp-slab > .sp-demo {
+      padding-right: 6.5rem; /* tránh góc bo lớn */
+    }
+    .sp-demo-text {
+      padding-bottom: clamp(2rem, 5vw, 5rem);
+    }
+  }
+
+  /* ---- Hỏi người nhà: thẻ đè mép ảnh ---- */
+  .sp-home-circle {
+    display: grid;
+    row-gap: 1.5rem;
+  }
+  .sp-home-circle-photo {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 8 / 5;
+    border-radius: 1.5rem;
+  }
+  .sp-home-circle-demo {
+    position: relative;
+    z-index: 1;
+    margin-inline: 0.5rem;
+  }
+  @media (max-width: 61.99rem) {
+    .sp-home-circle-photo {
+      order: 1;
+    }
+    .sp-home-circle-demo {
+      order: 2;
+      margin-top: -6rem;
+    }
+  }
+  @media (min-width: 62rem) {
+    .sp-home-circle {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 1.5rem;
+      row-gap: 2.5rem;
+    }
+    .sp-home-circle-photo {
+      grid-area: 1 / 1 / 3 / 9;
+      aspect-ratio: auto;
+      min-height: 40rem;
+      border-radius: 1.75rem 0.75rem 0.75rem 6rem;
+    }
+    .sp-home-circle-text {
+      grid-area: 1 / 9 / 2 / 13;
+      padding-top: 1.5rem;
+    }
+    .sp-home-circle-demo {
+      grid-area: 2 / 7 / 3 / 13;
+      align-self: end;
+      margin: 0 0 2.5rem;
+    }
+  }
+
+  /* ---- Che số ---- */
+  .sp-mask {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    padding: clamp(1.25rem, 4.5vw, 4.5rem);
+  }
+  .sp-mask-text {
+    width: 100%;
+    min-height: 14rem;
+    border: 0;
+    background: none;
+    padding: 0;
+    font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
+    line-height: 1.65;
+  }
+  textarea.sp-mask-text:focus-visible {
+    outline-offset: 10px;
+    border-radius: 2px;
+  }
+  @media (max-width: 61.99rem) {
+    textarea.sp-mask-text {
+      min-height: 7rem;
+      field-sizing: content;
+    }
+    output.sp-mask-text {
+      min-height: 0;
+    }
+  }
+
+  /* ---- Hướng dẫn từng bước: thứ tự có nghĩa nên đánh số ---- */
+  .sp-steps {
+    display: grid;
+    max-width: 42rem;
+    margin-top: 1.25rem;
+    counter-reset: step;
+  }
+  .sp-steps > li {
+    position: relative;
+    padding: 0 0 1.125rem 2.75rem;
+    counter-increment: step;
+  }
+  .sp-steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1.75rem;
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.7rem;
+    text-align: center;
+    color: var(--color-sp-stop-text);
+  }
+  .sp-steps > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: calc(0.875rem - 0.75px);
+    top: 2rem;
+    bottom: 0.125rem;
+    width: 1.5px;
+    background: var(--color-sp-line);
+  }
+
+  /* ---- Khung phím tắt để so với máy mình ---- */
+  .sp-recipe {
+    border-radius: 1.5rem;
+    background: var(--color-sp-sand);
+    padding: 1.25rem;
+  }
+  .sp-action {
+    position: relative;
+    display: flex;
+    gap: 0.75rem;
+    border-radius: var(--radius-sp);
+    background: var(--color-sp-sheet);
+    padding: 0.8rem 0.95rem;
+  }
+  .sp-action[data-level="1"] {
+    margin-left: 1.5rem;
+  }
+  .sp-action > div {
+    flex: 1;
+  }
+  .sp-copy {
+    display: flex;
+    width: 100%;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border: 1.5px solid var(--color-sp-edge);
+    border-radius: var(--radius-sp-sm);
+    padding: 0.4rem 0.7rem;
+    font-weight: 600;
+    text-align: left;
+    color: var(--color-sp-ink);
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+  .sp-copy:hover {
+    border-color: var(--color-sp-ink);
+    background: var(--color-sp-paper);
+  }
+  .sp-copy svg {
+    flex: none;
+  }
+
+  /* ---- Hỏi đáp ---- */
+  .sp-faq {
+    border-bottom: 1px solid var(--color-sp-line);
+  }
+  .sp-faq summary {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.75rem;
+    font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem);
+    font-weight: 600;
+    line-height: 1.4;
+    list-style: none;
+  }
+  .sp-faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .sp-faq summary svg {
+    flex: none;
+    color: var(--color-sp-stop);
+    transition: rotate var(--sp-med) var(--ease-sp);
+  }
+  .sp-faq[open] summary svg {
+    rotate: 45deg;
+  }
+  .sp-faq > p {
+    max-width: 42rem;
+    padding-bottom: 1.5rem;
+    color: var(--color-sp-mute);
+  }
+}
+
+@keyframes sp-backtap {
+  0%,
+  42%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: translate(5px, -3px) rotate(1.4deg);
+  }
+  62% {
+    transform: translate(6px, -3px) rotate(1.8deg);
+  }
+}
+@keyframes sp-press {
+  40% {
+    scale: 0.86;
+  }
+}
+@keyframes sp-page-in {
+  from {
+    transform: translateY(1.5rem);
+    opacity: 0;
+  }
+}
+
+@keyframes sp-beat-in {
+  from {
+    translate: var(--sp-beat-from);
+  }
+}
+@keyframes sp-beat-close {
+  from {
+    scale: 0.94 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-phone[data-nudge="true"],
+  .sp-phone-page,
+  .sp-phone-menu,
+  .sp-phone-app {
+    animation: none !important;
+  }
+  .sp-story-walls span,
+  .sp-story-step {
+    transition: none;
+  }
+}

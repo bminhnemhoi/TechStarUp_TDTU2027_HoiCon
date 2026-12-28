@@ -1,0 +1,1489 @@
+{
+ "description": "Đầu ra THẬT của hoicon.domain.pii.mask_text (backend) để bản che số trên máy (apps/web/src/lib/sp/device/mask.ts) so khớp từng ký tự. Số hư cấu.",
+ "vectors": [
+  {
+   "input": "Họ gọi từ số 0900000001 bảo chuyển tiền",
+   "masked": "Họ gọi từ số [SĐT ***001] bảo chuyển tiền"
+  },
+  {
+   "input": "Họ gọi từ số 090 000 0001 bảo chuyển tiền",
+   "masked": "Họ gọi từ số [SĐT ***001] bảo chuyển tiền"
+  },
+  {
+   "input": "Họ gọi từ số 090.000.0001 bảo chuyển tiền",
+   "masked": "Họ gọi từ số [SĐT ***001] bảo chuyển tiền"
+  },
+  {
+   "input": "Họ gọi từ số (090) 000-0001 bảo chuyển tiền",
+   "masked": "Họ gọi từ số ([SĐT ***001] bảo chuyển tiền"
+  },
+  {
+   "input": "Họ gọi từ số +84 900 000 001 bảo chuyển tiền",
+   "masked": "Họ gọi từ số [SĐT ***001] bảo chuyển tiền"
+  },
+  {
+   "input": "Họ gọi từ số 84900000001 bảo chuyển tiền",
+   "masked": "Họ gọi từ số [SĐT ***001] bảo chuyển tiền"
+  },
+  {
+   "input": "SĐT0900000001",
+   "masked": "SĐT[SĐT ***001]"
+  },
+  {
+   "input": "mã OTP là 482913",
+   "masked": "mã OTP là [MÃ]"
+  },
+  {
+   "input": "OTP123456",
+   "masked": "OTP[MÃ]"
+  },
+  {
+   "input": "OTP: 123 456",
+   "masked": "OTP: [MÃ]"
+  },
+  {
+   "input": "Mã OTP là 4 8 2 9 1 3",
+   "masked": "Mã OTP là [MÃ]"
+  },
+  {
+   "input": "482913 la ma OTP",
+   "masked": "[MÃ] la ma OTP"
+  },
+  {
+   "input": "mật khẩu 4829",
+   "masked": "mật khẩu [MÃ]"
+  },
+  {
+   "input": "chuyển vào STK 1903 5678 9012 345",
+   "masked": "chuyển vào STK [SỐ ***345]"
+  },
+  {
+   "input": "stk1903567890123",
+   "masked": "stk[SỐ ***123]"
+  },
+  {
+   "input": "STK 12345678",
+   "masked": "STK [SỐ ***678]"
+  },
+  {
+   "input": "STK 1903_5678/9012",
+   "masked": "STK [SỐ ***012]"
+  },
+  {
+   "input": "CCCD 001190012345",
+   "masked": "CCCD [SỐ ***345]"
+  },
+  {
+   "input": "sinh ngày 12/03/1955",
+   "masked": "sinh ngày [MÃ]"
+  },
+  {
+   "input": "gửi tới a.b+c@example.com 20.000.000 đồng, phí 50.000₫",
+   "masked": "gửi tới [EMAIL] 20.000.000 đồng, phí 50.000₫"
+  },
+  {
+   "input": "chuyển 0900000123 tr",
+   "masked": "chuyển [SĐT ***123] tr"
+  },
+  {
+   "input": "chuyển 0900 000 123 ty",
+   "masked": "chuyển [SĐT ***123] ty"
+  },
+  {
+   "input": "chuyển 1234567890123 đồng",
+   "masked": "chuyển [SỐ ***123] đồng"
+  },
+  {
+   "input": "phí 1.500.000.000 đồng",
+   "masked": "phí 1.500.000.000 đồng"
+  },
+  {
+   "input": "phí 500000 đồng",
+   "masked": "phí 500000 đồng"
+  },
+  {
+   "input": "phí 50k, 2 tỷ, 300 nghìn",
+   "masked": "phí 50k, 2 tỷ, 300 nghìn"
+  },
+  {
+   "input": "chuyển 900000123 k",
+   "masked": "chuyển [SỐ ***123] k"
+  },
+  {
+   "input": "chuyển 0.900.000.123 đ",
+   "masked": "chuyển [SĐT ***123] đ"
+  },
+  {
+   "input": "chuyển 0,900,000,123 k",
+   "masked": "chuyển [SĐT ***123] k"
+  },
+  {
+   "input": "chuyển +84900000123 tr",
+   "masked": "chuyển [SĐT ***123] tr"
+  },
+  {
+   "input": "chuyển 1.234.567.890.123 k",
+   "masked": "chuyển [SỐ ***123] k"
+  },
+  {
+   "input": "chuyển 912345678 vnd",
+   "masked": "chuyển [SỐ ***678] vnd"
+  },
+  {
+   "input": "đòi 1500000000 đ hoặc 12345678 đ hoặc 2,5 triệu",
+   "masked": "đòi 1500000000 đ hoặc 12345678 đ hoặc 2,5 triệu"
+  },
+  {
+   "input": "bước 1,2,3,4,5 là",
+   "masked": "bước 1,2,3,4,5 là"
+  },
+  {
+   "input": "tỷ lệ 3,14 và 12,34%",
+   "masked": "tỷ lệ 3,14 và 12,34%"
+  },
+  {
+   "input": "gọi 0,900,000,123 nhé",
+   "masked": "gọi [SĐT ***123] nhé"
+  },
+  {
+   "input": "phí 1,500,000 đồng",
+   "masked": "phí 1,500,000 đồng"
+  },
+  {
+   "input": "5+84900000123 nhé",
+   "masked": "5+[SĐT ***123] nhé"
+  },
+  {
+   "input": "1,2345 và 12,345 và 123,45",
+   "masked": "1,[MÃ] và [MÃ] và 123,45"
+  },
+  {
+   "input": "vào https://vcb-2024.example/otp?sdt=0900000001 ngay",
+   "masked": "vào https://vcb-[MÃ].example/otp?sdt=[SĐT ***001] ngay"
+  },
+  {
+   "input": "email: nguyễn.văn@thử.example và x@y",
+   "masked": "email: [EMAIL] và x@y"
+  },
+  {
+   "input": "500000 ĐỒNG và 500000 Đồngg",
+   "masked": "500000 ĐỒNG và [MÃ] Đồngg"
+  },
+  {
+   "input": "năm 2026, 10h30 12/2026",
+   "masked": "năm [MÃ], 10h[MÃ]"
+  },
+  {
+   "input": "số ٠٩٠٠٠٠٠٠٠١ chữ số khác hệ",
+   "masked": "số [SỐ ***٠٠١] chữ số khác hệ"
+  },
+  {
+   "input": "dòng 1\n0900\n000\n001\nhết",
+   "masked": "dòng [SỐ ***001]\nhết"
+  },
+  {
+   "input": "",
+   "masked": ""
+  },
+  {
+   "input": "gửi 8(964 912519 nghìn",
+   "masked": "gửi [SỐ ***519] nghìn"
+  },
+  {
+   "input": "gửi 5060 đ",
+   "masked": "gửi 5060 đ"
+  },
+  {
+   "input": "gửi a9,+/)3+(699 k",
+   "masked": "gửi a9,+/)3+(699 k"
+  },
+  {
+   "input": "gửi 485_7448632)7,0.345-6 k",
+   "masked": "gửi [SỐ ***327],[MÃ] k"
+  },
+  {
+   "input": "gửi /55 đ",
+   "masked": "gửi /55 đ"
+  },
+  {
+   "input": "gửi 0//44_01194,)41 triệu",
+   "masked": "gửi [MÃ],)41 triệu"
+  },
+  {
+   "input": "gửi -8746/5/72, triệu",
+   "masked": "gửi -[MÃ], triệu"
+  },
+  {
+   "input": "gửi 762 nhé",
+   "masked": "gửi 762 nhé"
+  },
+  {
+   "input": "gửi 4136.84(0 triệu",
+   "masked": "gửi 4136.84(0 triệu"
+  },
+  {
+   "input": "gửi 5016 155814/_ kg",
+   "masked": "gửi [SỐ ***814]/_ kg"
+  },
+  {
+   "input": "gửi -27305.3",
+   "masked": "gửi -[MÃ]"
+  },
+  {
+   "input": "gửi 2-779541_964/",
+   "masked": "gửi [SỐ ***964]/"
+  },
+  {
+   "input": "gửi 62(7/5//91 vnd",
+   "masked": "gửi 62(7/5//91 vnd"
+  },
+  {
+   "input": "gửi )338750) nhé",
+   "masked": "gửi )[MÃ]) nhé"
+  },
+  {
+   "input": "gửi 5+79 Đ",
+   "masked": "gửi 5+79 Đ"
+  },
+  {
+   "input": "gửi 8,723+(-51 2 Đ",
+   "masked": "gửi [MÃ]+(-51 2 Đ"
+  },
+  {
+   "input": "gửi )160083 đ",
+   "masked": "gửi )160083 đ"
+  },
+  {
+   "input": "gửi 67))5,+4_76506+6( k",
+   "masked": "gửi 67))5,[MÃ]+6( k"
+  },
+  {
+   "input": "gửi 684/)-3 Đ",
+   "masked": "gửi 684/)-3 Đ"
+  },
+  {
+   "input": "gửi ,0_8/54._36386 417)19 kg",
+   "masked": "gửi ,[SỐ ***719] kg"
+  },
+  {
+   "input": "gửi 2 54130616+_9_.9/224_ k",
+   "masked": "gửi [SỐ ***616]+_[MÃ]_ k"
+  },
+  {
+   "input": "gửi 740.02a_ nghìn",
+   "masked": "gửi [MÃ]a_ nghìn"
+  },
+  {
+   "input": "gửi ,8(/4 nghìn",
+   "masked": "gửi ,8(/4 nghìn"
+  },
+  {
+   "input": "gửi -3/672253 ty",
+   "masked": "gửi -3/672253 ty"
+  },
+  {
+   "input": "gửi _)8(86/)96221 triệu",
+   "masked": "gửi _)8(86/)96221 triệu"
+  },
+  {
+   "input": "gửi 1.3028 nhé",
+   "masked": "gửi [MÃ] nhé"
+  },
+  {
+   "input": "gửi 3(73376(-5a kg",
+   "masked": "gửi [MÃ]a kg"
+  },
+  {
+   "input": "gửi a_-204_ 981072 tr",
+   "masked": "gửi a_-204_ 981072 tr"
+  },
+  {
+   "input": "gửi ,,0019 đ",
+   "masked": "gửi ,,[MÃ] đ"
+  },
+  {
+   "input": "gửi 55_0500/., 92-14_97(0 k",
+   "masked": "gửi [MÃ]/., 92-14_97(0 k"
+  },
+  {
+   "input": "gửi 8,1 nhé",
+   "masked": "gửi 8,1 nhé"
+  },
+  {
+   "input": "gửi 7636.6,9 80452004/1(18 vnd",
+   "masked": "gửi [MÃ],[SỐ ***118] vnd"
+  },
+  {
+   "input": "gửi 02)6307-5/129_2-14 vnd",
+   "masked": "gửi [SỐ ***214] vnd"
+  },
+  {
+   "input": "gửi 74414 2602765 vnd",
+   "masked": "gửi [SỐ ***765] vnd"
+  },
+  {
+   "input": "gửi 265-.63-632/ nghìn",
+   "masked": "gửi [MÃ]/ nghìn"
+  },
+  {
+   "input": "gửi 6353,82+0249491 vnd",
+   "masked": "gửi [MÃ],82+[MÃ] vnd"
+  },
+  {
+   "input": "gửi 737023 triệu",
+   "masked": "gửi 737023 triệu"
+  },
+  {
+   "input": "gửi 9209(3671590+82)a37 k",
+   "masked": "gửi [SỐ ***590]+82)a37 k"
+  },
+  {
+   "input": "gửi _+628",
+   "masked": "gửi _+628"
+  },
+  {
+   "input": "gửi 569457439400//+ k",
+   "masked": "gửi [SỐ ***400]//+ k"
+  },
+  {
+   "input": "gửi 816 7 ty",
+   "masked": "gửi 816 7 ty"
+  },
+  {
+   "input": "gửi 92948152506697)6 kg",
+   "masked": "gửi [SỐ ***976] kg"
+  },
+  {
+   "input": "gửi 51( vnd",
+   "masked": "gửi 51( vnd"
+  },
+  {
+   "input": "gửi 693,48a).4(-0,650",
+   "masked": "gửi 693,48a).[MÃ]"
+  },
+  {
+   "input": "gửi a143 40 672) nghìn",
+   "masked": "gửi a[MÃ]) nghìn"
+  },
+  {
+   "input": "gửi ,59/0+766 đồng",
+   "masked": "gửi ,59/0+766 đồng"
+  },
+  {
+   "input": "gửi 913_ kg",
+   "masked": "gửi 913_ kg"
+  },
+  {
+   "input": "gửi 30360 1457-4/0131- nhé",
+   "masked": "gửi [SỐ ***131]- nhé"
+  },
+  {
+   "input": "gửi 5_9439,8// triệu",
+   "masked": "gửi [MÃ],8// triệu"
+  },
+  {
+   "input": "gửi 616)28035959518/ nghìn",
+   "masked": "gửi [SỐ ***518]/ nghìn"
+  },
+  {
+   "input": "gửi 69.557 đ",
+   "masked": "gửi 69.557 đ"
+  },
+  {
+   "input": "gửi ,+83-79 tr",
+   "masked": "gửi ,[MÃ] tr"
+  },
+  {
+   "input": "gửi 5(26)4058+ tr",
+   "masked": "gửi [MÃ]+ tr"
+  },
+  {
+   "input": "gửi (25a2  vnd",
+   "masked": "gửi (25a2  vnd"
+  },
+  {
+   "input": "gửi 354/06/5408",
+   "masked": "gửi [SỐ ***408]"
+  },
+  {
+   "input": "gửi 50744450026310+128 ty",
+   "masked": "gửi [SỐ ***310]+128 ty"
+  },
+  {
+   "input": "gửi 6921)20 18 tr",
+   "masked": "gửi 6921)20 18 tr"
+  },
+  {
+   "input": "gửi 186 nhé",
+   "masked": "gửi 186 nhé"
+  },
+  {
+   "input": "gửi 7502+a12 vnd",
+   "masked": "gửi [MÃ]+a12 vnd"
+  },
+  {
+   "input": "gửi +_97363 8/3_746 nhé",
+   "masked": "gửi +_[SỐ ***746] nhé"
+  },
+  {
+   "input": "gửi 30.0a27193+3008 tr",
+   "masked": "gửi 30.0a[MÃ]+3008 tr"
+  },
+  {
+   "input": "gửi -4559 đồng",
+   "masked": "gửi -4559 đồng"
+  },
+  {
+   "input": "gửi (3.10+874177a52976 Đ",
+   "masked": "gửi (3.10+[MÃ]a52976 Đ"
+  },
+  {
+   "input": "gửi ,3-1(-1_290587 tr",
+   "masked": "gửi ,[SỐ ***587] tr"
+  },
+  {
+   "input": "gửi 320_6,28_5300_600 kg",
+   "masked": "gửi [MÃ],[SỐ ***600] kg"
+  },
+  {
+   "input": "gửi 548830133  9 ty",
+   "masked": "gửi [SỐ ***339] ty"
+  },
+  {
+   "input": "gửi (25a(631(5)-5)02",
+   "masked": "gửi (25a([MÃ]"
+  },
+  {
+   "input": "gửi  275-95a582+296a,5 nhé",
+   "masked": "gửi  [MÃ]a582+296a,5 nhé"
+  },
+  {
+   "input": "gửi  -_a-7,/_/1-34(58 đồng",
+   "masked": "gửi  -_a-7,/_/1-34(58 đồng"
+  },
+  {
+   "input": "gửi 81804-953/164323+4 vnd",
+   "masked": "gửi [MÃ]+4 vnd"
+  },
+  {
+   "input": "gửi 412a333",
+   "masked": "gửi 412a333"
+  },
+  {
+   "input": "gửi 51.87 0801029 nghìn",
+   "masked": "gửi [SỐ ***029] nghìn"
+  },
+  {
+   "input": "gửi 11989+812-)271 ty",
+   "masked": "gửi [MÃ]+812-)271 ty"
+  },
+  {
+   "input": "gửi 8845,5 12 4 Đ",
+   "masked": "gửi [MÃ],5 12 4 Đ"
+  },
+  {
+   "input": "gửi 6/_(559_ nhé",
+   "masked": "gửi [MÃ]_ nhé"
+  },
+  {
+   "input": "gửi /30+)693946396a820 nhé",
+   "masked": "gửi /30+)[SỐ ***396]a820 nhé"
+  },
+  {
+   "input": "gửi 443a4",
+   "masked": "gửi 443a4"
+  },
+  {
+   "input": "gửi _42-5.5 đồng",
+   "masked": "gửi _42-5.5 đồng"
+  },
+  {
+   "input": "gửi 908.1-513(8_744)a30543 đồng",
+   "masked": "gửi [SỐ ***744])a30543 đồng"
+  },
+  {
+   "input": "gửi 7806118 Đ",
+   "masked": "gửi 7806118 Đ"
+  },
+  {
+   "input": "gửi 26(25(8915. tr",
+   "masked": "gửi [MÃ]. tr"
+  },
+  {
+   "input": "gửi a56442111-)-0.79942)6 đồng",
+   "masked": "gửi a[SỐ ***426] đồng"
+  },
+  {
+   "input": "gửi 3585 k",
+   "masked": "gửi 3585 k"
+  },
+  {
+   "input": "gửi 224322+( 53 tr",
+   "masked": "gửi [MÃ]+( 53 tr"
+  },
+  {
+   "input": "gửi 5_ 54 đồng",
+   "masked": "gửi 5_ 54 đồng"
+  },
+  {
+   "input": "gửi  .,07/,)_/-8822 nhé",
+   "masked": "gửi  .,07/,)_/-[MÃ] nhé"
+  },
+  {
+   "input": "gửi 85/96/)64/50827769 tr",
+   "masked": "gửi [SỐ ***769] tr"
+  },
+  {
+   "input": "gửi 752(45409 nghìn",
+   "masked": "gửi 752(45409 nghìn"
+  },
+  {
+   "input": "gửi _76(-13(.61771 tr",
+   "masked": "gửi _[SỐ ***771] tr"
+  },
+  {
+   "input": "gửi 8277(.  k",
+   "masked": "gửi [MÃ](.  k"
+  },
+  {
+   "input": "gửi 677111 nhé",
+   "masked": "gửi [MÃ] nhé"
+  },
+  {
+   "input": "gửi -6.61_ kg",
+   "masked": "gửi -6.61_ kg"
+  },
+  {
+   "input": "gửi ,20291._/5a 730)3.88 nhé",
+   "masked": "gửi ,[MÃ]a [MÃ] nhé"
+  },
+  {
+   "input": "gửi 46_007302, đ",
+   "masked": "gửi [MÃ], đ"
+  },
+  {
+   "input": "gửi -2/_13961069)a,(67/8 đ",
+   "masked": "gửi -[SỐ ***069])a,(67/8 đ"
+  },
+  {
+   "input": "gửi 60174(+20_1671+)562 triệu",
+   "masked": "gửi [MÃ]([MÃ]+)562 triệu"
+  },
+  {
+   "input": "gửi 8/56+9_21+344a37 vnd",
+   "masked": "gửi 8/56+9_21+344a37 vnd"
+  },
+  {
+   "input": "gửi 2941/8-(a đồng",
+   "masked": "gửi [MÃ]-(a đồng"
+  },
+  {
+   "input": "gửi 6_9 Đ",
+   "masked": "gửi 6_9 Đ"
+  },
+  {
+   "input": "gửi 157_ ty",
+   "masked": "gửi 157_ ty"
+  },
+  {
+   "input": "gửi 058 66,1 706352(7 đồng",
+   "masked": "gửi [MÃ],1 706352(7 đồng"
+  },
+  {
+   "input": "gửi 489_+42- ty",
+   "masked": "gửi 489_+42- ty"
+  },
+  {
+   "input": "gửi 3()05-5640/44 ty",
+   "masked": "gửi [SỐ ***044] ty"
+  },
+  {
+   "input": "gửi 2 ,65 6,3 tr",
+   "masked": "gửi 2 ,65 6,3 tr"
+  },
+  {
+   "input": "gửi 6.45.9 k",
+   "masked": "gửi 6.45.9 k"
+  },
+  {
+   "input": "gửi 7358_1058a kg",
+   "masked": "gửi [MÃ]a kg"
+  },
+  {
+   "input": "gửi 519(2_2706+3438311 đ",
+   "masked": "gửi [MÃ]+3438311 đ"
+  },
+  {
+   "input": "gửi 28253)44 9+0_688-.4 Đ",
+   "masked": "gửi [MÃ]+[MÃ] Đ"
+  },
+  {
+   "input": "gửi 485a-94 ty",
+   "masked": "gửi 485a-94 ty"
+  },
+  {
+   "input": "gửi 84,+2a 61  đ",
+   "masked": "gửi 84,+2a 61  đ"
+  },
+  {
+   "input": "gửi 17.496447 triệu",
+   "masked": "gửi 17.496447 triệu"
+  },
+  {
+   "input": "gửi 21954420 nghìn",
+   "masked": "gửi 21954420 nghìn"
+  },
+  {
+   "input": "gửi 0+37+03937(529,2819( triệu",
+   "masked": "gửi 0+37+[MÃ],[MÃ]( triệu"
+  },
+  {
+   "input": "gửi 8994952268085759  vnd",
+   "masked": "gửi [SỐ ***759]  vnd"
+  },
+  {
+   "input": "gửi _/0,9((1923.1//4_ k",
+   "masked": "gửi _/0,[MÃ]_ k"
+  },
+  {
+   "input": "gửi )-60336/-82 triệu",
+   "masked": "gửi )-60336/-82 triệu"
+  },
+  {
+   "input": "gửi 1(022063",
+   "masked": "gửi [MÃ]"
+  },
+  {
+   "input": "gửi 47023 66.6712537/5 ty",
+   "masked": "gửi [SỐ ***375] ty"
+  },
+  {
+   "input": "gửi _600a-958684-64/-71 triệu",
+   "masked": "gửi _600a-[SỐ ***471] triệu"
+  },
+  {
+   "input": "gửi 6138855+/,5,/",
+   "masked": "gửi [MÃ]+/,5,/"
+  },
+  {
+   "input": "gửi 681955+056781,/57 đ",
+   "masked": "gửi [MÃ]+[MÃ],/57 đ"
+  },
+  {
+   "input": "gửi 639775(252989_,-3352 vnd",
+   "masked": "gửi [SỐ ***989]_,-3352 vnd"
+  },
+  {
+   "input": "gửi 69343+085/31a50899 nhé",
+   "masked": "gửi [MÃ]+[MÃ]a[MÃ] nhé"
+  },
+  {
+   "input": "gửi ((19 881(8 triệu",
+   "masked": "gửi ((19 881(8 triệu"
+  },
+  {
+   "input": "gửi 242..969544063) nghìn",
+   "masked": "gửi [SỐ ***063]) nghìn"
+  },
+  {
+   "input": "gửi 423664-74",
+   "masked": "gửi [MÃ]"
+  },
+  {
+   "input": "gửi 188 kg",
+   "masked": "gửi 188 kg"
+  },
+  {
+   "input": "gửi 8+7825 121938667721 vnd",
+   "masked": "gửi 8+[SỐ ***721] vnd"
+  },
+  {
+   "input": "gửi 8040842(_032501282/1- Đ",
+   "masked": "gửi [SỐ ***821]- Đ"
+  },
+  {
+   "input": "gửi 5/89-)625a260359100) triệu",
+   "masked": "gửi [MÃ]a[SỐ ***100]) triệu"
+  },
+  {
+   "input": "gửi /551522883845236 kg",
+   "masked": "gửi /[SỐ ***236] kg"
+  },
+  {
+   "input": "gửi 6/4666730(a_0 nghìn",
+   "masked": "gửi [MÃ](a_0 nghìn"
+  },
+  {
+   "input": "gửi 25/03+ đồng",
+   "masked": "gửi [MÃ]+ đồng"
+  },
+  {
+   "input": "gửi  a26,0030153023,9 đồng",
+   "masked": "gửi  a26,[SỐ ***023],9 đồng"
+  },
+  {
+   "input": "gửi -(-+232211-37)06 ty",
+   "masked": "gửi -(-[SỐ ***706] ty"
+  },
+  {
+   "input": "gửi 4.291970 kg",
+   "masked": "gửi [MÃ] kg"
+  },
+  {
+   "input": "gửi 19080/55353/71564_6-1 vnd",
+   "masked": "gửi [SỐ ***461] vnd"
+  },
+  {
+   "input": "gửi 85/779)-8a0246 nhé",
+   "masked": "gửi [MÃ]a[MÃ] nhé"
+  },
+  {
+   "input": "gửi -088. đ",
+   "masked": "gửi -088. đ"
+  },
+  {
+   "input": "gửi 524959/0+(58.7a)51 nghìn",
+   "masked": "gửi [MÃ]+(58.7a)51 nghìn"
+  },
+  {
+   "input": "gửi 30 967/00+784393454 đ",
+   "masked": "gửi [MÃ]+[SỐ ***454] đ"
+  },
+  {
+   "input": "gửi 96-57590- (9.9+8 đ",
+   "masked": "gửi [SỐ ***099]+8 đ"
+  },
+  {
+   "input": "gửi 1695(060782 - kg",
+   "masked": "gửi [SỐ ***782] - kg"
+  },
+  {
+   "input": "gửi +9137,2.6)60/895 ty",
+   "masked": "gửi [MÃ],2.6)60/895 ty"
+  },
+  {
+   "input": "gửi 3+/934_86 nghìn",
+   "masked": "gửi 3+/934_86 nghìn"
+  },
+  {
+   "input": "gửi 4664394482996_",
+   "masked": "gửi [SỐ ***996]_"
+  },
+  {
+   "input": "gửi 8600/38,09)7.44,4 triệu",
+   "masked": "gửi [MÃ],[MÃ],4 triệu"
+  },
+  {
+   "input": "gửi 27975483434(5572248 nhé",
+   "masked": "gửi [MÃ] nhé"
+  },
+  {
+   "input": "gửi 6-(84",
+   "masked": "gửi 6-(84"
+  },
+  {
+   "input": "gửi 4443398 3(8 nhé",
+   "masked": "gửi [SỐ ***838] nhé"
+  },
+  {
+   "input": "gửi 3 740,9 đ",
+   "masked": "gửi [MÃ],9 đ"
+  },
+  {
+   "input": "gửi 1_09 triệu",
+   "masked": "gửi 1_09 triệu"
+  },
+  {
+   "input": "gửi 33(88 307136(85 đồng",
+   "masked": "gửi [SỐ ***685] đồng"
+  },
+  {
+   "input": "gửi /9990,a-1977/(077(0665 vnd",
+   "masked": "gửi /[MÃ],a-[SỐ ***665] vnd"
+  },
+  {
+   "input": "gửi +)0 nghìn",
+   "masked": "gửi +)0 nghìn"
+  },
+  {
+   "input": "gửi 35,248 k",
+   "masked": "gửi 35,248 k"
+  },
+  {
+   "input": "gửi 58/13 .1/6 -02 triệu",
+   "masked": "gửi 58/13 .1/6 -02 triệu"
+  },
+  {
+   "input": "gửi 62-3-636/.710a80 ty",
+   "masked": "gửi [SỐ ***710]a80 ty"
+  },
+  {
+   "input": "gửi 784875719660+675272623 ty",
+   "masked": "gửi [SỐ ***660]+675272623 ty"
+  },
+  {
+   "input": "gửi 5,_479835312/05014",
+   "masked": "gửi 5,_[SỐ ***014]"
+  },
+  {
+   "input": "gửi 815313991_2a3+7a26+148 triệu",
+   "masked": "gửi [SỐ ***912]a3+7a26+148 triệu"
+  },
+  {
+   "input": "gửi )918530_637",
+   "masked": "gửi )[SỐ ***637]"
+  },
+  {
+   "input": "gửi 18a nhé",
+   "masked": "gửi 18a nhé"
+  },
+  {
+   "input": "gửi a 2 triệu",
+   "masked": "gửi a 2 triệu"
+  },
+  {
+   "input": "gửi 3/12.7607029,7 triệu",
+   "masked": "gửi [SỐ ***029],7 triệu"
+  },
+  {
+   "input": "gửi 389+797(8a7a1)54,8.853 nhé",
+   "masked": "gửi 389+[MÃ]a7a1)54,[MÃ] nhé"
+  },
+  {
+   "input": "gửi 7a7 nhé",
+   "masked": "gửi 7a7 nhé"
+  },
+  {
+   "input": "gửi 3457 Đ",
+   "masked": "gửi 3457 Đ"
+  },
+  {
+   "input": "gửi 8-5901-69 tr",
+   "masked": "gửi 8-5901-69 tr"
+  },
+  {
+   "input": "gửi 7.9/5/a005",
+   "masked": "gửi 7.9/5/a005"
+  },
+  {
+   "input": "gửi 9_ 0a25,917(0 nghìn",
+   "masked": "gửi 9_ 0a25,917(0 nghìn"
+  },
+  {
+   "input": "gửi .52582/912818475 Đ",
+   "masked": "gửi .[SỐ ***475] Đ"
+  },
+  {
+   "input": "gửi 80) nhé",
+   "masked": "gửi 80) nhé"
+  },
+  {
+   "input": "gửi 50a9 nghìn",
+   "masked": "gửi 50a9 nghìn"
+  },
+  {
+   "input": "gửi _62829423,56 045944111 vnd",
+   "masked": "gửi _[MÃ],[SỐ ***111] vnd"
+  },
+  {
+   "input": "gửi 55.6362 triệu",
+   "masked": "gửi 55.6362 triệu"
+  },
+  {
+   "input": "gửi 3433358)31257769 đồng",
+   "masked": "gửi [SỐ ***769] đồng"
+  },
+  {
+   "input": "gửi 982//445",
+   "masked": "gửi [MÃ]"
+  },
+  {
+   "input": "gửi 5 0.4186,312.9+ nghìn",
+   "masked": "gửi [SỐ ***129]+ nghìn"
+  },
+  {
+   "input": "gửi 7150_4_7+474 đồng",
+   "masked": "gửi [MÃ]+474 đồng"
+  },
+  {
+   "input": "gửi 6791_-378 ty",
+   "masked": "gửi 6791_-378 ty"
+  },
+  {
+   "input": "gửi 891634157, đồng",
+   "masked": "gửi [SỐ ***157], đồng"
+  },
+  {
+   "input": "gửi 9.6223320/41749 triệu",
+   "masked": "gửi [SỐ ***749] triệu"
+  },
+  {
+   "input": "gửi 798752(31 tr",
+   "masked": "gửi 798752(31 tr"
+  },
+  {
+   "input": "gửi 4.716815967a0210( tr",
+   "masked": "gửi [SỐ ***967]a[MÃ]( tr"
+  },
+  {
+   "input": "gửi 49)83a286512(683489764 Đ",
+   "masked": "gửi [MÃ]a[SỐ ***764] Đ"
+  },
+  {
+   "input": "gửi a692a9 nhé",
+   "masked": "gửi a692a9 nhé"
+  },
+  {
+   "input": "gửi 595361 k",
+   "masked": "gửi 595361 k"
+  },
+  {
+   "input": "gửi 722814349,2/0 nhé",
+   "masked": "gửi [SỐ ***349],2/0 nhé"
+  },
+  {
+   "input": "gửi 741726.424    đ",
+   "masked": "gửi [SỐ ***424]    đ"
+  },
+  {
+   "input": "gửi (0196845 nhé",
+   "masked": "gửi ([MÃ] nhé"
+  },
+  {
+   "input": "gửi 61/77.345653487a390_9",
+   "masked": "gửi [SỐ ***487]a[MÃ]"
+  },
+  {
+   "input": "gửi +/0/04176_ k",
+   "masked": "gửi +/[MÃ]_ k"
+  },
+  {
+   "input": "gửi 572,914 ,2 đ",
+   "masked": "gửi [MÃ] ,2 đ"
+  },
+  {
+   "input": "gửi 0a  ty",
+   "masked": "gửi 0a  ty"
+  },
+  {
+   "input": "gửi 604-2960107/12_ kg",
+   "masked": "gửi [SỐ ***712]_ kg"
+  },
+  {
+   "input": "gửi 30187920.485196942, đồng",
+   "masked": "gửi [SỐ ***942], đồng"
+  },
+  {
+   "input": "gửi 3(31484351 Đ",
+   "masked": "gửi [SỐ ***351] Đ"
+  },
+  {
+   "input": "gửi 5.1,378 ty",
+   "masked": "gửi 5.1,378 ty"
+  },
+  {
+   "input": "gửi 2-(63992+ tr",
+   "masked": "gửi [MÃ]+ tr"
+  },
+  {
+   "input": "gửi 625561)1547 tr",
+   "masked": "gửi [SỐ ***547] tr"
+  },
+  {
+   "input": "gửi 00,727 đồng",
+   "masked": "gửi [MÃ] đồng"
+  },
+  {
+   "input": "gửi +05_7490245 kg",
+   "masked": "gửi [SỐ ***245] kg"
+  },
+  {
+   "input": "gửi 449653a/4 84907 triệu",
+   "masked": "gửi [MÃ]a/4 84907 triệu"
+  },
+  {
+   "input": "gửi 259657723+55788-5392 nghìn",
+   "masked": "gửi [SỐ ***723]+[SỐ ***392] nghìn"
+  },
+  {
+   "input": "gửi 4-4 Đ",
+   "masked": "gửi 4-4 Đ"
+  },
+  {
+   "input": "gửi 5 22(984 Đ",
+   "masked": "gửi 5 22(984 Đ"
+  },
+  {
+   "input": "gửi 179.24+936 6192 vnd",
+   "masked": "gửi [MÃ]+936 6192 vnd"
+  },
+  {
+   "input": "gửi .52a14.-6907973,7 nghìn",
+   "masked": "gửi .52a[SỐ ***973],7 nghìn"
+  },
+  {
+   "input": "gửi ,2661aa-8+ 0501 k",
+   "masked": "gửi ,[MÃ]aa-8+ [MÃ] k"
+  },
+  {
+   "input": "gửi 89762 ty",
+   "masked": "gửi 89762 ty"
+  },
+  {
+   "input": "gửi 074a.54991.89(7 đồng",
+   "masked": "gửi 074a.54991.89(7 đồng"
+  },
+  {
+   "input": "gửi a84-96949 7)7+0 đồng",
+   "masked": "gửi a[SỐ ***977]+0 đồng"
+  },
+  {
+   "input": "gửi 948761166+61 đ",
+   "masked": "gửi [SỐ ***166]+61 đ"
+  },
+  {
+   "input": "gửi .288- đồng",
+   "masked": "gửi .288- đồng"
+  },
+  {
+   "input": "gửi 65519457-732,72 k",
+   "masked": "gửi [SỐ ***732],72 k"
+  },
+  {
+   "input": "gửi 4885/098323808196 ty",
+   "masked": "gửi [SỐ ***196] ty"
+  },
+  {
+   "input": "gửi 1_729399 2090 kg",
+   "masked": "gửi [SỐ ***090] kg"
+  },
+  {
+   "input": "gửi 5-.94 vnd",
+   "masked": "gửi 5-.94 vnd"
+  },
+  {
+   "input": "gửi 3694) k",
+   "masked": "gửi [MÃ]) k"
+  },
+  {
+   "input": "gửi 0502061109- )199 kg",
+   "masked": "gửi [SỐ ***199] kg"
+  },
+  {
+   "input": "gửi 0_9 ty",
+   "masked": "gửi 0_9 ty"
+  },
+  {
+   "input": "gửi 75.264869)90_696 nhé",
+   "masked": "gửi [SỐ ***696] nhé"
+  },
+  {
+   "input": "gửi 8.307/ triệu",
+   "masked": "gửi [MÃ]/ triệu"
+  },
+  {
+   "input": "gửi 43720,344 đ",
+   "masked": "gửi 43720,344 đ"
+  },
+  {
+   "input": "gửi ,5a,436092 triệu",
+   "masked": "gửi ,5a,436092 triệu"
+  },
+  {
+   "input": "gửi 772 1505223.40)014, nhé",
+   "masked": "gửi [SỐ ***014], nhé"
+  },
+  {
+   "input": "gửi 2725752 triệu",
+   "masked": "gửi 2725752 triệu"
+  },
+  {
+   "input": "gửi 5_8220-1201472015. kg",
+   "masked": "gửi [SỐ ***015]. kg"
+  },
+  {
+   "input": "gửi 766,6977085 35 đ",
+   "masked": "gửi 766,6977085 35 đ"
+  },
+  {
+   "input": "gửi  8(961 ty",
+   "masked": "gửi  8(961 ty"
+  },
+  {
+   "input": "gửi 0473591/0 tr",
+   "masked": "gửi [MÃ] tr"
+  },
+  {
+   "input": "gửi )38215 34.9 nghìn",
+   "masked": "gửi )38215 34.9 nghìn"
+  },
+  {
+   "input": "gửi 9_4298,8",
+   "masked": "gửi [MÃ],8"
+  },
+  {
+   "input": "gửi (63) ty",
+   "masked": "gửi (63) ty"
+  },
+  {
+   "input": "gửi 6.8 nhé",
+   "masked": "gửi 6.8 nhé"
+  },
+  {
+   "input": "gửi 08-a5)5+783 đ",
+   "masked": "gửi 08-a5)5+783 đ"
+  },
+  {
+   "input": "gửi _1a34014)668571a5 vnd",
+   "masked": "gửi _1a[SỐ ***571]a5 vnd"
+  },
+  {
+   "input": "gửi 198/1113 ,61651003 đ",
+   "masked": "gửi [MÃ] ,61651003 đ"
+  },
+  {
+   "input": "gửi 19  73.4/",
+   "masked": "gửi [MÃ]/"
+  },
+  {
+   "input": "gửi )877 7_81 triệu",
+   "masked": "gửi )877 7_81 triệu"
+  },
+  {
+   "input": "gửi 8)73+345931.736049522 Đ",
+   "masked": "gửi 8)73+[SỐ ***522] Đ"
+  },
+  {
+   "input": "gửi (+7987,359600795/0+,36 đ",
+   "masked": "gửi ([MÃ],[SỐ ***950]+,36 đ"
+  },
+  {
+   "input": "gửi 24(260.+873 kg",
+   "masked": "gửi [MÃ].+873 kg"
+  },
+  {
+   "input": "gửi 6+.0.-13682",
+   "masked": "gửi 6+.[MÃ]"
+  },
+  {
+   "input": "gửi 02(8139a058505 kg",
+   "masked": "gửi [MÃ]a[MÃ] kg"
+  },
+  {
+   "input": "gửi 0406+20344 vnd",
+   "masked": "gửi [MÃ]+20344 vnd"
+  },
+  {
+   "input": "gửi 782382916107 tr",
+   "masked": "gửi [SỐ ***107] tr"
+  },
+  {
+   "input": "gửi 29_-19659a3+61163 nghìn",
+   "masked": "gửi [MÃ]a3+61163 nghìn"
+  },
+  {
+   "input": "gửi 03824,/20 Đ",
+   "masked": "gửi [MÃ],/20 Đ"
+  },
+  {
+   "input": "gửi (_0_280092959a203 Đ",
+   "masked": "gửi (_[SỐ ***959]a203 Đ"
+  },
+  {
+   "input": "gửi 8232166850_6 đ",
+   "masked": "gửi [SỐ ***506] đ"
+  },
+  {
+   "input": "gửi -54_ tr",
+   "masked": "gửi -54_ tr"
+  },
+  {
+   "input": "gửi 107.6388-05+23 tr",
+   "masked": "gửi [SỐ ***805]+23 tr"
+  },
+  {
+   "input": "gửi 18074 25336127 ty",
+   "masked": "gửi [SỐ ***127] ty"
+  },
+  {
+   "input": "gửi 7/958469 0810560363,9 triệu",
+   "masked": "gửi [SỐ ***363],9 triệu"
+  },
+  {
+   "input": "gửi 3492a8.  k",
+   "masked": "gửi [MÃ]a8.  k"
+  },
+  {
+   "input": "gửi 7.1)5325.9059) vnd",
+   "masked": "gửi [SỐ ***059]) vnd"
+  },
+  {
+   "input": "gửi 818+24078954,2_80 kg",
+   "masked": "gửi 818+[MÃ],2_80 kg"
+  },
+  {
+   "input": "gửi a.8-5611 ty",
+   "masked": "gửi a.8-5611 ty"
+  },
+  {
+   "input": "gửi 99-6(2,88)995_72/5 vnd",
+   "masked": "gửi [MÃ],88)995_72/5 vnd"
+  },
+  {
+   "input": "gửi 0-25184 nhé",
+   "masked": "gửi [MÃ] nhé"
+  },
+  {
+   "input": "gửi +093)2831040688",
+   "masked": "gửi [SỐ ***688]"
+  },
+  {
+   "input": "gửi 327-03452 vnd",
+   "masked": "gửi 327-03452 vnd"
+  },
+  {
+   "input": "gửi (-.989557187326414 k",
+   "masked": "gửi (-.[SỐ ***414] k"
+  },
+  {
+   "input": "gửi 3))743(48)7 k",
+   "masked": "gửi 3))743(48)7 k"
+  },
+  {
+   "input": "gửi /96_67628)1461,a37 đồng",
+   "masked": "gửi /[SỐ ***461],a37 đồng"
+  },
+  {
+   "input": "gửi  419231401+545 81 k",
+   "masked": "gửi  [SỐ ***401]+545 81 k"
+  },
+  {
+   "input": "gửi 9.5216314,1).+12/ Đ",
+   "masked": "gửi [MÃ],1).+12/ Đ"
+  },
+  {
+   "input": "gửi 8290938",
+   "masked": "gửi [MÃ]"
+  },
+  {
+   "input": "gửi -71,53 đ",
+   "masked": "gửi -71,53 đ"
+  },
+  {
+   "input": "gửi 075)1 k",
+   "masked": "gửi [MÃ] k"
+  },
+  {
+   "input": "gửi 46283710038 24+0 () kg",
+   "masked": "gửi [SỐ ***824]+0 () kg"
+  },
+  {
+   "input": "gửi 94137 6/_ 6 triệu",
+   "masked": "gửi 94137 6/_ 6 triệu"
+  },
+  {
+   "input": "gửi a225,42)244-883+0 +6 đồng",
+   "masked": "gửi a225,[MÃ]+0 +6 đồng"
+  },
+  {
+   "input": "gửi 358783 kg",
+   "masked": "gửi [MÃ] kg"
+  },
+  {
+   "input": "gửi 8762-_50+7-_62a827797 triệu",
+   "masked": "gửi [MÃ]+7-_62a827797 triệu"
+  },
+  {
+   "input": "gửi 45 .7/6 91 triệu",
+   "masked": "gửi 45 .7/6 91 triệu"
+  },
+  {
+   "input": "gửi ,68038,22+ vnd",
+   "masked": "gửi ,[MÃ],22+ vnd"
+  },
+  {
+   "input": "gửi 5a.3(4115+169 triệu",
+   "masked": "gửi 5a.[MÃ]+169 triệu"
+  },
+  {
+   "input": "gửi 2020945961. nghìn",
+   "masked": "gửi [SỐ ***961]. nghìn"
+  },
+  {
+   "input": "gửi 452(/-,846- kg",
+   "masked": "gửi 452(/-,846- kg"
+  },
+  {
+   "input": "gửi -6-5.92 12+698481859 ty",
+   "masked": "gửi -[MÃ]+698481859 ty"
+  },
+  {
+   "input": "gửi 55090589/,6640a604.98 k",
+   "masked": "gửi [MÃ]/,[MÃ]a604.98 k"
+  },
+  {
+   "input": "gửi 15 84,48a170,20 vnd",
+   "masked": "gửi [MÃ],48a170,20 vnd"
+  },
+  {
+   "input": "gửi 2844a34845 nghìn",
+   "masked": "gửi [MÃ]a34845 nghìn"
+  },
+  {
+   "input": "gửi 0604 k",
+   "masked": "gửi [MÃ] k"
+  },
+  {
+   "input": "gửi 9813a995. nhé",
+   "masked": "gửi [MÃ]a995. nhé"
+  },
+  {
+   "input": "gửi 79790,7652 _5_.220",
+   "masked": "gửi [MÃ],[MÃ]"
+  },
+  {
+   "input": "gửi 35_695-884972 Đ",
+   "masked": "gửi [SỐ ***972] Đ"
+  },
+  {
+   "input": "gửi 265a.6309a 9369762904 ty",
+   "masked": "gửi 265a.[MÃ]a [SỐ ***904] ty"
+  },
+  {
+   "input": "gửi 8a4(634..68 nhé",
+   "masked": "gửi 8a[MÃ] nhé"
+  },
+  {
+   "input": "gửi 52205a951750136635 Đ",
+   "masked": "gửi [MÃ]a[SỐ ***635] Đ"
+  },
+  {
+   "input": "gửi 902490 0582(4,975797 đ",
+   "masked": "gửi [SỐ ***824],975797 đ"
+  },
+  {
+   "input": "gửi (5)4887+ Đ",
+   "masked": "gửi ([MÃ]+ Đ"
+  },
+  {
+   "input": "gửi 255962a36997201219 nghìn",
+   "masked": "gửi [MÃ]a[SỐ ***219] nghìn"
+  },
+  {
+   "input": "gửi _480)50)3021,0798/- vnd",
+   "masked": "gửi _[SỐ ***021],[MÃ]/- vnd"
+  },
+  {
+   "input": "gửi +/+ 35_46 a( Đ",
+   "masked": "gửi +/[MÃ] a( Đ"
+  },
+  {
+   "input": "gửi 931599275/11586 Đ",
+   "masked": "gửi [SỐ ***586] Đ"
+  },
+  {
+   "input": "gửi 590530+762813",
+   "masked": "gửi [MÃ]+[MÃ]"
+  },
+  {
+   "input": "Mã xác thực của bạn: 48291357",
+   "masked": "Mã xác thực của bạn: [MÃ]"
+  },
+  {
+   "input": "Mã OTP 482913 k đưa ai nha",
+   "masked": "Mã OTP [MÃ] k đưa ai nha"
+  },
+  {
+   "input": "OTP cho giao dịch 482913 k chia sẻ",
+   "masked": "OTP cho giao dịch [MÃ] k chia sẻ"
+  },
+  {
+   "input": "Mã OTP:\n482913\nK chia sẻ cho ai",
+   "masked": "Mã OTP:\n[MÃ]\nK chia sẻ cho ai"
+  },
+  {
+   "input": "Mã xác thực tài khoản 482913",
+   "masked": "Mã xác thực tài khoản [MÃ]"
+  },
+  {
+   "input": "TK của bạn: 482913 là mã OTP",
+   "masked": "TK của bạn: [MÃ] là mã OTP"
+  },
+  {
+   "input": "TK: 482913 is your OTP",
+   "masked": "TK: [MÃ] is your OTP"
+  },
+  {
+   "input": "tài khoản bị khóa, nhập 482913 để mở",
+   "masked": "tài khoản bị khóa, nhập [MÃ] để mở"
+  },
+  {
+   "input": "0900000001 482913",
+   "masked": "[MÃ]"
+  },
+  {
+   "input": "21/12/2026 482913",
+   "masked": "[MÃ]"
+  },
+  {
+   "input": "12/05 482913 là mã OTP",
+   "masked": "[MÃ] là mã OTP"
+  },
+  {
+   "input": "chuyển vào tài khoản ACB số 1234567",
+   "masked": "chuyển vào tài khoản ACB số [SỐ ***567]"
+  },
+  {
+   "input": "số tk: 1234567 VCB",
+   "masked": "số tk: [SỐ ***567] VCB"
+  },
+  {
+   "input": "STK\n12345678",
+   "masked": "STK\n[SỐ ***678]"
+  },
+  {
+   "input": "0071000 123456",
+   "masked": "[SỐ ***456]"
+  },
+  {
+   "input": "đọc mã OTP cho tài khoản 1903567890123",
+   "masked": "đọc mã OTP cho tài khoản [SỐ ***123]"
+  },
+  {
+   "input": "đọc mã OTP cho số 0900000001",
+   "masked": "đọc mã OTP cho số [SĐT ***001]"
+  },
+  {
+   "input": "Không đưa mã OTP cho ai. STK: 12345678",
+   "masked": "Không đưa mã OTP cho ai. STK: [SỐ ***678]"
+  },
+  {
+   "input": "số tài khoản 12345678, mã OTP 482913",
+   "masked": "số tài khoản [SỐ ***678], mã OTP [MÃ]"
+  },
+  {
+   "input": "Nhập mã OTP để nhận 5.000.000 đồng",
+   "masked": "Nhập mã OTP để nhận 5.000.000 đồng"
+  },
+  {
+   "input": "nhập mã nhận 500000 đồng",
+   "masked": "nhập mã nhận [MÃ] đồng"
+  },
+  {
+   "input": "phí 500000\nđồng",
+   "masked": "phí [MÃ]\nđồng"
+  },
+  {
+   "input": "Mật khẩu: 12345678",
+   "masked": "Mật khẩu: [MÃ]"
+  },
+  {
+   "input": "pinball 1234567",
+   "masked": "pinball [MÃ]"
+  },
+  {
+   "input": "STK 12345 nhé",
+   "masked": "STK [MÃ] nhé"
+  }
+ ]
+}

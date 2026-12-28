@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt" android:drawable="@drawable/launch_mark">
+    <target android:name="shield">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="250" android:interpolator="@interpolator/launch_ease">
+                <propertyValuesHolder android:propertyName="scaleX" android:valueFrom="0.9" android:valueTo="1" android:valueType="floatType" />
+                <propertyValuesHolder android:propertyName="scaleY" android:valueFrom="0.9" android:valueTo="1" android:valueType="floatType" />
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="halo">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="250" android:startOffset="50" android:interpolator="@interpolator/launch_ease">
+                <propertyValuesHolder android:propertyName="scaleX" android:valueFrom="0.72" android:valueTo="1" android:valueType="floatType" />
+                <propertyValuesHolder android:propertyName="scaleY" android:valueFrom="0.72" android:valueTo="1" android:valueType="floatType" />
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="check">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="fillAlpha" android:valueType="floatType"
+                android:valueFrom="0.35" android:valueTo="1.0"
+                android:duration="400" android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+</animated-vector>

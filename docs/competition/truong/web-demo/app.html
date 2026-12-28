@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nguyên mẫu giao diện</title>
+<meta name="description" content="Nguyên mẫu giao diện bấm được: ứng dụng di động và web. Dữ liệu minh họa.">
+<link rel="icon" href="assets/logos/brand-appicon.svg">
+<link rel="stylesheet" href="styles.css"><!-- dùng chung với demo.html: font, biến màu, khung điện thoại, chip mức rủi ro, nút -->
+<link rel="stylesheet" href="app.css">
+<script>if (/[?&]clean=1/.test(location.search)) document.documentElement.classList.add('pclean');</script>
+<script src="brand.js"></script>
+<script src="rules.js"></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-2.9 7.9-7 9.5-4.1-1.6-7-5.1-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></symbol>
+  <symbol id="i-triangle" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17.2v.3"/></symbol>
+  <symbol id="i-octagon" viewBox="0 0 24 24"><path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2z"/><path d="M12 8v5M12 16.2v.3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.3"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3.5h3l1.6 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4.2 1.6v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4 5.7a2 2 0 0 1 2-2.2z"/></symbol>
+  <symbol id="i-pause-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.8 8.5v7M14.2 8.5v7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M3 19.5a6 6 0 0 1 12 0"/><circle cx="17" cy="8" r="2.4"/><path d="M16.5 13.2a4.8 4.8 0 0 1 4.700 5.300"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6.5" rx="1.5"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="1.5"/><path d="M7 7.3h.2M7 16.8h.2"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="8" width="16" height="8" rx="2"/><path d="M21 11v2M6 12h7"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-school" viewBox="0 0 24 24"><path d="M3 9l9-4.5L21 9l-9 4.5z"/><path d="M7 11.2v4.3c0 1.2 2.2 2.5 5 2.5s5-1.3 5-2.5v-4.3M21 9v5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5M20 14v2.5M14 20h2.5M19.500 19.500h.5v.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="15.5" rx="2"/><path d="M9.5 5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1M9.5 11h5M9.5 14.5h5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M7.5 3.5H14l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1.500-1.500z"/><path d="M14 3.5V8h4M9 12.5h6M9 16h6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 9h14l-3.5-3.500M20 15H6l3.5 3.500"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M5 20.5V5a1.500 1.500 0 0 1 1.500-1.500h7A1.500 1.500 0 0 1 15 5v15.500M15 10h3a1.500 1.500 0 0 1 1.500 1.500v9M3.500 20.500h17M8.500 8h3M8.500 11.500h3M8.500 15h3"/></symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 6h7M7.200 8.200l3.600 7.600M16.800 8.200l-3.600 7.600"/></symbol>
+</svg>
+
+<a class="skip" href="#pMain">Tới nguyên mẫu</a>
+
+<header class="wrap p-head"><div class="p-bar">
+  <a class="brand" href="index.html" title="Về trang giới thiệu"><img src="assets/logos/brand-lockup.svg" alt="" data-brand-alt width="138" height="28"></a>
+  <h1>Nguyên mẫu giao diện</h1>
+  <div class="p-switch" role="group" aria-label="Chọn nền tảng">
+    <button type="button" data-view="mobile">Ứng dụng di động</button>
+    <button type="button" data-view="web">Web</button>
+  </div>
+  <a class="p-link" href="demo.html">Xem mô phỏng sự cố</a>
+</div></header>
+
+<main class="wrap" id="pMain">
+  <p class="p-note"><b>Nguyên mẫu giao diện · dữ liệu minh họa.</b> Bấm được, chạy theo kịch bản soạn sẵn trên trình duyệt; chưa nối với máy chủ. Mỗi màn có nhãn ghi rõ phần nào đã có trong bản thử nghiệm, phần nào còn là thiết kế.</p>
+
+  <section class="p-mobile" id="pMobile" aria-label="Ứng dụng di động">
+    <div class="p-device">
+      <div class="phone"><div class="screen" id="pScreen"></div></div>
+      <p class="p-cap" id="pCapM"></p>
+    </div>
+    <aside class="p-side" id="pSide"></aside>
+  </section>
+
+  <section class="p-web" id="pWeb" aria-label="Web" hidden>
+    <div class="p-webhead" id="pWebHead"></div>
+    <div class="p-scroll" id="pScroll" tabindex="0" role="group" aria-label="Khung trình duyệt (cuộn ngang trên màn hẹp)">
+      <div class="p-browser" id="pBrowser">
+        <div class="p-chrome" aria-hidden="true"><i></i><i></i><i></i><span id="pUrl"></span><em>Nguyên mẫu giao diện</em></div>
+        <div class="w-app">
+          <nav class="w-nav" aria-label="Trang web">
+            <img src="assets/logos/brand-lockup.svg" alt="" data-brand-alt width="128" height="26">
+            <div id="wNav"></div>
+            <p class="w-me"><span class="w-av">N</span>Anh Nam</p>
+          </nav>
+          <div class="w-main" id="wMain" tabindex="-1"></div>
+        </div>
+      </div>
+    </div>
+    <p class="p-cap" id="pCapW"></p>
+  </section>
+</main>
+
+<p class="sr-only" id="pLive" aria-live="polite"></p>
+<script src="app-proto.js"></script>
+</body>
+</html>

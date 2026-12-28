@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_title">Bảo vệ đường link</string>
+    <string name="guard_app_label">SafePause</string>
+    <string name="guard_before">Trước khi mở link</string>
+    <string name="guard_browser_body">Chọn SafePause làm trình duyệt mặc định để kiểm tra link trên máy. Trang web vẫn mở bằng %1$s. Một số ứng dụng tự mở link riêng.</string>
+    <string name="guard_browser_ready">Đang kiểm tra link trước khi mở bằng %1$s.</string>
+    <string name="guard_browser_choose">Chọn trình duyệt mở trang</string>
+    <string name="guard_browser_missing">Cần cài hoặc bật một trình duyệt để mở trang web.</string>
+    <string name="guard_browser_setup">Bật kiểm tra link</string>
+    <string name="guard_browser_change">Đổi trình duyệt mặc định</string>
+    <string name="guard_browser_ask">Kiểm tra trên máy, mỗi lần bấm link. SafePause chỉ chuyển link gốc cho trình duyệt khi mở trang.</string>
+    <string name="guard_dns">Chặn trang nguy hiểm</string>
+    <string name="guard_dns_setup">Đồng ý và bật</string>
+    <string name="guard_dns_stop">Tắt bộ lọc</string>
+    <string name="guard_dns_consent">Bộ lọc dùng VPN trên máy. Dịch vụ lọc thấy tên miền và IP, không thấy nội dung trang. Nếu dịch vụ gián đoạn, máy dùng mạng hiện tại, có thể lộ tên miền.</string>
+    <string name="guard_dns_private">Để bật bảo vệ, chọn Tự động trong mục DNS riêng của điện thoại.</string>
+    <string name="guard_preview">Mở trong môi trường an toàn</string>
+    <string name="guard_preview_title">Chế độ chỉ đọc</string>
+    <string name="guard_preview_note">Chỉ hiện chữ. Nội dung trang chưa được xác minh.</string>
+    <string name="guard_preview_error">Không thể xem trang này ở chế độ chỉ đọc. Bác nên hỏi người thân.</string>
+    <string name="guard_preview_loading">Đang lấy nội dung…</string>
+    <string name="guard_preview_tip">Nên xem bản chỉ đọc. Đừng nhập mật khẩu hoặc mã xác thực.</string>
+    <string name="guard_browser_option">Vẫn muốn dùng %1$s</string>
+    <string name="guard_dns_conflict">Có VPN khác đang chạy. SafePause chưa bật bộ lọc.</string>
+    <string name="guard_dns_error">Không bật được bộ lọc. Bác thử lại sau nhé.</string>
+    <string name="guard_dns_warning">Đã ngăn một kết nối đáng ngờ. Bác đừng nhập mật khẩu hoặc mã OTP.</string>
+    <string name="guard_dns_running">Đang chặn các kết nối nguy hiểm.</string>
+    <string name="guard_dns_limited">Tạm thời chỉ lọc trên máy. Ứng dụng sẽ tự thử lại.</string>
+    <string name="guard_dns_status">Đã chặn %1$d lượt kết nối đáng ngờ.</string>
+    <string name="guard_dns_wait">Đang bật bảo vệ…</string>
+    <string name="guard_consent">Đồng ý, tiếp tục</string>
+    <string name="guard_update">Danh sách cảnh báo tự cập nhật. Không gửi lịch sử duyệt web.</string>
+    <string name="guard_browser_error">Chưa mở được trình duyệt. Bác kiểm tra lại cài đặt nhé.</string>
+    <string name="guard_blocked">Đã chặn trang nguy hiểm</string>
+    <string name="guard_invalid">Không mở được link này</string>
+    <string name="guard_unknown">Chưa xác minh được trang này</string>
+    <string name="guard_caution">Đường link đáng ngờ</string>
+    <string name="guard_stop">Bác quay lại nhé. Đừng nhập mật khẩu, mã xác thực hay tải tệp.</string>
+    <string name="guard_open_short">Mở trang</string>
+    <string name="guard_return">Quay lại an toàn</string>
+    <string name="guard_open">Mở bằng %1$s</string>
+    <string name="guard_more">Xem lựa chọn khác</string>
+    <string name="guard_wait">Chờ để tiếp tục (%1$d s)</string>
+    <string name="guard_status_ok">Đúng trang chủ chính thức</string>
+</resources>

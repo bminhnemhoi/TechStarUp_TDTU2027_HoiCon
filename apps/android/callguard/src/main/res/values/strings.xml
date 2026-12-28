@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SafePause</string>
+    <string name="a11y_label">SafePause: nghe cùng khi có cuộc gọi lạ</string>
+    <string name="a11y_summary">Cảnh báo ngay khi người gọi nói những câu hay gặp trong lừa đảo.</string>
+    <string name="a11y_description">Khi bác nghe một cuộc gọi lạ, SafePause nghe cùng ngay trên điện thoại này để nhận ra những câu hay gặp trong lừa đảo (xưng công an, đòi chuyển tiền, đòi mã OTP, dặn giữ bí mật) và hiện cảnh báo. SafePause không ghi âm, không lưu lời nói, không gửi giọng nói ra khỏi máy và không đọc nội dung màn hình. Tắt dịch vụ này bất cứ lúc nào ở đây.</string>
+</resources>

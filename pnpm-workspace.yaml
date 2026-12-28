@@ -4,4 +4,5 @@ packages:
 # Không chạy script cài đặt của các gói native trừ khi cần (giữ mặc định của create-next-app).
 allowBuilds:
   sharp: false
+  tesseract.js: false
   unrs-resolver: false

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Không đọc nội dung màn hình (canRetrieveWindowContent=false), không đăng ký nhận sự kiện nào của app khác. Dịch vụ chỉ cần được
+     hệ thống gắn để có quyền nghe micro trong cuộc gọi và vẽ lớp cảnh báo (TYPE_ACCESSIBILITY_OVERLAY). -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/a11y_description"
+    android:notificationTimeout="1000"
+    android:summary="@string/a11y_summary" />
