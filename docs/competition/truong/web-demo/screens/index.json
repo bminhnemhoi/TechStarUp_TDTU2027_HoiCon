@@ -1,0 +1,205 @@
+{
+  "note": "Nguyên mẫu giao diện, dữ liệu minh họa. Khi dùng ảnh trong slide, thuyết minh, video: ghi kèm trạng thái của màn (trường status).",
+  "screens": [
+    {
+      "file": "mobile-home.png",
+      "title": "Trang chủ",
+      "platform": "mobile",
+      "status": [
+        "Đã có trong bản thử nghiệm",
+        "Thiết kế – lộ trình"
+      ],
+      "status_detail": [
+        "Đã có trong bản thử nghiệm: Trạng thái “Đang bảo vệ” và nút gọi người thân, chạy trên máy ảo Android.",
+        "Thiết kế – lộ trình: Lối tắt quét mã QR, thẻ “thủ đoạn đang nóng”, nhật ký gộp trên một màn."
+      ],
+      "description": "Nhìn một cái là biết máy đang được bảo vệ. Ba việc hay dùng nhất nằm ngay dưới ngón tay.",
+      "url": "app.html?view=mobile&tab=home"
+    },
+    {
+      "file": "mobile-home-large.png",
+      "title": "Trang chủ (chữ lớn)",
+      "platform": "mobile",
+      "status": [
+        "Đã có trong bản thử nghiệm",
+        "Thiết kế – lộ trình"
+      ],
+      "status_detail": [
+        "Đã có trong bản thử nghiệm: Trạng thái “Đang bảo vệ” và nút gọi người thân, chạy trên máy ảo Android.",
+        "Thiết kế – lộ trình: Lối tắt quét mã QR, thẻ “thủ đoạn đang nóng”, nhật ký gộp trên một màn."
+      ],
+      "description": "Nhìn một cái là biết máy đang được bảo vệ. Ba việc hay dùng nhất nằm ngay dưới ngón tay.",
+      "url": "app.html?view=mobile&tab=home&large=1"
+    },
+    {
+      "file": "mobile-ask.png",
+      "title": "Hỏi nhanh",
+      "platform": "mobile",
+      "status": [
+        "Đã có trong bản thử nghiệm",
+        "Thiết kế – lộ trình"
+      ],
+      "status_detail": [
+        "Đã có trong bản thử nghiệm: Tra cứu số điện thoại, đường link, số tài khoản ở phía máy chủ.",
+        "Thiết kế – lộ trình: Bố cục màn hình này. Ở nguyên mẫu, ô nhập chạy bằng luật mẫu trên trình duyệt."
+      ],
+      "description": "Dán một tin nhắn, đường link hay số tài khoản đang ngờ. Câu trả lời gồm mức rủi ro, dấu hiệu và việc nên làm.",
+      "url": "app.html?view=mobile&tab=ask"
+    },
+    {
+      "file": "mobile-ask-large.png",
+      "title": "Hỏi nhanh (chữ lớn)",
+      "platform": "mobile",
+      "status": [
+        "Đã có trong bản thử nghiệm",
+        "Thiết kế – lộ trình"
+      ],
+      "status_detail": [
+        "Đã có trong bản thử nghiệm: Tra cứu số điện thoại, đường link, số tài khoản ở phía máy chủ.",
+        "Thiết kế – lộ trình: Bố cục màn hình này. Ở nguyên mẫu, ô nhập chạy bằng luật mẫu trên trình duyệt."
+      ],
+      "description": "Dán một tin nhắn, đường link hay số tài khoản đang ngờ. Câu trả lời gồm mức rủi ro, dấu hiệu và việc nên làm.",
+      "url": "app.html?view=mobile&tab=ask&large=1"
+    },
+    {
+      "file": "mobile-ask-shot-1-read.png",
+      "title": "Hỏi nhanh · ảnh chụp màn hình (bước 1: đọc chữ trên máy)",
+      "platform": "mobile",
+      "status": [
+        "Thiết kế – lộ trình"
+      ],
+      "status_detail": [
+        "Thiết kế – lộ trình: Đọc chữ trong ảnh, che dữ liệu và xem trước ngay trên máy: chưa xây."
+      ],
+      "description": "Ảnh ở lại trên máy. Chữ được đọc ngay trên máy, phần định danh bị che, người dùng xem trước rồi mới đồng ý gửi.",
+      "url": "app.html?view=mobile&tab=ask&s=shot1"
+    },
+    {
+      "file": "mobile-ask-shot-2-preview.png",
+      "title": "Hỏi nhanh · ảnh chụp màn hình (bước 2: xem trước, đồng ý)",
+      "platform": "mobile",
+      "status": [
+        "Thiết kế – lộ trình"
+      ],
+      "status_detail": [
+        "Thiết kế – lộ trình: Đọc chữ trong ảnh, che dữ liệu và xem trước ngay trên máy: chưa xây."
+      ],
+      "description": "Ảnh ở lại trên máy. Chữ được đọc ngay trên máy, phần định danh bị che, người dùng xem trước rồi mới đồng ý gửi.",
+      "url": "app.html?view=mobile&tab=ask&s=shot2"
+    },
+    {
+      "file": "mobile-ask-shot-3-result.png",
+      "title": "Hỏi nhanh · ảnh chụp màn hình (bước 3: kết quả)",
+      "platform": "mobile",
+      "status": [
+        "Thiết kế – lộ trình"
+      ],
+      "status_detail": [
+        "Thiết kế – lộ trình: Đọc chữ trong ảnh, che dữ liệu và xem trước ngay trên máy: chưa xây."
+      ],
+      "description": "Ảnh ở lại trên máy. Chữ được đọc ngay trên máy, phần định danh bị che, người dùng xem trước rồi mới đồng ý gửi.",
+      "url": "app.html?view=mobile&tab=ask&s=shot3"
+    },
+    {
+      "file": "mobile-circle.png",
+      "title": "Vòng tin cậy",
+      "platform": "mobile",
+      "status": [
+        "Đã có trong bản thử nghiệm",
+        "Thiết kế – lộ trình"
+      ],
+      "status_detail": [
+        "Đã có trong bản thử nghiệm: Cảnh báo người thân và quyết định của họ (kênh Zalo đang chạy bản giả lập); mật khẩu gia đình, ứng dụng không lưu.",
+        "Thiết kế – lộ trình: Vòng tin cậy hai chiều, nhiều thành viên."
+      ],
+      "description": "Người bạn tin nhận cảnh báo và quyết định trong khoảng 30 giây. Mật khẩu gia đình giúp chống giả giọng.",
+      "url": "app.html?view=mobile&tab=circle"
+    },
+    {
+      "file": "mobile-drill.png",
+      "title": "Diễn tập",
+      "platform": "mobile",
+      "status": [
+        "Đã có trong bản thử nghiệm",
+        "Thiết kế – lộ trình"
+      ],
+      "status_detail": [
+        "Đã có trong bản thử nghiệm: Bài diễn tập và phần giải thích sau bài (kịch bản đang chờ duyệt).",
+        "Thiết kế – lộ trình: Bài riêng cho sinh viên và người đi làm."
+      ],
+      "description": "Tập trước với đúng thủ đoạn đang gặp. Mọi màn đều mang nhãn diễn tập; tên cơ quan và số điện thoại hư cấu.",
+      "url": "app.html?view=mobile&tab=drill"
+    },
+    {
+      "file": "mobile-drill-chat.png",
+      "title": "Diễn tập · trò chuyện với AI đóng vai",
+      "platform": "mobile",
+      "status": [
+        "Thiết kế – lộ trình"
+      ],
+      "status_detail": [
+        "Thiết kế – lộ trình: Diễn tập bằng trò chuyện với AI: chưa xây. Nguyên mẫu chạy theo kịch bản soạn sẵn, không gọi mô hình ngôn ngữ."
+      ],
+      "description": "AI đóng vai kẻ gian theo kịch bản đã duyệt. Người dùng chọn câu trả lời; cuối bài có nhận xét ba điểm.",
+      "url": "app.html?view=mobile&tab=drill&s=chat"
+    },
+    {
+      "file": "mobile-golden.png",
+      "title": "Giờ vàng",
+      "platform": "mobile",
+      "status": [
+        "Đã có trong bản thử nghiệm",
+        "Thiết kế – lộ trình"
+      ],
+      "status_detail": [
+        "Đã có trong bản thử nghiệm: Phía máy chủ: dòng thời gian sự cố, kịch bản gọi ngân hàng, bản nháp đơn trình báo, cảnh báo trò “lấy lại tiền”.",
+        "Thiết kế – lộ trình: Bố cục màn hình này trong ứng dụng."
+      ],
+      "description": "Lỡ chuyển tiền rồi thì từng phút đều quý. Bốn việc cần làm, kèm lời nói sẵn và bản nháp đơn trình báo.",
+      "url": "app.html?view=mobile&tab=golden"
+    },
+    {
+      "file": "web-family.png",
+      "title": "Bảng điều khiển gia đình",
+      "platform": "web",
+      "status": [
+        "Đã có trong bản thử nghiệm",
+        "Thiết kế – lộ trình"
+      ],
+      "status_detail": [
+        "Đã có trong bản thử nghiệm: Danh sách và chi tiết sự cố, quyết định của người thân, theo dõi từng bước của tác tử (chạy trên máy phát triển, Zalo giả lập).",
+        "Thiết kế – lộ trình: Tình trạng từng thành viên, kết quả diễn tập, báo cáo tuần."
+      ],
+      "description": "Người thân thấy ai đang cần mình, quyết định ngay trên một thẻ, rồi xem lại diễn biến.",
+      "url": "app.html?view=web&page=family"
+    },
+    {
+      "file": "web-agents.png",
+      "title": "Trung tâm tác tử",
+      "platform": "web",
+      "status": [
+        "Đã có trong bản thử nghiệm",
+        "Thiết kế – lộ trình"
+      ],
+      "status_detail": [
+        "Đã có trong bản thử nghiệm: Năm tác tử tuyến đầu; trang theo dõi từng bước và trang đánh giá (bộ đánh giá mới chạy ở chế độ mô phỏng).",
+        "Thiết kế – lộ trình: Tác tử Tình báo thủ đoạn, tác tử Kiểm định đối kháng, hàng chờ duyệt, Cổng đối tác."
+      ],
+      "description": "Đội tác tử 5 + 2 + 1: năm tác tử trong luồng sự cố, hai tác tử hậu trường có người duyệt, một cổng đối tác.",
+      "url": "app.html?view=web&page=agents"
+    },
+    {
+      "file": "web-partner.png",
+      "title": "Bảng điều khiển đối tác",
+      "platform": "web",
+      "status": [
+        "Thiết kế – lộ trình"
+      ],
+      "status_detail": [
+        "Thiết kế – lộ trình: Toàn bộ trang này là thiết kế. Chưa có đối tác nào; mọi con số trên trang là minh họa."
+      ],
+      "description": "Trường học hoặc ngân hàng chỉ thấy số gộp ẩn danh: không tên, không số điện thoại, không nội dung.",
+      "url": "app.html?view=web&page=partner"
+    }
+  ]
+}

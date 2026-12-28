@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô phỏng sản phẩm</title>
+<link rel="icon" href="assets/logos/brand-appicon.svg">
+<link rel="stylesheet" href="styles.css">
+<script>if (/[?&]clean=1/.test(location.search)) document.documentElement.classList.add('clean');</script>
+<script src="brand.js"></script>
+</head>
+<body id="top">
+
+<!-- Bộ biểu tượng nét mảnh dùng chung (24 × 24, nét 1.6) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-2.9 7.9-7 9.5-4.1-1.6-7-5.1-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></symbol>
+  <symbol id="i-triangle" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17.2v.3"/></symbol>
+  <symbol id="i-octagon" viewBox="0 0 24 24"><path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2z"/><path d="M12 8v5M12 16.2v.3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.3"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3.5h3l1.6 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2 4.2 1.6v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4 5.7a2 2 0 0 1 2-2.2z"/></symbol>
+  <symbol id="i-pause-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.8 8.5v7M14.2 8.5v7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M3 19.5a6 6 0 0 1 12 0"/><circle cx="17" cy="8" r="2.4"/><path d="M16.5 13.2a4.8 4.8 0 0 1 4.7 5.3"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6.5" rx="1.5"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="1.5"/><path d="M7 7.3h.2M7 16.8h.2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></symbol>
+  <symbol id="i-step" viewBox="0 0 24 24"><path d="M6 5.5v13l8.5-6.5z"/><path d="M18 5.5v13"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5v4.2h4.2"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M20.5 3.5L10 14M20.5 3.5l-6.5 17-4-6.5-6.5-4z"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="8" width="16" height="8" rx="2"/><path d="M21 11v2M6 12h7"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M6 6h.2M12 6h.2M18 6h.2M6 12h.2M12 12h.2M18 12h.2M6 18h.2M12 18h.2M18 18h.2"/></symbol>
+</svg>
+
+<a class="skip" href="#mo-phong">Tới phần mô phỏng</a>
+
+<header class="mast wrap">
+  <div class="mast-bar">
+    <a class="brand" href="index.html" title="Về trang giới thiệu"><img src="assets/logos/brand-lockup.svg" alt="" data-brand-alt width="158" height="32"></a>
+    <span class="mast-desc" data-brand="descriptor"></span>
+    <span class="mast-team">Đội <span data-brand="team"></span> · Khoa Công nghệ thông tin, TDTU</span>
+  </div>
+  <div class="mast-body">
+    <h1 data-brand="message"></h1>
+    <div class="mast-side">
+      <p><span data-brand="name"></span> tạo một nhịp dừng đúng lúc bạn sắp chuyển tiền, rồi đưa thêm một ý kiến thứ hai: từ AI và từ người thân bạn tin.</p>
+      <div class="mast-cta">
+        <a class="btn btn-primary" href="#mo-phong">Xem mô phỏng <svg class="ic" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
+        <a class="btn" href="app.html">Giao diện sản phẩm</a>
+        <span class="tagline" data-brand="tagline"></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 1. MÔ PHỎNG -->
+  <section id="mo-phong" class="sim" aria-labelledby="sim-h">
+    <div class="wrap">
+      <div class="sim-head">
+        <h2 id="sim-h">Bốn người, bốn khoảnh khắc còn kịp.</h2>
+        <p>Chọn một tình huống rồi bấm Chạy. Các nút trong hai điện thoại đều bấm được, kể cả nút giữ 3 giây.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Chọn tình huống" id="tabs"></div>
+
+      <div class="ctrl" id="ctrl">
+        <div class="ctrl-btns">
+          <button class="btn btn-primary" id="btnPlay" type="button"></button>
+          <button class="btn" id="btnNext" type="button"><svg class="ic" aria-hidden="true"><use href="#i-step"/></svg>Bước tiếp</button>
+          <button class="btn" id="btnReset" type="button"><svg class="ic" aria-hidden="true"><use href="#i-replay"/></svg>Chạy lại</button>
+        </div>
+        <div class="ctrl-prog"><span id="progText"></span><span class="prog-bar" id="progBar" aria-hidden="true"></span></div>
+        <p class="story" id="story"></p>
+      </div>
+      <p class="sr-only" id="live" aria-live="polite"></p>
+
+      <div class="stage" id="stage" role="tabpanel" aria-labelledby="sim-h">
+        <div class="col col-l">
+          <div class="col-cap"><span>Người được bảo vệ</span><b id="capL"></b></div>
+          <div class="phone"><div class="screen" id="scrL" tabindex="-1" role="group" aria-label="Điện thoại của người được bảo vệ (mô phỏng)"></div></div>
+        </div>
+        <div class="col col-m">
+          <div class="col-cap"><span>Tác tử AI đang làm gì</span><b>Từng bước, có người quyết định</b></div>
+          <ol class="tl" id="tl"></ol>
+          <p class="tl-note">Bấm vào một bước đã chạy để đọc lại chi tiết. Mốc thời gian là minh họa; số đo thật nằm ở phần “Sản phẩm thật tới đâu”.</p>
+        </div>
+        <div class="col col-r">
+          <div class="col-cap"><span>Vòng tin cậy</span><b id="capR"></b></div>
+          <div class="phone"><div class="screen" id="scrR" tabindex="-1" role="group" aria-label="Điện thoại của người thân (mô phỏng)"></div></div>
+        </div>
+      </div>
+
+      <p class="sim-note" id="simNote"></p>
+    </div>
+  </section>
+
+  <!-- 2. HỎI NHANH — Ô THỬ TỰ DO -->
+  <section id="hoi-nhanh" class="sec">
+    <div class="wrap sec-grid">
+      <p class="sec-label">Hỏi nhanh</p>
+      <div class="sec-body">
+        <h2>Thử dán một tin nhắn hay đường link bạn đang ngờ.</h2>
+        <div class="ask">
+          <form id="askForm" novalidate>
+            <label for="askIn">Nội dung cần kiểm tra</label>
+            <textarea id="askIn" rows="7" maxlength="2000" placeholder="Dán tin tuyển dụng, tin báo trúng thưởng, lời người gọi, hoặc một đường link…" aria-describedby="askErr askFine"></textarea>
+            <p class="err" id="askErr" role="alert"></p>
+            <div class="ask-row">
+              <button class="btn btn-primary" type="submit">Kiểm tra</button>
+              <button class="btn btn-quiet" type="button" id="askClear">Xóa</button>
+            </div>
+            <div class="examples">
+              <span id="exLabel">Hoặc thử một ví dụ có sẵn</span>
+              <ul aria-labelledby="exLabel" id="exList"></ul>
+            </div>
+            <p class="fine" id="askFine">Bản demo: phân tích bằng luật mẫu trên trình duyệt, không gửi dữ liệu đi đâu.</p>
+          </form>
+          <div class="ask-out" id="askOut" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SẢN PHẨM THẬT TỚI ĐÂU -->
+  <section id="that-toi-dau" class="sec">
+    <div class="wrap sec-grid">
+      <p class="sec-label">Sản phẩm thật tới đâu</p>
+      <div class="sec-body">
+        <h2>Phần lõi đã chạy được. Chỗ nào chưa đo, nhóm ghi rõ là chưa đo.</h2>
+        <dl class="facts">
+          <div><dt>Dưới 2 <small>giây</small></dt><dd>từ lúc mở app ngân hàng tới lúc màn dừng hiện ra, <b>đo trên máy ảo</b> Android.</dd></div>
+          <div><dt>Hơn 500</dt><dd>đầu việc kỹ thuật đã hoàn thành, thuộc 26 đặc tả tính năng.</dd></div>
+          <div><dt>≈ 2.900</dt><dd>kiểm thử tự động phía máy chủ.</dd></div>
+          <div><dt>110</dt><dd>kịch bản lừa đảo tiếng Việt trong bộ đánh giá, cùng 17 ca tấn công chèn lệnh. Đã chạy ở <b>chế độ mô phỏng</b>, chưa chạy với mô hình ngôn ngữ thật.</dd></div>
+          <div><dt>50</dt><dd>ứng dụng ngân hàng và ví trong danh mục mà Lính gác nhận biết.</dd></div>
+        </dl>
+        <p class="fine">Trạng thái ngày 25/10/2026. Chưa đo trên máy thật, chưa có người dùng thí điểm, kênh Zalo đang chạy bản giả lập. Mã nguồn công khai trên GitHub.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. NGUYÊN TẮC -->
+  <section id="nguyen-tac" class="sec">
+    <div class="wrap sec-grid">
+      <p class="sec-label">Nguyên tắc không thỏa hiệp</p>
+      <div class="sec-body">
+        <h2>Bảo vệ một người không có nghĩa là theo dõi họ.</h2>
+        <ol class="rules">
+          <li><b>Không nghe, không đọc trộm.</b><span>Không ghi âm cuộc gọi, không đọc tin nhắn hay giao dịch, không dùng quyền Trợ năng (Accessibility).</span></li>
+          <li><b>Che trước khi gửi.</b><span>Số điện thoại được băm ngay trên máy; AI chỉ thấy dữ liệu đã che, màn hình chỉ hiện 3 số cuối.</span></li>
+          <li><b>Cảnh báo, không khóa.</b><span>Muốn đi tiếp, giữ nút 3 giây. Lựa chọn được ghi lại, không ai bị quyết định thay.</span></li>
+          <li><b>Công khai là AI.</b><span>Mọi tin nhắn mở đầu bằng “Đây là trợ lý AI <span data-brand="name"></span>”.</span></li>
+          <li><b>AI chỉ được nâng mức cảnh báo.</b><span>Không bao giờ hạ dưới mức của luật chạy trên máy, và khoảng dừng không cần mạng hay AI.</span></li>
+          <li><b>Đồng ý theo từng mục đích.</b><span>Mỗi loại dữ liệu một lần hỏi riêng, rút lại được bất cứ lúc nào.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <p class="foot-brand"><img src="assets/logos/brand-lockup.svg" alt="" data-brand-alt width="119" height="24"><span data-brand="tagline"></span></p>
+      <p>Giao diện mô phỏng phục vụ dự thi. Mọi tên người, số điện thoại, tên miền và số tài khoản trong trang đều hư cấu.</p>
+    </div>
+    <div class="foot-team">
+      <img src="assets/logos/tdtu-logo-600.png" alt="Trường Đại học Tôn Đức Thắng" width="98" height="54">
+      <p>Đội <span data-brand="team"></span> – <span data-brand="faculty"></span>, <span data-brand="school"></span><br><span id="members"></span><br><span data-brand="competition_en"></span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

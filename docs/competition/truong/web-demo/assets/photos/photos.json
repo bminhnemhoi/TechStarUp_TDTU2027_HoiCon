@@ -1,0 +1,1354 @@
+{
+  "generated": "2026-11-20",
+  "note": "Ảnh dùng theo Unsplash License / Pexels License: miễn phí cho mục đích thương mại và phi thương mại, không bắt buộc ghi công (vẫn nên ghi). focal_point là % ngang, % dọc của khung ảnh 1920 đã xuất; bản -16x9 (1920x1080) đã cắt sẵn quanh điểm này. media = nơi gợi ý dùng, xếp theo mức phù hợp.",
+  "photos": [
+    {
+      "file": "hero-chu-xem-dien-thoai-pho-dem.jpg",
+      "file_960": "hero-chu-xem-dien-thoai-pho-dem-960.jpg",
+      "file_16x9": "hero-chu-xem-dien-thoai-pho-dem-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "slide",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1280,
+      "width_960": 960,
+      "height_960": 640,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 252270,
+      "bytes_960": 75765,
+      "bytes_16x9": 218001,
+      "description": "Chú lớn tuổi tóc bạc, đeo kính, ngồi trên xe máy xem điện thoại; phía sau là quán cơm tấm sáng đèn buổi tối (TP.HCM), nền bokeh.",
+      "author": "Nguyễn Hoàng Văn",
+      "author_url": "https://www.pexels.com/@valdemarvan/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/elderly-man-using-smartphone-in-urban-setting-28443481/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "6000x4000",
+      "use_for": "Hero — phương án 1 (khuyên dùng). Cũng hợp phần «Người cao tuổi».",
+      "focal_point": {
+        "x": 60,
+        "y": 36
+      },
+      "object_position": "60% 36%",
+      "crop_16x9_center": {
+        "x": 60,
+        "y": 36
+      },
+      "text_space": "Bên trái 0–45% ngang (bokeh đèn quán, khá sáng ⇒ phủ gradient tối từ trái ≥ 65%); mép phải 84–100% đã tối sẵn.",
+      "tone": "Trầm ấm: hồng đất, hổ phách, nâu đen.",
+      "palette": [
+        "#181a0d",
+        "#82745b",
+        "#c6baa4",
+        "#4d3d20"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Có logo thêu rất nhỏ trên túi áo (hình xanh lá kèm vài ký tự, không phải thương hiệu phổ biến; cao khoảng 40px ở bản 1920); chữ «CƠM TẤM» trên bảng đèn là tên món, không phải nhãn hiệu."
+    },
+    {
+      "file": "hero-bac-xich-lo-xem-dien-thoai.jpg",
+      "file_960": "hero-bac-xich-lo-xem-dien-thoai-960.jpg",
+      "file_16x9": "hero-bac-xich-lo-xem-dien-thoai-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "slide",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1335,
+      "width_960": 960,
+      "height_960": 668,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 496877,
+      "bytes_960": 142093,
+      "bytes_16x9": 408435,
+      "description": "Bác đạp xích lô ngồi ghế nhựa bên chiếc xích lô cũ, cúi nhìn điện thoại; nền tường vôi loang.",
+      "author": "Vũ Nguyễn",
+      "author_url": "https://www.pexels.com/@vu-nguy-n-2154635959/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/elderly-man-sitting-beside-bicycle-rickshaw-40348139/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "3102x2157",
+      "use_for": "Hero — phương án 2 (nhiều khoảng trống nhất, tông sáng). Hoặc ảnh lớn phần «Người cao tuổi».",
+      "focal_point": {
+        "x": 84,
+        "y": 50
+      },
+      "object_position": "84% 50%",
+      "crop_16x9_center": {
+        "x": 84,
+        "y": 50
+      },
+      "text_space": "Nửa trên bên trái: mảng tường 0–75% ngang × 0–28% dọc; dải nền xi măng phía dưới 85–100% dọc.",
+      "tone": "Trung tính ấm: be xám vôi, xanh lam cũ, đen sắt.",
+      "palette": [
+        "#ded1ca",
+        "#767671",
+        "#373935",
+        "#b7aca5"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Tông sáng ⇒ nếu đặt chữ trắng cần lớp phủ tối ≥ 55% hoặc dùng chữ đậm màu tối. Bản 16:9 mất một phần mảng tường phía trên."
+    },
+    {
+      "file": "hero-ban-tay-cu-cam-dien-thoai.jpg",
+      "file_960": "hero-ban-tay-cu-cam-dien-thoai-960.jpg",
+      "file_16x9": "hero-ban-tay-cu-cam-dien-thoai-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "slide",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1280,
+      "width_960": 960,
+      "height_960": 640,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 184002,
+      "bytes_960": 61067,
+      "bytes_16x9": 158742,
+      "description": "Cận cảnh đôi bàn tay nhăn nheo của người lớn tuổi nắm chặt chiếc điện thoại ốp bao da; nền đen sâu.",
+      "author": "Joshua Hoehne",
+      "author_url": "https://unsplash.com/@joshua_hoehne",
+      "source": "Unsplash",
+      "source_url": "https://unsplash.com/photos/a-close-up-of-a-person-holding-a-cell-phone-RrPJ7LXGdjo",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "original_size": "5184x3456",
+      "use_for": "Hero — phương án 3 (không lộ mặt). Cũng dùng làm nền chuyển đoạn / phần «Khoảng dừng an toàn».",
+      "focal_point": {
+        "x": 48,
+        "y": 55
+      },
+      "object_position": "48% 55%",
+      "crop_16x9_center": {
+        "x": 48,
+        "y": 55
+      },
+      "text_space": "Bên phải 62–100% ngang gần như đen tuyền — đặt chữ trực tiếp, không cần lớp phủ.",
+      "tone": "Trầm ấm: nâu da, kem ngà, đen.",
+      "palette": [
+        "#000000",
+        "#6c573f",
+        "#bda080",
+        "#2e2415"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Không lộ màn hình, không logo. Không rõ nơi chụp (không chắc là Việt Nam)."
+    },
+    {
+      "file": "cao-tuoi-co-xem-dien-thoai-ben-mam-com.jpg",
+      "file_960": "cao-tuoi-co-xem-dien-thoai-ben-mam-com-960.jpg",
+      "file_16x9": "cao-tuoi-co-xem-dien-thoai-ben-mam-com-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1394,
+      "width_960": 960,
+      "height_960": 697,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 292917,
+      "bytes_960": 100418,
+      "bytes_16x9": 229686,
+      "description": "Cô lớn tuổi ngồi ở hiên nhà, cười khi xem điện thoại, trước mặt là mâm cơm gia đình (Anh Sơn, Nghệ An).",
+      "author": "Trung Manh cong",
+      "author_url": "https://unsplash.com/@susan0175",
+      "source": "Unsplash",
+      "source_url": "https://unsplash.com/photos/a-woman-sitting-at-a-table-full-of-food-looking-at-her-cell-phone-_222jNbt13I",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "original_size": "4758x3456",
+      "use_for": "«Người cao tuổi» — ảnh ở nhà. Cùng gia đình với ảnh «gia-dinh-bua-com-ba-the-he» ⇒ ghép thành một câu chuyện.",
+      "focal_point": {
+        "x": 47,
+        "y": 31
+      },
+      "object_position": "47% 31%",
+      "crop_16x9_center": {
+        "x": 47,
+        "y": 52
+      },
+      "text_space": "Hạn chế: góc trên phải 58–96% ngang × 3–26% dọc (tường hồng nhạt).",
+      "tone": "Tím than, hồng phấn, xanh ghi; ánh đèn nhà buổi tối.",
+      "palette": [
+        "#8ca087",
+        "#3a4435",
+        "#1f1e2b",
+        "#667559"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Người trong ảnh nhận diện được, đang vui ⇒ không đặt cạnh chú thích kiểu «nạn nhân». Bản 16:9 lấy cả người lẫn mâm cơm."
+    },
+    {
+      "file": "nguoi-tre-ca-phe-ben-cua-so.jpg",
+      "file_960": "nguoi-tre-ca-phe-ben-cua-so-960.jpg",
+      "file_16x9": "nguoi-tre-ca-phe-ben-cua-so-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "slide",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1280,
+      "width_960": 960,
+      "height_960": 640,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 225746,
+      "bytes_960": 74391,
+      "bytes_16x9": 197292,
+      "description": "Cô gái trẻ mặc áo len ngồi bên cửa kính quán cà phê, cúi nhắn tin; tóc che gần hết khuôn mặt.",
+      "author": "Dương Nhân",
+      "author_url": "https://www.pexels.com/@d-ng-nhan-324384/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/woman-using-smartphone-1510154/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "4896x3264",
+      "use_for": "«Sinh viên / người trẻ».",
+      "focal_point": {
+        "x": 57,
+        "y": 42
+      },
+      "object_position": "57% 42%",
+      "crop_16x9_center": {
+        "x": 57,
+        "y": 42
+      },
+      "text_space": "Góc trên phải 76–100% ngang × 0–32% dọc (kính mờ sáng); hoặc dải dưới 90–100% dọc.",
+      "tone": "Dịu, hơi lạnh: xám xanh, be len, nâu gỗ.",
+      "palette": [
+        "#8c8b8a",
+        "#736563",
+        "#514849",
+        "#bcc4c4"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Không lộ mặt, không lộ màn hình."
+    },
+    {
+      "file": "nguoi-tre-ca-phe-san-vuon.jpg",
+      "file_960": "nguoi-tre-ca-phe-san-vuon-960.jpg",
+      "file_16x9": "nguoi-tre-ca-phe-san-vuon-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "slide"
+      ],
+      "width": 1920,
+      "height": 1280,
+      "width_960": 960,
+      "height_960": 640,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 281893,
+      "bytes_960": 103418,
+      "bytes_16x9": 240380,
+      "description": "Bạn trẻ tóc ngắn, áo sơ mi xanh rêu, mỉm cười nhìn điện thoại ở quán cà phê sân vườn; ly nước trên bàn đá.",
+      "author": "Nguyễn Tiến Thịnh",
+      "author_url": "https://www.pexels.com/@nguy-n-ti-n-th-nh-2150376175/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/young-adult-enjoying-outdoor-cafe-spot-33012163/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "3072x2048",
+      "use_for": "«Sinh viên / người trẻ» — phương án sáng, tươi.",
+      "focal_point": {
+        "x": 50,
+        "y": 40
+      },
+      "object_position": "50% 40%",
+      "crop_16x9_center": {
+        "x": 50,
+        "y": 40
+      },
+      "text_space": "Bên trái phía trên 0–36% ngang × 0–45% dọc (tán lá mờ).",
+      "tone": "Tươi: xanh lá, olive, vàng nhạt.",
+      "palette": [
+        "#dccdc1",
+        "#6d8744",
+        "#43471f",
+        "#99b079"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Mặt nhận diện được, nhìn xuống máy, biểu cảm tự nhiên."
+    },
+    {
+      "file": "di-lam-cho-tau-xem-dien-thoai.jpg",
+      "file_960": "di-lam-cho-tau-xem-dien-thoai-960.jpg",
+      "file_16x9": "di-lam-cho-tau-xem-dien-thoai-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "slide",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1311,
+      "width_960": 960,
+      "height_960": 656,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 207535,
+      "bytes_960": 68038,
+      "bytes_16x9": 171968,
+      "description": "Người phụ nữ đi làm, áo sơ mi trắng, túi vải đeo vai, đứng ở sân ga tàu điện cúi xem điện thoại.",
+      "author": "小和尚 温柔的",
+      "author_url": "https://www.pexels.com/@793260840/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/a-woman-is-looking-at-her-cell-phone-while-standing-in-a-train-station-27566876/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "4078x2784",
+      "use_for": "«Người đi làm» — bối cảnh đi lại hằng ngày.",
+      "focal_point": {
+        "x": 40,
+        "y": 46
+      },
+      "object_position": "40% 46%",
+      "crop_16x9_center": {
+        "x": 40,
+        "y": 46
+      },
+      "text_space": "Bên phải phía trên 55–100% ngang × 0–40% dọc (mái ga mờ sáng).",
+      "tone": "Xám ấm, trắng, điểm vàng–đen.",
+      "palette": [
+        "#4d4632",
+        "#cdcfce",
+        "#222818",
+        "#76735f"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Không rõ nơi chụp (tác giả dùng tên tiếng Trung; nhiều khả năng không phải Việt Nam) — chỉ dùng như bối cảnh chung, đừng ghi chú địa danh. Biển cảnh báo phía sau đã mờ, không đọc được."
+    },
+    {
+      "file": "di-lam-quan-ca-phe-sai-gon.jpg",
+      "file_960": "di-lam-quan-ca-phe-sai-gon-960.jpg",
+      "file_16x9": "di-lam-quan-ca-phe-sai-gon-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "slide"
+      ],
+      "width": 1920,
+      "height": 1280,
+      "width_960": 960,
+      "height_960": 640,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 340927,
+      "bytes_960": 115270,
+      "bytes_16x9": 267565,
+      "description": "Quán cà phê tường vàng ở TP.HCM: một người làm việc với laptop, một người ngồi gần cửa kính xem điện thoại; màu phim.",
+      "author": "Shawn Nguyen",
+      "author_url": "https://www.pexels.com/@nguyen1502/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/people-in-a-cafe-25541454/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "3894x2597",
+      "use_for": "«Người đi làm» — phương án Việt Nam, bố cục rộng, nhiều mảng trống.",
+      "focal_point": {
+        "x": 81,
+        "y": 62
+      },
+      "object_position": "81% 62%",
+      "crop_16x9_center": {
+        "x": 81,
+        "y": 62
+      },
+      "text_space": "Mảng tường xám bên phải 78–100% ngang × 4–46% dọc; cột xám mép trái 0–9%; mảng tường vàng 14–34% ngang × 22–50% dọc.",
+      "tone": "Ấm: vàng nghệ, cam đất, xám xanh.",
+      "palette": [
+        "#9e8e6b",
+        "#3b2d1c",
+        "#796040",
+        "#d0b992"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Người trong ảnh nhỏ, nhìn nghiêng."
+    },
+    {
+      "file": "tieu-thuong-ban-vai-nghe-dien-thoai.jpg",
+      "file_960": "tieu-thuong-ban-vai-nghe-dien-thoai-960.jpg",
+      "file_16x9": "tieu-thuong-ban-vai-nghe-dien-thoai-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "slide",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1280,
+      "width_960": 960,
+      "height_960": 640,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 496303,
+      "bytes_960": 159236,
+      "bytes_16x9": 439278,
+      "description": "Người bán vải thiều đội mũ cối ngồi trên xe máy chở đầy vải, đang áp điện thoại lên tai; mặt bị vành mũ và bàn tay che.",
+      "author": "Quang Nguyen Vinh",
+      "author_url": "https://www.pexels.com/@quang-nguyen-vinh-222549/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/photograph-of-a-vendor-talking-on-his-phone-6870785/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "6000x4000",
+      "use_for": "«Tiểu thương / người bán hàng» — ảnh chính.",
+      "focal_point": {
+        "x": 66,
+        "y": 50
+      },
+      "object_position": "66% 50%",
+      "crop_16x9_center": {
+        "x": 66,
+        "y": 50
+      },
+      "text_space": "Mép phải 84–100% ngang × 30–100% dọc (đường đất mờ). Chủ yếu dùng làm ảnh thẻ.",
+      "tone": "Rực ấm: đỏ vải thiều, xanh rêu, be.",
+      "palette": [
+        "#8b6c64",
+        "#372f2b",
+        "#c4b2a6",
+        "#82423a"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Bao tải phía dưới có chữ in ngược (tên một loại phân bón, không phải nhãn hiệu phổ biến) — nếu thấy vướng, cắt khung lấy nửa phải. Biển số xe tải phía sau mờ hẳn."
+    },
+    {
+      "file": "tieu-thuong-cho-hai-san-nghe-dien-thoai.jpg",
+      "file_960": "tieu-thuong-cho-hai-san-nghe-dien-thoai-960.jpg",
+      "file_16x9": "tieu-thuong-cho-hai-san-nghe-dien-thoai-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1280,
+      "width_960": 960,
+      "height_960": 640,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 368028,
+      "bytes_960": 138195,
+      "bytes_16x9": 313625,
+      "description": "Người phụ nữ áo hoa nghe điện thoại giữa chợ hải sản đông đúc ở ngoại ô Sài Gòn; phía sau là các thau cá, mực.",
+      "author": "Robson Hatsukami Morgan",
+      "author_url": "https://unsplash.com/@robsonhmorgan",
+      "source": "Unsplash",
+      "source_url": "https://unsplash.com/photos/woman-holding-android-smartphone-7wogkzEbhig",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "original_size": "6000x4000",
+      "use_for": "«Tiểu thương / người bán hàng» — phương án 2, không khí chợ.",
+      "focal_point": {
+        "x": 71,
+        "y": 30
+      },
+      "object_position": "71% 30%",
+      "crop_16x9_center": {
+        "x": 71,
+        "y": 30
+      },
+      "text_space": "Không có mảng trống sạch; nếu cần chữ thì phủ tối nửa trái 0–50%.",
+      "tone": "Xanh ngọc, đỏ, vàng; đèn chợ trắng.",
+      "palette": [
+        "#0c1823",
+        "#676f64",
+        "#a7b0ab",
+        "#4d2823"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Mặt nhận diện rõ, nét mặt nghiêm ⇒ tuyệt đối không đặt cạnh chú thích kiểu «nạn nhân/bị lừa»; chỉ dùng gợi bối cảnh buôn bán."
+    },
+    {
+      "file": "gia-dinh-hien-nha-buoi-toi.jpg",
+      "file_960": "gia-dinh-hien-nha-buoi-toi-960.jpg",
+      "file_16x9": "gia-dinh-hien-nha-buoi-toi-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "slide",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1275,
+      "width_960": 960,
+      "height_960": 638,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 397409,
+      "bytes_960": 114143,
+      "bytes_16x9": 339263,
+      "description": "Buổi tối ở hiên nhà (Đắk Lắk): bà cười nói với các cháu (quay lưng), một cô xem điện thoại, một chú ngả ghế trò chuyện.",
+      "author": "Dmax Tran",
+      "author_url": "https://www.pexels.com/@dmax-tran-1398585/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/a-family-spending-time-together-at-home-8154146/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "4288x2848",
+      "use_for": "«Vòng tin cậy» — ảnh chính (nhiều thế hệ, đời thường).",
+      "focal_point": {
+        "x": 48,
+        "y": 52
+      },
+      "object_position": "48% 52%",
+      "crop_16x9_center": {
+        "x": 48,
+        "y": 52
+      },
+      "text_space": "Dải nền gạch đỏ tối phía dưới 80–100% dọc; góc dưới trái 0–22% ngang × 55–100% dọc.",
+      "tone": "Ấm trầm: cam đất, nâu gỗ, xanh rêu tối.",
+      "palette": [
+        "#022225",
+        "#4c423b",
+        "#1f2b2c",
+        "#a28f7d"
+      ],
+      "edits": [
+        "retouch-small-logo",
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Trẻ em chỉ thấy lưng/nghiêng. Đã che dòng chữ thương hiệu rất nhỏ trên ngực áo người đàn ông (xem mục Chỉnh sửa)."
+    },
+    {
+      "file": "gia-dinh-bua-com-ba-the-he.jpg",
+      "file_960": "gia-dinh-bua-com-ba-the-he-960.jpg",
+      "file_16x9": "gia-dinh-bua-com-ba-the-he-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1322,
+      "width_960": 960,
+      "height_960": 661,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 297050,
+      "bytes_960": 99315,
+      "bytes_16x9": 255806,
+      "description": "Bữa cơm tối quanh bàn tròn ở hiên nhà (Anh Sơn, Nghệ An): bà gắp rau, con cháu ngồi quanh; phía sau là phòng khách có tủ kính, ảnh gia đình.",
+      "author": "Trung Manh cong",
+      "author_url": "https://unsplash.com/@susan0175",
+      "source": "Unsplash",
+      "source_url": "https://unsplash.com/photos/a-group-of-people-sitting-around-a-table-eating-food-dN4ZSTyjMmw",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "original_size": "5831x4016",
+      "use_for": "«Vòng tin cậy» — bữa cơm gia đình.",
+      "focal_point": {
+        "x": 46,
+        "y": 50
+      },
+      "object_position": "46% 50%",
+      "crop_16x9_center": {
+        "x": 46,
+        "y": 50
+      },
+      "text_space": "Hạn chế: mảng tường trên trái 0–20% ngang × 0–40% dọc; ghế gỗ tối ở tiền cảnh dưới 78–100% dọc.",
+      "tone": "Xanh cổ vịt tối, tím, hồng; đèn nhà.",
+      "palette": [
+        "#0c1e22",
+        "#4a5247",
+        "#2a2b29",
+        "#8d9388"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Các thành viên đều cúi/nhìn nghiêng. Có thanh thiếu niên trong khung ⇒ không cắt cận mặt."
+    },
+    {
+      "file": "thanh-pho-ha-noi-dem-dong-xe.jpg",
+      "file_960": "thanh-pho-ha-noi-dem-dong-xe-960.jpg",
+      "file_16x9": "thanh-pho-ha-noi-dem-dong-xe-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "slide",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1120,
+      "width_960": 960,
+      "height_960": 560,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 373987,
+      "bytes_960": 100243,
+      "bytes_16x9": 366197,
+      "description": "Dòng xe máy, ô tô trên một đại lộ Hà Nội ban đêm, mặt đường ướt phản chiếu đèn vàng.",
+      "author": "Thiện Nhân",
+      "author_url": "https://unsplash.com/@thiennhanisnotme",
+      "source": "Unsplash",
+      "source_url": "https://unsplash.com/photos/a-city-street-filled-with-lots-of-traffic-at-night-OguAVbMfiAY",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "original_size": "6000x4000",
+      "use_for": "Nền phần «Thực trạng» / số liệu.",
+      "focal_point": {
+        "x": 60,
+        "y": 55
+      },
+      "object_position": "60% 55%",
+      "crop_16x9_center": {
+        "x": 60,
+        "y": 55
+      },
+      "text_space": "Bên trái 0–36% ngang rất tối (hàng cây) — đặt chữ trực tiếp; mép phải 90–100%.",
+      "tone": "Đen xanh rêu, cam natri.",
+      "palette": [
+        "#0c180c",
+        "#363823",
+        "#152011",
+        "#8f8260"
+      ],
+      "edits": [
+        "crop",
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Đã cắt 12,5% phía trên để loại hai bảng hiệu toà nhà."
+    },
+    {
+      "file": "thanh-pho-sai-gon-chang-vang.jpg",
+      "file_960": "thanh-pho-sai-gon-chang-vang-960.jpg",
+      "file_16x9": "thanh-pho-sai-gon-chang-vang-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "slide",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1280,
+      "width_960": 960,
+      "height_960": 640,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 278732,
+      "bytes_960": 95293,
+      "bytes_16x9": 219291,
+      "description": "TP.HCM lúc chạng vạng: các khối chung cư sáng đèn, xa xa là đường chân trời trung tâm dưới bầu trời hồng tím.",
+      "author": "Thompson Le",
+      "author_url": "https://unsplash.com/@thomspon_le",
+      "source": "Unsplash",
+      "source_url": "https://unsplash.com/photos/a-view-of-a-city-at-night-from-the-top-of-a-hill-uZjTkzMmvGc",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "original_size": "5660x3773",
+      "use_for": "Nền phần «Thực trạng» hoặc phần kêu gọi cuối trang.",
+      "focal_point": {
+        "x": 35,
+        "y": 62
+      },
+      "object_position": "35% 62%",
+      "crop_16x9_center": {
+        "x": 35,
+        "y": 40
+      },
+      "text_space": "Bầu trời phía trên 0–34% dọc, toàn chiều ngang; mảng trời phải 55–100% ngang × 0–50% dọc.",
+      "tone": "Hồng san hô, tím hoàng hôn, xanh navy.",
+      "palette": [
+        "#936b7c",
+        "#bd8481",
+        "#2a2629",
+        "#6b5358"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Bản 16:9 giữ trọn bầu trời phía trên (để đặt chữ), cắt bớt dải cây phía dưới."
+    },
+    {
+      "file": "thanh-pho-chung-cu-sang-den.jpg",
+      "file_960": "thanh-pho-chung-cu-sang-den-960.jpg",
+      "file_16x9": "thanh-pho-chung-cu-sang-den-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "slide",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1280,
+      "width_960": 960,
+      "height_960": 640,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 196306,
+      "bytes_960": 71437,
+      "bytes_16x9": 171926,
+      "description": "Một toà chung cư ở TP.HCM ban đêm: hàng trăm ô cửa sổ, ô sáng ô tắt, nổi trên nền trời tối.",
+      "author": "Flint Huynh",
+      "author_url": "https://www.pexels.com/@flinthuynh/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/illuminated-high-rise-apartment-building-at-night-40324038/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "9075x6050",
+      "use_for": "Nền phần «Thực trạng» (mỗi ô cửa là một gia đình) / nền chuyển đoạn.",
+      "focal_point": {
+        "x": 48,
+        "y": 50
+      },
+      "object_position": "48% 50%",
+      "crop_16x9_center": {
+        "x": 48,
+        "y": 50
+      },
+      "text_space": "Hai bên: trái 0–22% và phải 74–100% ngang là trời đêm; dải trên 0–12% dọc.",
+      "tone": "Xanh navy đen, vàng đèn ấm.",
+      "palette": [
+        "#212431",
+        "#191c2c",
+        "#101322",
+        "#474547"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Có bảng đèn xanh rất nhỏ ở góc trên phải toà nhà, không đọc được."
+    },
+    {
+      "file": "nen-ban-tay-dien-thoai-trong-toi.jpg",
+      "file_960": "nen-ban-tay-dien-thoai-trong-toi-960.jpg",
+      "file_16x9": "nen-ban-tay-dien-thoai-trong-toi-16x9.jpg",
+      "group": "landing",
+      "theme": null,
+      "media": [
+        "landing",
+        "slide",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1280,
+      "width_960": 960,
+      "height_960": 640,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 49390,
+      "bytes_960": 18041,
+      "bytes_16x9": 44848,
+      "description": "Hai bàn tay chạm vào chiếc điện thoại trong bóng tối, ánh màn hình hắt nhẹ lên ngón tay; không thấy mặt, không thấy giao diện.",
+      "author": "Gilles Lambert",
+      "author_url": "https://unsplash.com/@gilleslambert",
+      "source": "Unsplash",
+      "source_url": "https://unsplash.com/photos/pb_lF8VWaPU",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "original_size": "5760x3840",
+      "use_for": "Nền chuyển đoạn / phần «Khoảng dừng an toàn» / chân trang.",
+      "focal_point": {
+        "x": 58,
+        "y": 55
+      },
+      "object_position": "58% 55%",
+      "crop_16x9_center": {
+        "x": 58,
+        "y": 55
+      },
+      "text_space": "Bên trái 0–36% ngang và dải trên 0–30% dọc gần như đen — đặt chữ trực tiếp.",
+      "tone": "Nâu đen ấm, rất tối.",
+      "palette": [
+        "#1c1612",
+        "#1a1510",
+        "#17130e",
+        "#332925"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": ""
+    },
+    {
+      "file": "atm-tay-bam-ma-pin.jpg",
+      "file_960": "atm-tay-bam-ma-pin-960.jpg",
+      "file_16x9": "atm-tay-bam-ma-pin-16x9.jpg",
+      "group": "bo-sung",
+      "theme": "a",
+      "media": [
+        "slide",
+        "video",
+        "landing"
+      ],
+      "width": 1920,
+      "height": 1278,
+      "width_960": 960,
+      "height_960": 639,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 185030,
+      "bytes_960": 70453,
+      "bytes_16x9": 160500,
+      "description": "Cận cảnh bàn tay bấm phím số trên cây ATM; không thấy màn hình, không thấy tên ngân hàng.",
+      "author": "Gizem Nikomedi",
+      "author_url": "https://unsplash.com/@gnikomedi",
+      "source": "Unsplash",
+      "source_url": "https://unsplash.com/photos/BCP6GrzZ9gk",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "original_size": "4256x2832",
+      "use_for": "(a) ATM — slide/video nói về chuyển tiền, rút tiền, mã PIN/OTP.",
+      "focal_point": {
+        "x": 53,
+        "y": 52
+      },
+      "object_position": "53% 52%",
+      "crop_16x9_center": {
+        "x": 53,
+        "y": 52
+      },
+      "text_space": "Mảng thân máy xám bên trái phía dưới 0–34% ngang × 55–100% dọc.",
+      "tone": "Lạnh trung tính: xám kim loại, điểm đỏ.",
+      "palette": [
+        "#b0bcb7",
+        "#a19a91",
+        "#393332",
+        "#d0d9d0"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Không rõ nơi chụp (không phải Việt Nam chắc chắn). Nhãn dán ở góc dưới phải mờ, không đọc được."
+    },
+    {
+      "file": "atm-nguoi-rut-tien-trong-dem.jpg",
+      "file_960": "atm-nguoi-rut-tien-trong-dem-960.jpg",
+      "file_16x9": "atm-nguoi-rut-tien-trong-dem-16x9.jpg",
+      "group": "bo-sung",
+      "theme": "a",
+      "media": [
+        "slide",
+        "video",
+        "landing"
+      ],
+      "width": 1920,
+      "height": 1280,
+      "width_960": 960,
+      "height_960": 640,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 55040,
+      "bytes_960": 18875,
+      "bytes_16x9": 50438,
+      "description": "Một người đứng quay lưng trước cây ATM sáng đèn giữa bóng tối dày đặc.",
+      "author": "Keller Chewning",
+      "author_url": "https://www.pexels.com/@kellerchewning/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/man-standing-by-atm-in-darkness-16532429/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "5459x3639",
+      "use_for": "(a) ATM — nền slide «thực trạng», cảnh mở đầu video.",
+      "focal_point": {
+        "x": 54,
+        "y": 42
+      },
+      "object_position": "54% 42%",
+      "crop_16x9_center": {
+        "x": 54,
+        "y": 42
+      },
+      "text_space": "Hai bên rất tối: trái 0–42% và phải 60–100% ngang — đặt chữ trực tiếp.",
+      "tone": "Xanh đen, điểm cam–lam.",
+      "palette": [
+        "#00111b",
+        "#02111b",
+        "#0d1c23",
+        "#00101a"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Chụp ở Rotterdam (Hà Lan), nhưng khung hình tối, không có dấu hiệu nhận ra địa điểm; chỉ thấy chữ «ATM». Đừng chú thích là Việt Nam."
+    },
+    {
+      "file": "tien-mat-tay-dem-tien.jpg",
+      "file_960": "tien-mat-tay-dem-tien-960.jpg",
+      "file_16x9": "tien-mat-tay-dem-tien-16x9.jpg",
+      "group": "bo-sung",
+      "theme": "b",
+      "media": [
+        "slide",
+        "video",
+        "landing"
+      ],
+      "width": 1920,
+      "height": 1280,
+      "width_960": 960,
+      "height_960": 640,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 217167,
+      "bytes_960": 77638,
+      "bytes_16x9": 189870,
+      "description": "Đôi tay sạm nắng của một cô bán hàng đếm xấp tiền lẻ sau buổi chợ, trên chuyến đò ở Hội An.",
+      "author": "Niels Steeman",
+      "author_url": "https://unsplash.com/@nielssteeman",
+      "source": "Unsplash",
+      "source_url": "https://unsplash.com/photos/person-holding-banknotes-9oHlADjtBTQ",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "original_size": "5184x3456",
+      "use_for": "(b) Tiền mặt — slide về thiệt hại, «đồng tiền mồ hôi nước mắt»; cận cảnh trong video.",
+      "focal_point": {
+        "x": 42,
+        "y": 50
+      },
+      "object_position": "42% 50%",
+      "crop_16x9_center": {
+        "x": 42,
+        "y": 50
+      },
+      "text_space": "Góc trên trái 0–34% ngang × 0–36% dọc (nền mờ); mảng áo cam bên phải 78–100%.",
+      "tone": "Ấm: cam đất, hồng cánh sen, xanh tiền cũ.",
+      "palette": [
+        "#27242e",
+        "#73403c",
+        "#bea4ab",
+        "#976a70"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Theo chú thích của tác giả: người bán hàng Việt Nam đếm tiền trên đò ở Hội An. Không thấy mặt. Tiền giấy cũ, mệnh giá nhỏ, nhìn nghiêng nên không đọc rõ mệnh giá hay chữ trên tờ tiền — đừng chú thích con số cụ thể. Cố ý chọn ảnh xấp tiền nhìn nghiêng thay vì ảnh chụp rõ mặt tờ tiền (xem mục «Lưu ý về ảnh tiền»)."
+    },
+    {
+      "file": "cang-thang-ban-tay-dien-thoai-anh-xanh.jpg",
+      "file_960": "cang-thang-ban-tay-dien-thoai-anh-xanh-960.jpg",
+      "file_16x9": "cang-thang-ban-tay-dien-thoai-anh-xanh-16x9.jpg",
+      "group": "bo-sung",
+      "theme": "d",
+      "media": [
+        "slide",
+        "video",
+        "landing"
+      ],
+      "width": 1920,
+      "height": 1081,
+      "width_960": 960,
+      "height_960": 540,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 38695,
+      "bytes_960": 14306,
+      "bytes_16x9": 38681,
+      "description": "Hai bàn tay cầm điện thoại trong bóng tối, ánh màn hình hắt cam lên ngón tay trên nền xanh lam sâu; màn hình quay đi.",
+      "author": "Jaroslav Maléř",
+      "author_url": "https://www.pexels.com/@jaroslav-maler-917944782/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/man-holding-a-mobile-phone-in-the-dark-19949818/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "5717x3217",
+      "use_for": "(d) Không khí căng thẳng — nền phần «thực trạng», chuyển cảnh video.",
+      "focal_point": {
+        "x": 40,
+        "y": 50
+      },
+      "object_position": "40% 50%",
+      "crop_16x9_center": {
+        "x": 40,
+        "y": 50
+      },
+      "text_space": "Bên phải 62–100% ngang và dải trên 0–28% dọc tối — đặt chữ trực tiếp.",
+      "tone": "Xanh navy sâu, điểm cam.",
+      "palette": [
+        "#010913",
+        "#01060d",
+        "#000206",
+        "#071624"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Không lộ mặt, không lộ giao diện."
+    },
+    {
+      "file": "cang-thang-khuon-mat-anh-do.jpg",
+      "file_960": "cang-thang-khuon-mat-anh-do-960.jpg",
+      "file_16x9": "cang-thang-khuon-mat-anh-do-16x9.jpg",
+      "group": "bo-sung",
+      "theme": "d",
+      "media": [
+        "slide",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1078,
+      "width_960": 960,
+      "height_960": 539,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 62362,
+      "bytes_960": 16705,
+      "bytes_16x9": 62159,
+      "description": "Một người đeo khẩu trang nhìn chằm chằm vào điện thoại trong phòng tối, ánh đỏ hắt lên nửa khuôn mặt.",
+      "author": "Nothing Ahead",
+      "author_url": "https://www.pexels.com/@ian-panelo/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/person-with-a-face-mask-using-a-cell-phone-7650746/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "6000x3368",
+      "use_for": "(d) Không khí căng thẳng — slide «thực trạng», cảnh cao trào trong video.",
+      "focal_point": {
+        "x": 62,
+        "y": 45
+      },
+      "object_position": "62% 45%",
+      "crop_16x9_center": {
+        "x": 62,
+        "y": 45
+      },
+      "text_space": "Khoảng giữa–trái 28–56% ngang và dải trên 0–22% dọc đen — đặt chữ trực tiếp.",
+      "tone": "Đỏ thẫm trên đen.",
+      "palette": [
+        "#060303",
+        "#030202",
+        "#010101",
+        "#260505"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Khẩu trang che gần hết mặt ⇒ khó nhận diện. Tông đỏ rất mạnh: dùng một lần, đừng lặp lại."
+    },
+    {
+      "file": "sinh-vien-khuon-vien-truong-hoa-bang-lang.jpg",
+      "file_960": "sinh-vien-khuon-vien-truong-hoa-bang-lang-960.jpg",
+      "file_16x9": "sinh-vien-khuon-vien-truong-hoa-bang-lang-16x9.jpg",
+      "group": "bo-sung",
+      "theme": "e",
+      "media": [
+        "slide",
+        "landing",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1158,
+      "width_960": 960,
+      "height_960": 579,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 398373,
+      "bytes_960": 142121,
+      "bytes_16x9": 363573,
+      "description": "Hai sinh viên trong sân trường ở Hà Nội mùa hoa bằng lăng: một bạn giơ máy ảnh chụp hoa, một bạn ngồi bên cạnh; đều quay lưng.",
+      "author": "CIE PTIT",
+      "author_url": "https://unsplash.com/@cieptit",
+      "source": "Unsplash",
+      "source_url": "https://unsplash.com/photos/a-couple-of-people-that-are-standing-under-a-tree-WUAUxIuSK2M",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "original_size": "6000x4000",
+      "use_for": "(e) Sinh viên trong khuôn viên trường — slide/landing phần «sinh viên».",
+      "focal_point": {
+        "x": 38,
+        "y": 72
+      },
+      "object_position": "38% 72%",
+      "crop_16x9_center": {
+        "x": 38,
+        "y": 72
+      },
+      "text_space": "Hạn chế: mảng tường xám bên trái 0–24% ngang × 18–62% dọc.",
+      "tone": "Tươi: tím bằng lăng, xanh lá, xám bê tông.",
+      "palette": [
+        "#3e3f35",
+        "#b6b6b9",
+        "#808577",
+        "#606355"
+      ],
+      "edits": [
+        "crop",
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Chụp tại một học viện ở Hà Đông, Hà Nội. Đã cắt 9,5% phía dưới để loại dòng chữ tên trường in trên áo. Không lộ mặt; bạn nam cầm máy ảnh chứ không phải điện thoại."
+    },
+    {
+      "file": "van-phong-nhan-vien-tre-xem-dien-thoai.jpg",
+      "file_960": "van-phong-nhan-vien-tre-xem-dien-thoai-960.jpg",
+      "file_16x9": "van-phong-nhan-vien-tre-xem-dien-thoai-16x9.jpg",
+      "group": "bo-sung",
+      "theme": "f",
+      "media": [
+        "slide",
+        "landing"
+      ],
+      "width": 1920,
+      "height": 1013,
+      "width_960": 960,
+      "height_960": 506,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 152240,
+      "bytes_960": 57597,
+      "bytes_16x9": 153059,
+      "description": "Nhân viên văn phòng trẻ đeo kính, áo vest, ngồi ở bàn làm việc cúi xem điện thoại; phía sau là kệ hồ sơ và cây xanh.",
+      "author": "Vitaly Gariev",
+      "author_url": "https://www.pexels.com/@silverkblack/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/young-professional-working-in-modern-office-30535631/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "4096x2160",
+      "use_for": "(f) Nhân viên văn phòng — slide/landing phần «người đi làm».",
+      "focal_point": {
+        "x": 60,
+        "y": 46
+      },
+      "object_position": "60% 46%",
+      "crop_16x9_center": {
+        "x": 60,
+        "y": 46
+      },
+      "text_space": "Góc trên trái 0–30% ngang × 0–30% dọc (tường xám); mép phải 86–100%.",
+      "tone": "Trung tính: xám trắng, xanh than, nâu be.",
+      "palette": [
+        "#0d272c",
+        "#b4b8be",
+        "#8b8d8c",
+        "#4e5856"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Ảnh stock dàn dựng nhẹ (người mẫu không nhìn máy ảnh); không rõ nơi chụp, không chắc người Đông Nam Á."
+    },
+    {
+      "file": "me-con-cung-xem-dien-thoai.jpg",
+      "file_960": "me-con-cung-xem-dien-thoai-960.jpg",
+      "file_16x9": "me-con-cung-xem-dien-thoai-16x9.jpg",
+      "group": "bo-sung",
+      "theme": "g",
+      "media": [
+        "slide",
+        "video"
+      ],
+      "width": 1920,
+      "height": 1280,
+      "width_960": 960,
+      "height_960": 640,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 223198,
+      "bytes_960": 77981,
+      "bytes_16x9": 182509,
+      "description": "Người con gái ngồi cạnh mẹ già trên ghế đá công viên, cùng xem một chiếc điện thoại; bà chỉ tay vào màn hình, cả hai đang cười.",
+      "author": "Andrea Piacquadio",
+      "author_url": "https://www.pexels.com/@olly/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/cheerful-senior-mother-and-adult-daughter-using-smartphone-together-3791664/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "5760x3840",
+      "use_for": "(g) Người thân cùng xem điện thoại — slide/video phần «Vòng tin cậy».",
+      "focal_point": {
+        "x": 47,
+        "y": 42
+      },
+      "object_position": "47% 42%",
+      "crop_16x9_center": {
+        "x": 47,
+        "y": 42
+      },
+      "text_space": "Bên phải 72–100% ngang (công viên mờ); góc trên trái 0–26% ngang × 0–40% dọc.",
+      "tone": "Dịu: xanh lá mờ, hồng phấn, trắng kem.",
+      "palette": [
+        "#7e8075",
+        "#5a5e5b",
+        "#36393b",
+        "#acaea6"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Người mẫu châu Âu, ảnh stock (tự nhiên, không nhìn máy ảnh) — không phải bối cảnh Việt Nam. Phía xa có nhóm trẻ em mờ hẳn."
+    },
+    {
+      "file": "bia-toan-canh-tphcm-hoang-hon.jpg",
+      "file_960": "bia-toan-canh-tphcm-hoang-hon-960.jpg",
+      "file_16x9": "bia-toan-canh-tphcm-hoang-hon-16x9.jpg",
+      "group": "bo-sung",
+      "theme": "h",
+      "media": [
+        "slide",
+        "video",
+        "landing"
+      ],
+      "width": 1920,
+      "height": 672,
+      "width_960": 960,
+      "height_960": 336,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 156393,
+      "bytes_960": 48769,
+      "bytes_16x9": 219936,
+      "description": "Toàn cảnh TP.HCM khổ siêu rộng lúc hoàng hôn: mái nhà san sát, đường chân trời trung tâm, bầu trời chuyển từ cam sang lam, gần như không mây.",
+      "author": "Tron Le",
+      "author_url": "https://unsplash.com/@tronle_sg",
+      "source": "Unsplash",
+      "source_url": "https://unsplash.com/photos/o8gGDVXqrLs",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license",
+      "original_size": "20725x7810",
+      "use_for": "(h) Bìa slide — phương án sáng. Cũng làm ảnh nền tiêu đề chương, khung mở đầu video.",
+      "focal_point": {
+        "x": 54,
+        "y": 70
+      },
+      "object_position": "54% 70%",
+      "crop_16x9_center": {
+        "x": 54,
+        "y": 70
+      },
+      "text_space": "Bầu trời 0–55% dọc, toàn chiều ngang, rất sạch — đặt tiêu đề lớn.",
+      "tone": "Cam hoàng hôn chuyển lam nhạt.",
+      "palette": [
+        "#798fab",
+        "#b49b76",
+        "#494746",
+        "#7b7682"
+      ],
+      "edits": [
+        "crop",
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Bản gốc tỉ lệ ~2,65:1 ⇒ bản 1920 chỉ cao khoảng 670px; bản 16:9 cắt từ bản lớn hơn, giữ phần trung tâm thành phố. Đã cắt 7% phía dưới để loại chữ in trên các thùng container."
+    },
+    {
+      "file": "bia-toan-canh-tphcm-gio-xanh.jpg",
+      "file_960": "bia-toan-canh-tphcm-gio-xanh-960.jpg",
+      "file_16x9": "bia-toan-canh-tphcm-gio-xanh-16x9.jpg",
+      "group": "bo-sung",
+      "theme": "h",
+      "media": [
+        "slide",
+        "video",
+        "landing"
+      ],
+      "width": 1920,
+      "height": 1280,
+      "width_960": 960,
+      "height_960": 640,
+      "width_16x9": 1920,
+      "height_16x9": 1080,
+      "bytes": 294906,
+      "bytes_960": 98315,
+      "bytes_16x9": 227226,
+      "description": "Toàn cảnh TP.HCM vào giờ xanh: thành phố vừa lên đèn, phía trên là các tầng mây lam sẫm còn vệt sáng cuối ngày.",
+      "author": "Ethan Tran",
+      "author_url": "https://www.pexels.com/@ethantran/",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/photo/evening-panorama-of-ho-chi-minh-city-vietnam-6613027/",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "original_size": "6000x4000",
+      "use_for": "(h) Bìa slide — phương án tối (chữ trắng). Cũng hợp slide kết.",
+      "focal_point": {
+        "x": 33,
+        "y": 58
+      },
+      "object_position": "33% 58%",
+      "crop_16x9_center": {
+        "x": 33,
+        "y": 40
+      },
+      "text_space": "Bầu trời 0–50% dọc, toàn chiều ngang (mây lam sẫm, chữ trắng đọc tốt).",
+      "tone": "Lam sẫm, điểm cam đèn đường.",
+      "palette": [
+        "#557190",
+        "#121d29",
+        "#3f4f63",
+        "#8c9ea7"
+      ],
+      "edits": [
+        "resize",
+        "re-encode"
+      ],
+      "notes": "Bản 16:9 giữ trọn bầu trời phía trên (để đặt chữ), cắt bớt dãy nhà phía dưới."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# Sản phẩm đầu ra có thể chứa thông tin cá nhân (SĐT, email) — repo public, không commit
+out/
+*.private.json
+# Bản dựng trung gian
+**/build/
+**/node_modules/
+**/frames/
+# Ảnh chân dung thành viên — dữ liệu cá nhân, không commit
+**/team/
+# Ảnh chụp trang báo (bản quyền của các báo) — giữ danh mục + URL, không đưa ảnh lên repo public
+assets/news/*.png
+assets/news/*.jpg
+web-demo/assets/news/
+# Nhạc nền, ảnh kiểm thử, ảnh chụp trung gian — nặng, tải hoặc sinh lại được (nguồn nhạc: video/CREDITS.md)
+video/music/*.mp3
+video/shots/
+video/audition/
+web-demo/screenshots/
