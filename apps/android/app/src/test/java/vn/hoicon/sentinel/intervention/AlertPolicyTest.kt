@@ -135,6 +135,37 @@ class AlertPolicyTest {
     }
 
     @Test
+    fun offlineManualAndFinancialTriggerShareOneClaim(): Unit {
+        val attempts = AlertOnce()
+        val call = callEpisode(101)
+        var jobs = 0
+        assertTrue(attempts.queueManual(call, false) {
+            assertFalse(attempts.claim(call, AlertMode.RISK, AlertReason.FINANCIAL, false))
+            jobs++
+            true
+        })
+        assertFalse(attempts.claim(alertEpisode("pause:500", 101), AlertMode.RISK, AlertReason.FINANCIAL, false))
+        assertFalse(attempts.queueManual(call, false) {
+            jobs++
+            true
+        })
+        assertTrue(attempts.outcome(call)?.isCompleted == true)
+        assertEquals(1, jobs)
+        val other = callEpisode(102)
+        assertTrue(attempts.claim(other, AlertMode.RISK, AlertReason.FINANCIAL, false))
+        assertFalse(attempts.queueManual(other, false) { error("already posted") })
+    }
+
+    @Test
+    fun refusedQueueDoesNotSuppressALaterWarning(): Unit {
+        val attempts = AlertOnce()
+        val call = callEpisode(103)
+        assertFalse(attempts.queueManual(call, true) { error("drill") })
+        assertFalse(attempts.queueManual(call, false) { false })
+        assertTrue(attempts.claim(call, AlertMode.RISK, AlertReason.FINANCIAL, false))
+    }
+
+    @Test
     fun manualVoiceAlertClaimsEpisodeToPreventDuplicateAutoAlerts(): Unit {
         val once = AlertOnce()
         val call = callEpisode(500)

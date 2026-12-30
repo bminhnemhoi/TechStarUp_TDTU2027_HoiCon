@@ -25,6 +25,7 @@ import org.json.JSONException
 import vn.hoicon.sentinel.MainActivity
 import vn.hoicon.sentinel.R
 import vn.hoicon.sentinel.SentinelServices
+import vn.hoicon.sentinel.data.consent.ConsentLedger
 import vn.hoicon.sentinel.data.local.TokenStorage
 import vn.hoicon.sentinel.pause.AskChildActivity
 import vn.hoicon.sentinel.sensing.HcSpikeLog
@@ -41,10 +42,15 @@ internal fun canQueueManual(manual: Boolean, posting: Boolean, offline: Boolean)
 internal fun deliveryCurrent(start: Long, now: Long, manual: Boolean, attempt: Int): Boolean =
     start > 0 && now >= start && now - start < (if (manual) 120_000L else 300_000L) && (!manual || attempt == 0)
 
+/** Keep distinct calls separate without storing the screening timestamp in WorkManager. */
+internal fun manualWorkName(binding: String, episode: String): String =
+    "family-manual-" + ConsentLedger.sha256Hex("$binding:$episode")
+
 internal object FamilyDelivery {
     /** Only opaque handles go into work data. Never queue text, numbers, tokens or automatic alerts. */
-    fun schedule(context: Context, session: String, alertId: String?): Boolean {
+    fun schedule(context: Context, session: String, alertId: String?, episode: String? = null): Boolean {
         val binding = TokenStorage.create(context).deliveryBinding(session, create = true) ?: return false
+        val name = if (alertId == null) manualWorkName(binding, episode ?: return false) else "family-$binding-$alertId"
         val work = OneTimeWorkRequestBuilder<FamilyDeliveryWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setInputData(workDataOf(BINDING to binding, MANUAL to (alertId == null), ALERT to alertId, START to System.currentTimeMillis()))
@@ -53,7 +59,7 @@ internal object FamilyDelivery {
             .build()
         return try {
             WorkManager.getInstance(context).enqueueUniqueWork(
-                "family-$binding-${alertId ?: "manual"}", ExistingWorkPolicy.KEEP, work,
+                name, ExistingWorkPolicy.KEEP, work,
             )
             true
         } catch (error: IllegalStateException) {

@@ -56,6 +56,22 @@ sau mỗi lượt và gỡ hai gói thử. Bản cài chính 0.4.1 giữ nguyên
 Thời gian trên đo đường gửi và đọc lại qua USB, không bao gồm nhận dạng cuộc gọi thật hay thông báo đẩy
 qua Internet. Chưa thử thông báo trên màn khóa với quyền thật, chưa nối màn chọn thứ tự trên nhánh của Tiến.
 
+## Rà soát bản gộp #39 · 30/12/2026
+
+Đối chiếu ba tệp với `main` tại `34444ee`. Không thực hiện cuộc gọi SIM.
+
+- `ListeningService` dừng micro và dựng lại thẻ khi đã phát hiện dấu hiệu. Bài thử `CallSessionTest` kiểm tra
+  thẻ đỏ đang chờ mạng giữ nút gọi, không mời gửi thêm và không báo đã gửi.
+- `MainActivity` đọc lại yêu cầu xác nhận khi trở lại app và truyền trạng thái cho trang chính cùng Cài đặt.
+  Bài thử `AlertPolicyTest` kiểm tra mức tự báo cũ cần xác nhận lại.
+- `AutoAlerts` từng bỏ qua chống gửi trùng nếu mất mạng trước POST. Hai yêu cầu báo tay từ hai cuộc gọi còn
+  dùng chung tên tác vụ khiến WorkManager có thể giữ một yêu cầu. Đã tái hiện hai lỗi bằng kiểm thử đơn vị.
+  Bản sửa giữ lượt báo trước khi xếp hàng, trả lại lượt nếu không xếp được và gắn tên tác vụ với từng lần gọi.
+  Kiểm thử có cả tín hiệu mở app tài chính trong lúc xếp hàng và sau khi xếp hàng.
+
+Kiểm thử đơn vị Android đạt 390 bài ứng dụng, 104 bài luật và 14 bài lõi cuộc gọi. Cơ chế chống trùng trực tiếp
+dùng bộ nhớ của tiến trình. Chưa đo trường hợp hệ điều hành kết thúc tiến trình giữa cuộc gọi.
+
 ## Nguồn của PR #22
 
 - [AI-Number-Blocklist tại 6f4f4ab](https://github.com/Shalom-Karr/AI-Number-Blocklist/tree/6f4f4abaafe026e9b3b8909b2325041f4e8ddb39) không khai báo giấy phép tại mốc kiểm tra. Đếm trong bộ nhớ 44.191 số khác nhau đúng dạng E.164, 44.169 số mang mã +1 (khu vực NANP, bao gồm Mỹ và Canada), 0 số +84. Chỉ là tín hiệu cuộc gọi tự động, không kết luận lừa đảo. Chưa xác lập quyền sử dụng thương mại hay phân phối lại. Cấu hình `HOICON_AUTOMATED_CALLS_ENABLED=false` khi triển khai cho tới khi làm rõ quyền. Cấu hình mặc định hiện có vẫn bật nguồn.

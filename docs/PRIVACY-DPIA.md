@@ -123,6 +123,8 @@ này. Bản gộp chỉ dùng cho kiểm thử đã được đồng ý, chưa p
 - Nếu người dùng bấm báo từ thẻ giọng nói trong lúc mất mạng, Android chờ tối đa hai phút trước lần gửi đầu.
   Tiến trình nền kiểm tra lại phiên và quyền. Không gửi lại một yêu cầu có thể đã đến máy chủ. Dữ liệu hẹn giờ gồm
   mã ngẫu nhiên gắn với phiên, thời điểm, cờ gửi tay hoặc mã lời nhắn. Không chứa token, lời nói, nội dung hay số gọi.
+  Tên tác vụ gửi tay dùng giá trị băm của mã phiên ngẫu nhiên kèm mã lần gọi. Tên này chỉ dùng trên máy
+  để tách các cuộc gọi đang chờ mạng, không chứa số điện thoại hay thời điểm sàng lọc dạng rõ.
 - Android kiểm tra phản hồi trong tối đa năm phút. Chỉ hiện quyết định từ thành viên đăng nhập, ẩn chi tiết trên
   màn khóa riêng tư. Nút Gọi ngay mở trình quay số với số người dùng đã chọn trên máy. Người dùng quyết định gọi.
 

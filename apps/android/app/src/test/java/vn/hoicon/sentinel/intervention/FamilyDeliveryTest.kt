@@ -62,6 +62,16 @@ class FamilyDeliveryTest {
         assertNull(storage.deliveryBinding(other))
     }
 
+    @Test fun differentOfflineCallsHaveSeparateOpaqueJobs(): Unit {
+        val binding = UUID.randomUUID().toString()
+        val episode = callEpisode(101)
+        val key = manualWorkName(binding, episode)
+        assertEquals(key, manualWorkName(binding, episode))
+        assertNotEquals(key, manualWorkName(binding, callEpisode(102)))
+        assertNotEquals(key, manualWorkName(UUID.randomUUID().toString(), episode))
+        assertFalse(key.contains(episode))
+    }
+
     @Test fun onlyQueueAnExplicitRequestThatHasNotBeenPosted(): Unit {
         assertTrue(canQueueManual(manual = true, posting = false, offline = true))
         assertFalse(canQueueManual(manual = false, posting = false, offline = true))
