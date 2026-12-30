@@ -1,0 +1,379 @@
+<h2>2. Tính khả thi</h2>
+
+<p class="q">Việc sản xuất sản phẩm là khả thi.</p>
+<p>Căn cứ mạnh nhất là phần đã làm. Bảng {{T:done}} liệt kê những gì kiểm lại được trong kho mã nguồn của nhóm ({{REPO}}), kèm giới hạn của từng phép đo.</p>
+<p class="cap">Bảng {{T:done}}. Những gì đã làm được, tính đến tháng 12/2026</p>
+<table>
+  <tr><th style="width:21%">Hạng mục</th><th style="width:44%">Kết quả đo được</th><th style="width:35%">Giới hạn</th></tr>
+  <tr><td>Khoảng dừng an toàn trên Android</td><td>Gọi đúng <b>8/8 tình huống</b>; màn nhắc hiện trong <b>dưới 0,9 giây ở 18/18 lượt</b></td><td>Máy ảo Android 15, cuộc gọi giả lập. Lô đo tháng 10 chậm hơn: 95% số lượt trong 1,4–1,8 giây. Chưa đo trên máy thật</td></tr>
+  <tr><td>Báo người thân</td><td>Báo lần lượt tối đa ba người, dừng khi có người trả lời; câu trả lời hiện ngay trên máy người được bảo vệ</td><td>Đang gửi qua web; bot Zalo mới chạy bản giả lập</td></tr>
+  <tr><td>Kiểm tra tin nhắn</td><td>Trên 87 tin thật: nhận ra <b>38/40 tin lừa đảo</b>, báo nhầm 6/47 tin thường</td><td>Mẫu nhỏ. Báo nhầm 12,8%, chưa đạt mục tiêu 10%</td></tr>
+  <tr><td>Nghe cùng (người dùng tự bật)</td><td>Nhận dạng tiếng nói ngay trên máy, không lưu âm thanh: 5/6 cuộc gọi lừa đảo báo mức cao, 1/6 mức theo dõi; 0/6 cuộc gọi thường bị báo nhầm</td><td>Thử bằng giọng máy đọc, phải bật loa ngoài. Chỉ có ở bản thử tải từ web, không đưa lên Google Play</td></tr>
+  <tr><td>Gọi video, thủ tục công</td><td>Bản mẫu trên web, dùng dữ liệu có nguồn chính thức và ngày kiểm</td><td>Nội dung chưa qua người duyệt thứ hai; chưa thử với người lớn tuổi</td></tr>
+  <tr><td>Connect cho đối tác</td><td>Bản mẫu bốn công cụ chạy thông suốt với một “ngân hàng” hư cấu; xử lý một yêu cầu trong dưới 4 mili giây (95% số lượt)</td><td>Đo trong một máy, chưa tính đường truyền. Chưa có đối tác thật</td></tr>
+  <tr><td>Chất lượng mã nguồn</td><td><b>3.571 kiểm thử</b> máy chủ, 491 kiểm thử ứng dụng và bộ luật; 110 kịch bản lừa đảo tiếng Việt và 17 ca tấn công chèn lệnh</td><td>Bộ kịch bản chạy ở chế độ mô phỏng, nên nhóm chưa công bố tỷ lệ phát hiện của AI</td></tr>
+</table>
+
+<p><b>Hệ thống hoạt động thế nào.</b> Hình {{F:pipe}} là đường đi của một cuộc gọi lừa đảo. Nửa đầu chạy trên điện thoại bằng luật cố định, không cần mạng và không dùng AI, nên không phụ thuộc máy chủ. Nửa sau chạy trên máy chủ với năm tác tử AI (chấm rủi ro, can thiệp, xác minh, hồ sơ vụ việc, huấn luyện). AI chỉ được nâng mức cảnh báo, không bao giờ hạ dưới mức của luật trên máy: nghiên cứu cho thấy mô hình ngôn ngữ phát hiện lừa đảo khá tốt nhưng dễ bị vượt qua khi kẻ gian đổi cách nói [@shen2024].</p>
+<figure>
+<svg viewBox="0 0 640 344" role="img" aria-label="Đường đi của một cuộc gọi lừa đảo qua SafePause">
+  <defs><marker id="ahp" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0A4F46"/></marker></defs>
+  <rect x="2" y="2" width="636" height="112" rx="8" fill="#FFEDE3" stroke="#C4561D"/>
+  <foreignObject x="2" y="5" width="636" height="20"><div class="fo"><b>TRÊN ĐIỆN THOẠI: luật cố định, không cần mạng, không dùng AI</b></div></foreignObject>
+  <g fill="#fff" stroke="#C4561D"><rect x="12" y="30" width="140" height="74" rx="6"/><rect x="172" y="30" width="140" height="74" rx="6"/><rect x="488" y="30" width="140" height="74" rx="6"/></g>
+  <rect x="332" y="30" width="136" height="74" rx="6" fill="#C4561D"/>
+  <foreignObject x="12" y="30" width="140" height="74"><div class="fo"><span><b>1. Số lạ gọi đến</b><br>chỉ xét số có trong danh bạ hay không</span></div></foreignObject>
+  <foreignObject x="172" y="30" width="140" height="74"><div class="fo"><span><b>2. Mở ngân hàng, ví</b><br>trong lúc nghe hoặc 10 phút sau đó</span></div></foreignObject>
+  <foreignObject x="332" y="30" width="136" height="74"><div class="fo w"><span>3. KHOẢNG DỪNG<br><span style="font-weight:normal">màn hình và giọng nói</span></span></div></foreignObject>
+  <foreignObject x="488" y="30" width="140" height="74"><div class="fo"><span><b>4. Người dùng chọn</b><br>gọi người thân, hoặc giữ nút 3 giây để đi tiếp</span></div></foreignObject>
+  <g stroke="#0A4F46" stroke-width="1.8"><line x1="152" y1="67" x2="170" y2="67" marker-end="url(#ahp)"/><line x1="312" y1="67" x2="330" y2="67" marker-end="url(#ahp)"/><line x1="468" y1="67" x2="486" y2="67" marker-end="url(#ahp)"/></g>
+  <path d="M400 104 V136" stroke="#0A4F46" stroke-width="1.8" marker-end="url(#ahp)" fill="none"/>
+  <foreignObject x="406" y="114" width="232" height="22"><div class="fo l i">chỉ gửi sự kiện, mã băm</div></foreignObject>
+  <rect x="2" y="138" width="636" height="138" rx="8" fill="#E3F1EE" stroke="#0A4F46"/>
+  <foreignObject x="2" y="141" width="636" height="20"><div class="fo"><b>TRÊN MÁY CHỦ: AI hỗ trợ, con người quyết định</b></div></foreignObject>
+  <g fill="#fff" stroke="#0A4F46"><rect x="332" y="166" width="136" height="68" rx="6"/><rect x="172" y="166" width="140" height="68" rx="6"/><rect x="488" y="166" width="140" height="68" rx="6"/></g>
+  <rect x="12" y="166" width="140" height="68" rx="6" fill="#FFE15A" stroke="#0A4F46"/>
+  <foreignObject x="332" y="166" width="136" height="68"><div class="fo"><span><b>5. AI chấm rủi ro</b><br>soạn tóm tắt dễ hiểu</span></div></foreignObject>
+  <foreignObject x="172" y="166" width="140" height="68"><div class="fo"><span><b>6. Báo người thân</b><br>lần lượt, tối đa ba người đã đồng ý</span></div></foreignObject>
+  <foreignObject x="12" y="166" width="140" height="68"><div class="fo"><span><b>7. Người thân trả lời</b><br>“Đừng chuyển tiền”, hiện trên máy cha mẹ</span></div></foreignObject>
+  <foreignObject x="488" y="166" width="140" height="68"><div class="fo"><span><b>Nếu lỡ chuyển tiền: Giờ vàng</b><br>gọi ngân hàng, trình báo, lập hồ sơ</span></div></foreignObject>
+  <g stroke="#0A4F46" stroke-width="1.8"><line x1="332" y1="200" x2="314" y2="200" marker-end="url(#ahp)"/><line x1="172" y1="200" x2="154" y2="200" marker-end="url(#ahp)"/><path d="M558 104 V164" fill="none" stroke-dasharray="5 3" marker-end="url(#ahp)"/></g>
+  <foreignObject x="6" y="238" width="628" height="36"><div class="fo"><span><b>Rào chắn quanh AI:</b> che dữ liệu định danh · trần ngân sách · chờ tối đa 4 giây, lỗi thì dùng câu soạn sẵn · lời kẻ gian là dữ liệu không tin cậy</span></div></foreignObject>
+  <rect x="2" y="286" width="636" height="54" rx="8" fill="#0A4F46"/>
+  <foreignObject x="2" y="286" width="636" height="54"><div class="fo w"><span>Mất mạng, mất máy chủ hay AI lỗi: các bước 1–4 vẫn chạy đủ.<br>AI chỉ được NÂNG mức cảnh báo, không bao giờ hạ.</span></div></foreignObject>
+</svg>
+<figcaption>Hình {{F:pipe}}. Đường đi của một cuộc gọi lừa đảo qua {{NAME}}
+<span>Nguồn: thiết kế và mã nguồn của nhóm. Phần trên điện thoại đã chạy trên máy ảo; phần báo người thân đã chạy qua web, chưa chạy với bot Zalo thật.</span></figcaption>
+</figure>
+
+<p><b>Cuộc gọi video giả mặt: vì sao xác minh chứ không “bắt deepfake”.</b> Công cụ phát hiện deepfake đã có trên thị trường: điện thoại Honor có sẵn tính năng này ở Việt Nam [@honor], ScamCheck của Trend Micro quét được khi người dùng bấm chia sẻ màn hình [@scamcheck]. Nhưng độ tin cậy giảm mạnh ngoài phòng thí nghiệm. Bộ đánh giá Deepfake-Eval-2024 cho thấy chỉ số AUC của các mô hình video mở giảm khoảng 50% trên video thật ngoài đời [@dfeval]; một nghiên cứu khác ghi nhận AUC giảm từ 0,804 xuống 0,560 khi video họp bị nén còn 270 điểm ảnh [@vcf]. Nếu ứng dụng báo “người thật” mà sai, người dùng mất tiền vì tin máy. Vì vậy sản phẩm <b>chỉ cảnh báo một chiều</b>: có thể nói “dừng lại”, không bao giờ nói “đây là người thật” (Hình {{F:video}}). Việc chính là kéo người dùng ra khỏi cuộc gọi và gọi lại số đã lưu, đúng khuyến nghị của Cục Điều tra Liên bang Mỹ và Ủy ban Thương mại Liên bang Mỹ [@fbi; @ftc_call].</p>
+<figure>
+<svg viewBox="0 0 640 232" role="img" aria-label="Quy trình xác minh khi người thân gọi video xin tiền">
+  <defs><marker id="ahv" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0A4F46"/></marker></defs>
+  <rect x="4" y="60" width="112" height="84" rx="6" fill="#FFEDE3" stroke="#C4561D"/>
+  <foreignObject x="4" y="60" width="112" height="84"><div class="fo"><span><b>Người thân gọi video, hỏi tiền</b><br>mặt đúng, giọng đúng</span></div></foreignObject>
+  <rect x="140" y="60" width="104" height="84" rx="6" fill="#C4561D"/>
+  <foreignObject x="140" y="60" width="104" height="84"><div class="fo w"><span>Chưa chuyển tiền khi còn đang gọi</span></div></foreignObject>
+  <g fill="#fff" stroke="#0A4F46"><rect x="268" y="4" width="146" height="60" rx="6"/><rect x="268" y="72" width="146" height="60" rx="6"/><rect x="268" y="140" width="146" height="60" rx="6"/></g>
+  <foreignObject x="268" y="4" width="146" height="60"><div class="fo"><span><b>Mật khẩu gia đình</b><br>hoặc chuyện chỉ hai người biết</span></div></foreignObject>
+  <foreignObject x="268" y="72" width="146" height="60"><div class="fo"><span><b>Thử thách ngẫu nhiên</b><br>đưa tay ngang mặt, ấn vào má</span></div></foreignObject>
+  <foreignObject x="268" y="140" width="146" height="60"><div class="fo"><span><b>Cúp máy, gọi lại</b><br>số đã lưu, bằng cuộc gọi thường</span></div></foreignObject>
+  <g fill="#FFEDE3" stroke="#C4561D"><rect x="446" y="4" width="190" height="60" rx="6"/><rect x="446" y="72" width="190" height="60" rx="6"/></g>
+  <rect x="446" y="140" width="190" height="60" rx="6" fill="#E3F1EE" stroke="#0A4F46"/>
+  <foreignObject x="446" y="4" width="190" height="60"><div class="fo"><span><b>Sai hoặc né tránh:</b> cúp máy, nhờ người nhà gọi giúp</span></div></foreignObject>
+  <foreignObject x="446" y="72" width="190" height="60"><div class="fo"><span><b>Hình vỡ, từ chối làm:</b> cúp máy. <b>Hình bình thường:</b> vẫn phải gọi lại</span></div></foreignObject>
+  <foreignObject x="446" y="140" width="190" height="60"><div class="fo"><span><b>Gặp đúng người ở số đã lưu:</b> lúc đó mới bàn chuyện tiền</span></div></foreignObject>
+  <g stroke="#0A4F46" stroke-width="1.8" fill="none"><line x1="116" y1="102" x2="138" y2="102" marker-end="url(#ahv)"/><path d="M244 102 H256 V34 H266" marker-end="url(#ahv)"/><line x1="244" y1="102" x2="266" y2="102" marker-end="url(#ahv)"/><path d="M256 102 V170 H266" marker-end="url(#ahv)"/><line x1="414" y1="34" x2="444" y2="34" marker-end="url(#ahv)"/><line x1="414" y1="102" x2="444" y2="102" marker-end="url(#ahv)"/><line x1="414" y1="170" x2="444" y2="170" marker-end="url(#ahv)"/></g>
+  <foreignObject x="4" y="206" width="632" height="24"><div class="fo i">Ứng dụng không xem và không ghi cuộc gọi. Không nhánh nào kết luận “đây là người thật”.</div></foreignObject>
+</svg>
+<figcaption>Hình {{F:video}}. Quy trình xác minh khi người thân gọi video xin tiền
+<span>Nguồn: thiết kế của nhóm, dựa trên [@fbi; @ftc_call; @gotcha]. Thử thách trước ống kính chỉ là dấu hiệu phụ: trong nghiên cứu GOTCHA, động tác che tay làm hỏng phần lớn video giả, nhưng công cụ giả mặt mới đang vượt qua dần.</span></figcaption>
+</figure>
+<p>Song song, nhóm nghiên cứu mô hình chấm khung hình ngay trên máy. Mô hình chỉ được đưa vào sản phẩm khi đạt AUC từ 0,8 trên video nén ở 270–360 điểm ảnh, đo trên bộ dữ liệu mà mô hình chưa từng thấy, và cũng chỉ để nâng mức cảnh báo.</p>
+<p>Hai nhánh Gọi video và Thủ tục công đã có bản mẫu chạy trên web, mở được cả khi mất mạng (Hình {{F:proto}}). Màn thủ tục có bảy nhóm việc, mỗi việc nêu ba bước nên làm, điều cán bộ thật không bao giờ yêu cầu và kênh chính thức kèm nguồn; có nút đọc to cho người ít chữ.</p>
+<figure>
+<div class="shots five">
+  <div><img src="{{ROOT}}/chung-ket/img/web-goi-video-1.png" alt="Ba bước khi người thân gọi video hỏi tiền"><span>a) Người thân gọi video hỏi tiền</span></div>
+  <div><img src="{{ROOT}}/chung-ket/img/web-goi-video-result.png" alt="Kết quả khi hình bị méo"><span>b) Hình méo: khuyên cúp máy</span></div>
+  <div><img src="{{ROOT}}/chung-ket/img/web-thu-tuc-list.png" alt="Danh sách bảy nhóm thủ tục"><span>c) Bảy nhóm thủ tục</span></div>
+  <div><img src="{{ROOT}}/chung-ket/img/web-thu-tuc-vneid.png" alt="Ba việc làm ngay với VNeID"><span>d) VNeID: ba việc làm ngay</span></div>
+</div>
+<figcaption>Hình {{F:proto}}. Bản mẫu nhánh Gọi video (a, b) và nhánh Thủ tục công (c, d)
+<span>Nguồn: ảnh chụp bản mẫu web của nhóm, ngày 30/12/2026. Nội dung thủ tục đang được duyệt, chưa thử với người lớn tuổi.</span></figcaption>
+</figure>
+
+<p><b>Gắn vào ứng dụng ngân hàng, và con đường tới VNeID.</b> Connect cho phép ứng dụng của đối tác hỏi lõi {{NAME}} trước khi khách bấm chuyển tiền (Hình {{F:connect}}). Đối tác không phải gửi tên, số tài khoản hay số dư. Bản mẫu dùng MCP, giao thức mở để trợ lý AI trong ứng dụng gọi công cụ bên ngoài; bản chính thức có thêm API thông thường. Với VNeID, nhóm nói rõ: tổ chức tư nhân không được kết nối trực tiếp mà phải qua tổ chức cung cấp dịch vụ xác thực điện tử [@nd69], cần pháp nhân và thỏa thuận với cơ quan quản lý. Vì vậy VNeID là hướng sau năm 2029, <b>không tính vào doanh thu</b>; trước mắt nhánh Thủ tục công chỉ dẫn người dân tới đúng ứng dụng chính thức.</p>
+<figure>
+<svg viewBox="0 0 640 214" role="img" aria-label="Luồng tích hợp SafePause Connect trong ứng dụng ngân hàng">
+  <defs><marker id="ahn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0A4F46"/></marker></defs>
+  <g fill="#0A4F46"><rect x="4" y="4" width="136" height="32" rx="6"/><rect x="170" y="4" width="136" height="32" rx="6"/><rect x="336" y="4" width="136" height="32" rx="6"/><rect x="502" y="4" width="134" height="32" rx="6"/></g>
+  <foreignObject x="4" y="4" width="136" height="32"><div class="fo w">Khách hàng</div></foreignObject>
+  <foreignObject x="170" y="4" width="136" height="32"><div class="fo w">Ứng dụng ngân hàng</div></foreignObject>
+  <foreignObject x="336" y="4" width="136" height="32"><div class="fo w">{{NAME}} Connect</div></foreignObject>
+  <foreignObject x="502" y="4" width="134" height="32"><div class="fo w">Người thân</div></foreignObject>
+  <g stroke="#9DB8B3" stroke-dasharray="4 3"><line x1="72" y1="36" x2="72" y2="210"/><line x1="238" y1="36" x2="238" y2="210"/><line x1="404" y1="36" x2="404" y2="210"/><line x1="569" y1="36" x2="569" y2="210"/></g>
+  <g stroke="#0A4F46" stroke-width="1.8"><line x1="72" y1="68" x2="235" y2="68" marker-end="url(#ahn)"/><line x1="238" y1="100" x2="401" y2="100" marker-end="url(#ahn)"/><line x1="404" y1="132" x2="241" y2="132" marker-end="url(#ahn)"/><line x1="238" y1="164" x2="75" y2="164" marker-end="url(#ahn)"/><line x1="404" y1="196" x2="566" y2="196" marker-end="url(#ahn)"/></g>
+  <foreignObject x="76" y="42" width="158" height="25"><div class="fo">1. Bấm chuyển tiền</div></foreignObject>
+  <foreignObject x="242" y="68" width="158" height="31"><div class="fo">2. Có dấu hiệu rủi ro không?</div></foreignObject>
+  <foreignObject x="242" y="102" width="158" height="29"><div class="fo">3. Nên dừng, kèm lý do</div></foreignObject>
+  <foreignObject x="76" y="134" width="158" height="29"><div class="fo">4. Màn dừng, khách tự quyết</div></foreignObject>
+  <foreignObject x="408" y="168" width="158" height="27"><div class="fo">5. Hỏi, nếu khách đồng ý</div></foreignObject>
+  <foreignObject x="476" y="46" width="160" height="80"><div class="fo i">Không nhận tên, số tài khoản, số dư. Mỗi đối tác một khóa và hạn mức riêng.</div></foreignObject>
+</svg>
+<figcaption>Hình {{F:connect}}. {{NAME}} Connect trong ứng dụng ngân hàng
+<span>Nguồn: thiết kế của nhóm. Bước 2–3 đã chạy ở bản mẫu với ngân hàng hư cấu; bước 5 là kế hoạch.</span></figcaption>
+</figure>
+
+<p><b>Chương trình vùng đồng bào dân tộc thiểu số.</b> Nhóm không tự dịch và không để AI tự dịch. Một chương trình xã gồm bốn việc: (1) cùng công an xã và trưởng thôn chọn 20 câu cảnh báo cần nhất; (2) người bản ngữ được trả công dịch, thu âm, người thứ hai nghe và duyệt; (3) đưa giọng nói vào ứng dụng ở chế độ ít chữ, nhiều hình; (4) mười buổi tập tại thôn, mỗi buổi khoảng 40 hộ. Hộ chưa có điện thoại thông minh vẫn nhận thẻ tranh và câu cảnh báo phát qua loa thôn. Nhóm không làm lại phần các tỉnh đã làm tốt: “Trợ lý Nhân dân” ở Lào Cai và Lai Châu đã hỗ trợ điền hồ sơ bằng tiếng Việt và tiếng Mông [@vneco_mien]. {{NAME}} bổ sung lớp chống lừa đảo cạnh đó. Đây là kế hoạch; đến nay chưa có xã nào nhận lời.</p>
+
+<p class="cap">Bảng {{T:gaps}}. Những gì chưa có và kế hoạch lấp</p>
+<table>
+  <tr><th style="width:24%">Chưa có</th><th style="width:54%">Kế hoạch</th><th style="width:22%">Hạn</th></tr>
+  <tr><td>Số đo trên điện thoại thật</td><td>Đo lại khoảng dừng trên ba dòng máy phổ biến; công bố cả lượt chậm</td><td>Tháng 01/2027</td></tr>
+  <tr><td>Người dùng thật</td><td>Thí điểm 20–30 gia đình dịp Tết, người từ 18 tuổi, có văn bản đồng ý</td><td>25/01 – 28/02/2027</td></tr>
+  <tr><td>Khảo sát nhu cầu và giá</td><td>Bảng hỏi đã soạn cho khoảng 350 người, thử ba mức giá; 8–10 phỏng vấn sâu trường học, ngân hàng, cán bộ xã</td><td>Tháng 01–02/2027</td></tr>
+  <tr><td>Kết quả với AI thật, bot Zalo thật</td><td>Chạy lại 110 kịch bản và 17 ca chèn lệnh với mô hình thật; đăng ký bot Zalo, đo thời gian giao tin</td><td>Tháng 01–02/2027</td></tr>
+  <tr><td>Pháp nhân, đối tác</td><td>Lập doanh nghiệp; một trường, một xã, một ví hoặc ngân hàng số nhận thử</td><td>Quý II–III/2027</td></tr>
+</table>
+<p>Ba dòng đầu nhóm từng đặt mục tiêu xong trước Bán kết nhưng chưa kịp, nên dời hạn và ghi lại ở đây.</p>
+
+<p class="q">Cơ cấu chi phí và giá thành hợp lý.</p>
+<p>Phần phát hiện chạy trên máy nên không tốn máy chủ; AI chỉ được gọi khi có sự cố hoặc khi người dùng hỏi. Bảng {{T:unit}} tính theo bảng giá công khai của nhà cung cấp mô hình và tin nhắn [@gemini_price; @claude_price; @zbs].</p>
+<p class="cap">Bảng {{T:unit}}. Đơn vị kinh tế: mỗi khách hàng đóng góp bao nhiêu (đồng/tháng, ước tính)</p>
+<table>
+  <tr><th style="width:40%">Chỉ tiêu</th><th style="width:20%">Gia đình miễn phí</th><th style="width:20%">Gia đình trả phí</th><th style="width:20%">Người dùng qua Connect</th></tr>
+  <tr><td>Doanh thu bình quân</td><td class="n">0</td><td class="n">45.000</td><td class="n">5.000</td></tr>
+  <tr><td>Chi phí biến đổi (AI, giọng nói, tin nhắn, phí thu tiền)</td><td class="n">600</td><td class="n">6.900</td><td class="n">2.000</td></tr>
+  <tr class="sum"><td>Phần góp vào chi phí chung</td><td class="n">−600</td><td class="n">38.100 (85%)</td><td class="n">3.000 (60%)</td></tr>
+  <tr class="us"><td>Nuôi được bao nhiêu gia đình miễn phí</td><td class="n">–</td><td class="n">khoảng 63</td><td class="n">5</td></tr>
+</table>
+<p>Một chương trình xã 40 triệu đồng gồm 12 triệu đồng chi trực tiếp (người bản ngữ 4 triệu, đi lại 4 triệu, in thẻ tranh 2 triệu, bồi dưỡng trưởng thôn và Đoàn xã 2 triệu); phần còn lại góp vào nhân sự và vận hành. Với 400 hộ, chi phí cho nhà tài trợ khoảng 100.000 đồng mỗi hộ. Mức giá 49.000 đồng/tháng là giả định, chưa khảo sát; gói năm 490.000 đồng đang cao hơn gói Family của Truecaller trên App Store Việt Nam (455.000 đồng) [@truecaller_price], nên khảo sát sẽ thử cả các mức thấp hơn.</p>
+
+<p class="q">Nêu rõ những thuận lợi, khó khăn trong quá trình sản xuất, kinh doanh sản phẩm dịch vụ.</p>
+<p class="cap">Bảng {{T:swot}}. Thuận lợi và khó khăn theo khung SWOT</p>
+<table class="flow">
+  <tr><th style="width:11%"></th><th style="width:44.5%">Thuận lợi</th><th style="width:44.5%">Khó khăn</th></tr>
+  <tr><td><b>Bên trong</b></td><td>Bản chạy thử đủ ba phần: ứng dụng, web, máy chủ. Một lõi dùng cho nhiều nhánh nên mở rộng rẻ. Riêng tư từ thiết kế. Kho 110 kịch bản tiếng Việt. Chi phí vận hành thấp.</td><td>Năm sinh viên, chưa có người chuyên bán hàng và pháp lý. Chưa có người dùng thật, đối tác, pháp nhân, khảo sát. Mới đo trên máy ảo; phần cảnh báo tự động chỉ có trên Android. Năm nhánh dễ dàn trải.</td></tr>
+  <tr><td><b>Bên ngoài</b></td><td>Trước 01/3/2027, ngân hàng phải có dịch vụ hạn mức và thời gian chờ cho giao dịch [@cv6190], cùng hướng “dừng lại trước khi chuyển”. Luật Bảo vệ dữ liệu cá nhân [@luat91] và Luật Trí tuệ nhân tạo [@luatai] đã rõ. TP.HCM hỗ trợ không hoàn lại 50–500 triệu đồng cho dự án khởi nghiệp sáng tạo [@hcm64].</td><td>Google, Viettel, ngân hàng và ví đều đang tự làm lớp chống lừa đảo. Người dùng cá nhân có thể không trả tiền. Chính sách quyền của Google Play có thể đổi. Kẻ gian chuyển sang gọi qua Zalo, nơi ứng dụng chưa thấy được. Một lần báo nhầm lớn làm mất lòng tin.</td></tr>
+</table>
+
+<p class="q">Sản phẩm có tính cạnh tranh (minh chứng nếu có).</p>
+<p>Minh chứng cho mô hình “tổ chức trả tiền, khách hàng được bảo vệ”: tháng 8/2026 ngân hàng BPI của Philippines tặng khách hàng 12 tháng gói trả phí của ứng dụng Whoscall [@bpi_insider]; tháng 11/2026 ngân hàng RCBC gia hạn hợp tác với chính ứng dụng này [@rcbc]. Tại Việt Nam, ACB cho biết đã chặn hơn 20.000 giao dịch gian lận, bảo vệ khoảng 1.500 tỷ đồng trong 6 tháng đầu năm 2025 [@acb1500], bình quân 75 triệu đồng mỗi giao dịch. Số tiền đó bằng phí Connect của 1.250 khách hàng trong một năm: đối tác hòa vốn nếu ngăn thêm được một vụ trên mỗi 1.250 khách hàng mỗi năm. Đây là minh chứng cho mô hình, chưa phải cho sản phẩm của nhóm.</p>
+
+<h2>3. Tính độc đáo, sáng tạo</h2>
+
+<p class="q">Sản phẩm dịch vụ là hoàn toàn mới chưa có trên thị trường. Nếu là sản phẩm đã có trên thị trường thì cần nêu giá trị khác biệt của sản phẩm so với các sản phẩm khác.</p>
+<p>Chống lừa đảo không phải thị trường mới, và nhóm không phải bên đầu tiên nghĩ tới người thân: Truecaller, Trend Micro và Aura đã đưa người nhà vào cuộc ở nước ngoài trong năm 2026 [@tc_truecaller; @trend_fc; @aura_tfa]. Nhóm coi đó là bằng chứng hướng đi đúng. Bảng {{T:compare}} so sánh theo bốn câu hỏi mà người bị lừa cần nhất.</p>
+<p class="cap">Bảng {{T:compare}}. So sánh với các giải pháp hiện có (rà soát của nhóm, tính đến tháng 12/2026)</p>
+<table>
+  <tr><th style="width:23%">Giải pháp</th><th style="width:29%">Bật lúc nào, cần điều kiện gì</th><th style="width:21%">Người thân có tham gia?</th><th style="width:27%">Phần còn trống</th></tr>
+  <tr><td>nTrust, Chống Lừa Đảo [@ntrust; @cld]</td><td>Khi người dùng tự nhớ ra mà tra cứu</td><td class="c">Không</td><td>Người đang hoảng sợ không đi tra</td></tr>
+  <tr><td>SIMO, cảnh báo của ngân hàng, ví [@simo12]</td><td>Ở bước chuyển tiền, khi tài khoản nhận đã bị báo</td><td class="c">Không</td><td>Không thấy cuộc gọi đang ép khách; tài khoản mới thì lọt</td></tr>
+  <tr><td>FAI 2.0 của FPT [@fai]</td><td>Báo ngay sau khi cuộc gọi kết thúc; cần SIM FPT, 9.000 đồng/tháng</td><td class="c">Không</td><td>Không dừng ở lúc mở ngân hàng</td></tr>
+  <tr><td>Truecaller [@tc_truecaller]</td><td>Khi số gọi đến đã bị gắn nhãn xấu</td><td class="c">Có: ngắt cuộc gọi từ xa</td><td>Kẻ gian đổi số liên tục; không thấy bước chuyển tiền</td></tr>
+  <tr><td>Google, cảnh báo cho ứng dụng tài chính [@google_incall]</td><td>Khi đang chia sẻ màn hình với số lạ, ngân hàng có tham gia</td><td class="c">Không</td><td>Chưa công bố cho Việt Nam</td></tr>
+  <tr><td>Honor, Trend Micro ScamCheck [@honor; @scamcheck]</td><td>Chấm video giả trong cuộc gọi; cần máy Honor, hoặc tự bấm quét</td><td class="c">ScamCheck có nhóm gia đình</td><td>Nhóm chưa thấy số đo độc lập trên video nén</td></tr>
+  <tr><td>Trợ lý Nhân dân, Lào Cai và Lai Châu [@vneco_mien]</td><td>Khi người dân làm thủ tục</td><td class="c">Không</td><td>Hỗ trợ hồ sơ, không nhắm vào chống lừa đảo</td></tr>
+  <tr class="us"><td>{{NAME}}</td><td>Tự bật khi đang nghe số lạ mà mở ngân hàng; không cần số đã bị báo, không cần ngân hàng tham gia</td><td class="c">Có: nhận tóm tắt và cùng quyết định</td><td>Chưa thấy cuộc gọi qua Zalo; chưa đo trên máy thật</td></tr>
+</table>
+<p><b>Tại Việt Nam, nhóm chưa thấy giải pháp nào dừng đúng lúc sắp chuyển tiền và gọi người thân vào cuộc, bằng tiếng Việt (tính đến tháng 12/2026).</b> Phạm vi rà soát là các giải pháp trong bảng và tìm kiếm công khai. Đối thủ gần nhất cần theo dõi là Viettel: tháng 12/2026 đơn vị này cho biết đang phát triển AI phân tích cuộc gọi ngay trên máy, kèm cảnh báo cho gia đình [@viettel].</p>
+
+<p class="q">Tính khác biệt, tính độc đáo, có áp dụng công nghệ mà các đối thủ không thể cạnh tranh hoặc sản xuất được.</p>
+<p>Nhóm không cho rằng đối thủ “không thể” làm. Nhóm nêu năm điểm khác biệt, kèm điểm yếu thật của từng điểm.</p>
+<p class="cap">Bảng {{T:diff}}. Năm điểm khác biệt và điểm yếu hiện tại</p>
+<table>
+  <tr><th style="width:33%">Điểm khác biệt</th><th style="width:35%">Vì sao có giá trị</th><th style="width:32%">Điểm yếu hiện tại</th></tr>
+  <tr><td><b>1. Dừng theo chuỗi hành vi</b>, không theo danh sách số xấu</td><td>Kẻ gian đổi số, đổi kịch bản, nhưng luôn phải đưa nạn nhân tới bước chuyển tiền. Chạy được khi mất mạng</td><td>Dừng cả một số cuộc gọi lạ hợp lệ; tỷ lệ này chưa đo ngoài đời</td></tr>
+  <tr><td><b>2. Người thân cùng quyết định</b>, không điều khiển máy</td><td>Phá đúng thủ đoạn cô lập nạn nhân; giữ được sự tôn trọng với cha mẹ</td><td>Người thân có thể không trả lời kịp, nên báo lần lượt ba người</td></tr>
+  <tr><td><b>3. Xác minh người, không đoán video</b></td><td>Không lỗi thời khi công cụ giả mặt tốt lên, vì bằng chứng nằm ngoài cuộc gọi</td><td>Phụ thuộc người dùng làm theo ba bước lúc đang cuống</td></tr>
+  <tr><td><b>4. Một lõi cho nhiều cộng đồng</b></td><td>Thêm một dân tộc, một thủ tục hay một ngân hàng chỉ là thêm nội dung, không viết lại hệ thống</td><td>Nội dung cần người duyệt và cập nhật liên tục</td></tr>
+  <tr><td><b>5. Trung lập</b> giữa các ngân hàng, ví, nhà mạng</td><td>Bảo vệ được cả nhà dù mỗi người dùng một ngân hàng; đối tác nào cũng gắn vào được</td><td>Cần pháp nhân và đối tác đầu tiên</td></tr>
+</table>
+<p><b>Nhóm chủ động không làm:</b> ghi âm cuộc gọi; đọc tin nhắn; hứa “phát hiện deepfake”; tự khóa tài khoản thay ngân hàng; để AI tự dịch tiếng dân tộc. Mỗi điều “không” đều đổi lấy sự tin cậy, thứ mà một sản phẩm an toàn không mua lại được.</p>
+
+<p class="q">Việc sản xuất sản phẩm được tạo ra bởi quá trình đổi mới sáng tạo dẫn đến có chi phí thấp, giá cả cạnh tranh vượt trội so với các đối thủ khác.</p>
+<p>Ba lựa chọn giữ chi phí thấp: phát hiện bằng luật trên máy nên chạy được trên điện thoại phổ thông; ưu tiên mô hình AI nhỏ, có trần ngân sách và câu soạn sẵn; người thân dùng web hoặc Zalo nên không phải cài thêm ứng dụng. Nhờ đó một gia đình miễn phí chỉ tốn khoảng 600 đồng mỗi tháng. Gói gia đình 49.000 đồng thấp hơn nhiều so với 32–50 USD mỗi tháng của Aura ở Mỹ [@aura], nhưng nhóm không tuyên bố “rẻ nhất” khi chưa có khảo sát giá.</p>
+
+<h2>4. Kế hoạch sản xuất, kinh doanh</h2>
+
+<p class="q">Có kế hoạch sản xuất hàng hóa dịch vụ rõ ràng.</p>
+<p>Kế hoạch đi qua ba chặng, mỗi chặng trả lời một câu hỏi và có điều kiện đi tiếp hay dừng (Hình {{F:gantt}}, Bảng {{T:stages}}). Quy tắc chung: <b>chỉ tăng chi phí cố định khi đã có hợp đồng</b>.</p>
+<figure>
+<svg viewBox="0 0 640 278" role="img" aria-label="Lộ trình 2027 đến 2029">
+  <g fill="#0A4F46"><rect x="112" y="4" width="288" height="22"/><rect x="402" y="4" width="116" height="22"/><rect x="520" y="4" width="116" height="22"/></g>
+  <foreignObject x="112" y="4" width="288" height="22"><div class="fo w">2027</div></foreignObject><foreignObject x="402" y="4" width="116" height="22"><div class="fo w">2028</div></foreignObject><foreignObject x="520" y="4" width="116" height="22"><div class="fo w">2029</div></foreignObject>
+  <g fill="#E3F1EE"><rect x="112" y="28" width="71" height="18"/><rect x="184.500" y="28" width="71" height="18"/><rect x="257" y="28" width="71" height="18"/><rect x="329" y="28" width="71" height="18"/><rect x="402" y="28" width="116" height="18"/><rect x="520" y="28" width="116" height="18"/></g>
+  <foreignObject x="112" y="28" width="71" height="18"><div class="fo">Quý I</div></foreignObject><foreignObject x="184" y="28" width="71" height="18"><div class="fo">Quý II</div></foreignObject><foreignObject x="257" y="28" width="71" height="18"><div class="fo">Quý III</div></foreignObject><foreignObject x="329" y="28" width="71" height="18"><div class="fo">Quý IV</div></foreignObject><foreignObject x="402" y="28" width="116" height="18"><div class="fo">nhân rộng</div></foreignObject><foreignObject x="520" y="28" width="116" height="18"><div class="fo">hòa vốn</div></foreignObject>
+  <g stroke="#C9D9D6"><line x1="4" y1="86" x2="636" y2="86"/><line x1="4" y1="124" x2="636" y2="124"/><line x1="4" y1="162" x2="636" y2="162"/><line x1="4" y1="200" x2="636" y2="200"/><line x1="4" y1="238" x2="636" y2="238"/></g>
+  <foreignObject x="2" y="50" width="108" height="34"><div class="fo l"><b>Gia đình</b></div></foreignObject><foreignObject x="2" y="88" width="108" height="34"><div class="fo l"><b>Gọi video, thủ tục công</b></div></foreignObject><foreignObject x="2" y="126" width="108" height="34"><div class="fo l"><b>Trường học, bản làng</b></div></foreignObject><foreignObject x="2" y="164" width="108" height="34"><div class="fo l"><b>Connect</b></div></foreignObject><foreignObject x="2" y="202" width="108" height="34"><div class="fo l"><b>Tổ chức, vốn</b></div></foreignObject><foreignObject x="2" y="240" width="108" height="34"><div class="fo l"><b>Cuối kỳ</b></div></foreignObject>
+  <g fill="#FFEDE3" stroke="#C4561D"><rect x="114" y="52" width="68" height="31" rx="4"/><rect x="186" y="52" width="68" height="31" rx="4"/><rect x="258" y="52" width="140" height="31" rx="4"/><rect x="404" y="52" width="230" height="31" rx="4"/></g>
+  <foreignObject x="114" y="52" width="68" height="31"><div class="fo s">Máy thật, thí điểm Tết</div></foreignObject><foreignObject x="186" y="52" width="68" height="31"><div class="fo s">Google Play</div></foreignObject><foreignObject x="258" y="52" width="140" height="31"><div class="fo s">Gói trả phí, mùa tân sinh viên</div></foreignObject><foreignObject x="404" y="52" width="230" height="31"><div class="fo s">Mở rộng ngoài TP.HCM</div></foreignObject>
+  <g fill="#FFF3C2" stroke="#B08900"><rect x="114" y="90" width="68" height="31" rx="4"/><rect x="186" y="90" width="68" height="31" rx="4"/><rect x="258" y="90" width="140" height="31" rx="4"/><rect x="404" y="90" width="230" height="31" rx="4"/></g>
+  <foreignObject x="114" y="90" width="68" height="31"><div class="fo s">Thử với người 55+</div></foreignObject><foreignObject x="186" y="90" width="68" height="31"><div class="fo s">Vào bản chính</div></foreignObject><foreignObject x="258" y="90" width="140" height="31"><div class="fo s">Đo mô hình chấm khung hình</div></foreignObject><foreignObject x="404" y="90" width="230" height="31"><div class="fo s">Thêm thủ tục, kiểm lại ba tháng một lần</div></foreignObject>
+  <g fill="#E3F1EE" stroke="#0A4F46"><rect x="186" y="128" width="68" height="31" rx="4"/><rect x="258" y="128" width="140" height="31" rx="4"/><rect x="404" y="128" width="112" height="31" rx="4"/><rect x="522" y="128" width="112" height="31" rx="4"/><rect x="186" y="166" width="68" height="31" rx="4"/><rect x="258" y="166" width="140" height="31" rx="4"/><rect x="404" y="166" width="112" height="31" rx="4"/><rect x="522" y="166" width="112" height="31" rx="4"/></g>
+  <foreignObject x="186" y="128" width="68" height="31"><div class="fo s">Chọn xã, duyệt câu</div></foreignObject><foreignObject x="258" y="128" width="140" height="31"><div class="fo s">2 trường, 1 xã</div></foreignObject><foreignObject x="404" y="128" width="112" height="31"><div class="fo s">4 trường, 4 xã</div></foreignObject><foreignObject x="522" y="128" width="112" height="31"><div class="fo s">7 trường, 8 xã</div></foreignObject>
+  <foreignObject x="186" y="166" width="68" height="31"><div class="fo s">Môi trường thử</div></foreignObject><foreignObject x="258" y="166" width="140" height="31"><div class="fo s">Đối tác đầu tiên chạy thử</div></foreignObject><foreignObject x="404" y="166" width="112" height="31"><div class="fo s">2 đối tác</div></foreignObject><foreignObject x="522" y="166" width="112" height="31"><div class="fo s">3 đối tác</div></foreignObject>
+  <g fill="#fff" stroke="#5A3E36"><rect x="114" y="204" width="68" height="31" rx="4"/><rect x="186" y="204" width="212" height="31" rx="4"/><rect x="404" y="204" width="112" height="31" rx="4"/><rect x="522" y="204" width="112" height="31" rx="4"/></g>
+  <foreignObject x="114" y="204" width="68" height="31"><div class="fo s">Khảo sát giá</div></foreignObject><foreignObject x="186" y="204" width="212" height="31"><div class="fo s">Pháp nhân, vòng hạt giống 2 tỷ đồng</div></foreignObject><foreignObject x="404" y="204" width="112" height="31"><div class="fo s">8 người</div></foreignObject><foreignObject x="522" y="204" width="112" height="31"><div class="fo s">12 người</div></foreignObject>
+  <g fill="#0A4F46"><rect x="258" y="242" width="140" height="31" rx="4"/><rect x="404" y="242" width="112" height="31" rx="4"/><rect x="522" y="242" width="112" height="31" rx="4"/></g>
+  <foreignObject x="258" y="242" width="140" height="31"><div class="fo w s">15.000 hộ</div></foreignObject><foreignObject x="404" y="242" width="112" height="31"><div class="fo w s">60.000 hộ</div></foreignObject><foreignObject x="522" y="242" width="112" height="31"><div class="fo w s">150.000 hộ</div></foreignObject>
+</svg>
+<figcaption>Hình {{F:gantt}}. Lộ trình 2027–2029 theo từng nhánh
+<span>Nguồn: kế hoạch của nhóm. Mọi mốc là mục tiêu, chưa đạt.</span></figcaption>
+</figure>
+<p class="cap">Bảng {{T:stages}}. Ba chặng và điều kiện đi tiếp hay dừng (ngưỡng do nhóm đề xuất)</p>
+<table class="flow">
+  <tr><th style="width:21%">Chặng</th><th style="width:41%">Đi tiếp nếu</th><th style="width:38%">Dừng hoặc rẽ nếu</th></tr>
+  <tr><td><b>1. Người ta có dùng không?</b><br>Đến giữa 2027</td><td>Từ 30 gia đình dùng liên tục 30 ngày; từ 60% hộ được mời cấp đủ quyền; từ 50% cảnh báo có người thân phản hồi trong 5 phút; không quá một lần báo nhầm mỗi hộ mỗi tuần</td><td>Tỷ lệ cấp quyền dưới 40%: rút về Hỏi nhanh và vòng tin cậy trên web, Zalo</td></tr>
+  <tr><td><b>2. Có ai trả tiền không?</b><br>Giữa 2027 – 2028</td><td>Có một hợp đồng đối tác, hoặc ba trường, xã gia hạn chương trình; từ 5% gia đình dùng thử chuyển sang trả phí</td><td>Không có hợp đồng tổ chức nào: ngừng bán cho ngân hàng, giữ đội 5–6 người, sống bằng gói gia đình và chương trình</td></tr>
+  <tr><td><b>3. Có nhân rộng được không?</b><br>Từ 2029</td><td>Hiệu quả được bên thứ ba kiểm chứng</td><td>Chưa kiểm chứng được: chưa mở sang nước khác</td></tr>
+</table>
+
+<p class="q">Phân tích và đánh giá rủi ro.</p>
+<p class="cap">Bảng {{T:risk}}. Tám rủi ro chính và cách ứng phó</p>
+<table>
+  <tr><th style="width:36%">Rủi ro</th><th style="width:14%">Khả năng / tác động</th><th style="width:50%">Cách ứng phó</th></tr>
+  <tr><td>Trên máy thật, khoảng dừng chậm hoặc bị hệ điều hành tắt</td><td class="c">Trung bình / cao</td><td>Đo trên ba dòng máy trước khi thí điểm; hướng dẫn cấp quyền; ứng dụng tự báo khi đang không bảo vệ được</td></tr>
+  <tr><td>Báo nhầm gây phiền, bỏ sót gây thiệt hại</td><td class="c">Trung bình / cao</td><td>Người dùng luôn đi tiếp được; AI không bao giờ kết luận “an toàn”; công bố cả số đo xấu</td></tr>
+  <tr><td>Ngân hàng, Viettel, Google tự làm</td><td class="c">Cao / trung bình</td><td>Tập trung phần họ khó làm: người thân, trung lập giữa các ngân hàng, vùng đồng bào; sẵn sàng làm nhà cung cấp qua Connect</td></tr>
+  <tr><td>Không có đối tác trả tiền</td><td class="c">Cao / cao</td><td>Có phương án không đối tác: đội 5–6 người vẫn hòa vốn (Bảng {{T:scen}})</td></tr>
+  <tr><td>Sự cố dữ liệu cá nhân</td><td class="c">Thấp / cao</td><td>Không thu thập thứ không cần; băm số điện thoại; đồng ý từng mục đích; xóa theo hạn</td></tr>
+  <tr><td>Kẻ gian mạo danh chính {{NAME}}</td><td class="c">Trung bình / cao</td><td>Không gửi link qua SMS, không bao giờ hỏi OTP; chỉ liên lạc trong vòng tin cậy đã ghép</td></tr>
+  <tr><td>Nội dung tiếng dân tộc hoặc thủ tục sai, lỗi thời</td><td class="c">Trung bình / cao</td><td>Hai người bản ngữ duyệt; mỗi thủ tục có nguồn, ngày kiểm; quá hạn thì tự ẩn và chỉ để số tổng đài</td></tr>
+  <tr><td>Năm sinh viên, năm nhánh, lịch học</td><td class="c">Trung bình / trung bình</td><td>Nhánh Gia đình luôn ưu tiên; có danh sách cắt giảm định trước; không cắt đồng ý, riêng tư và khoảng dừng</td></tr>
+</table>
+
+<p class="q">Giải pháp xây dựng các kênh phân phối hàng hóa.</p>
+<ul>
+  <li><b>Sinh viên cài cho cả nhà.</b> Con cài trên web, đưa mã 6 số cho cha mẹ nhập là xong. Mỗi lượt cài tạo một vòng 2–4 người. Đợt mạnh: Tết và mùa tân sinh viên.</li>
+  <li><b>Trường học, Đoàn – Hội:</b> buổi diễn tập 45 phút trong tuần sinh hoạt công dân.</li>
+  <li><b>Xã, trưởng thôn, tổ công nghệ số cộng đồng:</b> người địa phương hướng dẫn tận nơi, nhóm đào tạo và cung cấp thẻ tranh, giọng nói.</li>
+  <li><b>Ứng dụng của đối tác:</b> khách hàng được bảo vệ mà không cần cài gì thêm.</li>
+</ul>
+<p>Từ vài chục gia đình lên 15.000 gia đình cuối năm 2027 không thể chỉ nhờ truyền miệng trong một trường. Trước quý III/2027 cần đủ ba thứ: bản trên Google Play, kênh Zalo chính thức và ít nhất một bên phân phối.</p>
+
+<p class="q">Phát triển, mở rộng thị trường.</p>
+<p>Thứ tự mở rộng dựa trên câu hỏi “hướng nào tạo ra số liệu cho hướng sau”. Gia đình miễn phí tạo số đo; số đo giúp bán chương trình cho trường và nhà tài trợ, như Google.org đã tài trợ chương trình Scam Ready ASEAN [@scamready]; chương trình tạo uy tín để vào ngân hàng, ví; hợp đồng Connect nuôi lại phần miễn phí. Hướng xa hơn là bán kèm bảo hiểm lừa đảo, như Zurich đã làm trong ví ShopeePay tại Malaysia [@zurich].</p>
+
+<h2>5. Kết quả tiềm năng của dự án</h2>
+<p>Toàn bộ số liệu trong mục này là dự báo theo giả định của nhóm, giữ nguyên tổng số kịch bản cơ sở đã công bố ở các vòng trước.</p>
+
+<p class="q">Các nguồn thu chính của dự án.</p>
+<figure>
+<svg viewBox="0 0 640 258" role="img" aria-label="Mô hình kinh doanh: tổ chức và gia đình trả phí nuôi phần miễn phí">
+  <defs><marker id="ahb" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0A4F46"/></marker></defs>
+  <foreignObject x="4" y="2" width="200" height="20"><div class="fo"><b>AI TRẢ TIỀN</b></div></foreignObject><foreignObject x="436" y="2" width="200" height="20"><div class="fo"><b>AI ĐƯỢC BẢO VỆ</b></div></foreignObject>
+  <g fill="#FFEDE3" stroke="#C4561D"><rect x="4" y="24" width="200" height="56" rx="6"/><rect x="4" y="88" width="200" height="56" rx="6"/><rect x="4" y="152" width="200" height="56" rx="6"/></g>
+  <foreignObject x="4" y="24" width="200" height="56"><div class="fo"><span><b>Ngân hàng, ví, bảo hiểm</b><br>5.000 đồng/người dùng/tháng + triển khai 100–150 triệu</span></div></foreignObject>
+  <foreignObject x="4" y="88" width="200" height="56"><div class="fo"><span><b>Gia đình trả phí</b><br>49.000 đồng/tháng hoặc 490.000 đồng/năm</span></div></foreignObject>
+  <foreignObject x="4" y="152" width="200" height="56"><div class="fo"><span><b>Nhà tài trợ, trường, quỹ</b><br>40 triệu đồng/chương trình</span></div></foreignObject>
+  <rect x="252" y="56" width="136" height="120" rx="8" fill="#0A4F46"/>
+  <foreignObject x="252" y="56" width="136" height="120"><div class="fo w"><span>LÕI AN TOÀN {{NAME}}<br><span style="font-weight:normal">một hệ thống, một bộ luật, một đội vận hành</span></span></div></foreignObject>
+  <g fill="#E3F1EE" stroke="#0A4F46"><rect x="436" y="24" width="200" height="42" rx="6"/><rect x="436" y="118" width="200" height="42" rx="6"/><rect x="436" y="166" width="200" height="42" rx="6"/></g>
+  <rect x="436" y="72" width="200" height="40" rx="6" fill="#FFE15A" stroke="#0A4F46"/>
+  <foreignObject x="436" y="24" width="200" height="42"><div class="fo">Khách hàng của đối tác</div></foreignObject>
+  <foreignObject x="436" y="72" width="200" height="40"><div class="fo"><b>Cá nhân, gia đình miễn phí</b></div></foreignObject>
+  <foreignObject x="436" y="118" width="200" height="42"><div class="fo">Gia đình trả phí: đủ tính năng cho 8 người</div></foreignObject>
+  <foreignObject x="436" y="166" width="200" height="42"><div class="fo">Sinh viên, đồng bào dân tộc thiểu số</div></foreignObject>
+  <g stroke="#0A4F46" stroke-width="1.8"><line x1="204" y1="52" x2="250" y2="84" marker-end="url(#ahb)"/><line x1="204" y1="116" x2="250" y2="116" marker-end="url(#ahb)"/><line x1="204" y1="180" x2="250" y2="150" marker-end="url(#ahb)"/><line x1="388" y1="80" x2="434" y2="48" marker-end="url(#ahb)"/><line x1="388" y1="104" x2="434" y2="93" marker-end="url(#ahb)"/><line x1="388" y1="128" x2="434" y2="138" marker-end="url(#ahb)"/><line x1="388" y1="152" x2="434" y2="184" marker-end="url(#ahb)"/></g>
+  <rect x="4" y="218" width="632" height="36" rx="6" fill="#FFF3C2" stroke="#B08900"/>
+  <foreignObject x="4" y="218" width="632" height="36"><div class="fo"><span><b>Nuôi chéo:</b> 1 người dùng Connect nuôi 5 gia đình miễn phí; 1 gia đình trả phí nuôi khoảng 63 gia đình miễn phí</span></div></foreignObject>
+</svg>
+<figcaption>Hình {{F:bizmodel}}. Mô hình kinh doanh: người yếu thế không phải trả, tổ chức hưởng lợi thì trả
+<span>Nguồn: thiết kế của nhóm; tỷ lệ nuôi chéo tính từ Bảng {{T:unit}}.</span></figcaption>
+</figure>
+<p class="cap">Bảng {{T:pricing}}. Các gói dịch vụ và nguồn thu</p>
+<table>
+  <tr><th style="width:18%">Gói</th><th style="width:27%">Giá</th><th style="width:37%">Quyền lợi chính</th><th style="width:18%">Doanh thu 2029</th></tr>
+  <tr><td>Cá nhân</td><td>0 đồng</td><td>Khoảng dừng, kiểm tra tin nhắn và link (giới hạn lượt), Giờ vàng, mật khẩu gia đình</td><td class="n">0</td></tr>
+  <tr><td>Gia đình</td><td>49.000 đồng/tháng hoặc 490.000 đồng/năm</td><td>4 người được bảo vệ và 4 người thân; tóm tắt cảnh báo, xác minh, hồ sơ vụ việc, diễn tập, báo cáo tháng</td><td class="n">2.835 triệu (30%)</td></tr>
+  <tr><td>Connect</td><td>5.000 đồng/người dùng hoạt động/tháng + triển khai 100–150 triệu đồng</td><td>API, MCP; đồng thương hiệu; bảng điều khiển ẩn danh</td><td class="n">6.150 triệu (64%)</td></tr>
+  <tr><td>Chương trình cộng đồng</td><td>40 triệu đồng/chương trình</td><td>Buổi tập, thẻ tranh, giọng nói bản ngữ, báo cáo tác động cho nhà tài trợ</td><td class="n">600 triệu (6%)</td></tr>
+</table>
+
+<p class="q">Dự kiến doanh thu.</p>
+<p class="cap">Bảng {{T:market}}. Quy mô thị trường gói gia đình và Connect (ước tính của nhóm)</p>
+<table>
+  <tr><th style="width:27%">Tầng</th><th style="width:48%">Cách tính</th><th style="width:25%">Kết quả</th></tr>
+  <tr><td>TAM: mọi hộ có Internet</td><td>102,3 triệu dân [@vneco_dan] ÷ 3,5 × 93,3% [@ksms] ≈ 27,3 triệu hộ × 588.000 đồng/năm</td><td>≈ 16,0 nghìn tỷ đồng/năm</td></tr>
+  <tr><td>SAM: hộ dùng Android</td><td>27,3 triệu hộ × 60,38% [@statcounter] ≈ 16,5 triệu hộ</td><td>≈ 9,7 nghìn tỷ đồng/năm</td></tr>
+  <tr><td>SAM TP.HCM, 2027–2029</td><td>13,7 triệu dân [@hcm137] ÷ 3,5 × 93,3% × 60,38% ≈ 2,2 triệu hộ</td><td>≈ 1,3 nghìn tỷ đồng/năm</td></tr>
+  <tr class="sum"><td>SOM 2029</td><td>7.500 hộ trả phí cuối năm; 100.000 người dùng Connect bình quân</td><td>≈ 4,4 + 6,0 tỷ đồng/năm</td></tr>
+</table>
+<p>TAM là trần lý thuyết, không dùng để lập kế hoạch. Điều bảng cho thấy: năm 2029 chỉ cần 0,34% số hộ dùng Android ở TP.HCM trả phí.</p>
+<p class="cap">Bảng {{T:pnl}}. Dự báo kết quả kinh doanh (triệu đồng, kịch bản cơ sở)</p>
+<table>
+  <tr><th style="width:49%">Chỉ tiêu</th><th style="width:17%">2027</th><th style="width:17%">2028</th><th style="width:17%">2029</th></tr>
+  <tr><td>Gói gia đình</td><td class="n">162,0</td><td class="n">972,0</td><td class="n">2.835,0</td></tr>
+  <tr><td>Connect (gồm phí triển khai)</td><td class="n">175,0</td><td class="n">1.950,0</td><td class="n">6.150,0</td></tr>
+  <tr><td>Chương trình cộng đồng</td><td class="n">120,0</td><td class="n">320,0</td><td class="n">600,0</td></tr>
+  <tr class="sum"><td>Tổng doanh thu</td><td class="n">457,0</td><td class="n">3.242,0</td><td class="n">9.585,0</td></tr>
+  <tr><td>Doanh thu định kỳ (gói gia đình và phí Connect hằng tháng)</td><td class="n">52%</td><td class="n">86%</td><td class="n">92%</td></tr>
+  <tr><td>Chi phí biến đổi</td><td class="n">144,8</td><td class="n">1.235,0</td><td class="n">3.770,7</td></tr>
+  <tr><td>Lợi nhuận gộp (biên)</td><td class="n">312,2 (68%)</td><td class="n">2.007,0 (62%)</td><td class="n">5.814,3 (61%)</td></tr>
+  <tr><td>Chi phí cố định, trong đó nhân sự 330 / 1.536 / 2.592</td><td class="n">696,0</td><td class="n">2.686,0</td><td class="n">4.492,0</td></tr>
+  <tr class="sum"><td>EBITDA</td><td class="n">−383,8</td><td class="n">−679,0</td><td class="n">1.322,3</td></tr>
+  <tr><td>Lợi nhuận sau thuế</td><td class="n">−383,8</td><td class="n">−679,0</td><td class="n">1.270,4</td></tr>
+  <tr><td>Lợi nhuận lũy kế</td><td class="n">−384</td><td class="n">−1.063</td><td class="n">208</td></tr>
+</table>
+<!--FIG:finance-->
+
+<p class="q">Tính toán chi phí.</p>
+<p>Chi phí biến đổi đi theo người dùng như Bảng {{T:unit}}, cộng 30% chi trực tiếp của mỗi chương trình cộng đồng. Chi phí lớn nhất là nhân sự: năm 2027 chủ yếu là các sáng lập làm bán thời gian; năm 2028 là 8 người; năm 2029 là 12 người, lương bình quân 16–18 triệu đồng/tháng. Phần miễn phí cho cộng đồng tốn khoảng 756 triệu đồng năm 2029, bằng 7,9% doanh thu, và được tính sẵn trong chi phí. Chi phí để có một gia đình trả phí ước tính 200.000–250.000 đồng, thu lại sau 7–9 tháng (chưa tính tỷ lệ rời bỏ, sẽ đo khi có người dùng thật).</p>
+
+<p class="q">Khả năng hoàn vốn, thời điểm hoàn vốn và khả năng thu lợi nhuận của dự án.</p>
+<p>Theo kịch bản cơ sở, dự án lỗ hai năm đầu và có lãi trong năm 2029, đủ bù khoản lỗ lũy kế khoảng 1,06 tỷ đồng. Điểm hòa vốn năm 2029 ở khoảng 7,4 tỷ đồng doanh thu, bằng 77% kế hoạch. Điểm yếu lớn nhất là 64% doanh thu năm 2029 đến từ đối tác, trong khi hiện chưa có đối tác nào. Vì vậy nhóm tính thêm phương án không có đối tác (Bảng {{T:scen}}).</p>
+<p class="cap">Bảng {{T:scen}}. Kết quả năm 2029 theo bốn kịch bản (tỷ đồng)</p>
+<table>
+  <tr><th style="width:18%">Kịch bản</th><th style="width:52%">Giả định chính</th><th style="width:15%">Doanh thu</th><th style="width:15%">EBITDA</th></tr>
+  <tr><td>Tích cực</td><td>4 đối tác, 150.000 người dùng; tỷ lệ trả phí cao hơn 30%</td><td class="n">13,79</td><td class="n">3,05</td></tr>
+  <tr class="sum"><td>Cơ sở</td><td>Bảng {{T:pnl}}</td><td class="n">9,59</td><td class="n">1,32</td></tr>
+  <tr><td>Thận trọng</td><td>Đối tác chậm 12 tháng; tỷ lệ trả phí thấp hơn 40%; có lãi từ năm 2030</td><td class="n">4,05</td><td class="n">−0,76</td></tr>
+  <tr class="us"><td>Không có đối tác</td><td>Chỉ có gói gia đình và chương trình cộng đồng; giữ đội 5–6 người, chi phí cố định không quá 2,06 tỷ đồng</td><td class="n">3,44</td><td class="n">≈ 0 (hòa vốn)</td></tr>
+</table>
+<p>Nếu không có đối tác mà vẫn giữ chi phí cố định như kế hoạch, dự án sẽ lỗ khoảng 2,4 tỷ đồng trong năm 2029. Đó là lý do có quy tắc “chỉ tăng chi phí cố định khi đã có hợp đồng”.</p>
+
+<p class="q">Khả năng tăng trưởng, tác động xã hội của dự án.</p>
+<p>Doanh thu dự báo tăng khoảng 7 lần năm 2028 và 3 lần năm 2029, từ một nền rất nhỏ. Ngành này đã có doanh thu định kỳ thật: Truecaller có 476,2 triệu người dùng hằng tháng [@truecaller_q3]; Aura công bố hơn 300 triệu USD doanh thu định kỳ năm 2025 [@aura_qoria]. Về xã hội, mục tiêu cuối năm 2029 là 150.000 hộ dùng trực tiếp và 13 chương trình xã đã thực hiện (khoảng 5.200 hộ đồng bào được tập trực tiếp); thiệt hại tránh được và ngưỡng có lợi cho xã hội đã tính ở Bảng {{T:impact}}. Khi lập pháp nhân, nhóm sẽ cân nhắc hình thức doanh nghiệp xã hội, theo luật phải dùng ít nhất 51% lợi nhuận sau thuế để tái đầu tư cho mục tiêu xã hội đã đăng ký [@luatdn].</p>
+
+<h2>6. Nguồn lực thực hiện</h2>
+
+<p class="q">Dự án đã có doanh nghiệp nào tư vấn hỗ trợ hay chưa.</p>
+<p><b>Chưa.</b> Dự án chưa có doanh nghiệp hỗ trợ và chưa có thư ý định hợp tác. Nhóm cần ba cố vấn: an toàn thông tin, chống gian lận ngân hàng, luật dữ liệu cá nhân; và mong Ban Tổ chức kết nối với doanh nghiệp trong mạng lưới của Trường.</p>
+
+<p class="q">Đánh giá nguồn nhân lực, tính sẵn sàng tham gia của đội nhóm.</p>
+<p>Đội gồm năm sinh viên Khoa Công nghệ thông tin, mỗi người phụ trách một mảng có đầu ra kiểm được (Bảng {{T:roles}}). Từ tháng 10 đến tháng 12/2026, ba thành viên đầu đã cùng xây ứng dụng, web, máy chủ và đưa lên kho mã công khai; hai thành viên mới bổ sung đúng phần đang thiếu là nội dung, dữ liệu và triển khai cộng đồng. Mỗi thay đổi đều được người khác xem lại và phải qua kiểm thử tự động. Nhóm có dùng trợ lý lập trình AI dưới sự điều phối và duyệt của thành viên. Phần còn thiếu: người chuyên bán hàng và pháp lý.</p>
+
+<p class="q">Cơ cấu tổ chức bộ máy nhân sự cho dự án.</p>
+<p class="cap">Bảng {{T:roles}}. Phân vai và đóng góp của từng thành viên</p>
+<table>
+  <tr><th style="width:23%">Thành viên</th><th style="width:39%">Đã làm (kiểm được trong kho mã, hồ sơ)</th><th style="width:38%">Phụ trách giai đoạn tới</th></tr>
+  <tr><td><b>{{MEMBER_1}}</b><br>Trưởng nhóm, sản phẩm và chiến lược</td><td>Hướng sản phẩm, web và bộ kiểm tin nhắn, nghiên cứu thị trường, mô hình tài chính, hồ sơ dự thi, tích hợp các phần của nhóm</td><td>Nhánh Connect; làm việc với trường, đối tác, cố vấn; gọi vốn</td></tr>
+  <tr><td><b>{{MEMBER_2}}</b><br>Kỹ sư AI và hệ thống</td><td>Máy chủ, đội tác tử, cơ sở dữ liệu; giao diện ứng dụng Android; ghép máy cha mẹ bằng mã 6 số</td><td>Đo trên máy thật; bot Zalo; vận hành máy chủ, bảo mật</td></tr>
+  <tr><td><b>{{MEMBER_3}}</b><br>Kỹ sư Android</td><td>Báo lần lượt tối đa ba người thân; nhận dạng tiếng nói trên máy; sửa lỗi bảo vệ cuộc gọi</td><td>Bản phát hành Google Play; nghiên cứu chấm khung hình gọi video</td></tr>
+  <tr><td><b>{{MEMBER_4}}</b><br>Dữ liệu và nội dung số</td><td>Tham gia từ vòng Chung kết</td><td>Kho thủ đoạn, dữ liệu thủ tục công, nội dung truyền thông; làm việc với người bản ngữ</td></tr>
+  <tr><td><b>{{MEMBER_5}}</b><br>Kiểm thử và triển khai cộng đồng</td><td>Tham gia từ vòng Chung kết</td><td>Thí điểm 20–30 gia đình, khảo sát, buổi tập tại trường và xã; đo chỉ số tác động</td></tr>
+</table>
+
+<p class="q">Các đối tác chính hỗ trợ triển khai dự án.</p>
+<p><b>Chưa có đối tác nào ký thỏa thuận;</b> tất cả dưới đây là mục tiêu. Trường Đại học Tôn Đức Thắng và Đoàn – Hội: thí điểm và đại sứ sinh viên. Một xã vùng đồng bào dân tộc thiểu số, qua Đoàn xã và công an xã. Dự án Chống Lừa Đảo và nTrust: nguồn cảnh báo. Một ví hoặc ngân hàng số: thử Connect.</p>
+
+<p class="q">Giải pháp huy động vốn triển khai dự án bao gồm nguồn lực sẵn có từ gia đình, đồng nghiệp, số vốn cần huy động.</p>
+<p class="cap">Bảng {{T:capital}}. Nhu cầu vốn và nguồn vốn theo giai đoạn</p>
+<table>
+  <tr><th style="width:23%">Giai đoạn</th><th style="width:20%">Nhu cầu</th><th style="width:57%">Nguồn vốn</th></tr>
+  <tr><td>Thử nghiệm (đến 02/2027)</td><td>32,65 triệu đồng</td><td>Vốn tự có của thành viên, giải thưởng nếu có, hạn mức miễn phí của nhà cung cấp AI</td></tr>
+  <tr><td>Ra mắt (03–12/2027)</td><td>≈ 0,38 tỷ đồng bù lỗ</td><td>Nộp hồ sơ hỗ trợ khởi nghiệp sáng tạo của TP.HCM, mức 50–500 triệu đồng không hoàn lại [@hcm64]; vòng hạt giống 2 tỷ đồng (10–12% cổ phần) trong quý II/2027. Chưa có cam kết nào</td></tr>
+  <tr><td>Nhân rộng (2028)</td><td>≈ 0,68 tỷ đồng bù lỗ</td><td>Phần còn lại của vòng hạt giống; doanh thu Connect</td></tr>
+</table>
+<p>Ngân sách 32,65 triệu đồng gồm: thiết bị thử và hạ tầng 8,15 triệu; mô hình AI và giọng nói 3,5 triệu; khảo sát 5 triệu; gian trưng bày, in ấn 6 triệu; video 4 triệu; thí điểm và đi lại 3 triệu; dự phòng 3 triệu. Lỗ lũy kế dự báo đến cuối năm 2028 khoảng 1,06 tỷ đồng, nên vòng 2 tỷ đồng còn gần 1 tỷ đồng dự phòng.</p>
+
+<h2>7. Các kênh truyền thông</h2>
+
+<p class="q">Lập kế hoạch truyền thông tổng thể.</p>
+<p>Thông điệp chủ đạo: “{{MESSAGE}}” Khẩu hiệu: “{{TAGLINE}}” Giọng điệu ấm áp, không gây hoảng sợ; nội dung nào cũng kết thúc bằng một việc làm được ngay.</p>
+<p class="cap">Bảng {{T:commplan}}. Kế hoạch truyền thông và cách đo hiệu quả</p>
+<table>
+  <tr><th style="width:21%">Giai đoạn</th><th style="width:27%">Đối tượng và kênh</th><th style="width:29%">Hoạt động</th><th style="width:23%">Chỉ số</th></tr>
+  <tr><td>25/01 – 28/02/2027, Tết</td><td>Sinh viên về quê; TikTok, Facebook, Zalo</td><td>“Tết này, kịp hỏi trước khi chuyển tiền”: con cài cho cha mẹ, cả nhà đặt mật khẩu gia đình</td><td>Số gia đình cài và còn dùng sau 30 ngày</td></tr>
+  <tr><td>Quý II/2027</td><td>Gia đình tại TP.HCM; Google Play, báo chí, câu lạc bộ người cao tuổi</td><td>Ra mắt; công bố kết quả thí điểm, cả số xấu</td><td>Chi phí cho mỗi gia đình kích hoạt</td></tr>
+  <tr><td>Quý III/2027</td><td>Tân sinh viên và phụ huynh; Đoàn – Hội</td><td>Diễn tập “bắt cóc online” trong tuần sinh hoạt công dân</td><td>Tỷ lệ dừng đúng trước và sau diễn tập</td></tr>
+  <tr><td>Từ quý III/2027</td><td>Đồng bào dân tộc thiểu số; trưởng thôn, loa thôn, buổi tập</td><td>Câu cảnh báo bằng tiếng bản ngữ, thẻ tranh</td><td>Số hộ nhắc lại đúng ba việc cần làm sau 30 ngày</td></tr>
+  <tr><td>Từ quý III/2027</td><td>Ngân hàng, ví; gặp trực tiếp, hội thảo</td><td>Trình diễn Connect; báo cáo số đo</td><td>Số cuộc hẹn, số bên thử</td></tr>
+</table>
+
+<p class="q">Xây dựng công cụ truyền thông.</p>
+<ul>
+  <li><b>Thẻ “Mật khẩu gia đình”</b> in sẵn, một vật mang về nhà và dùng được ngay; bản tranh cho người ít đọc chữ.</li>
+  <li><b>Bản chạy thử trên web và chế độ gian trưng bày:</b> người chưa cài vẫn thử được khoảng dừng.</li>
+  <li><b>Video quảng cáo 38 giây</b> (đã dựng) và chuỗi video 30 giây tái hiện từng thủ đoạn mới, lấy chất liệu từ kho 110 kịch bản.</li>
+</ul>
+
+<p class="q">Giải pháp truyền thông độc đáo và khác biệt.</p>
+<p><b>“Bạn có cứu được người nhà không?”:</b> khách cầm điện thoại trong vai người bị gọi, còn chính điện thoại của khách nhận cảnh báo trong vai người thân. <b>Diễn tập như diễn tập phòng cháy:</b> có đồng ý trước, gắn nhãn diễn tập, dùng tên cơ quan và số điện thoại hư cấu, giải thích ngay sau đó. Nhóm chọn liều nhỏ và lặp lại vì nghiên cứu cho thấy giáo dục ngắn có tác dụng nhưng phai nhanh nếu không nhắc lại [@burke].</p>
+
+<p class="q">Dự kiến kênh truyền thông để tiếp cận khách hàng, đánh giá hiệu quả của kênh truyền thông đó.</p>
+<p>Kênh và chỉ số nằm ở Bảng {{T:commplan}}. Nhóm chưa có số liệu hiệu quả của kênh nào. Mỗi kênh sẽ được thử với ngân sách nhỏ trong bốn tuần, theo mã giới thiệu riêng; nhóm giữ kênh có chi phí cho mỗi gia đình kích hoạt thấp nhất.</p>
+
+<h2 style="text-align:center">Kết luận</h2>
+<p>{{NAME}} bắt đầu từ một quan sát: mọi vụ lừa đảo đều có một khoảnh khắc còn kịp. Phần lõi giữ khoảnh khắc ấy đã chạy thử được. Năm nhánh đưa nó tới năm nhóm người, còn mô hình nuôi chéo giúp người yếu thế không phải trả tiền. Việc của ba tháng tới là thay từng con số đo trên máy ảo bằng số đo từ những gia đình thật.</p>
