@@ -3,8 +3,10 @@
 const SHELL = "sp-shell-1"; // trang + tài nguyên của trang, đổi số khi đổi cách lưu
 const EXTRA = "sp-extra-1"; // tài nguyên nạp khi cần: bộ đọc ảnh, jsQR…
 const INBOX = "sp-inbox"; // nội dung vừa được chia sẻ, trang đọc xong là xóa
-const FIRST = ["/dung", "/goi"]; // trang khẩn cấp: đọc từ kho trước, không chờ mạng
-const PAGES = [...FIRST, "/app", "/app/gio-vang", "/demo"];
+const FIRST = ["/dung", "/goi", "/goi-video"]; // trang khẩn cấp: đọc từ kho trước, không chờ mạng
+// Bảy mục khớp `id` trong data/safepause/procedures.vn.json (sp-device.spec.ts canh hai nơi không lệch nhau).
+const TOPICS = ["vneid", "bhxh", "thue", "dien_luc", "ngan_hang", "dich_vu_cong", "buu_chinh"];
+const PAGES = [...FIRST, "/app", "/app/gio-vang", "/demo", "/app/thu-tuc", ...TOPICS.map((id) => `/app/thu-tuc/${id}`)];
 const EXTRA_MAX = 80;
 
 self.addEventListener("install", (event) => {
@@ -38,8 +40,8 @@ async function refreshShell() {
     const assets = await refreshPage(cache, page).catch(() => storedAssets(cache, page));
     for (const asset of assets) keep.add(asset);
   }
-  // Thiếu /dung hay /goi (trang mất mạng hứa mở được cả hai) thì coi như cài hỏng, để trình duyệt thử lại ở lần ghé sau.
-  for (const page of FIRST) if (!(await cache.match(page))) throw new Error("shell");
+  // Thiếu một trang khẩn cấp (trang mất mạng hứa mở được /dung và /goi) thì coi như cài hỏng, để trình duyệt thử lại ở lần ghé sau.
+  for (const page of ["/dung", "/goi"]) if (!(await cache.match(page))) throw new Error("shell");
   for (const request of await cache.keys()) {
     if (!keep.has(new URL(request.url).pathname)) await cache.delete(request);
   }

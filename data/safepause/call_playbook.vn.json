@@ -491,6 +491,62 @@
           "url": "https://baolaocai.vn/bo-cong-an-canh-bao-thu-doan-mao-danh-cong-an-cong-ty-luat-lay-lai-tien-bi-lua-post382871.html"
         }
       ]
+    },
+    {
+      "id": "nguoi_than_goi_video",
+      "ten": "Người thân gọi video hỏi tiền",
+      "ma_luat_nen": [
+        "borrow_money"
+      ],
+      "cau_hoi_nhan_dien": [
+        {
+          "cau": "Họ có nhờ chuyển tiền ngay khi còn đang gọi không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "asks_transfer",
+            "urgency"
+          ]
+        },
+        {
+          "cau": "Tài khoản nhận tiền có đứng tên người khác không?",
+          "muc_neu_co": "critical",
+          "ma_luat": [
+            "personal_account"
+          ]
+        },
+        {
+          "cau": "Hình có mờ, giật, gọi rất ngắn rồi nói mạng yếu không?",
+          "muc_neu_co": "high",
+          "ma_luat": [
+            "avoids_call"
+          ]
+        }
+      ],
+      "dau_hieu": [
+        "Đúng tên, đúng ảnh, vì tài khoản của người thân có thể đã bị chiếm",
+        "Cuộc gọi rất ngắn, hình mờ, rồi chuyển sang nhắn tin xin tiền",
+        "Tránh gọi lại bằng cuộc gọi thường"
+      ],
+      "cau_noi_lai": "Để tôi gọi lại vào số của con. Tôi cúp máy.",
+      "viec_lam_ngay": [
+        "Chưa chuyển tiền khi còn đang gọi. Mặt và giọng bây giờ làm giả được.",
+        "Hỏi mật khẩu gia đình, hoặc một chuyện chỉ hai người biết. Sai hay lảng đi thì cúp máy.",
+        "Đúng cũng vẫn cúp máy, gọi lại số đã lưu bằng cuộc gọi thường, không gọi qua Zalo."
+      ],
+      "kenh_goi_lai": [
+        "agencies:113",
+        "banks:*"
+      ],
+      "nguon": [
+        {
+          "ten": "CafeF 09/12/2026 dẫn cảnh báo của Công an TP Hà Nội và Đà Nẵng về cuộc gọi video Zalo giả",
+          "url": "https://cafef.vn/nguoi-hay-goi-video-zalo-chu-y-thong-bao-moi-nhat-tu-cong-an-188261208213850606.chn"
+        },
+        {
+          "ten": "FBI, I-120324-PSA, 03/12/2024: đặt từ bí mật trong gia đình, cúp máy và gọi lại",
+          "url": "https://www.ic3.gov/PSA/2024/PSA241203"
+        }
+      ]
     }
   ]
 }

@@ -30,6 +30,7 @@ const SCREENS: { name: string; open: (page: Page) => Promise<void>; elder?: bool
   { name: "/app/vong-tin-cay", open: go("/app/vong-tin-cay") },
   { name: "/app/gio-vang", open: go("/app/gio-vang") },
   { name: "/app/cai-dat", open: go("/app/cai-dat") },
+  { name: "/app/thu-tuc", open: go("/app/thu-tuc"), elder: true },
 ];
 
 for (const screen of SCREENS)

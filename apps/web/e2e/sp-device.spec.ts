@@ -7,6 +7,7 @@ import { expect, test } from "@playwright/test";
 import { extractLinks, hashPhone, maskText, prepare, toE164 } from "../src/lib/sp/device/mask";
 import { crc16, parseVietQr } from "../src/lib/sp/device/qr";
 import { scan } from "../src/lib/sp/device/rules";
+import { PROCEDURES } from "../src/lib/sp/procedures";
 
 const fixture = (name: string) =>
   JSON.parse(readFileSync(path.join(__dirname, "../../../docs/schemas/fixtures", name), "utf8"));
@@ -67,6 +68,17 @@ test("luật trên máy cho cùng kết quả với máy chủ", () => {
     expect(mine, JSON.stringify(row.text)).toEqual({ level: row.level, category: row.category, score: row.score, codes: row.codes, signals: row.signals });
   }
   console.log(rows.length, "ca khớp");
+});
+
+test("làm thủ tục đúng kênh: đủ nguồn có ngày, số gọi được, không nói an toàn, có trong danh sách mở khi mất mạng", () => {
+  const worker = readFileSync(path.join(__dirname, "../public/sw.js"), "utf8");
+  for (const topic of PROCEDURES) {
+    expect(topic.steps, topic.id).toHaveLength(3);
+    for (const { source } of [...topic.never, ...topic.scams]) expect(source, topic.id).toMatch(/, \d{1,2}\/20\d{2}$/);
+    for (const { kind, value } of topic.official) if (kind === "hotline" && value !== "banks:*") expect(value.replace(/\s/g, ""), topic.id).toMatch(/^\d{4,10}$/);
+    expect(JSON.stringify(topic), topic.id).not.toMatch(/an toàn/i);
+    expect(worker, "public/sw.js thiếu mục này trong TOPICS").toContain(`"${topic.id}"`);
+  }
 });
 
 test("giải mã VietQR: ngân hàng, số tài khoản, số tiền, nội dung, mã kiểm", () => {

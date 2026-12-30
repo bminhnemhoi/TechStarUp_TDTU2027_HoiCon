@@ -97,15 +97,18 @@ test("đã đăng nhập: bước 3 ghi đúng một lần dừng, không kèm c
   ]);
 });
 
-test("họ xưng là ai: tám ô, việc cần làm, số của ngân hàng; đọc to khi được bấm", async ({ page }, info) => {
+test("họ xưng là ai: chín ô, việc cần làm, số của ngân hàng; đọc to khi được bấm", async ({ page }, info) => {
   await open(page, "?tu=nut-noi");
   await press(page, "Tôi đã cúp máy");
   const list = page.getByRole("region", { name: "Họ xưng là ai?" });
-  await expect(list.locator("details")).toHaveCount(8);
+  await expect(list.locator("details")).toHaveCount(9);
   await list.getByText("Xưng công an, viện kiểm sát, tòa án").click();
   await expect(list.getByText("Gọi một người nhà, kể lại cuộc gọi vừa rồi.")).toBeVisible();
   await expect(list.getByRole("link", { name: "Công an (số khẩn cấp)" })).toHaveAttribute("href", "tel:113");
+  await list.getByText("Người thân gọi video hỏi tiền").click();
+  await expect(list.getByRole("link", { name: "Cách xác minh người gọi video" })).toHaveAttribute("href", "/goi-video");
   await list.getByText("Xưng ngân hàng: nâng cấp, cập nhật khuôn mặt").click();
+  await expect(list.getByRole("link", { name: "Làm thủ tục đúng kênh" })).toHaveAttribute("href", "/app/thu-tuc/ngan_hang");
   await expect(list.locator("details[open]")).toHaveCount(1);
   await list.getByLabel("Ngân hàng của bác").first().selectOption({ label: "Vietcombank" });
   await expect(list.getByRole("link", { name: /^Gọi 1900/ })).toHaveAttribute("href", /^tel:\d+$/);

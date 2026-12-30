@@ -5,15 +5,16 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { autoAlert, allows, type Sent } from "@/lib/sp/alerts";
 import { sp } from "@/lib/sp/api";
 import type { BankPhone, Caller } from "@/lib/sp/call-playbook";
-import { canSpeak, speak } from "@/lib/sp/device/speech";
 import { readStore } from "@/lib/sp/device/store";
 import { COACHED_LINE, HANG_UP_LINE } from "@/lib/sp/shortcuts";
-import { PauseMark } from "../brand";
 import { Icon } from "../icons";
 import { useInstall } from "../pwa";
+import { LineLink } from "../ui";
 import { AskFamily } from "./ask-family";
-import "./call-screen.css";
+import { BankCall } from "./bank-call";
+import { Choice, Frame, useStepHeading } from "./call-frame";
 import { CallFamily, FamilyPassword } from "./family";
+import { ReadAloud } from "./read-aloud";
 import { SessionProvider } from "./session";
 
 // Dùng KHI ĐANG NGHE MÁY (spec 061 mục 5). Câu chữ là nguyên văn trong đặc tả, đừng tự sửa.
@@ -54,7 +55,7 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
   const [sign, setSign] = useState<boolean | null>(null); // có dấu hiệu không; null = vào từ nút nổi, chưa trả lời
   const [held, setHeld] = useState(false);
   const event = useRef<Promise<string | null>>(Promise.resolve(null));
-  const heading = useRef<HTMLHeadingElement>(null);
+  const heading = useStepHeading(step);
 
   // Mức can thiệp (spec 062): tự báo người thân đúng một lần mỗi cuộc gọi, ngay lúc bác còn đang nghe máy.
   const [autoSent, setAutoSent] = useState<Sent | null>(null);
@@ -70,14 +71,6 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ một lần lúc mở màn
   useEffect(() => tryAuto("open"), []);
-
-  const moved = useRef(step);
-  useEffect(() => {
-    if (moved.current === step) return;
-    moved.current = step;
-    window.scrollTo({ top: 0 });
-    heading.current?.focus({ preventScroll: true });
-  }, [step]);
 
   const answered = { goi: true, khong_cho_cup: held, ...(sign === null ? {} : { co_dau_hieu: sign }) };
   const record = (outcome: "stopped" | "called") =>
@@ -200,30 +193,6 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
   );
 }
 
-function Frame({ tone, foot, children }: { tone: "ink" | "paper"; foot?: ReactNode; children: ReactNode }) {
-  const onInk = tone === "ink";
-  return (
-    <div className={`sp-call ${onInk ? "sp-on-ink" : ""}`} data-tone={tone}>
-      <header className="flex items-center gap-3 leading-snug font-semibold">
-        <PauseMark state="closed" size={40} onInk={onInk} className="flex-none" />
-        <p>Trợ lý AI SafePause. Tôi không nghe cuộc gọi của bác.</p>
-      </header>
-      {children}
-      {foot && (
-        <footer>
-          <p>{foot}</p>
-        </footer>
-      )}
-    </div>
-  );
-}
-
-const Choice = ({ quiet = false, onClick, children }: { quiet?: boolean; onClick?: () => void; children: ReactNode }) => (
-  <button type="button" className="sp-btn" data-variant={quiet ? "line" : "paper"} data-size="xl" onClick={onClick}>
-    {children}
-  </button>
-);
-
 /** Biết máy gì thì chỉ hiện cách của máy đó; chưa biết (máy tính, lúc trang vừa mở) thì hiện cả hai. */
 function HowToHangUp() {
   const { platform } = useInstall();
@@ -297,6 +266,11 @@ function AfterCall({ title, callers, banks, isDrill, onDrillNext, hideAnswer, on
                     <li key={line}>{line}</li>
                   ))}
                 </ol>
+                {!isDrill && caller.guide && (
+                  <LineLink href={caller.guide.href} icon="arrow-right">
+                    {caller.guide.label}
+                  </LineLink>
+                )}
                 {!isDrill && <Channels caller={caller} banks={banks} />}
                 {!isDrill && caller.id === "con_gap_nan" && <FamilyPassword hideAnswer={hideAnswer} />}
               </div>
@@ -315,7 +289,6 @@ function AfterCall({ title, callers, banks, isDrill, onDrillNext, hideAnswer, on
 }
 
 function Channels({ caller, banks }: { caller: Caller; banks: BankPhone[] }) {
-  const [phone, setPhone] = useState("");
   return (
     <div>
       <p className="font-semibold">Kênh gọi lại</p>
@@ -323,24 +296,8 @@ function Channels({ caller, banks }: { caller: Caller; banks: BankPhone[] }) {
         {caller.channels.map((channel) => (
           <li key={channel.label}>
             {channel.banks ? (
-              <div className="grid gap-3 py-2">
-                <label className="grid gap-1.5">
-                  {channel.label}
-                  <select className="sp-input text-sp-lead!" value={phone} onChange={(event) => setPhone(event.target.value)}>
-                    <option value="">Chọn trong danh sách</option>
-                    {banks.map((bank) => (
-                      <option key={bank.name} value={bank.phone}>
-                        {bank.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {phone && (
-                  <a className="sp-btn" data-variant="line" data-size="xl" href={`tel:${phone.replace(/\s/g, "")}`}>
-                    <Icon name="phone" size={26} />
-                    <span className="text-balance">Gọi {phone}</span>
-                  </a>
-                )}
+              <div className="py-2">
+                <BankCall label={channel.label} banks={banks} />
               </div>
             ) : channel.href ? (
               <a className="flex min-h-16 items-center gap-3 py-1" href={channel.href} {...(channel.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
@@ -357,20 +314,6 @@ function Channels({ caller, banks }: { caller: Caller; banks: BankPhone[] }) {
         ))}
       </ul>
     </div>
-  );
-}
-
-/** Chỉ có sau khi đã cúp máy. */
-function ReadAloud({ text }: { text: string }) {
-  const can = useSyncExternalStore(never, canSpeak, () => false);
-  const [reading, setReading] = useState(false);
-  useEffect(() => (reading ? speak(text, () => setReading(false)) : undefined), [reading, text]);
-  if (!can) return null;
-  return (
-    <button type="button" aria-pressed={reading} onClick={() => setReading(!reading)} className="flex min-h-16 w-fit items-center gap-2 rounded-sp pr-3 font-semibold">
-      <Icon name={reading ? "pause" : "message"} size={26} />
-      <span className="underline underline-offset-4">{reading ? "Thôi đọc" : "Đọc to"}</span>
-    </button>
   );
 }
 
