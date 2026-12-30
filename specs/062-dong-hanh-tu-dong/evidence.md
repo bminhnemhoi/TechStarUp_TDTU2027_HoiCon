@@ -72,6 +72,27 @@ qua Internet. Chưa thử thông báo trên màn khóa với quyền thật, ch�
 Kiểm thử đơn vị Android đạt 390 bài ứng dụng, 104 bài luật và 14 bài lõi cuộc gọi. Cơ chế chống trùng trực tiếp
 dùng bộ nhớ của tiến trình. Chưa đo trường hợp hệ điều hành kết thúc tiến trình giữa cuộc gọi.
 
+## P2-22 · Màn dừng trên Redmi ngày 30/12/2026
+
+Redmi Note 13 Pro, Android 16, SafePause 0.4.1 debug tại `51877ea`. Máy thật nhận tín hiệu thử từ
+`ScenarioReceiver` qua USB. Không có cuộc gọi SIM, không dùng micro hoặc đổi ứng dụng sàng lọc.
+Không ghép tài khoản và không gửi tin cho người thân.
+
+- **Sau khi buộc dừng SafePause** · Tín hiệu thử trả về `fgs_denied` rồi `window_failed`.
+  Mở Ngân hàng Mẫu không thấy màn dừng. Lượt này không đi qua `CallScreeningService` của hệ thống.
+  Chưa xác định hành vi khi có cuộc gọi thật vào lúc app ở nền.
+- **Khi mở sẵn SafePause** · Khởi động lại app trước mỗi lượt, để màn chào ở phía trước rồi phát
+  `PHONE` với `RINGING`, `flagged=true` và `CONNECTED`. Mở màn chuyển tiền của Ngân hàng Mẫu khi
+  tín hiệu vẫn ở trạng thái đã kết nối. Màn “Có thể là lừa đảo” hiện trong 3 giây ở cả 10 lượt.
+  Từ `app_foreground` đến `pause_shown` đo được 1.536, 1.286, 542, 697, 584, 1.108, 598, 890,
+  1.039 và 562 ms. Trung vị 793,5 ms, p95 1.536 ms. Không có mốc thông báo dự phòng.
+- **Hai ca không gắn cờ** · Sau cuộc gọi kết nối khoảng 3 giây rồi kết thúc, mở Ngân hàng Mẫu chỉ
+  hiện nhắc nhẹ sau 541 ms. Cuộc gọi nhỡ đóng cửa sổ theo dõi với lý do `missed`. Cả hai lượt đều
+  giữ Ngân hàng Mẫu ở phía trước.
+
+Đã thu hồi quyền thông báo, xem ứng dụng đang dùng và hiển thị trên ứng dụng khác, sau đó gỡ hai
+gói thử. A1 của spec 061 vẫn cần đo 10 lượt bằng cuộc gọi thật từ số ngoài danh bạ.
+
 ## Nguồn của PR #22
 
 - [AI-Number-Blocklist tại 6f4f4ab](https://github.com/Shalom-Karr/AI-Number-Blocklist/tree/6f4f4abaafe026e9b3b8909b2325041f4e8ddb39) không khai báo giấy phép tại mốc kiểm tra. Đếm trong bộ nhớ 44.191 số khác nhau đúng dạng E.164, 44.169 số mang mã +1 (khu vực NANP, bao gồm Mỹ và Canada), 0 số +84. Chỉ là tín hiệu cuộc gọi tự động, không kết luận lừa đảo. Chưa xác lập quyền sử dụng thương mại hay phân phối lại. Cấu hình `HOICON_AUTOMATED_CALLS_ENABLED=false` khi triển khai cho tới khi làm rõ quyền. Cấu hình mặc định hiện có vẫn bật nguồn.
