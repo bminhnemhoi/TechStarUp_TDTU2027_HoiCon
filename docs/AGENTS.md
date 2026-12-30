@@ -61,6 +61,13 @@ token; sinh bằng `python -m hoicon.ops.mcp_token new --client <tên>`), giới
 mỗi yêu cầu một dòng log (client, mã, tool, verdict — không h1/token/IP). Cùng middleware (`mcp_servers/auth.py`) dùng
 cho các MCP server sau.
 
+`connect` ("SafePause Connect", **bản mẫu, chưa có đối tác nào**) tại `/mcp/connect/`: để ứng dụng đối tác hỏi lớp an toàn.
+Bốn tool tất định, chỉ đọc, không LLM, không DB: `check_message(text)` (bộ luật `safepause/engine`, không tra danh sách trang
+lừa đảo trong DB), `pause_advice(<tín hiệu có/không>)` (luôn `can_continue: true`), `video_call_checklist()`,
+`official_channel(topic)` (trả nguyên `reviewed` của dữ liệu, hiện `false`). Không trả lại và không ghi log chữ người gọi gửi;
+không có mức "an toàn". Danh sách client riêng `HOICON_MCP_CONNECT_CLIENTS` (`mcp_token new --server connect --client <tên>`),
+rỗng ⇒ 401; token `threat` không mở được `connect` và ngược lại. Diễn: `scripts/connect-demo.py`.
+
 ## Prompt
 `backend/src/hoicon/agents/prompts/*.md`, có phiên bản trong front-matter; đổi prompt ⇒ `run-eval smoke`.
 

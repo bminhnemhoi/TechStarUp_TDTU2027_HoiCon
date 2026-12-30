@@ -4,8 +4,9 @@ Vì sao tự viết (~100 dòng) thay cho `token_verifier` + `AuthSettings` củ
 máy chủ OAuth (HỏiCon không có ⇒ quảng bá metadata sai ở `/.well-known/oauth-protected-resource`) và không trả được
 429. Không dùng `BaseHTTPMiddleware` vì nó đệm phản hồi, làm hỏng streamable HTTP.
 
-- Máy chủ chỉ giữ SHA-256 của token theo tên client (`HOICON_MCP_THREAT_CLIENTS`), không bao giờ giữ token thô.
-  Rỗng ⇒ 401.
+- Máy chủ chỉ giữ SHA-256 của token theo tên client (`HOICON_MCP_THREAT_CLIENTS`, `HOICON_MCP_CONNECT_CLIENTS`),
+  không bao giờ giữ token thô. Rỗng ⇒ 401. Mỗi server một danh sách riêng (`clients`): token server này không mở
+  server kia.
 - So sánh thời gian hằng, duyệt hết danh sách (không dừng sớm).
 - Hạn mức: cửa sổ cố định theo phút và theo ngày giờ Việt Nam, mỗi client; đếm trong bộ nhớ tiến trình (ADR-002) ⇒
   chỉ đúng với MỘT tiến trình API; đổi sang bộ đếm chung khi scale. Yêu cầu bị từ chối (401/429) không tính vào hạn mức.
@@ -76,14 +77,21 @@ def _json_response(status: int, body: dict[str, str], extra: list[tuple[bytes, b
 
 
 class McpGuard:
-    def __init__(self, app: ASGIApp, *, clock: Callable[[], float] = time.time) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        *,
+        clients: Callable[[], dict[str, str]] = lambda: get_settings().mcp_threat_clients,
+        clock: Callable[[], float] = time.time,
+    ) -> None:
         self._app = app
+        self._clients = clients
         self._clock = clock
         self._minute: dict[str, tuple[int, int]] = {}  # client → (số phút kể từ epoch, đã đếm)
         self._day: dict[str, tuple[str, int]] = {}  # client → (ngày giờ VN, đã đếm)
 
     def _client_of(self, token: str | None) -> str | None:
-        clients = get_settings().mcp_threat_clients
+        clients = self._clients()
         if token is None or not clients:
             return None
         digest = sha256(token.encode()).hexdigest()
