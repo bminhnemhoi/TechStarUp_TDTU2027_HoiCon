@@ -231,7 +231,7 @@ web_code=$("${CURL[@]}" -o /dev/null -w '%{http_code}' "${CHECK_URL}/login" || t
 [ "$web_code" = 200 ] || die "trang web /login trả HTTP ${web_code} (mong 200) — kiểm container web và Caddy"
 echo "  web /login: HTTP 200"
 # Các đường KHÔNG được phơi ra Internet (Caddyfile @hidden). Sửa Caddyfile về sau mà lỡ mở /mcp thì deploy phải đỏ (review 012 L-8).
-for hidden in /docs /redoc /openapi.json /mcp/threat/; do
+for hidden in /docs /redoc /openapi.json /mcp/threat/ /mcp/connect/; do
   hidden_code=$("${CURL[@]}" -o /dev/null -w '%{http_code}' "${CHECK_URL}${hidden}" || true)
   [ "$hidden_code" = 404 ] || die "${hidden} trả HTTP ${hidden_code} (mong 404): không được phơi ra Internet"
   echo "  ${hidden}: HTTP 404 (đã đóng)"

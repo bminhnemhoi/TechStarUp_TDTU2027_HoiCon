@@ -26,13 +26,14 @@ export function PwaRegister() {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker
         .register("/sw.js", { scope: "/", updateViaCache: "none" })
-        .then((registration) => {
-          // Trang vừa mở, chưa ai làm dở việc gì: lúc này đổi sang bản mới là an toàn.
-          registration.waiting?.postMessage("activate");
-          if (registration.active && !sessionStorage.getItem("sp-shell")) {
-            sessionStorage.setItem("sp-shell", "1");
-            registration.active.postMessage("refresh");
-          }
+        .then(async (registration) => {
+          // Trang vừa mở, chưa ai làm dở việc gì: lúc này đổi sang bản mới là an toàn. Bản mới tự tải đủ trang khi được đổi.
+          if (registration.waiting) return registration.waiting.postMessage("activate");
+          if (sessionStorage.getItem("sp-shell")) return;
+          // Lần đầu ghé: chờ các trang khẩn cấp cài xong rồi mới tải nốt các trang còn lại.
+          const { active } = await navigator.serviceWorker.ready;
+          active?.postMessage("refresh");
+          sessionStorage.setItem("sp-shell", "1");
         })
         .catch(() => {}); // không có service worker thì web vẫn chạy, chỉ mất phần ngoại tuyến
     }

@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.30-1",
+  "version": "2026.12.30-2",
   "doc": [
     "Bộ luật tất định DÙNG CHUNG của SafePause: backend (hoicon.safepause.engine.signals) và web (chạy trên máy khi mất mạng).",
     "Chống lệch: cả hai bên phải đạt mọi ca trong rules.vectors.json.",
@@ -37,7 +37,7 @@
     {"code": "claims_authority", "category": "gia_danh_co_quan", "weight": 20,
      "text": "Tự xưng công an, tòa án, thuế hoặc cơ quan nhà nước",
      "patterns": ["(?:toi|em|anh|chi|day|chung toi|ben)(?: dang)? (?:la|tu|thuoc){GAP15}{AUTH}", "{AUTH}{GAP}(?:thong bao|yeu cau|de nghi|moi (?:anh|chi|ong|ba|bac|chu|co|ban|quy|cong dan|nguoi dan)|goi dien|trieu tap|dang dieu tra|xac minh)", "{AUTH}[^.!?,;\\n]{0,40}(?:moi|lien he|lam viec|huong dan|gui|ho tro)", "(?:can bo|dong chi|thieu ta|trung ta|dai uy|thuong uy|trung uy|thieu uy|thuong ta|dai ta){GAP15}{AUTH}", "(?:dieu tra vien|kiem sat vien)", "theo (?:yeu cau|lenh|chi dao) cua{GAP15}{AUTH}", "(?:ben|phia|can bo|nguoi cua) thue{W3} (?:day|goi|moi|thong bao|yeu cau|can|bao|nhac)", "thue (?:phuong|quan|huyen|tinh|thanh pho|tp|co so|khu vuc){W3} (?:day|goi|moi|thong bao|yeu cau)", "(?:ben|phia|nguoi cua) {AUTH}{W3} (?:goi|bao|can|dang|nho)", "xung(?: la| danh)?{W2} {AUTH}", "can bo (?:dieu tra|an ninh|hinh su)", "la (?:can bo|chien si) (?:phuong|xa|quan|huyen|nha nuoc|co quan)", "can bo{W2} (?:se goi|goi lai|phu trach|thu ly|goi video)", "(?:thieu ta|trung ta|dai uy|thuong uy|trung uy|thieu uy|thuong ta|dai ta) [a-z0-9]+(?:[^a-z0-9]{1,3}[a-z0-9]+){0,2} (?:day|goi)", "ca (?:phuong|quan|huyen|xa|tinh|tp){W3} (?:day|goi|yeu cau|thong bao|trieu tap)"],
-     "raw": ["(?:^|[.!?,;:\\n])[^a-z0-9]*(?:(?:alo|a lo|da|vang|xin chao|chao|ben|phia){W2} )?{AUTH}(?: (?!(?:o|tai|gan|sau|duoi|den|toi|truoc|ve) day)[a-z0-9]+(?:[^a-z0-9]{1,3}(?!(?:o|tai|gan|sau|duoi|den|toi|truoc|ve) day)[a-z0-9]+){0,3})? day\\b"],
+     "raw": ["(?:^|[.!?,;:\\n])[^a-z0-9.!?,;:\\n]*(?:(?:alo|a lo|da|vang|xin chao|chao|ben|phia){W2} )?{AUTH}(?: (?!(?:o|tai|gan|sau|duoi|den|toi|truoc|ve) day)[a-z0-9]+(?:[^a-z0-9]{1,3}(?!(?:o|tai|gan|sau|duoi|den|toi|truoc|ve) day)[a-z0-9]+){0,3})? day\\b"],
      "veto": ["công ăn", "bên thuê", "phía thuê", "cán bộ thuê", "thuê phường", "thuê quận", "thuê huyện", "thuê tỉnh", "thuê thành phố", "thuê tp", "thuê cơ sở", "thuê khu vực", "cả phường", "cả quận", "cả huyện", "cả xã", "cả tỉnh", "cả tp"]},
     {"code": "claims_bank", "category": "link_gia", "weight": 8,
      "text": "Nhân danh ngân hàng, ví điện tử hoặc tổng đài",

@@ -255,7 +255,7 @@ for i, t in enumerate(steps):
 s = slide("Một nhịp dừng đúng lúc, một người thân bên cạnh",
           "Ảnh chụp ứng dụng thật chạy trên máy ảo Android 15, 22/12/2026; tên người và số là hư cấu. Số đo: cuộc gọi giả lập, chưa đo trên máy thật.")
 shots = [("app-cuoc-goi-den.png", "1", "Số lạ gọi đến", "Máy nhắc nhẹ và bắt đầu canh"),
-         ("app-dung-lai.png", "2", "Mở ngân hàng", "Màn dừng hiện ra, đọc to lời khuyên"),
+         ("app-dung-lai.png", "2", "Mở ngân hàng", "Màn dừng hiện ra, có nút Nghe"),
          ("app-da-bao.png", "3", "Báo người thân", "Lần lượt, tối đa ba người")]
 for i, (f, n, a, b) in enumerate(shots):
     x = 70 + i * 420
@@ -302,7 +302,7 @@ for i, (a, b) in enumerate([("Lính gác", "dừng đúng lúc"), ("Hỏi nhanh"
 s = slide("Máy dừng trước, AI giúp sau, con người quyết", "Sơ đồ theo mã nguồn của nhóm. Phần trên điện thoại đã chạy trên máy ảo; phần báo người thân đã chạy qua web, bot Zalo đang giả lập.")
 box(s, 60, 250, 1800, 290, fill=PEACH, radius=30)
 text(s, 92, 260, 1700, 62, [[("Trên điện thoại", dict(font=HEAD, size=24, color=WARN)), ("   luật cố định, không cần mạng, không dùng AI", dict(size=20, color=MUTED))]], anchor=MID)
-row = [("1", "Số lạ gọi đến", "ngoài danh bạ"), ("2", "Mở ngân hàng", "đang gọi, hoặc trong 10 phút sau"), ("3", "Khoảng dừng", "hiện chữ và đọc to"), ("4", "Tự quyết định", "gọi con, hay đi tiếp")]
+row = [("1", "Số lạ gọi đến", "ngoài danh bạ"), ("2", "Mở ngân hàng", "đang gọi, hoặc trong 10 phút sau"), ("3", "Khoảng dừng", "hiện lời nhắc, có nút Nghe"), ("4", "Tự quyết định", "gọi con, hay đi tiếp")]
 for i, (n, a, b) in enumerate(row):
     x = 92 + i * 440
     hot = i == 2

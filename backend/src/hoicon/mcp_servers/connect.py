@@ -1,6 +1,9 @@
 """MCP server `connect` (gắn tại /mcp/connect): "SafePause Connect", BẢN MẪU để ứng dụng đối tác (ngân hàng, ví, trợ lý
 của cổng dịch vụ) hỏi lớp an toàn của SafePause. Chưa có đối tác nào.
 
+`check_message` nhận nguyên văn tin rồi mới che số ở phía ta, nên bản mẫu CHỈ dùng với tin hư cấu. Trước khi nối đối tác
+thật, họ phải che số và tên từ phía họ.
+
 Bốn công cụ đều tất định: không LLM, không DB, không mạng, không lưu. Không công cụ nào kết luận "an toàn": thấp nhất là
 "Chưa đủ để kết luận". Chữ người gọi gửi không được trả lại và không vào log (`auth.note` chỉ ghi tên công cụ + mức).
 
@@ -68,9 +71,9 @@ def _official() -> tuple[dict[str, OfficialDomain], tuple[urls.Brand, ...]]:
 
 mcp = MCPServer(
     "safepause-connect",
-    instructions="Lớp an toàn chống lừa đảo của SafePause cho ứng dụng đối tác (bản mẫu). Không gửi số điện thoại, "
-    "số tài khoản, tên khách hay số tiền cụ thể. Kết quả chỉ là tín hiệu tham khảo, không bao giờ xác nhận một tin, "
-    "một người hay một giao dịch là đúng.",
+    instructions="Lớp an toàn chống lừa đảo của SafePause cho ứng dụng đối tác (bản mẫu, chỉ dùng tin hư cấu). "
+    "Không gửi số điện thoại, số tài khoản, tên khách hay số tiền cụ thể. Kết quả chỉ là tín hiệu tham "
+    "khảo, không bao giờ xác nhận một tin, một người hay một giao dịch là đúng.",
 )
 
 

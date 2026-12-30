@@ -10,7 +10,8 @@ const PAGES = [...FIRST, "/app", "/app/gio-vang", "/demo", "/app/thu-tuc", ...TO
 const EXTRA_MAX = 80;
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(refreshShell());
+  // Chỉ chờ các trang khẩn cấp: mạng yếu thì chế độ mất mạng vẫn bật sớm. Phần còn lại tải sau, xem components/sp/pwa.tsx.
+  event.waitUntil(refreshShell(FIRST));
 });
 
 self.addEventListener("activate", (event) => {
@@ -27,21 +28,22 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("message", (event) => {
   // Bản mới chỉ thay khi trang vừa mở (chưa ai làm dở việc gì), xem components/sp/pwa.tsx.
   if (event.data === "activate") self.skipWaiting();
-  if (event.data === "refresh") event.waitUntil(refreshShell().catch(() => {}));
+  if (event.data === "activate" || event.data === "refresh") event.waitUntil(refreshShell(PAGES).catch(() => {}));
 });
 
 const assetsIn = (text) => [...new Set(text.match(/\/_next\/static\/[^"'\\)\s?]+/g) ?? [])];
 
 /** Làm mới từng trang, trang nào lỗi thì giữ bản cũ của chính nó: một trang hỏng không được kéo /dung hỏng theo. */
-async function refreshShell() {
+async function refreshShell(pages) {
   const cache = await caches.open(SHELL);
   const keep = new Set(PAGES);
-  for (const page of PAGES) {
+  for (const page of pages) {
     const assets = await refreshPage(cache, page).catch(() => storedAssets(cache, page));
     for (const asset of assets) keep.add(asset);
   }
   // Thiếu một trang khẩn cấp (trang mất mạng hứa mở được /dung và /goi) thì coi như cài hỏng, để trình duyệt thử lại ở lần ghé sau.
   for (const page of ["/dung", "/goi"]) if (!(await cache.match(page))) throw new Error("shell");
+  if (pages !== PAGES) return; // mới làm một phần: chưa biết đủ tài nguyên của các trang kia nên không dọn
   for (const request of await cache.keys()) {
     if (!keep.has(new URL(request.url).pathname)) await cache.delete(request);
   }
