@@ -27,6 +27,9 @@
 | 21/12/2026 | Redmi Note 13 Pro (Android 16) | máy thật | E7 nguy cơ cao và E8 diễn tập mở trực tiếp bằng kiểm thử Android | 2 | 2/2 | — | — | chưa đo | Đã xem cả hai màn. Chưa có cuộc gọi thật để tính A1. |
 | 21/12/2026 | Redmi Note 13 Pro (Android 16) | máy thật | A2, ô “Đang bị giục” trên APK 0.4.1 | 2 | 2/2 | — | — | ✓ | 580 ms và 220 ms từ lệnh bấm đến khi hiện cửa sổ. Mốc A2 là 1 giây. Không tính vào A1. |
 | 25/12/2026 | MuMu (Android 15) | máy ảo | màn nhắc khi mở ngân hàng, cuộc gọi giả lập | 18 | 18/18 | — | — | ✓ | Mọi lượt dưới 900 ms, theo báo cáo của Tiến ở [issue #25](https://github.com/bminhnemhoi/TechStarUp_TDTU2027_HoiCon/issues/25). Chưa có số từng lượt. Không suy cho máy thật. |
+| 30/12/2026 | Redmi Note 13 Pro (Android 16) | máy thật, tín hiệu cuộc gọi mô phỏng | P2-22, debug `51877ea`, SafePause đang mở | 10 | 10/10 | 793,5 | 1 536 | ✓ | [Mốc khung hình đầu và hai ca không chặn](../../specs/062-dong-hanh-tu-dong/evidence.md). Chưa đo cuộc gọi SIM theo A1. |
+| 30/12/2026 | Redmi Note 13 Pro (Android 16) | máy thật, tín hiệu cuộc gọi mô phỏng | P2-22, cùng bản debug, app bị buộc dừng | 1 | 0/1 | — | — | ✗ | Android từ chối khởi động dịch vụ từ tín hiệu thử. Chưa đi qua sàng lọc của Android. |
+| 30/12/2026 | AVD hc-priority-36 (Android 16) | máy ảo | `pause_release` | 1 | 1/1 | — | — | ✗ | 35 409 ms tới khi Activity ở trên cùng. Dịch vụ điện thoại và giao diện hệ thống khởi động lại trong phiên. Dừng đo, không gộp với kết quả Redmi. |
 | _BLOCKED 15/10/2026_ | Firebase Test Lab / máy mượn | **máy thật** | nguội + ấm | ≥ 10 | | | | | **BLOCKED: chưa có tài khoản Firebase (P0-08), `gcloud` chưa cài** — cần trước G1 (08/11) — `bash scripts/ftl-latency.sh --variant view|compose model=…,version=…` (bộ đo `:latency`, cuộc gọi mô phỏng, ADR-008) |
 
 ## Giọng nói tiếng Việt (spec 004, spike P1-S5) — 15/10/2026
