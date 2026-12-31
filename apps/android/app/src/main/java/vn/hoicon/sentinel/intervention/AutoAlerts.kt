@@ -73,8 +73,13 @@ internal object AutoAlerts {
                 // A failed POST might already have reached the family. Retry only a user action blocked before it.
                 if (onQueued != null && allowed() && canQueueManual(
                         manual, posting, app.getSystemService(ConnectivityManager::class.java).activeNetwork == null,
-                    ) &&
-                    FamilyDelivery.schedule(app, session, null)) onQueued()
+                    )
+                ) {
+                    val queued = attempts.queueManual(episode, drill) {
+                        FamilyDelivery.schedule(app, session, alertId = null, episode = episode)
+                    }
+                    if (queued) onQueued()
+                }
                 sent = false
             } catch (_: JSONException) {
                 sent = false

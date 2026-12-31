@@ -57,12 +57,26 @@ internal fun callEpisode(screenedAt: Long): String = "screened:$screenedAt"
 internal fun alertEpisode(key: String, screenedAt: Long?): String =
     if (screenedAt != null && key.startsWith("pause:") && !key.startsWith("pause:manual:")) callEpisode(screenedAt) else key
 
-/** An episode is consumed before the first POST. No delayed alerts or retry after an ambiguous response. */
+/** One claim per episode, either an immediate POST or a manual request waiting for connectivity. */
 internal class AlertOnce {
     private val attempts = linkedMapOf<String, CompletableDeferred<Boolean>>()
 
     @Synchronized
     fun outcome(key: String): CompletableDeferred<Boolean>? = attempts[key]
+
+    /** Reserve before enqueue so a concurrent online trigger cannot send a second message. */
+    fun queueManual(key: String, drill: Boolean, enqueue: () -> Boolean): Boolean {
+        if (!claim(key, AlertMode.MANUAL, AlertReason.VOICE, drill, manual = true)) return false
+        var queued = false
+        try {
+            queued = enqueue()
+            return queued
+        } finally {
+            // Waiting is not proof of delivery. A rejected enqueue has not attempted any POST.
+            val outcome = synchronized(this) { if (queued) attempts[key] else attempts.remove(key) }
+            outcome?.complete(false)
+        }
+    }
 
     @Synchronized
     fun claim(key: String, mode: AlertMode, reason: AlertReason, drill: Boolean, manual: Boolean = false): Boolean {

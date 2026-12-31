@@ -88,6 +88,22 @@ class CallSessionTest {
     }
 
     @Test
+    fun queuedHighWarningKeepsTheDialActionAndDoesNotOfferAnotherSend(): Unit {
+        var dialed = false
+        val queued = warningCard(
+            level = Level.HIGH, labels = listOf("Giả danh"), sent = false, sending = false, canSend = true,
+            onSend = { error("already queued") }, onDial = { dialed = true }, onStop = {}, waiting = "Chờ mạng",
+        )
+        assertEquals(Tone.HIGH, queued.tone)
+        assertTrue("Chờ mạng" in queued.lines)
+        assertFalse(queued.lines.any { it.contains("Đã báo") || it.contains("Chưa báo được") })
+        val action = assertNotNull(queued.primary)
+        assertEquals("Gọi người thân", action.first)
+        action.second()
+        assertTrue(dialed)
+    }
+
+    @Test
     fun twoIndependentCuesEscalateOnlyOnce(): Unit {
         val cues = DetectedCues()
         assertTrue(cues.accept(Spotter.hits("công an")))
