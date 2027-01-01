@@ -68,8 +68,8 @@ class SessionRefreshTest {
             assertEquals(reply.getString("access_token"), freshSession(storage, api, now)?.accessToken)
             val sent = JSONObject(calls.single())
             val expected = fixture("auth_refresh.v1.valid.json", 0)
-            assertEquals(expected.keySet(), sent.keySet())
-            expected.keySet().forEach { assertEquals(expected.getString(it), sent.getString(it)) }
+            assertEquals(expected.length(), sent.length())
+            expected.keys().forEach { assertEquals(expected.getString(it), sent.getString(it)) }
             assertEquals("a".repeat(43), storage.alertSession())
         }
     }
