@@ -10,12 +10,13 @@ from contextlib import asynccontextmanager
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from hoicon.db.session import get_sessionmaker
-from hoicon.safepause.models import SpAlert, SpCircleMember, SpUser
+from hoicon.safepause.models import SpAlert, SpCircle, SpCircleMember, SpUser
 from hoicon.safepause.services import consents, push
 
 logger = logging.getLogger(__name__)
@@ -27,13 +28,24 @@ PUSH_BODY = {
     "help": "{name} đang cần người nhà giúp. Gọi ngay nhé.",
 }
 # Máy tự gửi theo mức can thiệp: người gửi không tự bấm, nên câu chữ nói điều SafePause thấy chứ không nói "nhờ bạn".
+# `risk` gồm cả lúc máy chỉ thấy "nghe số lạ rồi mở app ngân hàng" ⇒ nói tình huống, không kể dấu hiệu chưa chắc có.
+PUSH_RISK_BODY = "{name} đang ở tình huống dễ bị lừa chuyển tiền. Gọi ngay nhé."
 PUSH_AUTO_BODY = {
     "check": "SafePause thấy {name} vừa nhận một tin có dấu hiệu lừa đảo. Gọi hỏi thăm ngay nhé.",
-    "pause": "{name} vừa gặp dấu hiệu lừa đảo: bị giục chuyển tiền, đòi mã số hoặc dặn giữ kín. Gọi ngay nhé.",
-    "help": "{name} vừa bấm nút dừng của SafePause. Gọi hỏi thăm ngay nhé.",
+    "pause": PUSH_RISK_BODY,
+    "help": PUSH_RISK_BODY,
 }
-# app Android, mức 2: chưa có dấu hiệu gì, chỉ là đang nghe máy số lạ ⇒ không nói "lừa đảo".
-PUSH_CALL_BODY = "{name} đang nghe máy một số lạ. Chưa thấy dấu hiệu lừa đảo, SafePause báo để bạn biết."
+# Mức 2: chưa có dấu hiệu gì ⇒ không nói "lừa đảo". Màn dừng có thể tự mở nên không nói là người đó bấm.
+PUSH_QUIET_BODY = {
+    "call": "{name} đang nghe máy một số lạ. Chưa thấy dấu hiệu lừa đảo, SafePause báo để bạn biết.",
+    "open": "Màn dừng của SafePause vừa mở trên máy của {name}. Gọi hỏi thăm nhé.",
+}
+PROTECTION_BODY = {
+    "silent": "Điện thoại của {name} chưa báo về SafePause từ {since}. Có thể máy hết pin, mất mạng hoặc app bị tắt. "
+    "Gọi hỏi thăm nhé.",
+    "permission_off": "Trên điện thoại của {name}, một quyền của SafePause đang tắt nên app chưa nhắc dừng được. "
+    "Gọi nhờ bật lại nhé.",
+}
 LINK_REPLY_BODY = "Có người trả lời qua link. SafePause chưa xác minh đó là ai."
 
 
@@ -108,24 +120,70 @@ async def alert_created(alert: SpAlert, sender: SpUser | None, recipient: uuid.U
     if recipient is None or sender is None:
         return 0
     auto = alert.auto_mode
+    text = PUSH_QUIET_BODY.get(auto or "") or (PUSH_AUTO_BODY if auto else PUSH_BODY)[alert.kind]
     try:
-        people = [recipient]
         hub.publish(
             recipient,
             "alert",
             {"id": str(alert.id), "from_name": sender.display_name, "kind": alert.kind, "auto": auto is not None},
         )
-        return await push.send_to(
-            people,
+        reached = await push.send_to(
+            [recipient],
             title=PUSH_TITLE,
-            body=(PUSH_CALL_BODY if auto == "call" else (PUSH_AUTO_BODY if auto else PUSH_BODY)[alert.kind]).format(
-                name=sender.display_name
-            ),
+            body=text.format(name=sender.display_name),
             url=f"/app/vong-tin-cay?loi-nhan={alert.id}",
         )
+        if not reached and push.configured() and not hub.count(recipient) and not await push.has_device(recipient):
+            await _skip_wait(alert.id)
+        return reached
     except Exception as exc:
         logger.error("không báo được vòng tin cậy: %s", type(exc).__name__)
         return 0
+
+
+async def _skip_wait(alert_id: uuid.UUID) -> None:
+    """Người vừa tới lượt không có máy nào để kêu: người kế tiếp không phải chờ hết 2 phút. Lời nhắn vẫn ở hộp thư.
+    Chỉ khi chưa bật thông báo; gửi lỗi vì mạng thì vẫn chờ, kẻo mất mạng vài giây là báo trượt cả ba người."""
+    async with get_sessionmaker().begin() as session:
+        await session.execute(
+            update(SpAlert)
+            .where(SpAlert.id == alert_id, SpAlert.next_recipient_at.is_not(None))
+            .values(next_recipient_at=func.now())
+        )
+
+
+def _watchers(family_id: uuid.UUID) -> Select[tuple[uuid.UUID]]:
+    """Người thân nhận tin về máy ghép bằng mã của gia đình này (P2-23)."""
+    phone = aliased(SpUser)
+    return (
+        select(SpCircleMember.user_id)
+        .join(SpCircle, SpCircle.id == SpCircleMember.circle_id)
+        .join(phone, phone.id == SpCircle.owner_id)
+        .join(SpUser, SpUser.id == SpCircleMember.user_id)
+        .where(
+            phone.family_id == family_id,
+            phone.status == "active",
+            SpCircleMember.left_at.is_(None),
+            SpCircleMember.can_receive.is_(True),
+            SpUser.status == "active",
+        )
+    )
+
+
+async def has_watchers(session: AsyncSession, family_id: uuid.UUID) -> bool:
+    return await session.scalar(_watchers(family_id).limit(1)) is not None
+
+
+async def protection_lost(family_id: uuid.UUID, kind: str, name: str, since: str) -> int:
+    """Máy của ba mẹ im lặng quá 24 giờ hoặc mất quyền (spec 032) ⇒ số máy của người thân đã nhận thông báo."""
+    async with get_sessionmaker()() as session:
+        people = list(await session.scalars(_watchers(family_id)))
+    reached = await push.send_to(
+        people, title=PUSH_TITLE, body=PROTECTION_BODY[kind].format(name=name, since=since), url="/app/vong-tin-cay"
+    )
+    if not reached and any([await push.has_device(person) for person in people]):
+        raise RuntimeError("dịch vụ đẩy chưa nhận")  # job thử lại; chưa ai bật thông báo thì thử lại cũng vô ích
+    return reached
 
 
 async def alert_answered(alert: SpAlert, *, by_link: bool) -> None:
