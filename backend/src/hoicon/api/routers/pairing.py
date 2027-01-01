@@ -131,6 +131,7 @@ class RefreshRequest(BaseModel):
 
     device_id: UUID
     refresh_token: str = Field(pattern=r"^[A-Za-z0-9_-]{32,128}$")
+    alert_session: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{32,128}$")
 
 
 class RefreshResponse(BaseModel):
@@ -139,32 +140,36 @@ class RefreshResponse(BaseModel):
     access_token: str
     token_type: Literal["bearer"] = "bearer"  # noqa: S105 — loại token, không phải mật khẩu
     expires_in: int
+    can_alert: bool | None = None  # chỉ có khi app gửi `alert_session`
 
 
-@router.post("/auth/refresh", response_model=RefreshResponse)
+@router.post("/auth/refresh", response_model=RefreshResponse, response_model_exclude_none=True)
 async def refresh(payload: RefreshRequest) -> RefreshResponse:
     """Đổi refresh token lấy access token mới và gia hạn phiên báo người thân của máy (P2-25).
 
-    Không có bước này thì sau 30 ngày máy ba mẹ lặng lẽ ngừng báo. Refresh token không xoay vòng: mạng chập chờn làm mất
-    câu trả lời thì token mới cũng mất, ba mẹ phải ghép lại. Thu hồi vẫn có hiệu lực ngay (`devices.revoked_at`, xóa gia
-    đình). Không đếm lượt thử: token 256 bit ngẫu nhiên, mỗi lần chỉ tra một dòng theo khóa chính.
+    Không có bước này thì sau 30 ngày máy ba mẹ ngừng báo. `can_alert = false` để app nói thật là không còn báo được ai:
+    token thiết bị sống mà phiên báo đã chết thì app không được tiếp tục hiện "Đang bảo vệ". Refresh token không xoay
+    vòng: mạng chập chờn làm mất câu trả lời thì token mới cũng mất, ba mẹ phải ghép lại. Thu hồi vẫn có hiệu lực ngay
+    (`devices.revoked_at`, xóa gia đình). Không đếm lượt thử: token 256 bit ngẫu nhiên, mỗi lần chỉ tra một dòng theo
+    khóa chính.
     """
     try:
         auth.ensure_configured()
     except auth.DeviceAuthNotConfiguredError:
         logger.error("làm mới token: HOICON_DEVICE_JWT_SECRET thiếu hoặc quá ngắn")
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="Dịch vụ chưa sẵn sàng") from None
-    from hoicon.safepause.services import phones  # nạp muộn như `_redeem`
+    from hoicon.safepause.services import accounts  # nạp muộn như `_redeem`
 
     given = hashlib.sha256(payload.refresh_token.encode()).hexdigest()
     async with get_sessionmaker().begin() as session:
         device = await session.get(Device, payload.device_id)
         if device is None or device.revoked_at is not None or not hmac.compare_digest(device.device_secret_hash, given):
             raise auth.unauthorized()
-        await phones.extend_session(session, device.family_id)
+        alert = payload.alert_session
         return RefreshResponse(
             access_token=auth.issue_access_token(device.id, device.family_id, device.member_id),
             expires_in=auth.ACCESS_TTL_S,
+            can_alert=None if alert is None else await accounts.keep_alerting(session, alert),
         )
 
 

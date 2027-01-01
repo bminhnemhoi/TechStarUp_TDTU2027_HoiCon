@@ -139,16 +139,23 @@ class PairingApiClient(
         }
     }
 
-    /** `POST /v1/auth/refresh`: a new access token, or null when offline, refused or unreadable (the old one stays in use). */
-    fun refresh(deviceId: String, refreshToken: String): String? {
+    /** What `POST /v1/auth/refresh` gives back. Not a data class: its toString would print the token. */
+    class Renewed(val accessToken: String, val canAlert: Boolean)
+
+    /** Null when offline, refused or unreadable (the old token stays in use). [alertSession] is renewed in the same call. */
+    fun refresh(deviceId: String, refreshToken: String, alertSession: String?): Renewed? {
+        val body = JSONObject().put("device_id", deviceId).put("refresh_token", refreshToken)
+        alertSession?.let { body.put("alert_session", it) }
         val reply = try {
-            post("/v1/auth/refresh", JSONObject().put("device_id", deviceId).put("refresh_token", refreshToken), bearer = null)
+            post("/v1/auth/refresh", body, bearer = null)
         } catch (_: IOException) {
             return null
         }
         if (reply.status != 200) return null
         return try {
-            JSONObject(reply.body).getString("access_token").takeIf { it.isNotBlank() }
+            val json = JSONObject(reply.body)
+            // Absent when no alert session was sent: nothing was promised, so nothing is lost.
+            json.getString("access_token").takeIf { it.isNotBlank() }?.let { Renewed(it, json.optBoolean("can_alert", true)) }
         } catch (_: JSONException) {
             null
         }

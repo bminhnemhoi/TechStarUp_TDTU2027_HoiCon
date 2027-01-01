@@ -97,6 +97,35 @@ async def revoke_sessions(session: AsyncSession, user_id: uuid.UUID, *, keep: uu
     await session.execute(query.values(revoked_at=datetime.now(UTC)))
 
 
+async def keep_alerting(session: AsyncSession, token: str) -> bool:
+    """Gia hạn phiên báo người thân của app (P2-25) ⇒ máy này còn báo được ai không.
+
+    False khi phiên đã chết (thu hồi, hết hạn, tài khoản bị khóa), hoặc máy ghép bằng mã mà người thân đã gỡ nó ra: app
+    phải nói "Mất kết nối" thay vì hứa sẽ báo. Phiên đã chết không sống lại."""
+    now = deps.now()
+    user = await session.scalar(
+        select(SpUser)
+        .join(SpSession, SpSession.user_id == SpUser.id)
+        .where(
+            SpSession.token_hash == deps.hash_token(token),
+            SpSession.revoked_at.is_(None),
+            SpSession.expires_at > now,
+            SpUser.status == "active",
+        )
+    )
+    if user is None:
+        return False
+    await session.execute(
+        update(SpSession)
+        .where(SpSession.token_hash == deps.hash_token(token), SpSession.revoked_at.is_(None))
+        .values(expires_at=now + deps.COOKIE_TTL)
+    )
+    if user.family_id is None:  # đăng nhập bằng email: vòng trống là chưa mời ai, không phải mất kết nối
+        return True
+    members = await members_of(session, (await get_circle(session, user)).id)
+    return any(m["can_receive"] for m in members)
+
+
 async def get_circle(session: AsyncSession, user: SpUser) -> SpCircle:
     """Mỗi người có đúng một vòng của mình, lập khi đăng ký."""
     circle = await session.scalar(select(SpCircle).where(SpCircle.owner_id == user.id))

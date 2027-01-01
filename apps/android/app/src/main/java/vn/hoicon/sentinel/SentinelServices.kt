@@ -117,7 +117,8 @@ class SentinelServices private constructor(private val app: Context) {
             api,
             onIncident = { ElderQuestionScheduler.pull(app, it) },
         ) {
-            if (mayShare()) freshSession(tokens, api)?.accessToken else null
+            // Renewing may take seconds: ask again, a switch turned off meanwhile counts at once.
+            if (mayShare()) freshSession(tokens, api)?.accessToken?.takeIf { mayShare() } else null
         }.flush()
     }
 

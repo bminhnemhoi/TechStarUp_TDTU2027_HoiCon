@@ -49,20 +49,21 @@ class SessionRefreshTest {
         val request = fixture("auth_refresh.v1.valid.json", 0)
         return DeviceSession(
             deviceId = request.getString("device_id"), familyId = "family", memberId = "member", familyName = "Gia đình mẫu",
-            accessToken = access, refreshToken = request.getString("refresh_token"), alertSession = "a".repeat(43),
+            accessToken = access, refreshToken = request.getString("refresh_token"),
+            alertSession = request.getString("alert_session"),
         ).also { assertTrue(storage.save(it)) }
     }
 
     @Test
     fun aFreshTokenIsNotRenewed() {
-        val session = paired(jwt(now + 29 * day))
+        val session = paired(jwt(now + 30 * day))
         assertEquals(session.accessToken, freshSession(storage, api, now)?.accessToken)
         assertEquals(0, calls.size)
     }
 
     @Test
-    fun aWeekOldOrExpiredTokenIsRenewedAndTheAlertSessionStays() {
-        for (expires in listOf(now + 22 * day, now - 5 * day)) {
+    fun aDayOldOrExpiredTokenIsRenewedAndTheAlertSessionStays() {
+        for (expires in listOf(now + 28 * day, now - 5 * day)) {
             calls.clear()
             paired(jwt(expires))
             assertEquals(reply.getString("access_token"), freshSession(storage, api, now)?.accessToken)
@@ -70,14 +71,25 @@ class SessionRefreshTest {
             val expected = fixture("auth_refresh.v1.valid.json", 0)
             assertEquals(expected.length(), sent.length())
             expected.keys().forEach { assertEquals(expected.getString(it), sent.getString(it)) }
-            assertEquals("a".repeat(43), storage.alertSession())
+            assertEquals(expected.getString("alert_session"), storage.alertSession())
         }
     }
 
     @Test
     fun aRefusedTokenIsRenewedEvenWhenTheClockSaysItIsFresh() {
-        paired(jwt(now + 29 * day))
+        paired(jwt(now + 30 * day))
         storage.needsRepair = true
+        freshSession(storage, api, now)
+        assertFalse(storage.needsRepair)
+    }
+
+    @Test
+    fun aLiveTokenWithNobodyToTellStaysDisconnectedUntilTheFamilyIsBack() {
+        paired(jwt(now + 28 * day))
+        reply.put("can_alert", false)
+        freshSession(storage, api, now)
+        assertTrue(storage.needsRepair, "E6 must not say it is protecting with the family")
+        reply.put("can_alert", true)
         freshSession(storage, api, now)
         assertFalse(storage.needsRepair)
     }
@@ -94,7 +106,7 @@ class SessionRefreshTest {
     @Test
     fun aLateReplyNeverOverwritesANewerPairing() {
         paired("new-pairing")
-        assertFalse(storage.replaceAccess("old-pairing", "late"))
+        assertFalse(storage.replaceAccess("old-pairing", "late", lost = false))
         assertEquals("new-pairing", storage.load()?.accessToken)
     }
 

@@ -166,7 +166,7 @@ người xung quanh **không** đồng ý với app: cơ sở xử lý giọng c
 | Giọng bên thứ ba bị xử lý mà họ không biết | Không lưu, không gửi, nhưng vẫn là xử lý dữ liệu cá nhân theo Luật 91/2025; cần luật sư xác định cơ sở và có cần thông báo cho người gọi không |
 | Cài từ tệp phải bật cài ứng dụng không rõ nguồn và "Cho phép chế độ cài đặt bị hạn chế" (Android 13+) — kẻ gian có thể bắt chước để dụ cài app độc | APK ký bằng khóa debug tới khi có khóa phát hành; chưa có cập nhật tự động; người dùng có thể quên tắt quyền cài app của trình duyệt |
 | Lời nhắn lộ 3 số cuối + cụm dấu hiệu | Ai cầm link đọc được trong 24 giờ |
-| Mất máy khi chưa đăng xuất | Phiên còn hiệu lực tới 30 ngày; đổi mật khẩu trên web thu hồi các phiên khác |
+| Mất máy khi chưa đăng xuất | Phiên được gia hạn khi app còn chạy, nên phải thu hồi: đăng nhập bằng email thì đổi mật khẩu trên web; máy ghép bằng mã thì con gỡ máy khỏi vòng tin cậy (lời nhắn không tới nữa) và đội chạy `ops.devices revoke` (cắt cả hai token). Chưa có nút thu hồi trên web |
 
 **Cần kiểm khi nối app với 3 mục đích mới:** app hiện chỉ lưu đồng ý nghe trên máy (`Store.listenConsent`,
 `LISTEN_TEXT_VERSION`) và gửi `alert_risk`/`alert_open`; ghi `listen_calls`/`listen_all`/`alert_call` vào sổ và cho mức 2 dùng
@@ -252,7 +252,7 @@ Thiết bị demo `sim:` của `/sim` bị dọn sau 24 giờ (không thuộc d�
 4. Máy giữ ảnh chụp danh sách cũ tới lần đồng bộ kế tiếp (bucket chỉ để lọc sơ bộ, kết luận cuối vẫn do máy chủ tra).
 
 ### Thu hồi thiết bị bị mất
-`python -m hoicon.ops.devices revoke --device <id>`: token cũ bị từ chối ngay ở yêu cầu kế tiếp, không chờ hết hạn.
+`python -m hoicon.ops.devices revoke --device <id>`: token cũ và phiên báo người thân của máy ghép bằng mã bị từ chối ngay ở yêu cầu kế tiếp, không chờ hết hạn.
 
 ### Tách role CSDL
 `infra/postgres/roles.sql`: role `hoicon_app` không sở hữu bảng, chỉ `SELECT`/`INSERT` trên `consents` và

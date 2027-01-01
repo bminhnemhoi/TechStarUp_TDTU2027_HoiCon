@@ -109,7 +109,8 @@ class HeartbeatWorker(context: Context, params: WorkerParameters) : CoroutineWor
     override suspend fun doWork(): Result = try {
         val api = PairingApiClient(BuildConfig.API_BASE_URL)
         // mayShare() is false for an unpaired phone. The beat is what keeps the pairing from running out (P2-25).
-        val session = if (SentinelServices.of(applicationContext).mayShare()) freshSession(TokenStorage.create(applicationContext), api) else null
+        val shares = { SentinelServices.of(applicationContext).mayShare() }
+        val session = if (shares()) freshSession(TokenStorage.create(applicationContext), api)?.takeIf { shares() } else null
         if (session == null) {
             Result.success()
         } else {

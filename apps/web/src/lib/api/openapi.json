@@ -2600,7 +2600,7 @@
      "pairing"
     ],
     "summary": "Refresh",
-    "description": "Đổi refresh token lấy access token mới và gia hạn phiên báo người thân của máy (P2-25).\n\nKhông có bước này thì sau 30 ngày máy ba mẹ lặng lẽ ngừng báo. Refresh token không xoay vòng: mạng chập chờn làm mất\ncâu trả lời thì token mới cũng mất, ba mẹ phải ghép lại. Thu hồi vẫn có hiệu lực ngay (`devices.revoked_at`, xóa gia\nđình). Không đếm lượt thử: token 256 bit ngẫu nhiên, mỗi lần chỉ tra một dòng theo khóa chính.",
+    "description": "Đổi refresh token lấy access token mới và gia hạn phiên báo người thân của máy (P2-25).\n\nKhông có bước này thì sau 30 ngày máy ba mẹ ngừng báo. `can_alert = false` để app nói thật là không còn báo được ai:\ntoken thiết bị sống mà phiên báo đã chết thì app không được tiếp tục hiện \"Đang bảo vệ\". Refresh token không xoay\nvòng: mạng chập chờn làm mất câu trả lời thì token mới cũng mất, ba mẹ phải ghép lại. Thu hồi vẫn có hiệu lực ngay\n(`devices.revoked_at`, xóa gia đình). Không đếm lượt thử: token 256 bit ngẫu nhiên, mỗi lần chỉ tra một dòng theo\nkhóa chính.",
     "operationId": "refresh_v1_auth_refresh_post",
     "requestBody": {
      "content": {
@@ -10037,6 +10037,18 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{32,128}$",
       "title": "Refresh Token"
+     },
+     "alert_session": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{32,128}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Alert Session"
      }
     },
     "additionalProperties": false,
@@ -10063,6 +10075,17 @@
      "expires_in": {
       "type": "integer",
       "title": "Expires In"
+     },
+     "can_alert": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Can Alert"
      }
     },
     "type": "object",

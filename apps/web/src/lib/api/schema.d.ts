@@ -981,9 +981,11 @@ export interface paths {
          * Refresh
          * @description Đổi refresh token lấy access token mới và gia hạn phiên báo người thân của máy (P2-25).
          *
-         *     Không có bước này thì sau 30 ngày máy ba mẹ lặng lẽ ngừng báo. Refresh token không xoay vòng: mạng chập chờn làm mất
-         *     câu trả lời thì token mới cũng mất, ba mẹ phải ghép lại. Thu hồi vẫn có hiệu lực ngay (`devices.revoked_at`, xóa gia
-         *     đình). Không đếm lượt thử: token 256 bit ngẫu nhiên, mỗi lần chỉ tra một dòng theo khóa chính.
+         *     Không có bước này thì sau 30 ngày máy ba mẹ ngừng báo. `can_alert = false` để app nói thật là không còn báo được ai:
+         *     token thiết bị sống mà phiên báo đã chết thì app không được tiếp tục hiện "Đang bảo vệ". Refresh token không xoay
+         *     vòng: mạng chập chờn làm mất câu trả lời thì token mới cũng mất, ba mẹ phải ghép lại. Thu hồi vẫn có hiệu lực ngay
+         *     (`devices.revoked_at`, xóa gia đình). Không đếm lượt thử: token 256 bit ngẫu nhiên, mỗi lần chỉ tra một dòng theo
+         *     khóa chính.
          */
         post: operations["refresh_v1_auth_refresh_post"];
         delete?: never;
@@ -3660,6 +3662,8 @@ export interface components {
             device_id: string;
             /** Refresh Token */
             refresh_token: string;
+            /** Alert Session */
+            alert_session?: string | null;
         };
         /**
          * RefreshResponse
@@ -3676,6 +3680,8 @@ export interface components {
             token_type: "bearer";
             /** Expires In */
             expires_in: number;
+            /** Can Alert */
+            can_alert?: boolean | null;
         };
         /** RegisterIn */
         RegisterIn: {
