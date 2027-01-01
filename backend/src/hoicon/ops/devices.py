@@ -3,7 +3,9 @@
     uv run --directory backend python -m hoicon.ops.devices revoke --device <id> [--confirm]
 
 Thu hồi một máy bị mất hoặc bán lại: đặt `devices.revoked_at`. `get_current_device` kiểm cột này ở MỌI yêu cầu nên
-token cũ bị từ chối ngay (401), không chờ hết hạn. Lũy đẳng. Ngoài dev/test/ci cần `--confirm`. Chỉ in id và kết quả.
+token cũ bị từ chối ngay (401), không chờ hết hạn. Máy ghép bằng mã web (P2-23) còn một phiên `/v2` riêng để báo người
+thân: thu hồi luôn. Máy đăng nhập bằng email thì người dùng đổi mật khẩu trên web.
+Lũy đẳng. Ngoài dev/test/ci cần `--confirm`. Chỉ in id và kết quả.
 """
 
 import argparse
@@ -11,11 +13,12 @@ import asyncio
 import sys
 from uuid import UUID
 
-from sqlalchemy import func, update
+from sqlalchemy import func, select, update
 
 from hoicon.config import get_settings
 from hoicon.db.models import Device
 from hoicon.db.session import get_sessionmaker
+from hoicon.safepause.models import SpSession, SpUser
 
 
 def _uuid(value: str) -> UUID:
@@ -37,10 +40,19 @@ def build_parser() -> argparse.ArgumentParser:
 async def revoke(device_id: UUID) -> str:
     """⇒ "revoked" (vừa thu hồi), "already" (đã thu hồi từ trước), "missing" (không có thiết bị này)."""
     async with get_sessionmaker().begin() as session:
-        done = await session.execute(
-            update(Device).where(Device.id == device_id, Device.revoked_at.is_(None)).values(revoked_at=func.now())
+        family_id = await session.scalar(
+            update(Device)
+            .where(Device.id == device_id, Device.revoked_at.is_(None))
+            .values(revoked_at=func.now())
+            .returning(Device.family_id)
         )
-        if done.rowcount:
+        if family_id is not None:
+            phones = select(SpUser.id).where(SpUser.family_id == family_id)
+            await session.execute(
+                update(SpSession)
+                .where(SpSession.user_id.in_(phones), SpSession.revoked_at.is_(None))
+                .values(revoked_at=func.now())
+            )
             return "revoked"
         exists = await session.get(Device, device_id)
         return "already" if exists is not None else "missing"

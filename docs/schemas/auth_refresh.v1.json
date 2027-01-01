@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hoicon.vn/schemas/auth_refresh.v1.json",
+  "title": "AuthRefresh v1",
+  "description": "Thân gửi và thân trả 200 của `POST /v1/auth/refresh` (spec 020 FR-004, P2-25): đổi refresh token lấy access token mới, gia hạn phiên báo người thân và cho biết máy còn báo được ai không.",
+  "oneOf": [{ "$ref": "#/$defs/request" }, { "$ref": "#/$defs/response" }],
+  "$defs": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["device_id", "refresh_token"],
+      "properties": {
+        "device_id": { "type": "string", "format": "uuid" },
+        "refresh_token": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{32,128}$",
+          "description": "Chỉ nằm trong thân, không vào URL hay log."
+        },
+        "alert_session": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{32,128}$",
+          "description": "Phiên `/v2` app đang giữ để báo người thân, nếu có: máy chủ gia hạn và trả `can_alert`."
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["access_token", "token_type", "expires_in"],
+      "properties": {
+        "access_token": { "type": "string", "minLength": 1 },
+        "token_type": { "type": "string", "const": "bearer" },
+        "expires_in": { "type": "integer", "minimum": 1 },
+        "can_alert": {
+          "type": "boolean",
+          "description": "Chỉ có khi app gửi `alert_session`. false: phiên đã chết hoặc người thân đã gỡ máy này, app phải hiện 'Mất kết nối'."
+        }
+      }
+    }
+  }
+}
