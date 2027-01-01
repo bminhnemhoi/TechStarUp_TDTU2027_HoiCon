@@ -9,6 +9,7 @@ import asyncio
 import logging
 import re
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
@@ -407,9 +408,8 @@ def _rdap_source(domain: str, fetched: datetime) -> SourceRef:
     return SourceRef("Ngày lập tên miền (RDAP)", f"{RDAP_URL}{domain}", fetched.isoformat())
 
 
-async def inspect(session: AsyncSession, links: list[str]) -> LinkReport:
-    """Hình dạng link + sổ chính thức + danh sách lừa đảo + tuổi đã có trong cache. Không gọi mạng ngoài."""
-    report = LinkReport()
+def link_facts(links: list[str]) -> dict[str, tuple[bool, bool, bool]]:
+    """Tên máy chủ ⇒ (http thường, tải thẳng tệp cài, giấu địa chỉ sau @). Chuỗi không phải link bị bỏ qua."""
     facts: dict[str, tuple[bool, bool, bool]] = {}
     for link in links[:MAX_LINKS]:
         try:
@@ -419,22 +419,17 @@ async def inspect(session: AsyncSession, links: list[str]) -> LinkReport:
         host = host.removeprefix("www.") if host.count(".") > 1 else host
         old = facts.get(host, (False, False, False))
         facts[host] = (old[0] or plain_http, old[1] or downloadable, old[2] or userinfo)
-    report.hosts = list(facts)
-    if not facts:
-        return report
+    return facts
 
-    wanted = {name for host in facts if not _is_ip_like(host) for name in candidates(host)} | set(facts)
-    threats = {
-        row.domain: row
-        for row in await session.scalars(
-            select(ThreatDomain).where(ThreatDomain.domain.in_(wanted), ThreatDomain.active.is_(True))
-        )
-    }
-    officials = {
-        row.domain: row
-        for row in await session.scalars(select(OfficialDomain).where(OfficialDomain.domain.in_(wanted)))
-    }
-    brands = await _brands(session)
+
+def assess(
+    facts: dict[str, tuple[bool, bool, bool]],
+    threats: Mapping[str, ThreatDomain],
+    officials: Mapping[str, OfficialDomain],
+    brands: tuple[Brand, ...],
+) -> tuple[LinkReport, dict[str, None]]:
+    """Phần thuần của `inspect` (không DB, không mạng) ⇒ (báo cáo, tên miền đăng ký còn phải xem tuổi)."""
+    report = LinkReport(hosts=list(facts))
     roots: dict[str, None] = {}
     for host, shape in facts.items():
         names = [host] if _is_ip_like(host) else candidates(host) or [host]
@@ -482,6 +477,26 @@ async def inspect(session: AsyncSession, links: list[str]) -> LinkReport:
             report.signals.append(Signal("brand_lookalike", text, "data", host, weight, category="link_gia"))
         if threat is None:
             roots[root] = None
+    return report, roots
+
+
+async def inspect(session: AsyncSession, links: list[str]) -> LinkReport:
+    """Hình dạng link + sổ chính thức + danh sách lừa đảo + tuổi đã có trong cache. Không gọi mạng ngoài."""
+    facts = link_facts(links)
+    if not facts:
+        return LinkReport()
+    wanted = {name for host in facts if not _is_ip_like(host) for name in candidates(host)} | set(facts)
+    threats = {
+        row.domain: row
+        for row in await session.scalars(
+            select(ThreatDomain).where(ThreatDomain.domain.in_(wanted), ThreatDomain.active.is_(True))
+        )
+    }
+    officials = {
+        row.domain: row
+        for row in await session.scalars(select(OfficialDomain).where(OfficialDomain.domain.in_(wanted)))
+    }
+    report, roots = assess(facts, threats, officials, await _brands(session))
     if roots:
         fresh = datetime.now(UTC) - RDAP_CACHE
         for row in await session.scalars(

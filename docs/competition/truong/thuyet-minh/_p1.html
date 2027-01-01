@@ -1,0 +1,267 @@
+<!-- ============================ BÌA ============================ -->
+<section class="cover"><div>
+  <div>
+    <p class="contest">CUỘC THI</p>
+    <p class="contest">“TÌM KIẾM Ý TƯỞNG KHỞI NGHIỆP SINH VIÊN<br>MỞ RỘNG TDTU NĂM HỌC 2026-2027”</p>
+    <p class="contest">VÒNG CHUNG KẾT</p>
+  </div>
+  <div>
+    <p class="label">Tên dự án:</p>
+    <p class="name">{{NAME}}</p>
+    <p class="desc">{{DESCRIPTOR}}</p>
+    <p class="former">(tên ở vòng cấp Khoa: {{FORMER}})</p>
+  </div>
+  <div class="meta">
+    <p>Thuộc lĩnh vực: <b>{{FIELD}}</b></p>
+    <p>NHÓM THỰC HIỆN: <b>{{TEAM}}</b></p>
+    <p>KHOA/PHÂN HIỆU/TRƯỜNG: <b>Khoa Công nghệ thông tin – Trường Đại học Tôn Đức Thắng</b></p>
+  </div>
+  <p class="place">TP. Hồ Chí Minh, tháng 12/2026</p>
+</div></section>
+
+<!-- ============================ TRANG 1 ============================ -->
+<section class="page form">
+  <h1>Thông tin vắn tắt về các thành viên tham gia dự án</h1>
+  <p>1. Họ và tên trưởng nhóm: <b>{{MEMBER_1}}</b></p>
+  <p>2. Khoa: Công nghệ thông tin &emsp;&emsp;&emsp; Sinh viên năm thứ: ba</p>
+  <p>3. Số điện thoại liên hệ: {{LEADER_PHONE}}</p>
+  <p>4. Email: {{LEADER_EMAIL}}</p>
+  <p>5. Danh sách thành viên trong nhóm:</p>
+  <table style="font-size:13pt; line-height:1.5">
+    <tr><th style="width:7%">STT</th><th style="width:26%">Họ và tên</th><th style="width:26%">Khoa</th><th style="width:11%">Trường</th><th style="width:18%">Số điện thoại</th><th style="width:12%">SV năm thứ</th></tr>
+    <tr><td class="c">1</td><td>{{MEMBER_1}}</td><td>Công nghệ thông tin</td><td class="c">TDTU</td><td class="c">{{PHONE_1}}</td><td class="c">Ba</td></tr>
+    <tr><td class="c">2</td><td>{{MEMBER_2}}</td><td>Công nghệ thông tin</td><td class="c">TDTU</td><td class="c">{{PHONE_2}}</td><td class="c">Ba</td></tr>
+    <tr><td class="c">3</td><td>{{MEMBER_3}}</td><td>Công nghệ thông tin</td><td class="c">TDTU</td><td class="c">{{PHONE_3}}</td><td class="c">Ba</td></tr>
+    <tr><td class="c">4</td><td>{{MEMBER_4}}</td><td>Công nghệ thông tin</td><td class="c">TDTU</td><td class="c">{{PHONE_4}}</td><td class="c">Ba</td></tr>
+    <tr><td class="c">5</td><td>{{MEMBER_5}}</td><td>Công nghệ thông tin</td><td class="c">TDTU</td><td class="c">{{PHONE_5}}</td><td class="c">Ba</td></tr>
+  </table>
+  <p class="note">Thành viên 4 và 5 tham gia từ vòng Chung kết. Phân vai của từng người: xem Mục B.6.</p>
+</section>
+
+<!-- ============================ TRANG 2 ============================ -->
+<section class="page form">
+  <h1>Tóm tắt dự án</h1>
+  <p><b>Ý tưởng chính của dự án</b></p>
+  <p class="sum">{{NAME}} là lớp an toàn trước mỗi lần chuyển tiền: một nhịp dừng đúng lúc sắp mất tiền và một ý kiến thứ hai từ trợ lý AI cùng người thân. Từ một lõi chung, nhóm mở thành hệ sinh thái cho gia đình, cuộc gọi video giả mặt, thủ tục công, đồng bào dân tộc thiểu số và ứng dụng ngân hàng.</p>
+  <p><b>Mô tả sản phẩm/dịch vụ, giá trị của dự án</b></p>
+  <p class="sum">Đang nghe số lạ mà mở ứng dụng ngân hàng, điện thoại tự bật khoảng dừng an toàn, không cần mạng, rồi báo lần lượt tối đa ba người thân. Người dùng còn hỏi được về tin nhắn, đường link, mã QR; được dẫn từng bước khi gặp cuộc gọi video xin tiền, khi làm thủ tục công và khi lỡ chuyển tiền. Ứng dụng đã chạy trên máy ảo, màn dừng hiện trong dưới 0,9 giây ở 18/18 lượt thử; chưa đo trên máy thật, chưa có người dùng thật. Cá nhân dùng miễn phí; gia đình trả 49.000 đồng/tháng; ngân hàng, ví trả 5.000 đồng/người dùng/tháng; chương trình cho trường học và vùng đồng bào do nhà tài trợ trả. Dự báo hòa vốn trong năm 2029.</p>
+</section>
+
+<!-- ============================ TRANG 3: BMC ============================ -->
+<section class="bmc-page">
+  <h1 style="margin-bottom:4pt">Nội dung chính của dự án</h1>
+  <h2 class="part" style="margin:0 0 5pt">A. Tổng quan đề án: Business Model Canvas</h2>
+  <table class="bmc">
+    <colgroup><col style="width:17%"><col style="width:20.5%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:20.5%"><col style="width:17%"></colgroup>
+    <tr>
+      <td rowspan="2"><b class="h">ĐỐI TÁC CHÍNH</b><ul>
+        <li>Trường Đại học Tôn Đức Thắng, Đoàn – Hội</li>
+        <li>Xã, trưởng thôn, tổ công nghệ số cộng đồng</li>
+        <li>Ngân hàng, ví, bảo hiểm, nhà mạng</li>
+        <li>Nguồn cảnh báo: nTrust, Chống Lừa Đảo, công an</li>
+        <li>Zalo, nhà cung cấp mô hình AI</li>
+        <li>Quỹ, nhà tài trợ</li>
+        <li><i>Đều là mục tiêu, chưa có thỏa thuận</i></li></ul></td>
+      <td><b class="h">HOẠT ĐỘNG CHÍNH</b><ul>
+        <li>Vận hành lõi an toàn, đo độ trễ và báo nhầm</li>
+        <li>Cập nhật thủ đoạn, thủ tục từ nguồn chính thức</li>
+        <li>Thí điểm và công bố số đo</li>
+        <li>Buổi tập tại trường, phường, thôn</li>
+        <li>Tích hợp cho đối tác</li></ul></td>
+      <td rowspan="2" colspan="2"><b class="h">GIẢI PHÁP GIÁ TRỊ</b><ul>
+        <li><b>Một nhịp dừng</b> đúng lúc sắp mất tiền, ngay trên máy</li>
+        <li><b>Một ý kiến thứ hai</b> từ AI và người thân</li>
+        <li><b>Một nơi để hỏi:</b> tin nhắn, link, mã QR, gọi video, thủ tục công</li>
+        <li><b>Không bỏ ai lại:</b> ít chữ, đọc to, tiếng dân tộc (kế hoạch)</li>
+        <li><b>Với đối tác:</b> lớp an toàn trước giao dịch, gắn qua API, MCP</li></ul></td>
+      <td><b class="h">QUAN HỆ KHÁCH HÀNG</b><ul>
+        <li>Mỗi người mời 1–3 người thân</li>
+        <li>Diễn tập liều nhỏ, lặp lại</li>
+        <li>AI tự động, con người quyết định</li>
+        <li>Đồng ý từng mục đích, rút lại được</li></ul></td>
+      <td rowspan="2"><b class="h">PHÂN KHÚC KHÁCH HÀNG</b><ul>
+        <li>Gia đình có cha mẹ lớn tuổi (con 25–45 tuổi trả tiền)</li>
+        <li>Sinh viên và phụ huynh</li>
+        <li>Đồng bào dân tộc thiểu số (nhà tài trợ trả)</li>
+        <li>Trường học, doanh nghiệp</li>
+        <li>Ngân hàng, ví, bảo hiểm, nhà mạng</li></ul></td>
+    </tr>
+    <tr>
+      <td><b class="h">TÀI NGUYÊN CHÍNH</b><ul>
+        <li>Đội năm sinh viên CNTT</li>
+        <li>Ứng dụng Android, web, máy chủ đã chạy thử</li>
+        <li>Kho 110 kịch bản tiếng Việt</li>
+        <li>Mạng vòng tin cậy đã đồng ý</li></ul></td>
+      <td><b class="h">CÁC KÊNH THÔNG TIN VÀ KÊNH PHÂN PHỐI</b><ul>
+        <li>Sinh viên cài cho cả nhà</li>
+        <li>Web, Zalo, Google Play</li>
+        <li>Trường, Đoàn – Hội, phường, thôn</li>
+        <li>Ứng dụng của đối tác</li></ul></td>
+    </tr>
+    <tr>
+      <td colspan="3"><b class="h">CẤU TRÚC CHI PHÍ</b><ul>
+        <li>Nhân sự (lớn nhất)</li>
+        <li>Phục vụ một gia đình trả phí: khoảng 6.900 đồng/tháng</li>
+        <li>Phục vụ một gia đình miễn phí: khoảng 600 đồng/tháng</li>
+        <li>Buổi tập cộng đồng, pháp lý, bảo mật</li></ul></td>
+      <td colspan="3"><b class="h">DÒNG DOANH THU</b><ul>
+        <li>Cá nhân: 0 đồng</li>
+        <li>Gói gia đình: 49.000 đồng/tháng hoặc 490.000 đồng/năm</li>
+        <li>Connect: 5.000 đồng/người dùng hoạt động/tháng + phí triển khai 100–150 triệu đồng</li>
+        <li>Chương trình cộng đồng: 40 triệu đồng/chương trình</li></ul></td>
+    </tr>
+  </table>
+</section>
+
+<!-- ============================ ĐỐI CHIẾU TIÊU CHÍ ============================ -->
+<p class="cap">Bảng {{T:criteria}}. Trả lời nhanh theo tiêu chí chấm Vòng Chung kết</p>
+<table>
+  <tr><th style="width:27%">Tiêu chí</th><th style="width:58%">Trả lời ngắn của nhóm</th><th style="width:15%">Xem ở</th></tr>
+  <tr><td><b>1. Sự cần thiết, mức độ ứng dụng</b> (20 điểm)</td><td>Người Việt mất hơn 8.000 tỷ đồng vì lừa đảo trực tuyến trong năm 2025. Bốn nhóm người dùng có nỗi đau riêng, cùng thiếu một nhịp dừng và một người để hỏi. Sản phẩm miễn phí cho cá nhân.</td><td>Mục 1, Bảng {{T:segments}}</td></tr>
+  <tr><td><b>2. Khả thi, tiềm năng</b> (30 điểm)</td><td>Ứng dụng, web và máy chủ đã chạy thử. Ba nguồn thu, 92% doanh thu năm 2029 là định kỳ, có cả phương án sống được khi không có đối tác. Tác động xã hội được tính bằng công thức, nêu rõ giả định.</td><td>Mục 2, 4, 5, 6; Bảng {{T:impact}}</td></tr>
+  <tr><td><b>3. Tính mới, độc đáo, sáng tạo</b> (30 điểm)</td><td>Dừng theo chuỗi hành vi, không cần số gọi đến đã bị báo xấu; người thân cùng quyết định; xác minh người gọi video thay vì đoán thật giả; một lõi dùng chung cho gia đình, thủ tục công, vùng đồng bào và ngân hàng.</td><td>Mục 3, Bảng {{T:compare}}, {{T:diff}}</td></tr>
+  <tr><td><b>4. Trình bày, tinh thần làm việc</b> (10 điểm)</td><td>Có bản chạy thử để trình diễn trực tiếp; mỗi con số đi kèm nguồn hoặc điều kiện đo.</td><td>Bảng {{T:done}}</td></tr>
+  <tr><td><b>5. Năng lực đội ngũ</b> (10 điểm)</td><td>Năm sinh viên, mỗi người một mảng có đầu ra kiểm được; mã nguồn công khai, thay đổi nào cũng qua kiểm thử tự động.</td><td>Mục 6, Bảng {{T:roles}}</td></tr>
+</table>
+
+<!-- ============================ B. ============================ -->
+<h2 class="part" style="margin-top:14pt">B. Mô tả thêm về sản phẩm, dịch vụ</h2>
+
+<h2>1. Tính cần thiết của sản phẩm dịch vụ</h2>
+
+<p class="q">Dự án đã có sản phẩm dịch vụ hay mới là ý tưởng.</p>
+<p>Dự án đã có <b>bản chạy thử</b>, chưa phát hành cho người dùng. Tên {{NAME}} nghĩa là “khoảng dừng an toàn”, đúng tên tính năng lõi: khi người dùng đang nghe một số lạ mà mở ứng dụng ngân hàng, điện thoại tự hiện màn dừng với lời nhắc, có nút Nghe để đọc to, và mời gọi người thân (Hình {{F:ui}}). Muốn đi tiếp, người dùng giữ nút ba giây; sản phẩm nhắc chứ không khóa.</p>
+<figure>
+<div class="shots five">
+  <div><img src="{{ROOT}}/chung-ket/img/app-dang-canh.png" alt="Màn chính, đang canh sau cuộc gọi lạ"><span>a) Vừa có cuộc gọi lạ: canh 10 phút</span></div>
+  <div><img src="{{ROOT}}/chung-ket/img/app-dung-lai.png" alt="Màn dừng khi mở ứng dụng ngân hàng"><span>b) Mở ngân hàng: khoảng dừng</span></div>
+  <div><img src="{{ROOT}}/chung-ket/img/app-da-bao.png" alt="Đã báo người thân"><span>c) Báo người thân lần lượt</span></div>
+  <div><img src="{{ROOT}}/chung-ket/img/app-m3-0.png" alt="Người thân trả lời"><span>d) Người thân trả lời</span></div>
+  <div><img src="{{ROOT}}/chung-ket/img/app-m3-3.png" alt="Kết quả kiểm tra đường link giả"><span>e) Kiểm tra link giả VNeID</span></div>
+</div>
+<figcaption>Hình {{F:ui}}. Năm màn hình chính của ứng dụng {{NAME}}
+<span>Nguồn: ảnh chụp ứng dụng đang chạy trên máy ảo Android 15, ngày 22/12/2026. Tên người, số điện thoại và đường link là dữ liệu hư cấu.</span></figcaption>
+</figure>
+
+<p>Từ lõi này, nhóm mở rộng thành <b>hệ sinh thái “một lõi, năm nhánh”</b> (Hình {{F:eco}}). Lõi giữ nguyên cho mọi nhánh: cùng bộ luật chạy trên máy, cùng vòng tin cậy, cùng sổ đồng ý. Mỗi nhánh chỉ thêm phần riêng cho một nhóm người, nên chi phí mở nhánh mới thấp và chất lượng an toàn không bị chia nhỏ.</p>
+<figure>
+<svg viewBox="0 0 640 372" role="img" aria-label="Hệ sinh thái SafePause: một lõi, năm nhánh">
+  <g stroke="#0A4F46" stroke-width="1.2" fill="#fff">
+    <rect x="4" y="4" width="120" height="176" rx="6"/><rect x="132" y="4" width="120" height="176" rx="6"/><rect x="260" y="4" width="120" height="176" rx="6"/><rect x="388" y="4" width="120" height="176" rx="6"/><rect x="516" y="4" width="120" height="176" rx="6"/>
+  </g>
+  <g fill="#0A4F46"><rect x="4" y="4" width="120" height="34" rx="6"/><rect x="132" y="4" width="120" height="34" rx="6"/><rect x="260" y="4" width="120" height="34" rx="6"/><rect x="388" y="4" width="120" height="34" rx="6"/><rect x="516" y="4" width="120" height="34" rx="6"/></g>
+  <foreignObject x="4" y="4" width="120" height="34"><div class="fo w">1. Gia đình</div></foreignObject>
+  <foreignObject x="132" y="4" width="120" height="34"><div class="fo w">2. Gọi video</div></foreignObject>
+  <foreignObject x="260" y="4" width="120" height="34"><div class="fo w">3. Thủ tục công</div></foreignObject>
+  <foreignObject x="388" y="4" width="120" height="34"><div class="fo w">4. Bản làng</div></foreignObject>
+  <foreignObject x="516" y="4" width="120" height="34"><div class="fo w">5. Connect</div></foreignObject>
+  <foreignObject x="4" y="40" width="120" height="106"><div class="fo">Ứng dụng Android và web cho cha mẹ, con cái, sinh viên: dừng, hỏi, báo người thân</div></foreignObject>
+  <foreignObject x="132" y="40" width="120" height="106"><div class="fo">Người thân gọi video xin tiền: thử thách trước ống kính, mật khẩu gia đình, gọi lại số đã lưu</div></foreignObject>
+  <foreignObject x="260" y="40" width="120" height="106"><div class="fo">VNeID, bảo hiểm xã hội, thuế, điện: làm đúng kênh, nhận ra cán bộ giả và ứng dụng giả</div></foreignObject>
+  <foreignObject x="388" y="40" width="120" height="106"><div class="fo">Đồng bào dân tộc thiểu số: ít chữ, nhiều hình, câu cảnh báo do người bản ngữ thu âm</div></foreignObject>
+  <foreignObject x="516" y="40" width="120" height="106"><div class="fo">Bộ kết nối API, MCP để ngân hàng, ví, trường học gắn lõi an toàn vào ứng dụng của họ</div></foreignObject>
+  <g stroke="none"><rect x="12" y="150" width="104" height="24" rx="12" fill="#FFE15A"/><rect x="140" y="150" width="104" height="24" rx="12" fill="#FFF3C2"/><rect x="268" y="150" width="104" height="24" rx="12" fill="#FFF3C2"/><rect x="396" y="150" width="104" height="24" rx="12" fill="#fff" stroke="#0A4F46" stroke-dasharray="4 3"/><rect x="524" y="150" width="104" height="24" rx="12" fill="#FFF3C2"/></g>
+  <foreignObject x="12" y="150" width="104" height="24"><div class="fo"><b>Đã chạy thử</b></div></foreignObject>
+  <foreignObject x="140" y="150" width="104" height="24"><div class="fo"><b>Bản mẫu</b></div></foreignObject>
+  <foreignObject x="268" y="150" width="104" height="24"><div class="fo"><b>Bản mẫu</b></div></foreignObject>
+  <foreignObject x="396" y="150" width="104" height="24"><div class="fo"><b>Kế hoạch 2027</b></div></foreignObject>
+  <foreignObject x="524" y="150" width="104" height="24"><div class="fo"><b>Bản mẫu</b></div></foreignObject>
+  <g stroke="#0A4F46" stroke-width="1.6"><line x1="64" y1="180" x2="64" y2="200"/><line x1="192" y1="180" x2="192" y2="200"/><line x1="320" y1="180" x2="320" y2="200"/><line x1="448" y1="180" x2="448" y2="200"/><line x1="576" y1="180" x2="576" y2="200"/></g>
+  <rect x="4" y="200" width="632" height="112" rx="8" fill="#0A4F46"/>
+  <foreignObject x="4" y="204" width="632" height="26"><div class="fo w" style="font-size:15px">LÕI AN TOÀN {{NAME}} (đã chạy thử)</div></foreignObject>
+  <g fill="#fff"><rect x="14" y="232" width="116" height="70" rx="5"/><rect x="138" y="232" width="116" height="70" rx="5"/><rect x="262" y="232" width="116" height="70" rx="5"/><rect x="386" y="232" width="116" height="70" rx="5"/><rect x="510" y="232" width="116" height="70" rx="5"/></g>
+  <foreignObject x="14" y="232" width="116" height="70"><div class="fo"><span><b>Lính gác</b><br>khoảng dừng, chạy trên máy</span></div></foreignObject>
+  <foreignObject x="138" y="232" width="116" height="70"><div class="fo"><span><b>Hỏi nhanh</b><br>tin nhắn, số, link, mã QR</span></div></foreignObject>
+  <foreignObject x="262" y="232" width="116" height="70"><div class="fo"><span><b>Vòng tin cậy</b><br>báo lần lượt ba người thân</span></div></foreignObject>
+  <foreignObject x="386" y="232" width="116" height="70"><div class="fo"><span><b>Giờ vàng</b><br>việc cần làm sau khi mất tiền</span></div></foreignObject>
+  <foreignObject x="510" y="232" width="116" height="70"><div class="fo"><span><b>Diễn tập</b><br>luyện phản xạ bằng tình huống</span></div></foreignObject>
+  <rect x="4" y="320" width="632" height="48" rx="6" fill="#FFEDE3" stroke="#C4561D"/>
+  <foreignObject x="4" y="320" width="632" height="48"><div class="fo"><span><b>Nguyên tắc chung cho mọi nhánh:</b> không ghi âm · không giữ số điện thoại thô · AI chỉ được nâng mức cảnh báo · con người quyết định · đồng ý từng mục đích, rút lại được</span></div></foreignObject>
+</svg>
+<figcaption>Hình {{F:eco}}. Hệ sinh thái {{NAME}}: một lõi, năm nhánh, kèm mức sẵn sàng ngày 30/12/2026
+<span>Nguồn: thiết kế và mã nguồn của nhóm. “Bản mẫu” là phần chạy được để trình diễn, chưa thử với người dùng thật, chưa có đối tác.</span></figcaption>
+</figure>
+
+<p class="cap">Bảng {{T:tiers}}. Từng nhánh đang ở đâu và đi tiếp thế nào</p>
+<table>
+  <tr><th style="width:15%">Nhánh</th><th style="width:43%">Đã có đến ngày 30/12/2026</th><th style="width:42%">Việc tiếp theo và điều kiện</th></tr>
+  <tr><td><b>1. Gia đình</b></td><td>Ứng dụng Android 30 màn hình; ghép điện thoại cha mẹ bằng mã 6 số; báo lần lượt tối đa ba người thân; kiểm link ngay trên máy; web hỏi về tin nhắn, ảnh chụp, mã QR; Giờ vàng; Diễn tập</td><td>Đo trên ba điện thoại thật; thí điểm 20–30 gia đình dịp Tết 2027; máy chủ công khai và bản phát hành ký số; Google Play trong quý II/2027</td></tr>
+  <tr><td><b>2. Gọi video</b></td><td>Bản mẫu màn hướng dẫn chạy cả khi mất mạng: ba việc cần làm, một thử thách ngẫu nhiên trước ống kính, lời nhắc gọi lại số đã lưu; 8 kịch bản người thân giả trong bộ đánh giá</td><td>Thử với 5 người từ 55 tuổi (có đồng ý). Nghiên cứu chấm khung hình trên bộ dữ liệu công khai; chỉ đưa vào sản phẩm nếu đạt ngưỡng ở Mục 2</td></tr>
+  <tr><td><b>3. Thủ tục công</b></td><td>Bộ dữ liệu 7 nhóm thủ tục, mỗi mục có nguồn chính thức và ngày kiểm; bản mẫu màn “Làm thủ tục đúng kênh”</td><td>Hai người duyệt nội dung, kiểm lại ba tháng một lần; thử với người lớn tuổi; đề nghị cơ quan quản lý xác nhận nội dung</td></tr>
+  <tr><td><b>4. Bản làng</b></td><td>Thiết kế và ngân sách chương trình; lõi có sẵn chế độ đọc to, ít chữ. <b>Chưa có câu nào bằng tiếng dân tộc</b></td><td>Chọn một xã cùng địa phương trong quý II/2027; người bản ngữ dịch, thu âm và duyệt 20 câu cảnh báo đầu tiên; buổi tập tại thôn</td></tr>
+  <tr><td><b>5. Connect</b></td><td>Bản mẫu máy chủ MCP bốn công cụ: kiểm tin nhắn, lời khuyên dừng, xác minh gọi video, kênh chính thức; có khóa truy cập và hạn mức riêng cho từng đối tác</td><td>Môi trường thử cho một ví hoặc ngân hàng số trong quý III/2027. VNeID là hướng dài hạn, chỉ làm được khi cơ quan quản lý cho phép</td></tr>
+</table>
+<p>Nhóm nói rõ giới hạn: mọi phép đo hiện có đều trên máy ảo với cuộc gọi giả lập; dự án chưa có người dùng thật, chưa có đối tác, chưa có pháp nhân. Kế hoạch lấp từng khoảng trống ở Mục 2.</p>
+
+<p class="q">Mục tiêu, giá trị, tầm nhìn của sản phẩm dịch vụ. Sản phẩm tạo ra giá trị cho những đối tượng nào.</p>
+<p><b>Vấn đề.</b> Lừa đảo trực tuyến gây thiệt hại hơn 8.000 tỷ đồng trong năm 2025 [@vov8000]; giai đoạn 2020–2025 cả nước ghi nhận 24.295 vụ với gần 40.000 tỷ đồng [@bca40000]. Số vụ đang giảm, 9 tháng đầu năm 2026 có hơn 1.800 vụ, giảm khoảng 20%, nhưng tội phạm chuyển sang Zalo, mạng xã hội và ví điện tử [@tp1800; @plvn20]. Chỉ 32,12% nạn nhân trình báo [@vnn3212], nên con số thật còn lớn hơn. Hình {{F:news}} là ba trong số các bài báo nhóm đã đọc và đối chiếu.</p>
+<figure>
+<div class="news">
+  <div><img src="{{ROOT}}/assets/news/27-nld-5-nam-viet-nam-mat-gan-40000-ti-dong-page.jpg" alt="Trang báo Người Lao Động ngày 29/12/2025"><img src="{{ROOT}}/assets/news/11-cafef-bam-cho-phep-tai-khoan-co-the-bi-rut-sach-page.jpg" alt="Trang báo CafeF ngày 19/10/2026"></div>
+  <div><img src="{{ROOT}}/assets/news/01-vnexpress-me-song-ly-tri-van-bi-lua-dao-hon-3-ty-dong-page.jpg" alt="Trang báo VnExpress ngày 08/02/2026"></div>
+</div>
+<figcaption>Hình {{F:news}}. Báo chí ghi nhận: ba trang báo về lừa đảo trực tuyến
+<span>Nguồn: (trái, trên) Người Lao Động (trên tuoitre.vn), 29/12/2025 [@bca40000]; (trái, dưới) CafeF, 19/10/2026 [@cafef_app]; (phải) VnExpress, 08/02/2026, bài tâm sự của độc giả [@vne_me]. Ảnh chụp trang báo ngày 20/11/2026, giữ nguyên.</span></figcaption>
+</figure>
+
+<p><b>Khoảng trống.</b> Mỗi vụ một kịch bản, nhưng cấu trúc giống nhau: kẻ gian mạo danh, thúc giục và dặn nạn nhân giữ bí mật. Những vụ được chặn kịp gần đây đều nhờ một người thứ ba xuất hiện đúng lúc: giao dịch viên ngân hàng [@tt_agribank], công an [@dbnd_hatinh], nhà trường [@laocai12]. Khi giao dịch diễn ra trên điện thoại, người thứ ba ấy không có mặt. Công cụ tra cứu chờ người dùng tự nhớ ra mà hỏi; ngân hàng chỉ thấy bước cuối (Hình {{F:timeline}}).</p>
+<!--FIG:timeline-->
+
+<p>Ba khoảng trống mới lộ rõ trong năm 2026 là lý do nhóm mở thêm nhánh:</p>
+<ul>
+  <li><b>Mặt và giọng không còn là bằng chứng.</b> Công an Hà Nội và Đà Nẵng cảnh báo thủ đoạn chiếm tài khoản Zalo rồi gọi video giả mặt rất ngắn, sau đó nhắn xin tiền [@cafef_zalo]. Một người mẹ ở Hà Nội mất hơn 1,3 tỷ đồng sau khi gọi video và thấy hình con gái [@voh13]. Tổng hợp 56 nghiên cứu cho thấy người bình thường nhận ra nội dung giả đúng khoảng 55,5%, gần như đoán mò [@diel].</li>
+  <li><b>Thủ tục số kéo theo cán bộ giả.</b> Bộ Công an cảnh báo thủ đoạn lấy cớ sáp nhập địa giới để dụ cài VNeID giả, lấy mã OTP và khuôn mặt rồi rút tiền [@bca_vneid]. Một người ở TP.HCM mất gần 1,5 tỷ đồng theo cách này [@tp_vneid]. Bảo hiểm xã hội Việt Nam và Thuế TP. Hà Nội cũng phải cảnh báo ứng dụng, trang web giả [@bhxh_gia; @thue_hn].</li>
+  <li><b>Người ít đọc chữ phổ thông đứng ngoài các kênh cảnh báo bằng chữ.</b> Năm 2024, 84,6% người từ 15 tuổi thuộc 53 dân tộc thiểu số biết đọc, biết viết chữ phổ thông; có dân tộc chỉ khoảng 72% [@nso53]. Từ đầu năm 2026, Công an tỉnh Gia Lai đã phát hiện 76 vụ lừa đảo với thiệt hại khoảng 127 tỷ đồng, trong đó tội phạm mạng nhắm vào đồng bào vùng sâu, vùng biên giới [@vov_gialai].</li>
+</ul>
+
+<p><b>Mục tiêu.</b> Tạo một nhịp dừng và một ý kiến thứ hai đúng lúc người dùng sắp chuyển tiền, trên mọi cửa ngõ. <b>Tầm nhìn.</b> Trở thành lớp an toàn chung của người Việt trước mỗi giao dịch: ai cũng dùng được dù ít chữ hay ít tiền, và ngân hàng, trường học, chính quyền cơ sở đều gắn vào được. Bảng {{T:segments}} nêu giá trị cho từng nhóm.</p>
+
+<p class="q">Đối tượng khách hàng quan trọng nhất của sản phẩm dịch vụ.</p>
+<p class="cap">Bảng {{T:segments}}. Phân khúc: ai dùng, ai trả tiền, đánh vào đâu trước</p>
+<table>
+  <tr><th style="width:17%">Phân khúc</th><th style="width:19%">Quy mô</th><th style="width:26%">Nỗi đau</th><th style="width:20%">Ai trả tiền</th><th style="width:18%">Thứ tự</th></tr>
+  <tr><td><b>Gia đình có cha mẹ lớn tuổi</b></td><td>27,3 triệu hộ có Internet; TP.HCM khoảng 2,2 triệu hộ dùng Android</td><td>Con không ở cạnh khi cha mẹ bị gọi điện hù dọa; mất nhiều tiền mỗi vụ</td><td>Con cái 25–45 tuổi, gói 49.000 đồng/tháng</td><td><b>Số 1</b>, từ quý I/2027 tại TP.HCM</td></tr>
+  <tr><td><b>Sinh viên và phụ huynh</b></td><td>Khoảng 2,53 triệu sinh viên đại học [@gddh]</td><td>“Bắt cóc online”, việc nhẹ lương cao; 50% nạn nhân trên ví MoMo năm 2025 là sinh viên dưới 22 tuổi [@momo50]</td><td>Trường, nhà tài trợ</td><td><b>Số 2</b>: vừa là người dùng, vừa là kênh cài cho cả nhà</td></tr>
+  <tr><td><b>Đồng bào dân tộc thiểu số</b></td><td>1.333 xã vùng dân tộc thiểu số và miền núi giai đoạn 2026–2030 [@nd1333]</td><td>Cảnh báo bằng chữ khó tới; cán bộ giả lợi dụng thủ tục số</td><td>Nhà tài trợ, ngân sách chương trình; người dân không trả</td><td>Một xã trong năm 2027, rồi nhân rộng</td></tr>
+  <tr><td><b>Ngân hàng, ví, bảo hiểm</b></td><td>Danh mục của nhóm có 49 ứng dụng tài chính</td><td>Chỉ thấy lệnh chuyển, không thấy cuộc gọi đang ép khách; khiếu nại, mất uy tín</td><td>Chính tổ chức, 5.000 đồng/người dùng/tháng</td><td>Từ quý III/2027, sau khi có số đo</td></tr>
+</table>
+<p>Khách hàng quan trọng nhất ở giai đoạn đầu là <b>gia đình có cha mẹ lớn tuổi dùng điện thoại Android tại TP.HCM</b>. Lý do: ứng dụng đã xây cho đúng tình huống của họ, số tiền mất mỗi vụ lớn, và người trả tiền có động cơ rõ ràng. Lừa đảo không chỉ nhắm vào người già: theo Ủy ban Thương mại Liên bang Mỹ, 44% người 20–29 tuổi gửi báo cáo có mất tiền, so với 24% ở tuổi 70–79, nhưng người lớn tuổi mất nhiều hơn mỗi vụ [@ftc_age].</p>
+
+<p class="q">Lý do khách hàng chọn sản phẩm, giải pháp của dự án thay vì lựa chọn các sản phẩm khác.</p>
+<ul>
+  <li><b>Tự bật đúng lúc.</b> Người đang hoảng sợ không nhớ đi tra cứu. Lính gác bật mà người dùng không phải làm gì.</li>
+  <li><b>Có người thân tham gia.</b> Kẻ gian dặn “không được nói với ai”; sản phẩm đưa người nhà trở lại đúng lúc đó.</li>
+  <li><b>Một nơi cho mọi tình huống.</b> Cuộc gọi, tin nhắn, mã QR, gọi video, thủ tục công, và cả sau khi mất tiền.</li>
+  <li><b>Bảo vệ mà không theo dõi.</b> Không ghi âm, không đọc tin nhắn, không xem số dư, không khóa máy.</li>
+</ul>
+
+<p class="q">Đánh giá về giá trị của sản phẩm dịch vụ mang lại cho cộng đồng và xã hội (cung cấp minh chứng nếu có).</p>
+<p>Dự án chưa có số liệu tác động của riêng mình. Minh chứng hiện có cho thấy <b>cơ chế</b> mà sản phẩm dựa vào có tác dụng. Đến ngày 28/9/2026, hệ thống SIMO của Ngân hàng Nhà nước đã gửi hơn 5,6 triệu lượt cảnh báo và hơn 1,9 triệu lượt khách hàng đã tạm dừng hoặc hủy giao dịch [@simo], tức khoảng 34% (nhóm tự tính; số vận hành, không có nhóm đối chứng). Một thí nghiệm tại Anh cho thấy thiết kế lại lời kêu gọi hành động giảm mạnh tỷ lệ lừa đảo thành công, còn cảnh báo kiểu truyền thống tác dụng yếu hơn nhiều [@akesson]. Nghiên cứu tại Mỹ ghi nhận cô lập xã hội gắn với việc mất tiền, còn biết trước thủ đoạn là yếu tố bảo vệ [@finra2019]. Đó là cơ sở của khoảng dừng, vòng tin cậy và diễn tập.</p>
+
+<p>Hình {{F:chain}} là chuỗi tác động, còn Bảng {{T:impact}} tính tác động xã hội bằng tiền để Hội đồng kiểm lại được.</p>
+<figure>
+<svg viewBox="0 0 640 150" role="img" aria-label="Chuỗi tác động xã hội">
+  <defs><marker id="ahc" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0A4F46"/></marker></defs>
+  <g fill="#E3F1EE" stroke="#0A4F46"><rect x="4" y="4" width="112" height="142" rx="6"/><rect x="134" y="4" width="112" height="142" rx="6"/><rect x="264" y="4" width="112" height="142" rx="6"/><rect x="394" y="4" width="112" height="142" rx="6"/></g>
+  <rect x="524" y="4" width="112" height="142" rx="6" fill="#FFE15A" stroke="#0A4F46"/>
+  <g stroke="#0A4F46" stroke-width="1.8"><line x1="117" y1="75" x2="132" y2="75" marker-end="url(#ahc)"/><line x1="247" y1="75" x2="262" y2="75" marker-end="url(#ahc)"/><line x1="377" y1="75" x2="392" y2="75" marker-end="url(#ahc)"/><line x1="507" y1="75" x2="522" y2="75" marker-end="url(#ahc)"/></g>
+  <foreignObject x="4" y="4" width="112" height="142"><div class="fo"><span><b>Đầu vào</b><br>đội năm người, lõi an toàn, tài trợ, người bản ngữ</span></div></foreignObject>
+  <foreignObject x="134" y="4" width="112" height="142"><div class="fo"><span><b>Hoạt động</b><br>cài cho gia đình, buổi tập tại trường và thôn, tích hợp cho đối tác</span></div></foreignObject>
+  <foreignObject x="264" y="4" width="112" height="142"><div class="fo"><span><b>Đầu ra (đếm được)</b><br>số vòng tin cậy, số lần dừng, số buổi tập, số câu tiếng dân tộc</span></div></foreignObject>
+  <foreignObject x="394" y="4" width="112" height="142"><div class="fo"><span><b>Kết quả (đo được)</b><br>tỷ lệ dừng sau cảnh báo, thời gian người thân phản hồi, tỷ lệ trình báo sớm</span></div></foreignObject>
+  <foreignObject x="524" y="4" width="112" height="142"><div class="fo"><span><b>Tác động</b><br>ít tiền bị mất hơn, ít người phải chịu đựng một mình hơn</span></div></foreignObject>
+</svg>
+<figcaption>Hình {{F:chain}}. Chuỗi tác động xã hội và chỉ số ở từng bước
+<span>Nguồn: thiết kế đo lường của nhóm. Các chỉ số sẽ được đo từ đợt thí điểm Tết 2027 và công bố cả khi kết quả không tốt.</span></figcaption>
+</figure>
+<p class="cap">Bảng {{T:impact}}. Ước tính tác động xã hội năm 2029 (kịch bản cơ sở)</p>
+<table>
+  <tr><th style="width:33%">Đại lượng</th><th style="width:43%">Cách tính</th><th style="width:24%">Kết quả</th></tr>
+  <tr><td>Thiệt hại bình quân đầu người</td><td>8.000 tỷ đồng [@vov8000] ÷ 102,3 triệu dân [@vneco_dan]</td><td class="n">≈ 78.200 đồng/năm</td></tr>
+  <tr><td>Thiệt hại bình quân mỗi hộ</td><td>78.200 đồng × 3,5 người</td><td class="n">≈ 273.700 đồng/năm</td></tr>
+  <tr><td>Rủi ro của nhóm được bảo vệ</td><td>(105.000 hộ bình quân × 3,5 người + 100.000 khách của đối tác) × 78.200 đồng</td><td class="n">≈ 36,6 tỷ đồng/năm</td></tr>
+  <tr><td>Thiệt hại tránh được nếu sản phẩm giảm 10% / 20% / 34%</td><td>34% là tỷ lệ tạm dừng, hủy giao dịch của SIMO, dùng làm mức trần</td><td class="n">3,7 / 7,3 / 12,4 tỷ đồng</td></tr>
+  <tr><td>Ngưỡng có lợi cho xã hội</td><td>Tổng chi phí năm 2029 (8,26 tỷ đồng) ÷ 36,6 tỷ đồng</td><td class="n">giảm từ khoảng 23%</td></tr>
+  <tr class="us"><td>Thêm một gia đình miễn phí</td><td>Chi phí 7.200 đồng/năm ÷ 273.700 đồng/năm</td><td class="n">chỉ cần giảm 2,6% là đủ bù</td></tr>
+</table>
+<p>Hai điều Hội đồng cần biết khi đọc bảng. Con số 8.000 tỷ đồng chỉ gồm vụ đã được ghi nhận, trong khi đa số nạn nhân không trình báo, nên rủi ro thật cao hơn. Ngược lại, mức giảm 10–34% là giả định, chưa đo; nhóm sẽ thay bằng số thí điểm. Dự án gắn với hai mục tiêu phát triển bền vững: giảm bất bình đẳng (số 10) và xã hội an toàn, công bằng (số 16).</p>

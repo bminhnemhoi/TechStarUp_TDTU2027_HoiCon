@@ -1,4 +1,5 @@
-"""/mcp/threat trong app FastAPI thật (spec 003 US2): token + hạn mức + streamable HTTP không bị middleware phá."""
+"""/mcp/threat (spec 003 US2) và /mcp/connect trong app FastAPI thật: token + hạn mức + streamable HTTP không bị
+middleware phá. Chỉ các test dùng `seeded_threat` cần Postgres; mọi test của `connect` chạy được khi DB tắt."""
 
 import asyncio
 import hashlib
@@ -140,3 +141,67 @@ async def test_log_line_carries_the_verdict_set_by_the_tool_and_leaks_nothing(
     assert "tool=lookup_phone" in lines[0] and "verdict=flagged" in lines[0]  # `note()` đi qua tác vụ con của SDK
     for secret in (H1, token, hashlib.sha256(token.encode()).hexdigest()):
         assert secret not in caplog.text
+
+
+# --- /mcp/connect (bản mẫu cho đối tác): cùng guard, danh sách client riêng, không DB --------------------------------
+
+MESSAGE = "Chú Bảy ơi, công an phường đây, chuyển ngay 50 triệu, đừng nói với ai"
+CHECK = {**CALL, "params": {"name": "check_message", "arguments": {"text": MESSAGE}}}
+
+
+@pytest.fixture
+def connect_token(mcp_token: tuple[str, str], monkeypatch: pytest.MonkeyPatch) -> tuple[str, str]:
+    """Token GIẢ của `connect`, cùng lúc với token GIẢ của `threat` (fixture `mcp_token`)."""
+    token, name = secrets.token_urlsafe(32), f"pytest-{uuid.uuid4().hex[:8]}"
+    monkeypatch.setenv("HOICON_MCP_CONNECT_CLIENTS", json.dumps({name: hashlib.sha256(token.encode()).hexdigest()}))
+    get_settings.cache_clear()
+    return token, name
+
+
+async def test_connect_is_closed_without_a_token_or_without_configured_clients(
+    client: httpx.AsyncClient, connect_token: tuple[str, str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    anonymous = await client.post("/mcp/connect/", json=CHECK, headers=HEADERS)
+    assert anonymous.status_code == 401 and "critical" not in anonymous.text
+    monkeypatch.delenv("HOICON_MCP_CONNECT_CLIENTS")
+    monkeypatch.setitem(
+        type(get_settings()).model_config, "env_file", None
+    )  # mặc định trong mã, không phải của máy dev
+    get_settings.cache_clear()
+    assert get_settings().mcp_connect_clients == {}
+    assert (await client.post("/mcp/connect/", json=CHECK, headers=auth(connect_token[0]))).status_code == 401
+
+
+async def test_tokens_do_not_cross_between_threat_and_connect(
+    client: httpx.AsyncClient, mcp_token: tuple[str, str], connect_token: tuple[str, str]
+) -> None:
+    threat, partner = mcp_token[0], connect_token[0]
+    assert (await client.post("/mcp/connect/", json=CHECK, headers=auth(threat))).status_code == 401
+    assert (await client.post("/mcp/threat/", json=CALL, headers=auth(partner))).status_code == 401
+    # Mỗi token vẫn mở đúng server của nó (nếu không, hai dòng trên đúng chỉ vì cấu hình hỏng).
+    assert (await client.post("/mcp/threat/", json=INIT, headers=auth(threat))).status_code == 200
+    assert (await client.post("/mcp/connect/", json=INIT, headers=auth(partner))).status_code == 200
+
+
+async def test_connect_tool_call_over_http_logs_the_level_and_never_the_message(
+    client: httpx.AsyncClient, connect_token: tuple[str, str], caplog: pytest.LogCaptureFixture
+) -> None:
+    token, name = connect_token
+    with caplog.at_level(logging.DEBUG):
+        resp = await client.post("/mcp/connect/", json=CHECK, headers=auth(token))
+    assert resp.status_code == 200 and resp.json()["result"]["structuredContent"]["level"] == "critical"
+    lines = [r.getMessage() for r in caplog.records if r.name == "hoicon.mcp"]
+    assert len(lines) == 1 and f"client={name}" in lines[0] and "tool=check_message verdict=critical" in lines[0]
+    for secret in ("Chú Bảy", "50 triệu", token):
+        assert secret not in resp.text + caplog.text
+
+
+async def test_connect_has_the_same_rate_limit(
+    client: httpx.AsyncClient, connect_token: tuple[str, str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("HOICON_MCP_RATE_PER_MIN", "1")
+    get_settings.cache_clear()
+    codes = [
+        (await client.post("/mcp/connect/", json=CHECK, headers=auth(connect_token[0]))).status_code for _ in range(2)
+    ]
+    assert codes == [200, 429]

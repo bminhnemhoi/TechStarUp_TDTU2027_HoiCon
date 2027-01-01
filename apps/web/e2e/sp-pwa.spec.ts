@@ -8,16 +8,26 @@ test.beforeAll(async () => {
   test.skip(!hasBuild, "Chưa có bản build: chạy pnpm --dir apps/web build");
   build = await serveBuild();
 });
-test.beforeEach(() => build?.broken.clear());
+test.beforeEach(() => {
+  build?.broken.clear();
+  build?.held.clear();
+});
 test.afterAll(() => build?.server.close());
 
-async function settle(page: Page) {
+const stored = (page: Page, path: string) => page.evaluate(async (key) => (await (await caches.open("sp-shell-1")).match(key)) !== undefined, path);
+
+/** Service worker đã chạy: các trang khẩn cấp chắc chắn nằm trong kho. */
+async function activated(page: Page) {
   await page.evaluate(async () => {
     const ready = await navigator.serviceWorker.ready;
     if (ready.active?.state !== "activated") await new Promise<void>((done) => ready.active!.addEventListener("statechange", () => done(), { once: true }));
   });
-  // Trang dừng và mọi tệp nó cần đã nằm trong kho.
-  await expect.poll(() => page.evaluate(async () => (await (await caches.open("sp-shell-1")).match("/dung")) !== undefined), { timeout: 30_000 }).toBe(true);
+}
+
+/** Mọi trang đã nằm trong kho: trang thủ tục cuối cùng được lưu sau chót. */
+async function settle(page: Page) {
+  await activated(page);
+  await expect.poll(() => stored(page, "/app/thu-tuc/buu_chinh"), { timeout: 30_000 }).toBe(true);
 }
 
 test("mất mạng: /dung vẫn mở và bấm được dù chưa cài app", async ({ page, context }, info) => {
@@ -58,6 +68,37 @@ test("mất mạng: /goi và Giờ vàng vẫn mở; /dung từ phím tắt vào
   await page.goto(build.origin + "/app/gio-vang", { waitUntil: "commit" });
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByLabel("Bạn chuyển từ ngân hàng hoặc ví nào?")).toBeVisible();
+});
+
+test("mất mạng: xác minh cuộc gọi video và bảy mục thủ tục vẫn mở, bấm được", async ({ page, context }) => {
+  await page.goto(build.origin + "/");
+  await settle(page);
+  await context.setOffline(true);
+  await page.goto(build.origin + "/goi-video", { waitUntil: "commit" });
+  await page.getByRole("button", { name: "Bảo họ làm thử một động tác" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bảo người gọi làm thử");
+  await page.goto(build.origin + "/app/thu-tuc", { waitUntil: "commit" });
+  const topics = await page.locator('main a[href^="/app/thu-tuc/"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+  expect(topics).toHaveLength(7);
+  for (const href of topics) {
+    await page.goto(build.origin + href, { waitUntil: "commit" });
+    await expect(page.getByRole("heading", { name: "3 việc làm ngay" })).toBeVisible();
+  }
+});
+
+test("mạng yếu, các trang sau còn đang tải: ba trang khẩn cấp đã mở được khi mất mạng", async ({ page, context }) => {
+  build.held.add("/app");
+  await page.goto(build.origin + "/");
+  await activated(page);
+  expect(await stored(page, "/app/gio-vang"), "không được chờ các trang sau").toBe(false);
+  await context.setOffline(true);
+  await page.goto(build.origin + "/dung", { waitUntil: "commit" });
+  await page.getByRole("button", { name: "Có", exact: true }).click();
+  await expect(page.getByText("Câu 2 trong 3")).toBeVisible();
+  await page.goto(build.origin + "/goi", { waitUntil: "commit" });
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Họ có nhắc tới tiền");
+  await page.goto(build.origin + "/goi-video", { waitUntil: "commit" });
+  await expect(page.getByRole("button", { name: "Bảo họ làm thử một động tác" })).toBeVisible();
 });
 
 test("một trang trả 500 lúc cài lần đầu: /dung và /goi vẫn mở khi mất mạng", async ({ page, context }) => {

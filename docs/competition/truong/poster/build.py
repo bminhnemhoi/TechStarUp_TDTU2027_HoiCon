@@ -1,6 +1,7 @@
 """Xuất poster A1 (594 × 841 mm) ra PDF và ảnh xem trước.
 
-    python -X utf8 build.py
+    python -X utf8 build.py            # bản Bán kết (poster.html)
+    python -X utf8 build.py chung-ket  # bản Chung kết (chung-ket.html) → ../out/CHUNG-KET/1_Poster_SafePause.pdf|.png
 
 Ra: ../out/TDTU_SafePause/TDTU_SafePause_Poster A1.pdf
     ../out/TDTU_SafePause/TDTU_SafePause_Poster A1 (xem truoc).png   (rộng 2400 px)
@@ -19,6 +20,10 @@ PDF = OUT / "TDTU_SafePause_Poster A1.pdf"
 PNG = OUT / "TDTU_SafePause_Poster A1 (xem truoc).png"
 CROP = HERE / "out" / "crop-300dpi.png"
 KHOA = HERE / "assets" / "khoa-cntt.png"
+SRC = HERE / "poster.html"
+if "chung-ket" in sys.argv:
+    SRC, OUT = HERE / "chung-ket.html", HERE.parent / "out" / "CHUNG-KET"
+    PDF, PNG = OUT / "1_Poster_SafePause.pdf", OUT / "1_Poster_SafePause.png"
 W, H = 2245, 3179  # 594 × 841 mm ở 96 px/inch
 
 KHOA_SRC = HERE / "assets" / "khoa-cntt-goc.png"  # logo Khoa chính thức (ảnh chụp màn hình, nền trắng, góc có viền xanh)
@@ -103,7 +108,7 @@ def main() -> int:
             )
             errors: list[str] = []
             pg.on("pageerror", lambda e: errors.append(f"lỗi JS: {e}"))
-            pg.goto((HERE / "poster.html").as_uri())
+            pg.goto(SRC.as_uri())
             pg.evaluate("document.fonts.ready")
             pg.wait_for_timeout(800)
             return pg, errors
@@ -127,7 +132,7 @@ def main() -> int:
         page, _ = open_page(
             300 / 96
         )  # vùng sản phẩm: ảnh điện thoại và sơ đồ kiến trúc
-        box = page.locator(".prod").bounding_box()
+        box = page.locator(".prod, .flow").first.bounding_box()
         page.screenshot(
             path=str(CROP),
             clip={"x": box["x"], "y": box["y"], "width": 1100, "height": 760},

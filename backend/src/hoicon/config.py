@@ -66,6 +66,8 @@ class Settings(BaseSettings):
     # MCP `threat` (spec 003): tên client → SHA-256 hex của token (`python -m hoicon.ops.mcp_token new --client <tên>`).
     # Máy chủ không giữ token thô; rỗng ⇒ mọi yêu cầu bị 401 (đóng mặc định). Hạn mức đếm trong bộ nhớ (ADR-002).
     mcp_threat_clients: dict[str, str] = {}
+    # MCP `connect` (bản mẫu cho đối tác): danh sách riêng, `mcp_token new --server connect --client <tên>`; rỗng ⇒ 401.
+    mcp_connect_clients: dict[str, str] = {}
     mcp_rate_per_min: int = 30
     mcp_rate_per_day: int = 1000
     # Khóa ký JWT thiết bị HS256 (spec 020, FR-004; ≥ 32 ký tự ngẫu nhiên, ví dụ `openssl rand -hex 32`). Thiếu/ngắn ⇒
