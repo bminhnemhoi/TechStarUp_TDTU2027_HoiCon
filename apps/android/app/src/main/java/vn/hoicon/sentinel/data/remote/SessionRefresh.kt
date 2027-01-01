@@ -26,8 +26,8 @@ internal fun freshSession(
     nowMs: Long = System.currentTimeMillis(),
 ): DeviceSession? {
     val session = tokens.load() ?: return null
-    val expires = expiresAtMs(session.accessToken) ?: return session
-    if (!tokens.needsRepair && expires - nowMs > RENEW_WHEN_LEFT_MS) return session
+    val expires = expiresAtMs(session.accessToken)
+    if (!tokens.needsRepair && (expires == null || expires - nowMs > RENEW_WHEN_LEFT_MS)) return session
     val renewed = api.refresh(session.deviceId, session.refreshToken, tokens.alertSession()) ?: return session
     // While a deletion is pending alerts are off anyway, and needsRepair is how the app learns that the data is gone.
     tokens.replaceAccess(session.accessToken, renewed.accessToken, lost = !renewed.canAlert && tokens.pendingDeleteId == null)
