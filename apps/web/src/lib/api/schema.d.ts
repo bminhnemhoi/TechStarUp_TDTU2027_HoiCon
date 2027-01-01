@@ -968,6 +968,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh
+         * @description Đổi refresh token lấy access token mới và gia hạn phiên báo người thân của máy (P2-25).
+         *
+         *     Không có bước này thì sau 30 ngày máy ba mẹ lặng lẽ ngừng báo. Refresh token không xoay vòng: mạng chập chờn làm mất
+         *     câu trả lời thì token mới cũng mất, ba mẹ phải ghép lại. Thu hồi vẫn có hiệu lực ngay (`devices.revoked_at`, xóa gia
+         *     đình). Không đếm lượt thử: token 256 bit ngẫu nhiên, mỗi lần chỉ tra một dòng theo khóa chính.
+         */
+        post: operations["refresh_v1_auth_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/pair": {
         parameters: {
             query?: never;
@@ -3624,6 +3648,35 @@ export interface components {
             /** Member Ids */
             member_ids: string[];
         };
+        /**
+         * RefreshRequest
+         * @description Khớp `docs/schemas/auth_refresh.v1.json#/$defs/request`.
+         */
+        RefreshRequest: {
+            /**
+             * Device Id
+             * Format: uuid
+             */
+            device_id: string;
+            /** Refresh Token */
+            refresh_token: string;
+        };
+        /**
+         * RefreshResponse
+         * @description Khớp `docs/schemas/auth_refresh.v1.json#/$defs/response`.
+         */
+        RefreshResponse: {
+            /** Access Token */
+            access_token: string;
+            /**
+             * Token Type
+             * @default bearer
+             * @constant
+             */
+            token_type: "bearer";
+            /** Expires In */
+            expires_in: number;
+        };
         /** RegisterIn */
         RegisterIn: {
             /** Email */
@@ -6041,6 +6094,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_v1_auth_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefreshResponse"];
                 };
             };
             /** @description Validation Error */

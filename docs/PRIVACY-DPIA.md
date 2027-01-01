@@ -139,7 +139,7 @@ cài app), hiện thẻ nhắc người dùng dừng lại, và nếu họ chọ
 | Cụm khớp từ điển dấu hiệu (`Spotter.kt`, luật tất định, không LLM) | RAM trong cuộc gọi; hiện trên thẻ | Chỉ trong lời nhắn, khi người dùng chọn báo | Lời nhắn: link 24 giờ (`alerts.TTL`), bản ghi `sp_alerts` xóa 30 ngày sau khi hết hạn (`cleanup.py`) |
 | Số gọi tới (chỉ số **không** có trong danh bạ, do `CallScreeningService` đưa) | h1 + 3 số cuối trong RAM | 3 số cuối, trong lời nhắn | — |
 | h1 các số người dùng đánh dấu lừa đảo | `EncryptedSharedPreferences` (khóa trong Android Keystore) | Không | Tới khi gỡ app hoặc xóa dữ liệu app |
-| Token phiên app (`POST /v2/auth/app-token`) | Máy: `EncryptedSharedPreferences`; máy chủ: chỉ SHA-256 trong `sp_sessions` | Token đi qua header `Authorization: Bearer` | 30 ngày (`deps.COOKIE_TTL`), đăng xuất thu hồi ngay, job `retention` xóa dòng hết hạn |
+| Token phiên app (`POST /v2/auth/app-token`) | Máy: `EncryptedSharedPreferences`; máy chủ: chỉ SHA-256 trong `sp_sessions` | Token đi qua header `Authorization: Bearer` | 30 ngày (`deps.COOKIE_TTL`), đăng xuất thu hồi ngay; máy ghép bằng mã thì gia hạn khi app còn hoạt động (`POST /v1/auth/refresh`, P2-25), thu hồi hoặc xóa dữ liệu là hết hiệu lực ngay, job `retention` xóa dòng hết hạn |
 | Lựa chọn nghe và mức báo | Máy (`Store`); sổ đồng ý máy chủ khi đã đăng nhập | Lựa chọn (không có nội dung cuộc gọi) | Sổ chỉ ghi thêm |
 
 **Cơ sở xử lý.** Đồng ý của người cài app (≥ 18 tuổi), ghi vào sổ đồng ý chỉ ghi thêm, văn bản bản `2026-12-21c`:

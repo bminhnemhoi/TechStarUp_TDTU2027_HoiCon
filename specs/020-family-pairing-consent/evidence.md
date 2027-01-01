@@ -71,5 +71,6 @@
 
 - **Ngưỡng toàn cục 60 sai / 15 phút**: Đánh đổi có chủ đích nhằm chống botnet quét vét mã 6 số.
 - **Quyền Trợ năng (Accessibility)**: Cố tình KHÔNG dùng để tuân thủ chính sách Google Play Store.
-- **Refresh token & Hủy ghép đôi**: Sẽ hiện thực ở P2-05/P2-06 và màn E12.
+- **Refresh token**: đã có từ P2-25 (01/01/2027), `POST /v1/auth/refresh`; test ở `backend/tests/integration/test_phone_pairing.py` và `SessionRefreshTest.kt`. Chưa thử trên máy thật.
+- **Hủy ghép đôi**: màn E12.
 - **Tên miền API**: Release tạm thời dùng `https://api.hoicon.vn`, sẽ chốt ở spec 012 khi dựng Caddy VPS.

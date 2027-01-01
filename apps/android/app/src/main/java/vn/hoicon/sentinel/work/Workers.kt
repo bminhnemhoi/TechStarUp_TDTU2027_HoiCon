@@ -35,6 +35,7 @@ import vn.hoicon.sentinel.data.remote.ElderApiClient
 import vn.hoicon.sentinel.data.remote.HeartbeatResult
 import vn.hoicon.sentinel.data.remote.HeartbeatStatus
 import vn.hoicon.sentinel.data.remote.PairingApiClient
+import vn.hoicon.sentinel.data.remote.freshSession
 import vn.hoicon.sentinel.data.threat.ThreatSyncOutcome
 import vn.hoicon.sentinel.domain.drill.DrillAnswer
 import vn.hoicon.sentinel.domain.drill.DrillAnswers
@@ -106,9 +107,10 @@ object OutboxScheduler {
 /** Every 15 minutes: which permissions are granted and which versions run, so the family learns of lost protection. */
 class HeartbeatWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = try {
-        val tokens = TokenStorage.create(applicationContext)
-        val session = tokens.load()
-        if (session == null || !SentinelServices.of(applicationContext).mayShare()) {
+        val api = PairingApiClient(BuildConfig.API_BASE_URL)
+        // mayShare() is false for an unpaired phone. The beat is what keeps the pairing from running out (P2-25).
+        val session = if (SentinelServices.of(applicationContext).mayShare()) freshSession(TokenStorage.create(applicationContext), api) else null
+        if (session == null) {
             Result.success()
         } else {
             val services = SentinelServices.of(applicationContext)
@@ -119,7 +121,7 @@ class HeartbeatWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 threatListVersion = services.database.threats().latestVersion(),
                 permissionState = SensorPermission.entries.associate { it.name.lowercase() to (it in granted) },
             )
-            when (PairingApiClient(BuildConfig.API_BASE_URL).sendHeartbeat(session.accessToken, status)) {
+            when (api.sendHeartbeat(session.accessToken, status)) {
                 HeartbeatResult.NetworkError, HeartbeatResult.ServerError -> retryOrResumePeriodicSchedule()
                 HeartbeatResult.Unauthorized -> {
                     TokenStorage.create(applicationContext).needsRepair = true
@@ -192,7 +194,7 @@ object HeartbeatScheduler {
  */
 class ThreatSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = try {
-        val session = TokenStorage.create(applicationContext).load()
+        val session = freshSession(TokenStorage.create(applicationContext), PairingApiClient(BuildConfig.API_BASE_URL))
         if (session == null) {
             Result.success()
         } else {

@@ -76,6 +76,13 @@ class TokenStorage(private val prefs: SharedPreferences?) {
 
     fun hasValidToken(): Boolean = load() != null
 
+    /** A renewed access token, kept only for the pairing that asked for it: a pairing made meanwhile keeps its own. */
+    internal fun replaceAccess(old: String, renewed: String): Boolean =
+        read { getString(ACCESS_TOKEN, null) } == old && write {
+            putString(ACCESS_TOKEN, renewed)
+            putBoolean(NEEDS_REPAIR, false)
+        }
+
     /**
      * The person agreed to the on-phone protection only (the `core_protection` text), without connecting anyone. Kept apart from
      * [acceptedDisclosureVersion], which also covers sending things to the family: that is asked when someone is connected.

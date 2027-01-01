@@ -2594,6 +2594,48 @@
     }
    }
   },
+  "/v1/auth/refresh": {
+   "post": {
+    "tags": [
+     "pairing"
+    ],
+    "summary": "Refresh",
+    "description": "Đổi refresh token lấy access token mới và gia hạn phiên báo người thân của máy (P2-25).\n\nKhông có bước này thì sau 30 ngày máy ba mẹ lặng lẽ ngừng báo. Refresh token không xoay vòng: mạng chập chờn làm mất\ncâu trả lời thì token mới cũng mất, ba mẹ phải ghép lại. Thu hồi vẫn có hiệu lực ngay (`devices.revoked_at`, xóa gia\nđình). Không đếm lượt thử: token 256 bit ngẫu nhiên, mỗi lần chỉ tra một dòng theo khóa chính.",
+    "operationId": "refresh_v1_auth_refresh_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RefreshRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RefreshResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/v1/pair": {
    "post": {
     "tags": [
@@ -9983,6 +10025,53 @@
      "member_ids"
     ],
     "title": "RecipientOrder"
+   },
+   "RefreshRequest": {
+    "properties": {
+     "device_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Device Id"
+     },
+     "refresh_token": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{32,128}$",
+      "title": "Refresh Token"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "device_id",
+     "refresh_token"
+    ],
+    "title": "RefreshRequest",
+    "description": "Khớp `docs/schemas/auth_refresh.v1.json#/$defs/request`."
+   },
+   "RefreshResponse": {
+    "properties": {
+     "access_token": {
+      "type": "string",
+      "title": "Access Token"
+     },
+     "token_type": {
+      "type": "string",
+      "const": "bearer",
+      "title": "Token Type",
+      "default": "bearer"
+     },
+     "expires_in": {
+      "type": "integer",
+      "title": "Expires In"
+     }
+    },
+    "type": "object",
+    "required": [
+     "access_token",
+     "expires_in"
+    ],
+    "title": "RefreshResponse",
+    "description": "Khớp `docs/schemas/auth_refresh.v1.json#/$defs/response`."
    },
    "RegisterIn": {
     "properties": {

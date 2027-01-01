@@ -13,7 +13,7 @@ import secrets
 from datetime import datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -21,7 +21,7 @@ from hoicon.db.ids import new_id
 from hoicon.db.models import Family, Member, PairingCode
 from hoicon.domain.pii import hmac_pairing_code, mask_text
 from hoicon.safepause import deps
-from hoicon.safepause.models import SpCircleMember, SpUser
+from hoicon.safepause.models import SpCircleMember, SpSession, SpUser
 from hoicon.safepause.services import accounts
 
 CODE_TTL = timedelta(minutes=15)
@@ -85,6 +85,19 @@ async def join(session: AsyncSession, family: Family, member: Member, invited_by
     # Máy của ba mẹ chỉ gửi, không nhận lời nhắn của con: để `can_receive` tắt thì nó không chiếm một lượt báo.
     session.add(SpCircleMember(circle_id=ours.id, user_id=phone.id, relation=name, can_receive=False))
     return accounts.open_session(session, phone, "Android")
+
+
+async def extend_session(session: AsyncSession, family_id: UUID) -> None:
+    """Máy còn sống thì phiên báo người thân còn hạn (P2-25). Phiên đã thu hồi không sống lại; máy ghép bằng mã Zalo
+    không có phiên này nên không đổi gì.
+
+    ponytail: máy tắt quá 30 ngày thì phiên đã bị dọn (`cleanup.py`), phải ghép lại; cấp phiên mới ở đây nếu hay gặp."""
+    mine = select(SpUser.id).where(SpUser.family_id == family_id, SpUser.status == "active")
+    await session.execute(
+        update(SpSession)
+        .where(SpSession.user_id.in_(mine), SpSession.revoked_at.is_(None))
+        .values(expires_at=deps.now() + deps.COOKIE_TTL)
+    )
 
 
 async def room_left(session: AsyncSession, user: SpUser, limit: int) -> bool:

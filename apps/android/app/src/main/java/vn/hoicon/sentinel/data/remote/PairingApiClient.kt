@@ -139,6 +139,21 @@ class PairingApiClient(
         }
     }
 
+    /** `POST /v1/auth/refresh`: a new access token, or null when offline, refused or unreadable (the old one stays in use). */
+    fun refresh(deviceId: String, refreshToken: String): String? {
+        val reply = try {
+            post("/v1/auth/refresh", JSONObject().put("device_id", deviceId).put("refresh_token", refreshToken), bearer = null)
+        } catch (_: IOException) {
+            return null
+        }
+        if (reply.status != 200) return null
+        return try {
+            JSONObject(reply.body).getString("access_token").takeIf { it.isNotBlank() }
+        } catch (_: JSONException) {
+            null
+        }
+    }
+
     fun recordConsents(accessToken: String, items: List<ConsentItem>): ConsentResult {
         if (items.isEmpty()) return ConsentResult.Recorded(0)
         val array = JSONArray()

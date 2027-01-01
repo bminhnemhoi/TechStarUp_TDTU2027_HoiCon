@@ -67,3 +67,13 @@ def test_valid_consent_fixtures(consent_validator: Draft202012Validator, doc: di
 @pytest.mark.parametrize("doc", _load(SCHEMAS / "fixtures/consent_record.v1.invalid.json"), ids=lambda d: d["_why"])
 def test_invalid_consent_fixtures(consent_validator: Draft202012Validator, doc: dict) -> None:
     assert not consent_validator.is_valid(_strip(doc)), doc["_why"]
+
+
+@pytest.mark.parametrize("doc", _load(SCHEMAS / "fixtures/auth_refresh.v1.valid.json"), ids=lambda d: d["_name"])
+def test_valid_auth_refresh_fixtures(doc: dict) -> None:
+    assert [e.message for e in _validator("auth_refresh.v1.json").iter_errors(_strip(doc))] == []
+
+
+@pytest.mark.parametrize("doc", _load(SCHEMAS / "fixtures/auth_refresh.v1.invalid.json"), ids=lambda d: d["_why"])
+def test_invalid_auth_refresh_fixtures(doc: dict) -> None:
+    assert not _validator("auth_refresh.v1.json").is_valid(_strip(doc)), doc["_why"]

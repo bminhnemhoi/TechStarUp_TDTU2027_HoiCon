@@ -13,9 +13,10 @@ from jsonschema import Draft202012Validator
 from sp_support import ORIGIN, Browser, SpWorld
 from sqlalchemy import delete, func, select, update
 
+from hoicon.api import auth
 from hoicon.api.main import app
 from hoicon.api.routers import pairing
-from hoicon.db.models import Consent, Family, PairingCode
+from hoicon.db.models import Consent, Device, Family, PairingCode
 from hoicon.db.session import get_sessionmaker
 from hoicon.safepause.models import SpSession, SpUser
 from hoicon.services.purge_service import purge_family
@@ -104,6 +105,51 @@ async def test_the_phone_never_reads_or_receives_what_the_child_sends(sp: SpWorl
     phone = Phone((await paired(child, families))["alert_session"])
     assert (await child.post("/alerts", {"kind": "help", "message": "Xem giúp mình"})).status_code == 201
     assert (await phone.send("GET", "/alerts")).json()["items"] == []
+
+
+async def refresh(data: dict[str, Any], **changes: str) -> Response:
+    body = {"device_id": data["device_id"], "refresh_token": data["refresh_token"]} | changes
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        return await client.post("/v1/auth/refresh", json=body)
+
+
+async def test_refresh_keeps_an_old_phone_alerting_past_thirty_days(sp: SpWorld, families: set[str]) -> None:
+    data = await paired(await sp.user("Con Mẫu"), families)
+    mine = select(SpUser.id).where(SpUser.family_id == UUID(data["family_id"]))
+    async with get_sessionmaker().begin() as session:  # phiên sắp chết: còn một phút
+        await session.execute(
+            update(SpSession).where(SpSession.user_id.in_(mine)).values(expires_at=func.now() + timedelta(minutes=1))
+        )
+
+    response = await refresh(data)
+    assert response.status_code == 200, response.text
+    schema = json.loads(SCHEMA.with_name("auth_refresh.v1.json").read_text(encoding="utf-8"))
+    assert [e.message for e in Draft202012Validator(schema).iter_errors(response.json())] == []
+    claims = auth.decode_access_token(response.json()["access_token"])
+    assert (str(claims.device_id), str(claims.family_id)) == (data["device_id"], data["family_id"])
+    async with get_sessionmaker()() as session:
+        left = await session.scalar(select(SpSession.expires_at - func.now()).where(SpSession.user_id.in_(mine)))
+    assert left is not None and left > timedelta(days=29)
+    assert (await Phone(data["alert_session"]).send("GET", "/me")).status_code == 200
+
+
+async def test_refresh_refuses_a_wrong_token_a_revoked_phone_and_a_revoked_session(
+    sp: SpWorld, families: set[str]
+) -> None:
+    data = await paired(await sp.user("Con Mẫu"), families)
+    assert (await refresh(data, refresh_token="x" * 43)).status_code == 401
+    assert (await refresh(data, device_id=data["family_id"])).status_code == 401
+    assert (await refresh(data, refresh_token="ngan")).status_code == 422
+
+    mine = select(SpUser.id).where(SpUser.family_id == UUID(data["family_id"]))
+    async with get_sessionmaker().begin() as session:  # phiên bị thu hồi thì làm mới không dựng dậy
+        await session.execute(update(SpSession).where(SpSession.user_id.in_(mine)).values(revoked_at=func.now()))
+    assert (await refresh(data)).status_code == 200
+    assert (await Phone(data["alert_session"]).send("GET", "/me")).status_code == 401
+
+    async with get_sessionmaker().begin() as session:
+        await session.execute(update(Device).where(Device.id == UUID(data["device_id"])).values(revoked_at=func.now()))
+    assert (await refresh(data)).status_code == 401
 
 
 async def test_removing_the_phone_stops_its_alerts(sp: SpWorld, families: set[str]) -> None:
