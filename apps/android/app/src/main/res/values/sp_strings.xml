@@ -235,9 +235,9 @@
     <string name="sp_alerted_title">Đã báo người thân</string>
     <string name="sp_alerted_title_named">Đã báo %1$s</string>
     <string name="sp_alerted_sent">Đã gửi lời nhắn</string>
-    <string name="sp_alerted_seen_wait">Chờ người thân xem</string>
-    <string name="sp_alerted_seen">Người thân đã xem</string>
     <string name="sp_alerted_wait">Chờ người thân trả lời</string>
+    <string name="sp_alerted_no_reply">Chưa thấy trả lời. Hãy gọi trực tiếp.</string>
+    <string name="sp_reply_someone">Người thân</string>
     <string name="sp_alerted_todo">Đừng chuyển tiền, đừng đọc mã OTP.</string>
     <string name="sp_reply_title">Người thân đã trả lời</string>
     <string name="sp_reply_scam">Đây là lừa đảo. Đừng chuyển tiền.</string>

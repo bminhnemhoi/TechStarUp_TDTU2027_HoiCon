@@ -278,7 +278,7 @@ fun SpButton(
     }
     val urgent = LocalSpUrgent.current
     val style = when {
-        kind == SpKind.Plain || kind == SpKind.Warn -> SpType.ButtonPlain.copy(fontWeight = SpType.Button.fontWeight)
+        kind == SpKind.Plain || (kind == SpKind.Warn && !urgent) -> SpType.ButtonPlain.copy(fontWeight = SpType.Button.fontWeight)
         urgent -> SpType.Button.copy(fontSize = SpType.Button.fontSize * (24f / 1.25f / 18f)) // 24sp once [SpUrgent] has enlarged it
         else -> SpType.Button
     }

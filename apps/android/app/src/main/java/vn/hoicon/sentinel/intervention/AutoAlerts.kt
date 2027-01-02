@@ -53,6 +53,7 @@ internal object AutoAlerts {
             var sent = false
             try {
                 val me = api.me(session)
+                FamilyDelivery.singleRecipient = AlertApi.singleRecipient(me)
                 val remote = AlertMode.fromMe(me)
                 // A web downgrade to risk-only must still allow a later explicit "yes" on this screen.
                 if (!manual && !remote.permits(reason.purpose)) return@launch failed()

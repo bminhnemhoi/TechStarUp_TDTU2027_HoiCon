@@ -14,6 +14,7 @@ import vn.hoicon.sentinel.data.elder.remainingQuestionSeconds
 import vn.hoicon.sentinel.ui.ElderQuestionScreen
 import vn.hoicon.sentinel.intervention.AlertReason
 import vn.hoicon.sentinel.intervention.AutoAlerts
+import vn.hoicon.sentinel.intervention.FamilyStatusActivity
 import vn.hoicon.sentinel.ui.theme.HoiConTheme
 import vn.hoicon.sentinel.work.ElderAnswerScheduler
 
@@ -84,8 +85,12 @@ class ElderQuestionActivity : ComponentActivity() {
         if (answered) return // bấm hai lần, hoặc hết giờ ngay sau khi bấm
         answered = true
         Speaker.stop()
+        val app = applicationContext // this screen is gone when the server answers
         if (answer == "yes" && incidentId.isNotBlank()) {
-            AutoAlerts.trigger(this, "question:$incidentId", AlertReason.ANSWER, intent.getBooleanExtra(EXTRA_IS_DRILL, true))
+            AutoAlerts.trigger(this, "question:$incidentId", AlertReason.ANSWER, intent.getBooleanExtra(EXTRA_IS_DRILL, true)) { sent ->
+                // "Đã báo" only once the server has accepted it; until then the safe pause stays in front.
+                if (sent) app.startActivity(FamilyStatusActivity.intent(app))
+            }
         }
         if (incidentId.isNotBlank()) ElderAnswerScheduler.submit(applicationContext, incidentId, questionId, answer)
         finish()

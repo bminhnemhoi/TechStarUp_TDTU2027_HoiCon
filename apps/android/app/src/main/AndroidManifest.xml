@@ -127,6 +127,13 @@
             android:name=".intervention.InterventionActivity"
             android:theme="@style/Theme.HoiCon.Detail"
             android:exported="false" />
+        <!-- "Đã báo" rồi "Người thân trả lời" (#43): mở từ màn dừng và từ thông báo của chính app. -->
+        <activity
+            android:name=".intervention.FamilyStatusActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="" />
         <activity
             android:name=".intervention.CallAssistActivity"
             android:exported="false"

@@ -149,7 +149,7 @@ fun SpAssistScreen(answer: Boolean?, notice: String?, onYes: () -> Unit, onNo: (
 }
 
 @Composable
-private fun SpSignTile(icon: SpIcon, label: String, modifier: Modifier) {
+internal fun SpSignTile(icon: SpIcon, label: String, modifier: Modifier) {
     val shape = RoundedCornerShape(20.dp)
     Column(
         modifier.heightIn(min = 112.dp).spShadow(shape, 6.dp).clip(shape).background(Sp.Paper).padding(14.dp),
@@ -365,9 +365,9 @@ private fun SpPauseHold(remote: Boolean, status: HoldToContinue.Status, progress
 
 // ================================================================= 9 Đã báo / trả lời / lỗi gửi
 
-/** After "Gọi người thân": sent → seen → waiting. */
+/** The server took the message; then the wait for an answer. It never says "seen": the server does not tell this phone. */
 @Composable
-fun SpAlertedScreen(name: String?, step: Int, onCall: () -> Unit, onHome: () -> Unit) = SpUrgent {
+fun SpAlertedScreen(name: String?, waiting: Boolean, onCall: () -> Unit, onHome: () -> Unit) = SpUrgent {
     val say = spSay(R.array.sp_say_alerted)
     SpScreen(
         top = { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { SpAiLine(stringResource(R.string.sp_ai), Modifier.weight(1f)); SpListenMini(say) } },
@@ -379,9 +379,8 @@ fun SpAlertedScreen(name: String?, step: Int, onCall: () -> Unit, onHome: () -> 
         if (spRoomForArt()) SpSentArt(name?.take(1)?.uppercase()) else SpCenter { SpSeal(SpIcon.Bell, 64.dp) }
         SpH1(if (name != null) stringResource(R.string.sp_alerted_title_named, name) else stringResource(R.string.sp_alerted_title))
         SpCard {
-            SpTimelineRow(stringResource(R.string.sp_alerted_sent), done = step >= 1, current = step == 0)
-            SpTimelineRow(stringResource(if (step >= 2) R.string.sp_alerted_seen else R.string.sp_alerted_seen_wait), done = step >= 2, current = step == 1)
-            SpTimelineRow(stringResource(R.string.sp_alerted_wait), done = false, current = step >= 2)
+            SpTimelineRow(stringResource(R.string.sp_alerted_sent), done = true, current = false)
+            SpTimelineRow(stringResource(if (waiting) R.string.sp_alerted_wait else R.string.sp_alerted_no_reply), done = false, current = waiting)
         }
         SpNotice(stringResource(R.string.sp_alerted_todo), icon = SpIcon.Key)
     }
@@ -422,8 +421,8 @@ fun SpReplyScreen(name: String?, reply: SpReply, onCall: () -> Unit, onHome: () 
         if (scam && spRoomForArt()) SpBlockArt(SpIcon.Bank)
         SpCard(color = if (scam) Sp.HighBg else Sp.Paper) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SpAvatar((name ?: "?").take(1).uppercase(), size = 64.dp)
-                Text(name ?: "", style = SpType.Title, color = Sp.Ink)
+                if (name != null) SpAvatar(name.take(1).uppercase(), size = 64.dp) else SpTile(SpIcon.Users, bg = Sp.Butter, size = 64.dp, iconSize = 34.dp, radius = 32.dp)
+                Text(name ?: stringResource(R.string.sp_reply_someone), style = SpType.Title, color = Sp.Ink)
             }
             Text("“${stringResource(text)}”", style = if (spRoomForArt()) SpType.H1 else SpType.H2, color = if (scam) Sp.HighFg else Sp.Teal,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive })

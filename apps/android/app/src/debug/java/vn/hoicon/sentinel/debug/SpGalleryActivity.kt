@@ -90,6 +90,7 @@ class SpGalleryActivity : ComponentActivity() {
         "6 · Khi ngờ ngợ" to "Kiểm tra số, link", "6 · Khi ngờ ngợ" to "Kết quả: nguy hiểm", "6 · Khi ngờ ngợ" to "Kết quả: cần cẩn thận",
         "7 · Quản lý" to "Cài đặt", "7 · Quản lý" to "Người nhận", "7 · Quản lý" to "Dữ liệu",
         "7 · Quản lý" to "Đã hẹn xóa", "7 · Quản lý" to "7 ngày qua",
+        "5 · Lúc nguy hiểm" to "Câu hỏi nhanh",
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -176,7 +177,11 @@ class SpGalleryActivity : ComponentActivity() {
             "Thẻ nhắc" -> SpPauseScreen(PauseKind.FINANCIAL, true, false, true, true, "Lan · Con", 42, HoldToContinue.Status.Idle, "", 0f, pauseActions)
             "Màn nhắc" -> SpPauseScreen(PauseKind.FINANCIAL, false, false, true, true, "Lan · Con", 42, HoldToContinue.Status.Idle, "", 0f, pauseActions)
             "Màn nhắc · điều khiển từ xa" -> SpPauseScreen(PauseKind.REMOTE_CONTROL, false, false, true, true, "Lan · Con", 0, HoldToContinue.Status.Idle, "", 0f, pauseActions)
-            "Đã báo người thân" -> SpAlertedScreen("Lan · Con", 1, close, close)
+            "Câu hỏi nhanh" -> vn.hoicon.sentinel.ui.ElderQuestionScreen(
+                vn.hoicon.sentinel.data.remote.ElderQuestion("mau", "q_asked_transfer", "Người gọi có bảo bác chuyển tiền, hoặc đọc mã số gửi về điện thoại không ạ?", false, listOf("yes", "no", "unsure"), ""),
+                { close() }, close, {},
+            )
+            "Đã báo người thân" -> SpAlertedScreen("Lan · Con", true, close, close)
             "Người thân trả lời" -> SpReplyScreen("Lan · Con", SpReply.SCAM, close, close)
             "Mất mạng khi báo" -> SpErrSendScreen("Lan · Con", close, close)
             "Kiểm tra số, link" -> SpCheckScreen("", null, false, true, {}, {}, {}, close, close)
