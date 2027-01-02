@@ -238,10 +238,10 @@ async def test_the_child_is_told_when_the_phone_stops_protecting(
     sp: SpWorld, families: set[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Gia đình ghép qua web không có Zalo: mất bảo vệ phải tới người con bằng thông báo đẩy, mỗi đợt một lần."""
-    sent: list[tuple[list[str], str]] = []
+    sent: list[tuple[list[str], str, str]] = []
 
     async def record(people: list[UUID], **message: Any) -> int:
-        sent.append(([str(person) for person in people], message["body"]))
+        sent.append(([str(person) for person in people], message["body"], message["tag"]))
         return len(people)
 
     monkeypatch.setattr(push, "send_to", record)
@@ -265,8 +265,11 @@ async def test_the_child_is_told_when_the_phone_stops_protecting(
         job = await session.scalar(select(Job).where(Job.idempotency_key.startswith(f"protection:{device}:")))
     assert job is not None and job.kind == "notify_circle"
     assert await coach_service.send_to_circle(get_sessionmaker(), job.payload) == 1
-    (people, body) = sent.pop()
+    assert await coach_service.send_to_circle(get_sessionmaker(), job.payload) == 1
+    (people, body, tag), retried = sent
     assert people == [child.me["id"]]
+    assert retried[2] == tag and str(family) in tag  # job chạy lại thì thay thông báo cũ, không kêu thêm
+    sent.clear()
     assert body.startswith("Điện thoại của Mẹ chưa báo về SafePause từ 09:00 ngày 4 tháng 1.")
 
     async with get_sessionmaker().begin() as session:

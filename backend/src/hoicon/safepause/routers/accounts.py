@@ -12,7 +12,7 @@ from hoicon.domain.pii import mask_text
 from hoicon.safepause import deps
 from hoicon.safepause.deps import ApiError, CurrentActor, CurrentUser
 from hoicon.safepause.models import SpPushSub, SpSession, SpUser
-from hoicon.safepause.schemas import AppToken, DeleteMeIn, LoginIn, Me, MePatch, PasswordIn, RegisterIn
+from hoicon.safepause.schemas import AppToken, DeleteMeIn, LoginIn, LogoutIn, Me, MePatch, PasswordIn, RegisterIn
 from hoicon.safepause.services import accounts, consents
 
 router = APIRouter(prefix="/v2", tags=["safepause: tài khoản"])
@@ -92,12 +92,16 @@ async def _sign_in(body: LoginIn, request: Request) -> tuple[str, dict[str, Any]
 
 
 @router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
-async def logout(actor: CurrentActor, response: Response) -> None:
+async def logout(actor: CurrentActor, response: Response, body: LogoutIn | None = None) -> None:
+    """Máy đang thoát thôi kêu cho người cũ. Chỉ gỡ đăng ký, không ghi rút đồng ý: thoát không phải là tắt."""
     if actor.user is not None:
         async with get_sessionmaker().begin() as session:
             await session.execute(
                 update(SpSession).where(SpSession.id == actor.session_id).values(revoked_at=deps.now())
             )
+            if body is not None and body.endpoint:
+                mine = (SpPushSub.user_id == actor.user.id, SpPushSub.endpoint == body.endpoint)
+                await session.execute(delete(SpPushSub).where(*mine))
     response.delete_cookie(deps.SESSION_COOKIE, path="/")
 
 

@@ -685,10 +685,38 @@
      "safepause: tài khoản"
     ],
     "summary": "Logout",
+    "description": "Máy đang thoát thôi kêu thay người cũ. Chỉ gỡ đăng ký, không ghi rút đồng ý: đăng xuất không phải là tắt thông báo.",
     "operationId": "logout_v2_auth_logout_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/LogoutIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
      }
     }
    }
@@ -8922,6 +8950,25 @@
     ],
     "title": "LoginIn"
    },
+   "LogoutIn": {
+    "properties": {
+     "endpoint": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1024
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Endpoint"
+     }
+    },
+    "type": "object",
+    "title": "LogoutIn",
+    "description": "`endpoint`: đăng ký thông báo của trình duyệt đang thoát, nếu có."
+   },
    "LookupIn": {
     "properties": {
      "kind": {
@@ -9902,6 +9949,11 @@
      },
      "keys": {
       "$ref": "#/components/schemas/PushKeys"
+     },
+     "resync": {
+      "type": "boolean",
+      "title": "Resync",
+      "default": false
      }
     },
     "type": "object",

@@ -98,7 +98,7 @@ Phiên: cookie `sp_session` (HttpOnly, SameSite=Lax, Secure ngoài dev, 30 ngày
 |---|---|
 | `POST /v2/auth/register` | `{email, password (≥ 10 ký tự), display_name, accept_terms: true, ai_processing: bool}` ⇒ 201 `Me` + cookie. Email đã có ⇒ 409 `email_taken` |
 | `POST /v2/auth/login` | `{email, password}` ⇒ `Me`. Sai ⇒ 401 `bad_credentials` (cùng thời gian, cùng câu cho email không tồn tại) |
-| `POST /v2/auth/logout` · `POST /v2/auth/password` `{current, new}` | đổi mật khẩu thu hồi mọi phiên khác |
+| `POST /v2/auth/logout` `{endpoint?}` · `POST /v2/auth/password` `{current, new}` | đổi mật khẩu thu hồi mọi phiên khác; `endpoint`: gỡ luôn đăng ký thông báo của máy đang thoát, không ghi rút đồng ý |
 | `GET /v2/me` | `Me = {id, email, display_name, role, plan, large_text, save_history, consents: {ai_processing, history, push}, circle: {id, name, members}, unread_alerts}`; chưa đăng nhập ⇒ 401 |
 | `PATCH /v2/me` | `{display_name?, large_text?, save_history?, consents?}` |
 | `GET /v2/me/export` · `DELETE /v2/me` `{password}` | xuất JSON; xóa tài khoản |
@@ -142,7 +142,7 @@ trường dùng chung Wi-Fi; free 60/ngày, family 300/ngày. **Hết hạn mứ
 | `GET /v2/alerts` · `GET /v2/alerts/{id}` | kèm `replies`; chỉ người tạo (tài khoản hoặc thiết bị) và vòng tin cậy đọc được. Khách hỏi lại mỗi 3 giây |
 | `GET /v2/shared/{token}` · `POST /v2/shared/{token}/reply` (công khai) | `{decision: "scam"\|"call_me", responder_label, note?}`; hết hạn sau 24 giờ. Thành viên đăng nhập trả lời qua `POST /v2/alerts/{id}/reply`, có thêm `ok` |
 | `GET /v2/events` | SSE: `alert`, `reply` cho người đang đăng nhập; nhịp `: ping` 20 s |
-| `GET /v2/push/key` · `POST /v2/push/subscribe` · `DELETE /v2/push/subscribe` | VAPID |
+| `GET /v2/push/key` · `POST /v2/push/subscribe` `{endpoint, keys, resync?}` · `DELETE /v2/push/subscribe` | VAPID. `resync`: máy tự khai lại, 409 `push_off` nếu người dùng đã tắt |
 
 ### Khoảng dừng và Phím tắt iOS
 | | |

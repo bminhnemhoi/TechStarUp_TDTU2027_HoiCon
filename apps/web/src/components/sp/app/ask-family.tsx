@@ -182,7 +182,10 @@ export function AskFamily({ kind, message, isDrill = false, checkId, auto, initi
     tried.current = true;
     void autoAlert(auto, { kind, checkId, message }).then((result) => {
       if (!result) return; // mức đã chọn không cho tự báo
-      if (typeof result === "string") return setProblem(new SpApiError(0, "Chưa tự báo được cho người thân. Bạn bấm nút trên để gửi.", "auto"));
+      if (typeof result === "string") {
+        const text = result === "unsure" ? "Chưa chắc đã báo được cho người thân. Bạn gọi cho họ nhé." : "Chưa báo được cho người thân. Bạn gọi cho họ, hoặc có mạng thì bấm nút trên để gửi.";
+        return setProblem(new SpApiError(0, text, "auto"));
+      }
       writeStore("waiting", { id: result.id, url: result.url, at: Date.now() });
       setWasAuto(true);
       setMade(result);

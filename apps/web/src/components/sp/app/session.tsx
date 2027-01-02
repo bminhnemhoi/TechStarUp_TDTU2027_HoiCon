@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { SpApiError, isUnauthorized, sp, type Me } from "@/lib/sp/api";
 import { levelOf } from "@/lib/sp/alerts";
+import { syncPush } from "@/lib/sp/device/push";
 import { readStore, writeStore } from "@/lib/sp/device/store";
 
 type Session = {
@@ -59,6 +60,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     window.addEventListener("online", onOnline);
     return () => window.removeEventListener("online", onOnline);
   }, [refresh]);
+
+  // Đăng nhập lại, hoặc bật lại "Gửi thông báo": máy chủ đã gỡ đăng ký cũ, không khai lại thì bật mà không kêu.
+  const pushFor = me?.consents.push ? me.id : null;
+  useEffect(() => {
+    if (pushFor) void syncPush(pushFor).catch(() => {});
+  }, [pushFor]);
 
   const signedIn = status === "user";
   useEffect(() => {

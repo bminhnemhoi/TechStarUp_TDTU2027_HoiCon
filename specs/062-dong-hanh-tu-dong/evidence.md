@@ -65,6 +65,6 @@ qua Internet. Chưa thử thông báo trên màn khóa với quyền thật, ch�
 
 | Phép thử | Kết quả |
 |---|---|
-| Web, `playwright.sp.config.ts` với `/v2` giả, hai kiểu máy (WebKit iPhone 11 Pro Max, Chromium Pixel 7) | 62/62 ca của `sp-family`, `sp-call`, `sp-app` đạt. Ca mới: máy chủ từ chối thì nói chưa báo được và gửi lại khi có dấu hiệu; không máy nào kêu thì không nói "đã báo"; lỗi 500 thì không gửi lần hai; đăng xuất gỡ đăng ký thông báo trước khi thoát |
+| Web, `playwright.sp.config.ts` với `/v2` giả, hai kiểu máy (WebKit iPhone 11 Pro Max, Chromium Pixel 7) | 62/62 ca của `sp-family`, `sp-call`, `sp-app` đạt. Ca mới: máy chủ từ chối thì nói chưa báo được và gửi lại khi có dấu hiệu; không máy nào kêu thì không nói "đã báo"; lỗi 500 thì không gửi lần hai; đăng xuất gỡ đăng ký thông báo cùng lúc với phiên |
 | Máy chủ, `test_sp_family.py`, `test_phone_pairing.py` | Chạy ở CI với Postgres (máy dev không mở Docker). Ca mới: mất mạng không làm mất đăng ký còn tốt; người chưa bật thông báo không giữ lượt 120 giây; máy ghép mã ngừng bảo vệ thì vòng tin cậy được báo, rút đồng ý thì không |
 | Thông báo đẩy thật tới điện thoại của người thân | Chưa thử trong đợt này. Cần máy chủ có khóa VAPID và hai điện thoại |

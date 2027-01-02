@@ -17,9 +17,9 @@ Hạn lưu theo `docs/DATA-MODEL.md` §6. Cột "Máy chủ có thực thi?" nó
 | `guardian_alerts` | Nội dung tin gửi người giám hộ qua Zalo (tóm tắt sự cố, 3 số cuối), trạng thái quyền mỗi 15 phút; người giám hộ xem lại sự cố và truy vết trên web | tin: `jobs.payload` 30 ngày; sự cố 12 tháng | **Một phần**: thiếu ⇒ không xếp tin Zalo (034). **Không kiểm** ở các route đọc của web (câu hỏi mở (i) của spec 027) |
 | `lookups` | Kết quả tra cứu số/link: `HMAC` chủ thể, 3 số cuối (số điện thoại), kết luận, nguồn; không lưu số thô, h1, URL | `verifications` 90 ngày | **Có**: chưa đồng ý ⇒ 403; hạn mức giờ/ngày/30 ngày; rút đồng ý ⇒ xóa phần nhận diện, giữ dòng đếm hạn mức |
 | `drills` | Lịch diễn tập, mã lựa chọn của từng bước (không lưu chữ tự do), điểm, thời điểm | `drills` 12 tháng | **Một phần**: lời mời chỉ khi có bài hợp lệ trong khung giờ; cờ `is_drill` tự khai bị hạ (028). Chưa có bước người cao tuổi đồng ý từng khung giờ |
-| `llm_processing` | Bản tóm tắt đã che PII gửi nhà cung cấp LLM ở nước ngoài | `agent_steps` nội dung 30 ngày | **Chưa**: mã không kiểm đồng ý này ở đâu |
+| `llm_processing` | Bản tóm tắt đã che PII gửi nhà cung cấp LLM ở nước ngoài | `agent_steps` nội dung 30 ngày | **Có ở đồ thị sự cố**: kiểm ngay trước mỗi lần gọi, không đọc được thì coi như chưa đồng ý (`incident_graph.llm_consented`). App **chưa có màn xin**, nên với người thật luôn rơi về câu soạn sẵn |
 | `voice_input` | Giọng nói trả lời "có/không/không biết" qua nhận dạng của Android | — | **Chưa**: chưa có tính năng; chưa có mã ghi/kiểm |
-| `pilot_research` | Heartbeat 15 phút (trạng thái quyền, phiên bản), số liệu thí điểm tổng hợp | `device_heartbeats` 90 ngày | **Chưa**: heartbeat chỉ kiểm `core_protection` |
+| `pilot_research` | Heartbeat 15 phút (trạng thái quyền, phiên bản), số liệu thí điểm tổng hợp | `device_heartbeats` 90 ngày | **Có ở báo cáo**: heartbeat vẫn nhận theo `core_protection`, nhưng người chưa đồng ý không vào báo cáo thí điểm (`ops/pilot.py`). App **chưa có màn xin**, nên báo cáo sẽ rỗng cho tới khi có |
 
 Chỉ nằm trên máy, không gửi đi (app SafePause, ADR-013): `h1` của số lạ gọi trong 30 ngày để người dùng đánh dấu "Số quen" hoặc
 "Lừa đảo", và danh sách đã đánh dấu; lưu trong kho mã hóa, xóa cùng dữ liệu app.
@@ -45,8 +45,8 @@ Nhật ký proxy che token một lần và tiêu đề bí mật (`docs/setup/VP
 | Quyền | Cách thực hiện hiện nay | Còn thiếu |
 |---|---|---|
 | Biết mình đồng ý gì | Văn bản đồng ý theo mục đích (`docs/legal/consent/`), sổ `consents` có phiên bản + sha256 | Bản nháp, chờ Minh duyệt |
-| Rút đồng ý | Tắt quyền trong Cài đặt điện thoại; ghi dòng `granted=false` qua `POST /v1/consents`. `core_protection` ⇒ máy chủ thôi nhận sự kiện; `lookups` ⇒ xóa phần nhận diện | Màn E12 trên app; thực thi `llm_processing`, `voice_input`, `pilot_research` |
-| Xóa dữ liệu | Qua đội thí điểm: `ops.data request-delete`; mục tiêu ≤ 72 giờ; sổ đồng ý giữ nhưng ẩn danh (mục "Xóa dữ liệu theo yêu cầu" bên dưới) | Màn trên app/web; thời hạn luật định chưa xác nhận |
+| Rút đồng ý | Tắt quyền trong Cài đặt điện thoại; ghi dòng `granted=false` qua `POST /v1/consents`. `core_protection` ⇒ máy chủ thôi nhận sự kiện; `lookups` ⇒ xóa phần nhận diện | Màn xin `llm_processing`, `pilot_research` trên app; `voice_input` chưa có tính năng |
+| Xóa dữ liệu | Trong Cài đặt của app (chờ 24 giờ, hủy được), hoặc qua đội thí điểm: `ops.data request-delete`; mục tiêu ≤ 72 giờ; sổ đồng ý giữ nhưng ẩn danh (mục "Xóa dữ liệu theo yêu cầu" bên dưới) | Thời hạn luật định chưa xác nhận |
 | Xem/xuất dữ liệu | Chưa có công cụ tự phục vụ | `data_requests.kind = export` (để dành) |
 | Phản đối/khiếu nại | Kênh hỗ trợ của thí điểm (`docs/PILOT-PROTOCOL.md` §5) | Số liên hệ chờ Minh điền |
 
@@ -60,7 +60,7 @@ Nhật ký proxy che token một lần và tiêu đề bí mật (`docs/setup/VP
 | Người giám hộ lạm quyền | Chỉ người đã ghép; token một lần; phiên 7 ngày | Thu hồi phiên thật (027); đồng ý xem lại trên web |
 | Dò danh sách đe dọa qua tra cứu | Hạn mức giờ/ngày/30 ngày, k-ẩn danh, không bao giờ trả "an toàn" | Giới hạn theo IP ở proxy (Caddy mặc định không có) |
 | Khôi phục bản sao lưu cũ làm sống lại dữ liệu đã xóa | Ghi trong tài liệu; chạy lại `purge_family` | Sổ xóa lưu ngoài DB (012) |
-| Chuyển dữ liệu ra nước ngoài (LLM) | Chỉ dữ liệu đã che PII | Thực thi `llm_processing`; xác nhận điều khoản nhà cung cấp |
+| Chuyển dữ liệu ra nước ngoài (LLM) | Chỉ dữ liệu đã che PII | Màn xin `llm_processing` trên app; xác nhận điều khoản nhà cung cấp |
 | Người dưới 18 tuổi tham gia | Quy trình tuyển hỏi tuổi; thí điểm chỉ ≥ 18 | Không có kiểm tra kỹ thuật |
 
 ## 6. Công khai AI
@@ -74,7 +74,7 @@ Chỉ người ≥ 18 tuổi. Văn bản đồng ý có phiên bản trong `docs
 ## 8. Cần Minh quyết trước khi đưa cho người thật
 1. Duyệt (hoặc sửa) 10 văn bản nháp; chuyển `status` sang `approved` và ghi `released` khi phát hành (`docs/legal/consent/README.md`).
 2. `guardian_alerts` có bao gồm việc người giám hộ **xem lại** sự cố/truy vết trên web không (nếu không ⇒ tách mục đích mới + kiểm đồng ý ở route đọc).
-3. `llm_processing`, `voice_input`, `pilot_research`: thực thi ở mã hoặc bỏ lời hứa trong văn bản (đang là điều kiện chặn).
+3. `llm_processing`, `pilot_research`: máy chủ đã kiểm, còn thiếu màn xin trên app. `voice_input`: làm tính năng hoặc bỏ văn bản. Vẫn là điều kiện chặn thí điểm.
 4. Chấp nhận ADR-011 (bucket k-ẩn danh), kèm điều kiện của review bảo mật 026.
 5. Số liên hệ và người phụ trách trong `PILOT-PROTOCOL.md`; nhờ rà soát pháp lý.
 
@@ -123,8 +123,9 @@ này. Bản gộp chỉ dùng cho kiểm thử đã được đồng ý, chưa p
   chứng minh tư cách thành viên. Không lưu thời điểm người dùng đọc hay thông tin thiết bị đọc.
 - Máy ghép bằng mã ngừng bảo vệ thì vòng tin cậy nhận một thông báo đẩy: chỉ có tên gọi của người cầm máy và việc máy
   đang không bảo vệ. Chỉ gửi khi sự đồng ý chia sẻ còn hiệu lực lúc gửi; rút đồng ý thì việc đã xếp hàng cũng bỏ.
-- Đăng xuất trên web thì gỡ đăng ký thông báo của trình duyệt đó trước khi thoát, để máy dùng chung không kêu thay
-  người cũ.
+- Đăng xuất trên web thì máy chủ gỡ đăng ký thông báo của trình duyệt đó cùng lúc với phiên, để máy dùng chung không
+  kêu thay người cũ. Việc này không ghi rút đồng ý. Trình duyệt giữ mã tài khoản đã bấm Bật (`sp:push-user`, chỉ trên
+  máy) để tự khai lại khi đúng người đó đăng nhập; máy chủ đọc lại sổ đồng ý và từ chối nếu họ đã tắt ở máy khác.
 - Nếu người dùng bấm báo từ thẻ giọng nói trong lúc mất mạng, Android chờ tối đa hai phút trước lần gửi đầu.
   Tiến trình nền kiểm tra lại phiên và quyền. Không gửi lại một yêu cầu có thể đã đến máy chủ. Dữ liệu hẹn giờ gồm
   mã ngẫu nhiên gắn với phiên, thời điểm, cờ gửi tay hoặc mã lời nhắn. Không chứa token, lời nói, nội dung hay số gọi.
@@ -187,7 +188,7 @@ retention --dry-run` in số dòng sẽ bị đụng. Bảng hạn lưu là DATA
 khi job xong; `messages_out` không có cột văn bản và được giữ để đếm hạn mức Zalo.
 
 ### Xóa dữ liệu theo yêu cầu (US-09 / US-20.2)
-1. Người dùng yêu cầu qua đội thí điểm (chưa có màn trên app: spec riêng sau; `requested_via` đã dự phòng `app`, `web`).
+1. Người dùng bấm xóa trong Cài đặt của app (chờ 24 giờ, hủy được, spec 038) hoặc yêu cầu qua đội thí điểm.
 2. Đội chạy `python -m hoicon.ops.data request-delete --family <id>` (ngoài dev cần `--confirm`): ghi `data_requests`
    (`pending`) và xếp job `purge_family`. Mục tiêu hoàn tất ≤ 72 giờ; `status --request <id>` xem trạng thái.
 3. Job: thu hồi thiết bị trước; xóa checkpoint đồ thị; xóa sự cố, sự kiện rủi ro, bước tác tử, job, tin gửi đi, token
@@ -195,7 +196,7 @@ khi job xong; `messages_out` không có cột văn bản và được giữ đ�
    bản mã định danh = NULL) và `families`. **Giữ nguyên `consents`** (Nghị định 356/2025): chỉ còn mục đích, đồng ý hay
    không, băm văn bản đồng ý và thời điểm; không còn định danh. `data_requests` giữ làm vết (không có văn bản tự do).
 4. Token thiết bị/người giám hộ cũ bị từ chối ngay (401). Lỗi giữa chừng ⇒ yêu cầu `failed` kèm mã lỗi ngắn, job thử lại.
-5. Chưa làm: xuất dữ liệu (`kind=export`), màn E12 trên app.
+5. Chưa làm: xuất dữ liệu (`kind=export`).
 
 ### Sao lưu
 `docs/setup/BACKUP.md`. Bản sao lưu chứa dữ liệu cá nhân nên luôn mã hóa AES-256-GCM (khóa `HOICON_BACKUP_KEY_<kid>` riêng,

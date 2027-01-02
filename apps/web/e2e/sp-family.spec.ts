@@ -301,7 +301,37 @@ test("Tự báo mà chưa tới người thân: nói thật, lượt chắc ch�
   expect(posts()).toBe(opened + 2);
 });
 
-test("Thông báo: đồng ý đang bật thì máy khai lại với máy chủ, đăng xuất thì gỡ trước khi thoát", async ({ page }) => {
+/** Mức 2 (báo ngay lúc mở): `useEntry` đổi giá trị sau khi trang vừa mở, không được vì thế mà báo hai lần hay báo nhầm. */
+test("Mức 2 ở trợ lý cuộc gọi: vào từ nút nổi báo đúng một lần, mở tấm biển cho người đứng cạnh thì không báo", async ({ page }) => {
+  const seen = watch(page);
+  const me = { ...ME, consents: { ...ME.consents, alert_risk: true, alert_open: true } };
+  await mockApi(page, { result: RESULT, replies: [], me });
+  const posts = () => seen.filter((r) => r.method === "POST" && r.url.endsWith("/v2/alerts")).length;
+  await page.goto("/app");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("sp:alert-level"))).toBe("2");
+
+  await page.goto("/goi?cho=nguoi-nha");
+  await page.waitForTimeout(500);
+  expect(posts()).toBe(0);
+  await page.goto("/goi?tu=nut-noi");
+  await expect.poll(posts).toBe(1);
+  await page.waitForTimeout(500);
+  expect(posts()).toBe(1);
+});
+
+test("Kiểm tin tự báo mà không rõ đã tới chưa: không nói là chưa báo, không mời gửi lại", async ({ page }) => {
+  const seen = watch(page);
+  await mockApi(page, { result: RESULT, replies: [], me: { ...ME, consents: { ...ME.consents, alert_risk: true } } });
+  await page.route("**/v2/alerts", (route) => (route.request().method() === "POST" ? route.fulfill({ status: 500, contentType: "application/json", body: "{}" }) : route.fallback()));
+  await page.goto("/app");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("sp:alert-level"))).toBe("1");
+  await page.getByRole("textbox").fill("Công an yêu cầu chuyển tiền vào tài khoản an toàn ngay hôm nay");
+  await page.getByRole("button", { name: "Kiểm", exact: true }).click();
+  await expect(page.getByText("Chưa chắc đã báo được cho người thân. Bạn gọi cho họ nhé.")).toBeVisible();
+  expect(seen.filter((r) => r.method === "POST" && r.url.endsWith("/v2/alerts"))).toHaveLength(1);
+});
+
+test("Thông báo: đúng người từng bật thì máy tự khai lại; đăng xuất thì máy chủ gỡ cùng lúc với phiên", async ({ page }) => {
   const seen = watch(page);
   await page.addInitScript(() => {
     const json = { endpoint: "https://fcm.googleapis.com/fcm/send/thu", keys: { p256dh: "p", auth: "a" } };
@@ -310,12 +340,21 @@ test("Thông báo: đồng ý đang bật thì máy khai lại với máy chủ,
     const registration = { pushManager: { getSubscription: async () => (live ? subscription : null) } };
     Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { getRegistration: async () => registration, addEventListener() {}, register: async () => registration } });
   });
-  const extra = { "POST /push/subscribe": { ok: true }, "DELETE /push/subscribe": {}, "POST /auth/logout": { ok: true } };
+  const extra = { "POST /push/subscribe": { ok: true }, "POST /auth/logout": { ok: true } };
   await mockApi(page, { result: RESULT, replies: [], me: { ...ME, consents: { ...ME.consents, push: true } }, extra });
+  const calls = (path: string) => seen.filter((r) => r.url.endsWith(`/v2${path}`));
+  await page.goto("/app/cai-dat"); // người này chưa từng bấm Bật ở máy này (máy dùng chung): không tự khai hộ
+  await expect(page.getByRole("button", { name: "Đăng xuất" })).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(calls("/push/subscribe")).toHaveLength(0);
+
+  await page.evaluate((id) => localStorage.setItem("sp:push-user", JSON.stringify(id)), ME.id);
+  await page.goto("/app");
+  await expect.poll(() => calls("/push/subscribe").length).toBeGreaterThan(0);
+  for (const call of calls("/push/subscribe")) expect([call.method, JSON.parse(call.body).resync]).toEqual(["POST", true]);
   await page.goto("/app/cai-dat");
-  const calls = () => seen.filter((r) => /\/v2\/(push\/subscribe|auth\/logout)$/.test(r.url)).map((r) => `${r.method} ${r.url.split("/v2")[1]}`);
-  await expect.poll(calls).toContain("POST /push/subscribe");
   await page.getByRole("button", { name: "Đăng xuất" }).click();
-  await expect.poll(calls).toContain("POST /auth/logout");
-  expect(calls().slice(-2)).toEqual(["DELETE /push/subscribe", "POST /auth/logout"]);
+  await expect.poll(() => calls("/auth/logout").length).toBe(1);
+  expect(JSON.parse(calls("/auth/logout")[0].body)).toEqual({ endpoint: "https://fcm.googleapis.com/fcm/send/thu" });
+  expect(calls("/push/subscribe").some((call) => call.method === "DELETE")).toBe(false);
 });

@@ -46,23 +46,25 @@ const useEntry = () => {
 
 export function CallScreen({ start, isDrill = false, ...props }: Props) {
   const { fromButton, bystander } = useEntry();
+  // Mức can thiệp (spec 062): tự báo người thân đúng một lần mỗi cuộc gọi, ngay lúc bác còn đang nghe máy. Để ở đây vì
+  // `Steps` bị gắn lại khi vào từ nút nổi. Đọc thẳng địa chỉ: lúc trang vừa mở `useEntry` còn rỗng, mà mở tấm biển thì không báo.
+  const alert = useAutoAlert();
+  const { send } = alert;
+  useEffect(() => {
+    if (isDrill || new URLSearchParams(location.search).get("cho") === "nguoi-nha") return;
+    send("open", { kind: "help", message: "Mình vừa mở trợ lý cuộc gọi của SafePause trong lúc nghe một cuộc gọi lạ." });
+  }, [isDrill, send]);
   if (!isDrill && bystander) return <Sign />;
   const skipAsk = fromButton && !isDrill;
-  return <Steps key={String(skipAsk)} {...props} isDrill={isDrill} hideAnswer={skipAsk} start={start ?? (skipAsk ? "hang-up" : "ask")} />;
+  return <Steps key={String(skipAsk)} {...props} alert={alert} isDrill={isDrill} hideAnswer={skipAsk} start={start ?? (skipAsk ? "hang-up" : "ask")} />;
 }
 
-function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer }: Props & { hideAnswer: boolean }) {
+function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer, alert: { send, sent, note } }: Props & { hideAnswer: boolean; alert: ReturnType<typeof useAutoAlert> }) {
   const [step, setStep] = useState<Step>(start);
   const [sign, setSign] = useState<boolean | null>(null); // có dấu hiệu không; null = vào từ nút nổi, chưa trả lời
   const [held, setHeld] = useState(false);
   const event = useRef<Promise<string | null>>(Promise.resolve(null));
   const heading = useStepHeading(step);
-
-  // Mức can thiệp (spec 062): tự báo người thân đúng một lần mỗi cuộc gọi, ngay lúc bác còn đang nghe máy.
-  const { send, sent, note } = useAutoAlert();
-  useEffect(() => {
-    if (!isDrill) send("open", { kind: "help", message: "Mình vừa mở trợ lý cuộc gọi của SafePause trong lúc nghe một cuộc gọi lạ." });
-  }, [isDrill, send]);
 
   const answered = { goi: true, khong_cho_cup: held, ...(sign === null ? {} : { co_dau_hieu: sign }) };
   const record = (outcome: "stopped" | "called") =>
