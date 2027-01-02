@@ -187,10 +187,10 @@
     display: flex;
     min-height: 5.5rem;
     align-items: center;
-    gap: 1rem;
+    gap: min(1rem, 5vw); /* chữ 200% trên máy 360 px: khoảng trống và đĩa co lại, chữ thì không */
     border-radius: var(--radius-sp-lg);
     background: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.13) 1px, transparent 1.5px) 0 0 / 14px 14px, var(--color-sp-deep);
-    padding: 1rem 1.125rem;
+    padding: 1rem min(1.125rem, 5.5vw);
     font-family: var(--font-serif);
     font-size: 1.375rem;
     font-weight: 900;
@@ -205,8 +205,8 @@
   }
   .sp-disc {
     display: grid;
-    width: 3.25rem;
-    height: 3.25rem;
+    width: min(3.25rem, 18vw);
+    height: min(3.25rem, 18vw);
     flex: none;
     place-items: center;
     border-radius: 999px;
@@ -214,8 +214,8 @@
     color: var(--color-sp-deep);
   }
   .sp-disc[data-tone="tint"] {
-    width: 2.75rem;
-    height: 2.75rem;
+    width: min(2.75rem, 15vw);
+    height: min(2.75rem, 15vw);
     background: var(--color-sp-tint);
   }
   .sp-disc[data-size="lg"] {
@@ -227,10 +227,10 @@
     display: flex;
     min-height: 4.5rem;
     align-items: center;
-    gap: 0.875rem;
+    gap: min(0.875rem, 5vw);
     border-radius: var(--radius-sp);
     background: var(--color-sp-sheet);
-    padding: 0.75rem 1rem;
+    padding: 0.75rem min(1rem, 5.5vw);
     font-weight: 700;
     line-height: 1.35;
     box-shadow: var(--shadow-sp-card);
