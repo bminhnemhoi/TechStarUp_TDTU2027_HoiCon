@@ -144,6 +144,8 @@ Một trang tĩnh theo mẫu `app/dung/page.tsx`, một component `components/sp
 | 3 Sau | "Xong việc khó nhất rồi. Giờ gọi người nhà." · "Họ gọi lại thì đừng nghe." | **Gọi {tên}** · **Nhờ người thân gọi lại** |
 | 3, phần phụ | "Họ xưng là ai?" (8 ô) · "Lỡ chuyển rồi? Mở Giờ vàng" · "Đọc to" | liên kết, không phải nút chính |
 
+Mọi bước có liên kết nhẹ **Đóng** về `/app` ở đầu màn (1b đã có nút Đóng), vì bản cài trên iPhone không có nút lùi. Trong `/demo` thì không hiện. (#20 mục 5, 02/01/2027)
+
 Tham số: `?tu=nut-noi` mở thẳng bước 2 (cảnh báo của phím tắt đã hỏi rồi) · `?cho=nguoi-nha` mở tấm biển cho người đứng cạnh: chọn Mẹ, Ba, Ông, Bà ⇒ chữ chiếm cả màn "MẸ CÚP MÁY ĐÃ. CON Ở ĐÂY." và dòng nhỏ "Đưa trước mặt. Đừng giật máy, đừng mắng." Tham số lạ: bỏ qua, vào bước 1.
 
 **Dùng lại gì**
@@ -249,7 +251,7 @@ MCP chạy song song vì gần như không tốn gì.
 | Cầm link `/x` giả người nhà | Nhãn "chưa xác minh", giấu lời nhắn, không có lựa chọn "không sao" |
 | Báo bừa số người khác | Người duyệt, tối đa `medium`; hạn 90 ngày, khiếu nại, ngưỡng 3 nhà: làm sau vì dữ liệu hôm nay chưa đếm được |
 | Giả số tổng đài thật | Số hiện lên không bao giờ là bằng chứng: tin có số điện thoại không ra được mức thấp (đã có trong `merge.py`); lời khuyên luôn là cúp máy rồi tự bấm gọi lại |
-| Mạo danh SafePause | Ghi ở `/cai-dat` và chân trang: "SafePause không bao giờ gọi điện cho bác." Phím tắt chỉ lấy từ `/cai-dat` |
+| Mạo danh SafePause | Ghi ở `/cai-dat` và chân trang: "SafePause không bao giờ gọi điện cho bạn." Phím tắt chỉ lấy từ `/cai-dat` |
 | "Đây chỉ là diễn tập" để dụ chuyển thật | Câu mở đầu màn 0 của `/demo` và mọi bài tập |
 | Gửi lời nhắn làm phiền người nhà | Giới hạn 20 lời/giờ đã có; lời nhắn diễn tập không đẩy vào vòng |
 | Hứa lấy lại tiền | Giờ vàng: "Ngân hàng không gọi ngược lại để xin mã." |

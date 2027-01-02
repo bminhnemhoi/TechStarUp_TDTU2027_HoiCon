@@ -102,10 +102,10 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
 
   if (step === "done")
     return (
-      <Frame tone="after">
+      <Frame tone="after" close={!isDrill}>
         <Main className="sp-call-body sp-app-main sp-step grid content-start gap-8 text-sp-lead">
           <AfterCall
-            title={title("Xong việc khó nhất rồi. Giờ gọi người nhà.", "text-[2rem]")}
+            title={title("Xong việc khó nhất rồi. Giờ gọi người nhà.", "text-[min(2rem,10vw)]")}
             callers={callers}
             banks={banks}
             isDrill={isDrill}
@@ -120,24 +120,24 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
 
   const hangingUp = step === "hang-up" || step === "held";
   return (
-    <Frame tone="live" foot={hangingUp && COACHED_LINE}>
+    <Frame tone="live" foot={hangingUp && COACHED_LINE} close={!isDrill && step !== "no-sign"}>
       <Main className="sp-call-body sp-call-split">
         <div key={step} className="sp-step grid gap-4">
           {step === "ask" && (
-            <span className="sp-disc mx-auto my-5" data-size="lg" aria-hidden="true">
+            <span className="sp-disc mx-auto my-[min(1.25rem,5vw)]" data-size="lg" aria-hidden="true">
               <Icon name="phone" size={44} />
             </span>
           )}
-          {step === "ask" && title("Họ có nhắc tới tiền, mã số, cài ứng dụng, hay dặn giữ kín không?", "text-[2.125rem]")}
+          {step === "ask" && title("Họ có nhắc tới tiền, mã số, cài ứng dụng, hay dặn giữ kín không?", "text-[min(2.125rem,10.5vw)]")}
           {step === "no-sign" && (
             <>
-              {title("Chưa thấy dấu hiệu rõ. Nếu còn phân vân, cứ cúp máy rồi tự gọi lại bằng số mình có sẵn.", "text-[1.75rem]")}
+              {title("Chưa thấy dấu hiệu rõ. Nếu còn phân vân, cứ cúp máy rồi tự gọi lại bằng số mình có sẵn.", "text-[min(1.75rem,10vw)]")}
               <p>Họ bảo lưu số của họ vào danh bạ? Đó cũng là dấu hiệu.</p>
             </>
           )}
           {step === "hang-up" && (
             <>
-              {title("Cúp máy trước đã", "text-[2.125rem]")}
+              {title("Cúp máy trước đã", "text-[min(2.125rem,10.5vw)]")}
               <p className="sp-call-say">Nói: “{HANG_UP_LINE}”</p>
               <HowToHangUp />
               <p>Đang cho họ xem màn hình thì tắt chia sẻ trước.</p>
@@ -145,7 +145,7 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
           )}
           {step === "held" && (
             <>
-              {title("Cứ bấm nút đỏ. Cúp máy là việc bình thường. Không ai trách mình vì muốn hỏi lại cho chắc.", "text-[1.75rem]")}
+              {title("Cứ bấm nút đỏ. Cúp máy là việc bình thường. Không ai trách mình vì muốn hỏi lại cho chắc.", "text-[min(1.75rem,10vw)]")}
               <HowToHangUp />
               <p>Không bấm được thì đưa máy cho người ngồi gần.</p>
             </>

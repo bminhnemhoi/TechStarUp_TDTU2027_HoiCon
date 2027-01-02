@@ -10,7 +10,7 @@ const ask = async (page: Page) => {
   await page.goto("/app");
   await page.getByRole("textbox").fill("Công an gọi, bảo chuyển tiền ngay");
   await page.getByRole("button", { name: "Kiểm", exact: true }).click();
-  await expect(page.getByText("Đã đối chiếu xong.")).toBeVisible();
+  await expect(page.getByText("Trợ lý AI SafePause đã đối chiếu xong.")).toBeVisible();
 };
 const answer = async (page: Page) => {
   await page.goto("/dung");

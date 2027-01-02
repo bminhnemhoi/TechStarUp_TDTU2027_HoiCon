@@ -6,7 +6,7 @@
     grid-template-rows: auto 1fr auto;
     gap: 1rem;
     background: var(--color-sp-paper);
-    padding: max(1rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left));
+    padding: max(1rem, env(safe-area-inset-top)) max(min(1.25rem, 5vw), env(safe-area-inset-right)) 0 max(min(1.25rem, 5vw), env(safe-area-inset-left));
     font-size: 1.25rem;
     line-height: 1.5;
     color: var(--color-sp-ink);
@@ -30,7 +30,7 @@
   .sp-call-split {
     display: grid;
     align-content: space-between;
-    gap: 1.5rem;
+    gap: min(1.5rem, 6vw);
   }
   @media (min-width: 48rem) {
     .sp-call-split {

@@ -24,7 +24,7 @@ export const DECISION: Record<AlertReply["decision"], { title: string; next: str
   scam: { title: "Đây là lừa đảo", next: "Dừng lại. Đừng chuyển tiền, đừng trả lời họ nữa." },
   call_me: { title: "Gọi cho tôi ngay", next: "Gọi cho người thân trước khi làm bất cứ việc gì." },
   // Không câu trả lời nào có nghĩa là được chuyển tiền (spec 061 T5).
-  ok: { title: "Tôi biết việc này", next: "Gọi lại cho người này bằng số bác đã lưu, hỏi mật khẩu gia đình rồi mới chuyển tiền." },
+  ok: { title: "Tôi biết việc này", next: "Gọi lại cho người này bằng số bạn đã lưu, hỏi mật khẩu gia đình rồi mới chuyển tiền." },
 };
 
 /** Ai trả lời. Link công khai thì ai cầm cũng trả lời được, tên cũng do họ tự gõ: phải nói ra. */
@@ -80,7 +80,8 @@ function useAlert(id: string | null): { alert: Alert | null; gone: boolean } {
   return { alert, gone };
 }
 
-function Replies({ alert, url }: { alert: Alert | null; url: string }) {
+/** `elder`: mở từ /goi, /dung thì gọi là "bác"; trong /app thì gọi là "bạn". */
+function Replies({ alert, url, elder = false }: { alert: Alert | null; url: string; elder?: boolean }) {
   const replies = alert?.replies ?? [];
   if (!replies.length)
     return (
@@ -90,7 +91,7 @@ function Replies({ alert, url }: { alert: Alert | null; url: string }) {
         <div className="min-w-0 grow basis-48">
           <p className="font-semibold">Đang chờ người thân trả lời</p>
           <p className="text-sp-lead font-semibold text-sp-ink">Trong lúc chờ, khoan chuyển tiền.</p>
-          <p className="text-sp-base text-sp-mute">Câu trả lời hiện ở đây, không cần tải lại.</p>
+          <p className="text-sp-lead text-sp-mute">Câu trả lời hiện ở đây, không cần tải lại.</p>
         </div>
       </div>
     );
@@ -98,11 +99,11 @@ function Replies({ alert, url }: { alert: Alert | null; url: string }) {
     <ul className="grid gap-3" aria-live="assertive">
       {replies.map((reply) => (
         <li key={reply.id ?? reply.created_at} className="grid gap-2 rounded-sp bg-sp-deep p-5 text-sp-on-ink">
-          <p className="text-sp-base">
+          <p>
             {replier(reply)}, lúc {new Date(reply.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
           </p>
           <p className="text-[1.5rem] leading-tight font-bold">{DECISION[reply.decision].title}</p>
-          <p>{DECISION[reply.decision].next}</p>
+          <p>{elder ? DECISION[reply.decision].next.replace("bạn", "bác") : DECISION[reply.decision].next}</p>
           <ReplyNote reply={reply} />
         </li>
       ))}
@@ -242,7 +243,7 @@ export function AskFamily({ kind, message, isDrill = false, checkId, auto, initi
       )}
       {/* Người cầm link (có thể là kẻ gian) trả lời trước thì bác vẫn phải gửi được link cho người nhà thật. */}
       {!alert?.replies?.some((reply) => reply.from_member) && <ShareLink url={sent.url} says={says} isDrill={isDrill} />}
-      <Replies alert={alert} url={sent.url} />
+      <Replies alert={alert} url={sent.url} elder={kind === "pause"} />
     </section>
   );
 }

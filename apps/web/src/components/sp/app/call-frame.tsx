@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import Link from "next/link";
 import { PauseMark } from "../brand";
 import "./call-screen.css";
 
@@ -23,19 +24,28 @@ export function Frame({
   tone,
   intro = "Trợ lý AI SafePause. Tôi không nghe cuộc gọi của bác.",
   foot,
+  close = false,
   children,
 }: {
   /** live = đang nghe máy, after = đã cúp máy. */
   tone: "live" | "after";
   intro?: string;
   foot?: ReactNode;
+  /** Lối về /app: bản cài trên iPhone không có nút lùi. */
+  close?: boolean;
   children: ReactNode;
 }) {
   return (
     <div className="sp-call" data-tone={tone}>
       <header className="flex items-center gap-3 leading-snug font-semibold text-sp-deep">
         <PauseMark state="closed" size={40} className="flex-none" />
-        <p>{intro}</p>
+        {/* Chữ 200%: chặn theo bề rộng màn để nút trả lời vẫn nằm trong màn đầu (#20 mục 3). */}
+        <p className="min-w-0 grow text-[min(1.25rem,6.5vw)]">{intro}</p>
+        {close && (
+          <Link href="/app" prefetch={false} className="-mr-2 flex min-h-[64px] flex-none items-center px-2 text-[min(1.25rem,6.5vw)] underline underline-offset-4">
+            Đóng
+          </Link>
+        )}
       </header>
       {children}
       {foot && (

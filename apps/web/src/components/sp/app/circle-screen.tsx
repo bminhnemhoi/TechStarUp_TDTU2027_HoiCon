@@ -40,7 +40,7 @@ export function CircleScreen() {
         </h2>
         <p>Trang Khoảng dừng dùng số này. Chỉ một lần bấm là gọi, kể cả khi mất mạng.</p>
         <div className="max-w-md">
-          <CallFamily variant="primary" />
+          <CallFamily variant="primary" you="bạn" />
         </div>
       </section>
       <section aria-labelledby="mat-khau-gia-dinh" className="sp-panel">

@@ -115,7 +115,7 @@ export function PauseScreen() {
               Câu {step + 1} trong {QUESTIONS.length}
             </p>
           )}
-          <h1 ref={heading} tabIndex={-1} className="font-serif text-[2.125rem] leading-[1.22] font-semibold text-balance outline-none!">
+          <h1 ref={heading} tabIndex={-1} className="font-serif text-[min(2.125rem,10.5vw)] leading-[1.22] font-semibold text-balance outline-none!">
             {title}
           </h1>
           {say && <p className="text-[1.5rem] leading-snug font-bold">{say}</p>}

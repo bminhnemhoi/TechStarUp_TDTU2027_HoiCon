@@ -48,7 +48,7 @@ function WhereKept({ what }: { what: string }) {
 const text = (form: HTMLFormElement, name: string, max: number) => String(new FormData(form).get(name) ?? "").trim().slice(0, max);
 
 /** Nút gọi người thân. Chưa có số thì nhập ngay tại chỗ rồi gọi luôn. */
-export function CallFamily({ variant = "paper", onCall }: { variant?: "paper" | "primary"; onCall?: () => void }) {
+export function CallFamily({ variant = "paper", you = "bác", onCall }: { variant?: "paper" | "primary"; /** /dung, /goi nói với "bác"; trong /app nói với "bạn". */ you?: "bác" | "bạn"; onCall?: () => void }) {
   const [family, save] = useStored("family");
   const [editing, setEditing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -72,7 +72,7 @@ export function CallFamily({ variant = "paper", onCall }: { variant?: "paper" | 
         <PlainField label="Tên người thân" name="name" maxLength={40} defaultValue={family?.name} />
         {/* Kẻ gian hay đọc số của chúng để bác "lưu làm số người nhà". */}
         <p id="so-tu-truoc" className="text-sp-lead font-semibold">
-          Chỉ nhập số bác đã biết từ trước. Không nhập số do người đang gọi đọc cho.
+          Chỉ nhập số {you} đã biết từ trước. Không nhập số do người đang gọi đọc cho.
         </p>
         <PlainField label="Số điện thoại" name="phone" type="tel" inputMode="tel" maxLength={20} defaultValue={family?.phone} aria-invalid={problem !== null} aria-describedby="so-tu-truoc so-loi" />
         <p id="so-loi" role="alert" className="font-semibold empty:hidden">
