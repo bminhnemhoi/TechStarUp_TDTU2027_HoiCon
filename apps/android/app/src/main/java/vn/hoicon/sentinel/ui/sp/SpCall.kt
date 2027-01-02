@@ -302,6 +302,7 @@ private fun SpPausePage(
     val calmDone = secondsLeft <= 0
     SpScreen(top = top, dock = buttons, gap = 14.dp) {
         SpH1(stringResource(R.string.sp_pause_title), color = Sp.HighFg)
+        if (spRoomForArt(800)) SpBlockArt(if (remote) SpIcon.Download else SpIcon.Bank)
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Sp.HighBg).border(2.dp, Color(0xFFF3C9B3), RoundedCornerShape(16.dp))
                 .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -375,11 +376,11 @@ fun SpAlertedScreen(name: String?, step: Int, onCall: () -> Unit, onHome: () -> 
             SpButton(stringResource(R.string.sp_go_home), onHome, kind = SpKind.Alt)
         },
     ) {
-        SpCenter { SpSeal(SpIcon.Bell, 64.dp) }
+        if (spRoomForArt()) SpSentArt(name?.take(1)?.uppercase()) else SpCenter { SpSeal(SpIcon.Bell, 64.dp) }
         SpH1(if (name != null) stringResource(R.string.sp_alerted_title_named, name) else stringResource(R.string.sp_alerted_title))
         SpCard {
             SpTimelineRow(stringResource(R.string.sp_alerted_sent), done = step >= 1, current = step == 0)
-            SpTimelineRow(stringResource(R.string.sp_alerted_seen), done = step >= 2, current = step == 1)
+            SpTimelineRow(stringResource(if (step >= 2) R.string.sp_alerted_seen else R.string.sp_alerted_seen_wait), done = step >= 2, current = step == 1)
             SpTimelineRow(stringResource(R.string.sp_alerted_wait), done = false, current = step >= 2)
         }
         SpNotice(stringResource(R.string.sp_alerted_todo), icon = SpIcon.Key)
@@ -418,12 +419,13 @@ fun SpReplyScreen(name: String?, reply: SpReply, onCall: () -> Unit, onHome: () 
         },
     ) {
         SpH2(stringResource(R.string.sp_reply_title))
+        if (scam && spRoomForArt()) SpBlockArt(SpIcon.Bank)
         SpCard(color = if (scam) Sp.HighBg else Sp.Paper) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SpAvatar((name ?: "?").take(1).uppercase(), size = 52.dp)
-                Text(name ?: "", style = SpType.Label, color = Sp.Ink2)
+                SpAvatar((name ?: "?").take(1).uppercase(), size = 64.dp)
+                Text(name ?: "", style = SpType.Title, color = Sp.Ink)
             }
-            Text("“${stringResource(text)}”", style = SpType.H2, color = if (scam) Sp.HighFg else Sp.Teal,
+            Text("“${stringResource(text)}”", style = if (spRoomForArt()) SpType.H1 else SpType.H2, color = if (scam) Sp.HighFg else Sp.Teal,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive })
         }
         SpNotice(stringResource(todo), icon = if (scam) SpIcon.Warn else SpIcon.Phone, urgent = scam)
