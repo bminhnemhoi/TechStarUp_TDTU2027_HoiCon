@@ -44,7 +44,9 @@ def test_shared_rule_vectors(row: dict[str, Any]) -> None:
 
 
 @pytest.mark.parametrize(
-    "text", ["…" * 4000, "…" * 2000 + "\ufdfa" * 2000, "," * 4000], ids=["dots", "expanding", "commas"]
+    "text",
+    ["…" * 4000, "…" * 2000 + "\ufdfa" * 2000, "," * 4000, "a " * 2000],
+    ids=["dots", "expanding", "commas", "letters"],
 )
 def test_punctuation_floods_do_not_stall_the_server(text: str) -> None:
     """`scan()` chạy thẳng trong event loop của `/v2/checks` (không cần đăng nhập): một tin dò lùi lâu là cả
