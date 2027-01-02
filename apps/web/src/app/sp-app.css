@@ -298,7 +298,7 @@
     align-content: center;
     justify-items: center;
     gap: 0.15rem;
-    font-size: var(--text-sp-sm);
+    font-size: min(var(--text-sp-sm), 4.2vw); /* chữ 200%: bốn nút không được đẩy trang ra sát mép phải */
     font-weight: 600;
     -webkit-tap-highlight-color: transparent;
   }
