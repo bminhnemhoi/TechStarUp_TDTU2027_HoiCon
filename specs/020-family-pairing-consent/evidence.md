@@ -73,3 +73,20 @@
 - **Quyền Trợ năng (Accessibility)**: Cố tình KHÔNG dùng để tuân thủ chính sách Google Play Store.
 - **Refresh token & Hủy ghép đôi**: Sẽ hiện thực ở P2-05/P2-06 và màn E12.
 - **Tên miền API**: Release tạm thời dùng `https://api.hoicon.vn`, sẽ chốt ở spec 012 khi dựng Caddy VPS.
+
+## Redmi 31-12-2026
+
+Khánh kiểm tra P2-22 và P2-23 trên Redmi Note 13 Pro, Android 16, bản debug 0.4.1 tại `9aafd2d`. Bản thử chỉ đổi địa chỉ API và cho phép HTTP đến máy chủ cục bộ qua USB. Dùng tài khoản giả, Zalo giả lập và PostgreSQL 16 tách riêng. Tạo bảng theo mô hình ứng dụng, chưa kiểm tra nâng cấp cơ sở dữ liệu bằng migration 0022.
+
+| Thao tác trên bản cài mới | Kết quả trên điện thoại và máy chủ |
+|---|---|
+| Nhập sai mã 6 số | App báo “Mã chưa đúng”. `POST /v1/pair` trả 400. Vòng tin cậy có 0 máy. |
+| Nhập đúng mã do API web cấp | App hiện “Trước khi bật bảo vệ”. API trả 200. Vòng tin cậy có đúng 1 máy. |
+| Chọn “Không đồng ý”, đóng rồi mở lại app | Máy báo “Chưa bật bảo vệ”. Khi mở lại, app hiện lại phần xin đồng ý. Máy vẫn trong vòng tin cậy. Không có mục đồng ý nào được cấp cho điện thoại ở cả v1 và v2, hộp thư tài khoản thử có 0 tin. |
+| Xóa dữ liệu bản thử, quét QR bằng camera với tài khoản thử thứ hai | Mã QR chứa đúng 6 chữ số, tạo cục bộ bằng cùng thư viện và cách mã hóa của web. API trả 200. App hiện “Trước khi bật bảo vệ”. Tài khoản thứ hai thấy đúng 1 máy, 0 tin báo. Không cấp thêm quyền. |
+
+**Điểm cần phân biệt khi đọc [PR #38](https://github.com/bminhnemhoi/TechStarUp_TDTU2027_HoiCon/pull/38)**
+
+Khi ghép ngay lần đầu, app giữ liên kết để xem lại. Khi đã bật bảo vệ trên máy rồi mới ghép, [FR-014](spec.md) yêu cầu từ chối phần gia đình thì gỡ liên kết trên máy và giữ bảo vệ tại chỗ. `LocalOnlySetupTest` xác nhận nhánh này ở lớp lưu trữ. Chưa đo việc rời vòng phía máy chủ ở nhánh ghép sau.
+
+Đạt 53 kiểm thử Android về mã mời, ghép máy, lưu phiên và đồng ý, cùng 9 kiểm thử tích hợp trong `test_phone_pairing.py`. Chưa thử thao tác tạo mã trên giao diện web hoặc báo người thân khi có cuộc gọi SIM thật.
