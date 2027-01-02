@@ -97,7 +97,7 @@
     <string name="channel_caller">Khi có số lạ gọi</string>
     <string name="caller_unknown">Số lạ đang gọi</string>
     <string name="caller_known">Số đã đánh dấu quen</string>
-    <string name="caller_flagged">Số nghi lừa đảo</string>
+    <string name="caller_flagged">Nghi lừa đảo</string>
     <string name="caller_flagged_advice">Nên cúp máy ngay.</string>
     <string name="pause_manual_action">Nghi lừa đảo</string>
     <string name="pause_title_manual">Bác ơi, cúp máy trước đã</string>

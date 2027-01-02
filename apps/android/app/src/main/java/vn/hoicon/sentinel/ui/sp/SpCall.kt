@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -240,7 +241,7 @@ fun SpPauseScreen(
             },
             actions.onAskChild, icon = if (talking) SpIcon.Chat else SpIcon.Phone,
         )
-        SpButton(stringResource(if (card) R.string.sp_pause_leave else R.string.pause_cancel), actions.onCancel, kind = SpKind.Alt)
+        SpButton(stringResource(R.string.pause_cancel), actions.onCancel, kind = SpKind.Alt)
         // The hint comes and goes while the finger is down, so it must never move the button away from the finger: that
         // cancelled every hold. The page's buttons hang from the bottom, the card's from the top.
         if (!card) hint()
@@ -253,8 +254,8 @@ fun SpPauseScreen(
     }
     val top: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SpAiLine(stringResource(if (trial) R.string.sp_pause_trial else if (card) R.string.notif_ai_subtext else R.string.sp_ai), Modifier.weight(1f))
-            SpListenMini(actions.onReplay)
+            SpAiLine(stringResource(if (trial) R.string.sp_pause_trial else R.string.sp_ai), Modifier.weight(1f))
+            SpListenMini(actions.onReplay, if (card) Modifier.offset(x = 8.dp) else Modifier)
         }
     }
     // The card is compact like a notification; only its message is enlarged. The page keeps every large size.
@@ -336,7 +337,7 @@ private fun SpPauseHold(remote: Boolean, status: HoldToContinue.Status, progress
     val longLabel = stringResource(R.string.pause_continue_long_click_label)
     val shape = RoundedCornerShape(18.dp)
     Box(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).height(IntrinsicSize.Min).clip(shape).background(Color.Transparent).border(2.dp, Sp.Line, shape)
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).height(IntrinsicSize.Min).clip(shape).background(Color.Transparent).border(2.dp, Sp.Line, shape)
             .pointerInput(Unit) {
                 detectTapGestures(onPress = {
                     actions.onHoldPress()

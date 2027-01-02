@@ -213,7 +213,6 @@
     <string name="sp_pause_card_ended">Vừa có số lạ gọi</string>
     <string name="sp_pause_card_title">Khoan chuyển tiền đã</string>
     <string name="sp_pause_trial">Chạy thử, không báo cho ai.</string>
-    <string name="sp_pause_leave">Thoát ứng dụng</string>
     <string name="sp_pause_message">Nhắn người thân</string>
     <string name="sp_pause_message_named">Nhắn %1$s</string>
     <string name="pause_trial_done">Chạy thử xong. Khi có thật, SafePause sẽ mở sẵn tin nhắn hoặc cuộc gọi.</string>
