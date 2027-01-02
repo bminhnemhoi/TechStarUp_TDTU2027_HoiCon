@@ -38,7 +38,7 @@ export function useAsk() {
       const result = await check(body, (rules) => !controller.signal.aborted && setState({ phase: "running", prepared, result: rules }), controller.signal);
       if (!controller.signal.aborted) setState({ phase: "done", prepared, result, localReason: null });
     } catch (error) {
-      if (!controller.signal.aborted) setState({ phase: "done", prepared, result: local, localReason: `${errorText(error)} Đây là kết quả kiểm bằng luật trên máy bạn.` });
+      if (!controller.signal.aborted) setState({ phase: "done", prepared, result: localResult(prepared, true), localReason: `${errorText(error)} Đây là kết quả kiểm bằng luật trên máy bạn.` });
     }
   }, []);
 

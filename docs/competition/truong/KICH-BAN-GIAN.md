@@ -30,7 +30,7 @@ Số liệu chỉ lấy từ `FACTS.md`. Câu nào không chắc thì nói "nhó
 ## 1. Lời mở (20 giây)
 
 > "Lừa đảo qua điện thoại thắng ở một khoảnh khắc: lúc người ta đang bị giữ máy và mở app ngân hàng.
-> SafePause không nghe cuộc gọi. Nó chen vào đúng lúc đó, hỏi một câu, bảo cúp máy, rồi gọi người thân vào cuộc.
+> SafePause không ghi âm cuộc gọi. Nó chen vào đúng lúc đó, hỏi một câu, bảo cúp máy, rồi gọi người thân vào cuộc.
 > Em diễn một cuộc gọi giả công an trong 90 giây cho anh/chị xem."
 
 ---
@@ -87,7 +87,8 @@ Nếu khách hỏi "còn Android?": chuyển sang trạm 3.6.
 
 ### 3.6 Android "Lính gác" (chỉ khi có máy Android thật)
 - Tiến gọi từ số chưa lưu → Khánh nghe → mở "Ngân hàng Mẫu" → màn dừng toàn màn hình tự bật, có nút hỏi con cháu, giữ 3 giây mới đi tiếp. (Bản cài là bản thử 14/10, chữ trên màn có thể khác bản thiết kế mới; chạy thử trước giờ mở.)
-- Máy chỉ dùng luật trên máy, không mạng, không AI. Không nghe, không ghi âm, không đọc tin nhắn, không vẽ đè app ngân hàng.
+- Màn dừng chỉ dùng luật trên máy, không mạng, không AI. Không ghi âm, không đọc tin nhắn, không vẽ đè app ngân hàng.
+- **Mở "Ngân hàng Mẫu" thì màn dừng hiện nhưng máy KHÔNG tự báo người thân** (app mẫu bị loại khỏi phần tự báo). Muốn diễn phần báo thì bấm nút báo trên màn dừng, và nói rõ là bấm tay.
 - Nói rõ: "Bản thử, chưa lên Google Play. App không thấy cuộc gọi Zalo và số đã lưu trong danh bạ."
 - App Android **còn mang tên cũ HỏiCon** (tên mã của dự án trước khi đổi thành SafePause). Bị hỏi thì nói đúng như vậy.
 - Không có máy Android: nói "đã chạy trên máy ảo" và **không nêu thời gian đo** trừ khi bị hỏi (xem mục 7).
@@ -119,7 +120,7 @@ Nếu khách hỏi "còn Android?": chuyển sang trạm 3.6.
 |---|---|
 | Phím tắt không hiện khi mở Ghi chú | Dùng nút nổi (bước 3); vẫn không được thì mở thẳng biểu tượng `/goi` trên màn hình chính |
 | Mất mạng | `/goi`, `/dung` vẫn chạy. Bỏ bước 7–8, nói "phần gọi người thân cần mạng" |
-| `LINK` không mở được | Thường là mạng máy Minh chớp tắt làm Cloudflare xóa đường hầm (đã gặp sáng 21/12; script tự báo "Đường hầm đã mất"). Gọi Minh chạy lại script: dưới 1 phút (lần 21/12 mất 35 giây), ra link mới, gửi lại nhóm, sửa phím tắt và in lại QR. Trong lúc chờ, diễn bằng video quay sẵn trên chính iPhone. Nên cắm dây mạng cho máy chủ thay vì dùng Wi-Fi hội trường |
+| `LINK` không mở được | Thường là mạng máy Minh chớp tắt làm Cloudflare xóa đường hầm (đã gặp sáng 21/12; script tự báo "Đường hầm đã mất"). Gọi Minh chạy lại script: ra link mới, gửi lại nhóm, sửa phím tắt và in lại QR. **App Android đã cài trỏ link cũ nên mất hẳn phần mạng** (màn dừng vẫn hiện): phải dựng và cài lại, không kịp làm tại gian. Trong lúc chờ, diễn bằng video quay sẵn trên chính iPhone. Nên cắm dây mạng cho máy chủ thay vì dùng Wi-Fi hội trường |
 | AI chậm hoặc lỗi | Kết quả vẫn ra từ luật và sổ tên miền. Nói "AI chỉ thêm, không thay luật" |
 | Android không bật màn dừng | Chuyển về iPhone; không cố sửa trước mặt khách |
 
@@ -146,12 +147,12 @@ Cách nói với khách: "Bốn tin trên là mẫu lừa đảo phổ biến. H
 
 | Hỏi | Trả lời |
 |---|---|
-| Có nghe lén cuộc gọi không? | Không. Không nghe, không ghi âm, không đọc tin nhắn, không xin quyền Trợ năng. |
+| Có nghe lén cuộc gọi không? | Không. Không ghi âm, không đọc tin nhắn. Có tính năng thử nghiệm "Nghe cùng": bác tự bật, máy đổi lời thành chữ rồi quên ngay, chỉ giữ dấu hiệu. Bản Android riêng cho tính năng này có xin quyền micro và Trợ năng; bản có màn dừng khi mở ngân hàng thì không xin Trợ năng. |
 | iPhone biết có cuộc gọi không? | Không. iPhone không cho app nào biết. Vì vậy có nút nổi một chạm và câu hỏi tự hiện khi mở app ngân hàng. |
 | Gọi qua Zalo thì sao? | iPhone: câu hỏi khi mở app ngân hàng vẫn hiện. Android: app không thấy cuộc gọi Zalo; bác dùng ô "Đang bị giục". Đó là chỗ hở, nhóm nói thẳng. |
 | Kẻ gian dặn "máy hỏi thì bấm Không"? | Câu hỏi cố định, chọn "Không" vẫn có lối quay lại, và không bao giờ hiện màu xanh "an toàn". |
-| Chính xác bao nhiêu? | Trên 87 tin thật nhóm giữ riêng, không dùng để chỉnh: bắt được 38/40 tin lừa đảo, báo nhầm 6/47 tin thật (12,8%). Mục tiêu nhóm tự đặt là báo nhầm ≤ 10%, **chưa đạt**. Chỉ dùng luật thì báo nhầm 8,5% nhưng bắt được ít hơn (87,5%). |
-| Màn dừng Android hiện nhanh cỡ nào? | p95 1,4–1,8 giây **trên máy ảo, lô đo 15/10/2026**; chưa có số máy thật. |
+| Chính xác bao nhiêu? | Đo ngày 21/12/2026 bằng luật cùng AI trên 87 tin thật, lúc đó chưa dùng để chỉnh (chủ yếu là tin SMS giả ngân hàng, cơ quan, việc làm): bắt được 38/40 tin lừa đảo, báo nhầm 6/47 tin thật (12,8%). Mục tiêu nhóm tự đặt là báo nhầm ≤ 10%, **chưa đạt**. Chỉ dùng luật thì báo nhầm 8,5% nhưng bắt được ít hơn (87,5%). |
+| Màn dừng Android hiện nhanh cỡ nào? | Máy ảo: 18/18 lượt dưới 0,9 giây. Một máy Redmi thật, bản thử: 10/10 lượt dưới 3 giây, chậm nhất 1,5 giây. Đều là **cuộc gọi giả lập, app mở sẵn**; chưa đo bằng cuộc gọi SIM thật. |
 | Bao nhiêu app ngân hàng? | 49 ứng dụng tài chính (37 ngân hàng, 7 ví, 5 chứng khoán), cộng 1 app mẫu để demo. |
 | Có phát hiện deepfake giọng nói không? | Không. SafePause không phân tích giọng. Nó dựa vào việc người gọi bắt mình làm gì. |
 | Lưu dữ liệu gì? | Khách không đăng nhập: không lưu chữ của tin, chỉ lưu mức và mã dấu hiệu. Số điện thoại chỉ lưu dạng băm. Có tài khoản: lưu đoạn trích đã che, bác tự tắt lịch sử được. |

@@ -50,16 +50,16 @@
 | 29 | Giáo dục ngắn có tác dụng nhưng phai nhanh, phải nhắc lại; đào tạo một lần mỗi năm gần như không có tác dụng. Bằng chứng về diễn tập là **trái chiều** — nói thật. | Burke và cộng sự 2022; Ho và cộng sự 2025 | burke, ho2025 | TB (định tính) |
 | 30 | Google thí điểm cảnh báo khi mở ứng dụng tài chính **có tham gia chương trình** trong lúc **đang chia sẻ màn hình với số lạ** (Anh, Brazil, Ấn Độ; Mỹ từ 12/2025). Chưa công bố cho Việt Nam. | Google, 2025–2026 | google_incall | TB |
 
-## C. Sản phẩm — chỉ được nói những điều sau (trạng thái mã nguồn 25/10/2026)
+## C. Sản phẩm — chỉ được nói những điều sau (trạng thái mã nguồn 25/10/2026; dòng 31, 33, 36 cập nhật 02/01/2027)
 
 | # | Câu chữ chuẩn | Bắt buộc kèm |
 |---|---|---|
-| 31 | Từ lúc mở ứng dụng ngân hàng tới lúc hiện màn dừng: **p95 1,4–1,8 giây** (n = 20 lần đo, Android API 34 và 36). | "**trên máy ảo, lô đo 15/10/2026**". Bị hỏi thì nói thêm: lô 08/10 chậm 5,3–9,8 giây khi máy tính thiếu RAM; chưa có số đo máy thật |
+| 31 | Từ lúc mở ứng dụng ngân hàng tới lúc hiện màn dừng: **máy ảo 18/18 lượt dưới 0,9 giây**; **một máy Redmi Note 13 Pro (Android 16), bản thử, 10/10 lượt dưới 3 giây**, trung vị 0,8 giây, chậm nhất 1,5 giây (30–31/12/2026). | "**cuộc gọi giả lập, app đang mở sẵn**". Bị hỏi thì nói thêm: buộc dừng app thì màn dừng không hiện (1 lượt thử); chưa đo bằng cuộc gọi SIM thật. Số cũ p95 1,4–1,8 giây là lô máy ảo 15/10/2026 |
 | 32 | **26 đặc tả tính năng; 531/561 đầu việc kỹ thuật** đã hoàn thành; **khoảng 2.900 kiểm thử tự động** phía máy chủ; **CI 5 luồng**. | — |
-| 33 | Bộ đánh giá **110 kịch bản lừa đảo tiếng Việt + 17 ca tấn công chèn lệnh** đã chạy. | "**ở chế độ mô phỏng, chưa chạy với mô hình ngôn ngữ thật**"; không nêu tỷ lệ phát hiện |
+| 33 | Bộ đánh giá **110 kịch bản tiếng Việt (73 lừa đảo, 37 cuộc gọi hợp lệ để đo báo nhầm, còn là bản nháp) + 17 ca tấn công chèn lệnh** đã chạy. | "**ở chế độ mô phỏng, chưa chạy với mô hình ngôn ngữ thật**"; không nêu tỷ lệ phát hiện |
 | 34 | Danh mục **49 ứng dụng tài chính** (37 ngân hàng, 7 ví, 5 chứng khoán) và 1 ứng dụng mẫu để demo. Sửa 21/12: trước đây ghi nhầm "50 ứng dụng ngân hàng, ví", thuyết minh đã nộp vẫn còn câu cũ; sổ đồng ý chỉ ghi thêm; số điện thoại được băm trước khi rời máy; mã nguồn công khai trên GitHub. | — |
 | 35 | Zalo đang chạy **bản giả lập** (chưa có bot thật). Diễn tập **chờ duyệt kịch bản**. | — |
-| 36 | **Chưa có:** người dùng thật, gia đình thí điểm, phép đo trên máy thật, đối tác, thư ý định, pháp nhân, bản trên Google Play, kết quả khảo sát. | Không nói "chặn được X% lừa đảo" |
+| 36 | **Chưa có:** người dùng thật, gia đình thí điểm, phép đo bằng cuộc gọi SIM thật, đối tác, thư ý định, pháp nhân, bản trên Google Play, kết quả khảo sát. | Không nói "chặn được X% lừa đảo" |
 
 Năm lớp (đúng tên): **Lính gác** (đã có trên máy ảo) · **Hỏi nhanh** (tra số/link/tài khoản đã có phía máy chủ; ảnh chụp, mã QR, Zalo mini app, iOS là lộ trình) ·
 **Vòng tin cậy** (đã có, Zalo giả lập) · **Giờ vàng** (đã có phía máy chủ) · **Diễn tập** (đã có, chờ duyệt kịch bản).
@@ -163,7 +163,7 @@ Nghiên cứu dài hạn từ 2028 (mô hình ngôn ngữ trên máy, Cổng đ�
 
 **Chủ động không làm:** nghe hoặc ghi âm cuộc gọi (kể cả bằng AI) · đọc tin nhắn, dùng Accessibility · hứa "phát hiện deepfake" · bot "câu giờ" kẻ gian · tự khóa tài khoản thay ngân hàng.
 
-**Năm điểm khác biệt (mỗi điểm phải kèm điểm yếu):** bám chuỗi hành vi (báo nhầm chưa đo; chưa thấy cuộc gọi qua Zalo; mới đo trên máy ảo) · không nghe cuộc gọi (không tự phân biệt được cuộc gọi lạ hợp lệ) ·
+**Năm điểm khác biệt (mỗi điểm phải kèm điểm yếu):** bám chuỗi hành vi (báo nhầm chưa đo; chưa thấy cuộc gọi qua Zalo; mới đo bằng cuộc gọi giả lập) · không ghi âm, chỉ nghe khi người dùng tự bật (không tự phân biệt được cuộc gọi lạ hợp lệ) ·
 bản địa (bộ đánh giá mới chạy mô phỏng; Zalo giả lập) · vòng khép kín năm lớp (ba người, dễ dàn trải) · trung lập (chưa có pháp nhân, đối tác).
 
 **Ba chặng:** 1. Bàn đạp (11/2026 – giữa 2027): **sinh viên TDTU là kênh phân phối, không phải người trả tiền**; miễn phí; chương trình cộng đồng có tài trợ ·

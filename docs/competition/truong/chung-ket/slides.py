@@ -253,7 +253,7 @@ for i, t in enumerate(steps):
 
 # 3 ─ Giải pháp ---------------------------------------------------------------------------------------------
 s = slide("Một nhịp dừng đúng lúc, một người thân bên cạnh",
-          "Ảnh chụp ứng dụng thật chạy trên máy ảo Android 15, 22/12/2026; tên người và số là hư cấu. Số đo: cuộc gọi giả lập, chưa đo trên máy thật.")
+          "Ảnh chụp app trên máy ảo, 22/12/2026; tên và số hư cấu. Đo bằng cuộc gọi giả lập. Máy Redmi thật, bản thử: 10/10 lượt dưới 3 giây.")
 shots = [("app-cuoc-goi-den.png", "1", "Số lạ gọi đến", "Máy nhắc nhẹ và bắt đầu canh"),
          ("app-dung-lai.png", "2", "Mở ngân hàng", "Màn dừng hiện ra, có nút Nghe"),
          ("app-da-bao.png", "3", "Báo người thân", "Lần lượt, tối đa ba người")]
@@ -263,7 +263,7 @@ for i, (f, n, a, b) in enumerate(shots):
     box(s, x - 14, 876, 54, 54, fill=YELLOW, radius=27, runs=n, size=22, font=HEAD, pad=0)
     text(s, x + 54, 874, 350, 150, [[(a, dict(font=HEAD, size=20, color=GREEN))], b], size=18, gap=2)
 box(s, 1330, 262, 530, 270, fill=GREEN, radius=26, runs=[[("18/18 lượt thử", dict(font=HEAD, size=28, color=YELLOW))],
-    "màn dừng hiện trong dưới 0,9 giây, không cần mạng"], size=21, color=WHITE, align=L, pad=32, gap=6)
+    "trên máy ảo, màn dừng hiện trong dưới 0,9 giây, không cần mạng"], size=21, color=WHITE, align=L, pad=32, gap=6)
 box(s, 1330, 556, 530, 296, fill=WHITE, line=LINE, radius=26, align=L, pad=32, gap=9, size=22, runs=[
     [("SafePause không", dict(font=HEAD, size=20, color=WARN))], "×  tự ý ghi âm", "×  đọc tin nhắn, số dư", "×  khóa tiền của ai"])
 box(s, 1330, 876, 530, 126, fill=CREAM, radius=26, runs="Muốn đi tiếp, người dùng giữ nút 3 giây", size=21, bold=True)
@@ -299,7 +299,7 @@ for i, (a, b) in enumerate([("Lính gác", "dừng đúng lúc"), ("Hỏi nhanh"
     box(s, 92 + i * 350, 860, 336, 128, fill=WHITE, radius=18, runs=[[(a, dict(font=HEAD, size=21, color=GREEN))], b], size=17, pad=12, gap=2)
 
 # 5 ─ Đường đi một cuộc gọi ---------------------------------------------------------------------------------
-s = slide("Máy dừng trước, AI giúp sau, con người quyết", "Sơ đồ theo mã nguồn của nhóm. Phần trên điện thoại đã chạy trên máy ảo; phần báo người thân đã chạy qua web, bot Zalo đang giả lập.")
+s = slide("Máy dừng trước, AI giúp sau, con người quyết", "Sơ đồ theo mã nguồn của nhóm. Báo người thân đã chạy qua web, bot Zalo đang giả lập. Năm tác tử AI mới chạy trên kịch bản mô phỏng.")
 box(s, 60, 250, 1800, 290, fill=PEACH, radius=30)
 text(s, 92, 260, 1700, 62, [[("Trên điện thoại", dict(font=HEAD, size=24, color=WARN)), ("   luật cố định, không cần mạng, không dùng AI", dict(size=20, color=MUTED))]], anchor=MID)
 row = [("1", "Số lạ gọi đến", "ngoài danh bạ"), ("2", "Mở ngân hàng", "đang gọi, hoặc trong 10 phút sau"), ("3", "Khoảng dừng", "hiện lời nhắc, có nút Nghe"), ("4", "Tự quyết định", "gọi con, hay đi tiếp")]
@@ -312,8 +312,8 @@ for i, (n, a, b) in enumerate(row):
 arrow(s, 1167, 544, 1167, 604, GREEN, 4, dash=True)
 text(s, 1190, 550, 560, 46, "chỉ gửi sự kiện đã che số", size=18, color=GREEN, bold=True, anchor=MID)
 box(s, 60, 610, 1160, 290, fill=MINT, radius=30)
-text(s, 92, 620, 1100, 62, [[("Trên máy chủ", dict(font=HEAD, size=24, color=GREEN)), ("   năm tác tử AI hỗ trợ", dict(size=20, color=MUTED))]], anchor=MID)
-for i, (a, b) in enumerate([("5. Chấm rủi ro", "đối chiếu thủ đoạn"), ("6. Soạn tóm tắt", "ngắn, đã che số"), ("7. Báo lần lượt", "tối đa ba người")]):
+text(s, 92, 620, 1100, 62, [[("Trên máy chủ", dict(font=HEAD, size=24, color=GREEN)), ("   câu soạn sẵn báo ngay, AI lo phần sau", dict(size=20, color=MUTED))]], anchor=MID)
+for i, (a, b) in enumerate([("5. Nhận sự kiện", "đã che số"), ("6. Lời nhắn", "câu soạn sẵn"), ("7. Báo lần lượt", "tối đa ba người")]):
     x = 92 + i * 372
     box(s, x, 690, 330, 184, fill=WHITE, radius=22, runs=[[(a, dict(font=HEAD, size=19, color=GREEN))], b], size=18, color=MUTED, gap=4, pad=10)
     if i < 2:
