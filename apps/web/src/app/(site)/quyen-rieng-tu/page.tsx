@@ -22,8 +22,10 @@ const DATA: { what: string; why: string; keep: string }[] = [
   { what: "App Android: lựa chọn cho app nghe cuộc gọi số lạ, nghe cả cuộc gọi người trong danh bạ, Zalo, Messenger, và báo người thân khi bạn nghe máy số lạ", why: "Ghi lại bạn đã đồng ý điều gì, theo phiên bản nào của trang này", keep: "Ghi vào sổ đồng ý tới khi xóa tài khoản, mỗi lần bật hay tắt thêm một dòng. Chưa đăng nhập trong app thì lựa chọn nghe chỉ lưu trên điện thoại" },
   { what: "App Android: phiên đăng nhập", why: "Để app gửi lời nhắn tới người thân bằng tài khoản của bạn", keep: "Máy chủ chỉ giữ bản băm của mã phiên, hết hạn sau 30 ngày rồi xóa; đăng xuất là hết hiệu lực ngay. Trên điện thoại, mã phiên nằm trong vùng lưu trữ mã hóa của app tới khi bạn đăng xuất" },
   { what: "App Android: số bạn đánh dấu lừa đảo", why: "Báo đỏ khi số đó gọi lại", keep: "Chỉ ở dạng băm, chỉ trên điện thoại, đã mã hóa, không gửi lên máy chủ. Gỡ app hoặc xóa dữ liệu app là mất" },
-  { what: "Việc cần làm và đơn trình báo trong Giờ vàng", why: "Giúp bạn đi từng bước sau khi lỡ chuyển tiền", keep: "Tới khi bạn xóa tài khoản" },
-  { what: "Email công việc, tên người liên hệ khi tổ chức để lại lời nhắn", why: "Trả lời bạn", keep: "Tới khi bạn yêu cầu xóa" },
+  { what: "Việc cần làm và đơn trình báo trong Giờ vàng", why: "Giúp bạn đi từng bước sau khi lỡ chuyển tiền", keep: "Tối đa 12 tháng, hoặc tới khi bạn xóa tài khoản" },
+  { what: "Lần bạn mở Khoảng dừng khi đã đăng nhập: lúc nào, ba câu trả lời, và bạn dừng hay đi tiếp", why: "Đếm số lần dừng lại để biết SafePause có ích không", keep: "12 tháng" },
+  { what: "Bài diễn tập: câu bạn trả lời, đã che số, và nhận xét", why: "Chỉ ra chỗ nên dừng lại sau bài tập", keep: "90 ngày. Chưa có tài khoản: 1 ngày" },
+  { what: "Email công việc, tên người liên hệ khi tổ chức để lại lời nhắn", why: "Trả lời bạn", keep: "Tối đa 12 tháng, hoặc tới khi bạn yêu cầu xóa" },
 ];
 
 const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
@@ -114,7 +116,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           <li>Tải toàn bộ dữ liệu của mình về máy.</li>
           <li>Tắt lịch sử, tắt AI, tắt thông báo, tắt tự báo người thân. Mỗi lần đồng ý hay rút lại đều được ghi vào sổ.</li>
           <li>Trong app Android: tắt nghe cùng, hoặc chỉ cho nghe khi số lạ gọi.</li>
-          <li>Xóa từng lượt kiểm, hoặc xóa tài khoản. Xóa tài khoản là xóa hẳn mọi dữ liệu ở trên, trừ nhật ký quản trị chỉ còn mã số không có tên.</li>
+          <li>Xóa từng lượt kiểm, hoặc xóa tài khoản. Xóa tài khoản là xóa hẳn mọi dữ liệu ở trên khỏi hệ thống đang chạy, trừ nhật ký quản trị chỉ còn mã số không có tên. Bản sao lưu đã mã hóa còn giữ dữ liệu cũ thêm khoảng 4 tuần rồi mới bị xóa.</li>
         </ul>
         <p>
           Không có tài khoản mà cần hỏi về dữ liệu, bạn nhắn qua{" "}

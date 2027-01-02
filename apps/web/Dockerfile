@@ -16,6 +16,9 @@ COPY data/safepause/*.vn.json data/safepause/
 # dự phòng (khi chạy web riêng không qua Caddy).
 ARG HOICON_API_URL=http://backend:18000
 ENV HOICON_API_URL=$HOICON_API_URL
+# Địa chỉ công khai cho ảnh xem trước, robots, sitemap. Compose truyền https://<tên miền>.
+ARG SAFEPAUSE_SITE_URL=http://localhost:3100
+ENV SAFEPAUSE_SITE_URL=$SAFEPAUSE_SITE_URL
 RUN pnpm --dir apps/web build && chown -R node:node /app/apps/web/.next
 USER node
 WORKDIR /app/apps/web

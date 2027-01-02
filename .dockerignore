@@ -19,6 +19,7 @@ node_modules
 **/*.tsbuildinfo
 **/test-results
 **/playwright-report
+data/safepause/eval
 backend/tests
 backend/eval
 !backend/eval/baseline*.json
