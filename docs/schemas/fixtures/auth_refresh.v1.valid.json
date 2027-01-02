@@ -1,0 +1,15 @@
+[
+  {
+    "_name": "yêu cầu",
+    "device_id": "01928374-abcd-7123-89ef-0123456789ab",
+    "refresh_token": "mau-refresh-token-chi-dung-trong-test-00000",
+    "alert_session": "mau-alert-session-chi-dung-trong-test-00000"
+  },
+  {
+    "_name": "trả lời",
+    "access_token": "mau.access.token",
+    "token_type": "bearer",
+    "expires_in": 2592000,
+    "can_alert": true
+  }
+]

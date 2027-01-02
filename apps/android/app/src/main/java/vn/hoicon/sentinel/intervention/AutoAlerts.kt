@@ -67,7 +67,8 @@ internal object AutoAlerts {
                 posting = true
                 sent = AlertApi.hasRecipient(me) && FamilyDelivery.post(app, session, reason, manual)
             } catch (failure: AlertFailure) {
-                if (failure.status == 401 && store.alertSession() == session) store.saveAlerts(null, AlertMode.MANUAL)
+                // Keep the dead session: home says "Mất kết nối" until a refresh or a new pairing, never a silent fall-back to manual.
+                if (failure.status == 401 && store.alertSession() == session) store.needsRepair = true
                 sent = false
             } catch (_: IOException) {
                 // A failed POST might already have reached the family. Retry only a user action blocked before it.

@@ -1,0 +1,19 @@
+[
+  {
+    "_why": "device_id không phải UUID",
+    "device_id": "not-a-uuid",
+    "refresh_token": "mau-refresh-token-chi-dung-trong-test-00000"
+  },
+  {
+    "_why": "refresh_token có ký tự ngoài bảng chữ của token",
+    "device_id": "01928374-abcd-7123-89ef-0123456789ab",
+    "refresh_token": "mau refresh token; chi dung trong test 00000"
+  },
+  {
+    "_why": "trả lời thừa refresh_token (máy chủ không xoay vòng)",
+    "access_token": "mau.access.token",
+    "token_type": "bearer",
+    "expires_in": 2592000,
+    "refresh_token": "mau-refresh-token-chi-dung-trong-test-00000"
+  }
+]

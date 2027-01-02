@@ -3,7 +3,7 @@
 `access_token` mang `device_id` (sub), `family_id`, `member_id`, `role = "protected"`. Máy người cao tuổi chạy nền liên
 tục nên không bắt đăng nhập lại hằng ngày; đổi lại, `get_current_device` luôn đối chiếu DB (thiết bị còn tồn tại, chưa
 `revoked_at`) nên thu hồi có hiệu lực ngay. `refresh_token` là 32 byte ngẫu nhiên, DB chỉ giữ SHA-256
-(`devices.device_secret_hash`).
+(`devices.device_secret_hash`), đổi lấy access token mới ở `POST /v1/auth/refresh`.
 """
 
 import hashlib
@@ -111,7 +111,7 @@ def new_refresh_token() -> tuple[str, str]:
     return token, hashlib.sha256(token.encode()).hexdigest()
 
 
-def _unauthorized() -> HTTPException:
+def unauthorized() -> HTTPException:
     return HTTPException(
         status.HTTP_401_UNAUTHORIZED,
         detail="Chưa xác thực thiết bị",
@@ -124,14 +124,14 @@ async def get_current_device(
 ) -> DeviceClaims:
     """Dependency cho mọi route của thiết bị: token hợp lệ VÀ thiết bị còn hiệu lực trong DB."""
     if credentials is None:
-        raise _unauthorized()
+        raise unauthorized()
     try:
         claims = decode_access_token(credentials.credentials)
     except DeviceAuthNotConfiguredError:
         logger.error("xác thực thiết bị: HOICON_DEVICE_JWT_SECRET thiếu hoặc quá ngắn ⇒ từ chối mọi token")
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="Dịch vụ chưa sẵn sàng") from None
     except DeviceTokenError:
-        raise _unauthorized() from None
+        raise unauthorized() from None
     async with get_sessionmaker()() as session:
         alive = await session.scalar(
             select(Device.id).where(
@@ -142,7 +142,7 @@ async def get_current_device(
             )
         )
     if alive is None:
-        raise _unauthorized()
+        raise unauthorized()
     return claims
 
 
