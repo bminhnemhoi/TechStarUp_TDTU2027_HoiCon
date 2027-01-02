@@ -40,8 +40,11 @@ for _ in $(seq 60); do
 done
 [[ -n "${URL:-}" ]] || { tail -5 "$LOGS/tunnel.log"; echo "Không mở được đường hầm."; exit 1; }
 
+# HOICON_CONSENT_STRICT=false CHỈ cho gian và tổng duyệt, với tài khoản thử: chữ đồng ý còn là bản nháp nên máy chủ nghiêm
+# từ chối "Tôi đồng ý" của app, ghép máy xong vẫn không báo được người thân. Có người dùng thật thì phải duyệt chữ trước.
 # `staging` không thuộc nhóm dev ⇒ cookie Secure, không nhận localhost, không có dữ liệu mẫu.
 HOICON_ENV=staging HOICON_WEB_BASE_URL="$URL" HOICON_VAPID_SUBJECT="$URL" PORT="$API_PORT" \
+  HOICON_CONSENT_STRICT=false \
   HOICON_DATABASE_URL="${HOICON_DATABASE_URL:-postgresql+psycopg://hoicon:hoicon_dev@127.0.0.1:15432/safepause_public}" \
   bash scripts/dev-safepause.sh >"$LOGS/api.log" 2>&1 &
 # Chờ /healthz chứ không /readyz: /readyz đòi Zalo thật của phần HỏiCon cũ, SafePause không dùng Zalo.
@@ -52,7 +55,10 @@ curl -fsS "http://127.0.0.1:$API_PORT/healthz" >/dev/null || { tail -15 "$LOGS/a
 
 # App Android (spec 062) khóa cứng địa chỉ máy chủ, mà địa chỉ đường hầm đổi mỗi lần chạy ⇒ dựng lại APK trỏ đúng link này
 # TRƯỚC khi dựng web (Next chỉ phục vụ tệp có trong public/ lúc build). Hỏng thì gỡ APK cũ (trỏ link chết) và chạy tiếp.
-if [[ -z "${SAFEPAUSE_SKIP_APK:-}" ]]; then
+# SAFEPAUSE_SKIP_APK=1: bỏ bước dựng cho nhanh. APK của lần chạy trước trỏ link chết nên cũng gỡ.
+if [[ -n "${SAFEPAUSE_SKIP_APK:-}" ]]; then
+  rm -f apps/web/public/tai/SafePause.apk apps/web/public/tai/SafePause.cert.txt
+else
   bash scripts/build-safepause-apk.sh "$URL" --booth >"$LOGS/apk.log" 2>&1 \
     || { tail -10 "$LOGS/apk.log"; rm -f apps/web/public/tai/SafePause.apk apps/web/public/tai/SafePause.cert.txt
          echo "Chưa dựng được app Android, trang Cài đặt sẽ hiện 'đang chuẩn bị'."; }
