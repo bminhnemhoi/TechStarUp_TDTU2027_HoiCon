@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -148,7 +149,7 @@ fun SpAssistScreen(answer: Boolean?, notice: String?, onYes: () -> Unit, onNo: (
 }
 
 @Composable
-private fun SpSignTile(icon: SpIcon, label: String, modifier: Modifier) {
+internal fun SpSignTile(icon: SpIcon, label: String, modifier: Modifier) {
     val shape = RoundedCornerShape(20.dp)
     Column(
         modifier.heightIn(min = 112.dp).spShadow(shape, 6.dp).clip(shape).background(Sp.Paper).padding(14.dp),
@@ -240,7 +241,7 @@ fun SpPauseScreen(
             },
             actions.onAskChild, icon = if (talking) SpIcon.Chat else SpIcon.Phone,
         )
-        SpButton(stringResource(if (card) R.string.sp_pause_leave else R.string.pause_cancel), actions.onCancel, kind = SpKind.Alt)
+        SpButton(stringResource(R.string.pause_cancel), actions.onCancel, kind = SpKind.Alt)
         // The hint comes and goes while the finger is down, so it must never move the button away from the finger: that
         // cancelled every hold. The page's buttons hang from the bottom, the card's from the top.
         if (!card) hint()
@@ -253,8 +254,8 @@ fun SpPauseScreen(
     }
     val top: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SpAiLine(stringResource(if (trial) R.string.sp_pause_trial else if (card) R.string.notif_ai_subtext else R.string.sp_ai), Modifier.weight(1f))
-            SpListenMini(actions.onReplay)
+            SpAiLine(stringResource(if (trial) R.string.sp_pause_trial else R.string.sp_ai), Modifier.weight(1f))
+            SpListenMini(actions.onReplay, if (card) Modifier.offset(x = 8.dp) else Modifier)
         }
     }
     // The card is compact like a notification; only its message is enlarged. The page keeps every large size.
@@ -301,6 +302,7 @@ private fun SpPausePage(
     val calmDone = secondsLeft <= 0
     SpScreen(top = top, dock = buttons, gap = 14.dp) {
         SpH1(stringResource(R.string.sp_pause_title), color = Sp.HighFg)
+        if (spRoomForArt(800)) SpBlockArt(if (remote) SpIcon.Download else SpIcon.Bank)
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Sp.HighBg).border(2.dp, Color(0xFFF3C9B3), RoundedCornerShape(16.dp))
                 .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -336,7 +338,7 @@ private fun SpPauseHold(remote: Boolean, status: HoldToContinue.Status, progress
     val longLabel = stringResource(R.string.pause_continue_long_click_label)
     val shape = RoundedCornerShape(18.dp)
     Box(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).height(IntrinsicSize.Min).clip(shape).background(Color.Transparent).border(2.dp, Sp.Line, shape)
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).height(IntrinsicSize.Min).clip(shape).background(Color.Transparent).border(2.dp, Sp.Line, shape)
             .pointerInput(Unit) {
                 detectTapGestures(onPress = {
                     actions.onHoldPress()
@@ -363,9 +365,9 @@ private fun SpPauseHold(remote: Boolean, status: HoldToContinue.Status, progress
 
 // ================================================================= 9 Đã báo / trả lời / lỗi gửi
 
-/** After "Gọi người thân": sent → seen → waiting. */
+/** The server took the message; then the wait for an answer. It never says "seen": the server does not tell this phone. */
 @Composable
-fun SpAlertedScreen(name: String?, step: Int, onCall: () -> Unit, onHome: () -> Unit) = SpUrgent {
+fun SpAlertedScreen(name: String?, waiting: Boolean, onCall: () -> Unit, onHome: () -> Unit) = SpUrgent {
     val say = spSay(R.array.sp_say_alerted)
     SpScreen(
         top = { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { SpAiLine(stringResource(R.string.sp_ai), Modifier.weight(1f)); SpListenMini(say) } },
@@ -374,12 +376,11 @@ fun SpAlertedScreen(name: String?, step: Int, onCall: () -> Unit, onHome: () -> 
             SpButton(stringResource(R.string.sp_go_home), onHome, kind = SpKind.Alt)
         },
     ) {
-        SpCenter { SpSeal(SpIcon.Bell, 64.dp) }
+        if (spRoomForArt()) SpSentArt(name?.take(1)?.uppercase()) else SpCenter { SpSeal(SpIcon.Bell, 64.dp) }
         SpH1(if (name != null) stringResource(R.string.sp_alerted_title_named, name) else stringResource(R.string.sp_alerted_title))
         SpCard {
-            SpTimelineRow(stringResource(R.string.sp_alerted_sent), done = step >= 1, current = step == 0)
-            SpTimelineRow(stringResource(R.string.sp_alerted_seen), done = step >= 2, current = step == 1)
-            SpTimelineRow(stringResource(R.string.sp_alerted_wait), done = false, current = step >= 2)
+            SpTimelineRow(stringResource(R.string.sp_alerted_sent), done = true, current = false)
+            SpTimelineRow(stringResource(if (waiting) R.string.sp_alerted_wait else R.string.sp_alerted_no_reply), done = false, current = waiting)
         }
         SpNotice(stringResource(R.string.sp_alerted_todo), icon = SpIcon.Key)
     }
@@ -417,12 +418,13 @@ fun SpReplyScreen(name: String?, reply: SpReply, onCall: () -> Unit, onHome: () 
         },
     ) {
         SpH2(stringResource(R.string.sp_reply_title))
+        if (scam && spRoomForArt()) SpBlockArt(SpIcon.Bank)
         SpCard(color = if (scam) Sp.HighBg else Sp.Paper) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SpAvatar((name ?: "?").take(1).uppercase(), size = 52.dp)
-                Text(name ?: "", style = SpType.Label, color = Sp.Ink2)
+                if (name != null) SpAvatar(name.take(1).uppercase(), size = 64.dp) else SpTile(SpIcon.Users, bg = Sp.Butter, size = 64.dp, iconSize = 34.dp, radius = 32.dp)
+                Text(name ?: stringResource(R.string.sp_reply_someone), style = SpType.Title, color = Sp.Ink)
             }
-            Text("“${stringResource(text)}”", style = SpType.H2, color = if (scam) Sp.HighFg else Sp.Teal,
+            Text("“${stringResource(text)}”", style = if (spRoomForArt()) SpType.H1 else SpType.H2, color = if (scam) Sp.HighFg else Sp.Teal,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive })
         }
         SpNotice(stringResource(todo), icon = if (scam) SpIcon.Warn else SpIcon.Phone, urgent = scam)

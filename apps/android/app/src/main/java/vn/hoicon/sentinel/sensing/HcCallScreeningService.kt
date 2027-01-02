@@ -90,7 +90,7 @@ internal object CallWindow {
         val open = stored?.toSignal(inCallNow = false)
         val merged = RiskEngine.mergeCall(open, next)
         val phase = if (merged === next) CallPhase.IDLE else stored?.talk?.phase ?: CallPhase.IDLE
-        val call = if (stored != null && merged === open) stored else ScreenedCall.from(merged, verification, now, phase)
+        val call = if (stored != null && merged === open) stored else ScreenedCall.from(merged, verification, now, phase, latestFlagged = flagged)
         if (call !== stored) CallSignalStore.save(context, call)
         // A cold process may not have the marks in memory yet. Read them off the main thread, then correct this call.
         if (hashed != null && !CallerMarks.loaded) {
@@ -98,7 +98,11 @@ internal object CallWindow {
             CallerMarks.load(context) {
                 CallSignalStore.update(context) {
                     if (it.latestScreenedAtMs != now) it
-                    else it.copy(known = othersKnown && CallerMarks.isKnown(hashed.h1), flagged = it.flagged || CallerMarks.isScam(hashed.h1))
+                    else it.copy(
+                        known = othersKnown && CallerMarks.isKnown(hashed.h1),
+                        flagged = it.flagged || CallerMarks.isScam(hashed.h1),
+                        latestFlagged = it.latestFlagged || CallerMarks.isScam(hashed.h1),
+                    )
                 }
             }
         }

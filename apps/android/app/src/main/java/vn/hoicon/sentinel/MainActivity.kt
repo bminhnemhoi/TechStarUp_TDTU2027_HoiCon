@@ -422,7 +422,8 @@ class MainActivity : ComponentActivity() {
             // Marked right after the call, while the 10 minutes still run: the warning gets stronger at once.
             // "Số quen" waits for the next call, so nobody can be talked into switching this one off.
             if (saved && mark == CallerMarks.Mark.SCAM) CallSignalStore.update(this@MainActivity) {
-                if (it.phone?.h1?.let(CallerMarks::isScam) == true) it.copy(flagged = true) else it
+                // Already flagged: [ScreenedCall.phone] may be an earlier caller, so the name of the latest one stays as it is.
+                if (!it.flagged && it.phone?.h1?.let(CallerMarks::isScam) == true) it.copy(flagged = true, latestFlagged = true) else it
             }
             if (!saved) Toast.makeText(this@MainActivity, R.string.family_failed, Toast.LENGTH_LONG).show()
         }

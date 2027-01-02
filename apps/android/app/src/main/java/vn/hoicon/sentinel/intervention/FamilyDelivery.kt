@@ -25,6 +25,7 @@ import org.json.JSONException
 import vn.hoicon.sentinel.MainActivity
 import vn.hoicon.sentinel.R
 import vn.hoicon.sentinel.SentinelServices
+import vn.hoicon.sentinel.data.consent.ConsentLedger
 import vn.hoicon.sentinel.data.local.TokenStorage
 import vn.hoicon.sentinel.pause.AskChildActivity
 import vn.hoicon.sentinel.sensing.HcSpikeLog
@@ -41,10 +42,25 @@ internal fun canQueueManual(manual: Boolean, posting: Boolean, offline: Boolean)
 internal fun deliveryCurrent(start: Long, now: Long, manual: Boolean, attempt: Int): Boolean =
     start > 0 && now >= start && now - start < (if (manual) 120_000L else 300_000L) && (!manual || attempt == 0)
 
+/** Keep distinct calls separate without storing the screening timestamp in WorkManager. */
+internal fun manualWorkName(binding: String, episode: String): String =
+    "family-manual-" + ConsentLedger.sha256Hex("$binding:$episode")
+
 internal object FamilyDelivery {
+    const val NOTIFICATION_ID = 6
+    @Volatile var singleRecipient = false
+
+    /** For [FamilyStatusActivity]. Lost with the process: the notification still brings the reply. */
+    @Volatile var latest: FamilySent? = null
+        private set
+
+    /** The reply is already in front of the person: no notification about the same thing. */
+    @Volatile var onScreen: FamilyReply? = null
+
     /** Only opaque handles go into work data. Never queue text, numbers, tokens or automatic alerts. */
-    fun schedule(context: Context, session: String, alertId: String?): Boolean {
+    fun schedule(context: Context, session: String, alertId: String?, episode: String? = null): Boolean {
         val binding = TokenStorage.create(context).deliveryBinding(session, create = true) ?: return false
+        val name = if (alertId == null) manualWorkName(binding, episode ?: return false) else "family-$binding-$alertId"
         val work = OneTimeWorkRequestBuilder<FamilyDeliveryWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setInputData(workDataOf(BINDING to binding, MANUAL to (alertId == null), ALERT to alertId, START to System.currentTimeMillis()))
@@ -53,7 +69,7 @@ internal object FamilyDelivery {
             .build()
         return try {
             WorkManager.getInstance(context).enqueueUniqueWork(
-                "family-$binding-${alertId ?: "manual"}", ExistingWorkPolicy.KEEP, work,
+                name, ExistingWorkPolicy.KEEP, work,
             )
             true
         } catch (error: IllegalStateException) {
@@ -64,11 +80,12 @@ internal object FamilyDelivery {
 
     fun post(context: Context, session: String, reason: AlertReason, manual: Boolean): Boolean {
         val id = AutoAlerts.api.postAlert(session, reason, manual) ?: return false
+        latest = runCatching { UUID.fromString(id) }.getOrNull()?.let { FamilySent(it, System.currentTimeMillis(), singleRecipient) }
         schedule(context, session, id)
         return true
     }
 
-    fun show(context: Context, title: Int): Unit {
+    fun show(context: Context, title: Int, reply: FamilyReply? = null, single: Boolean = false): Unit {
         if (Build.VERSION.SDK_INT >= 33 &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -76,7 +93,8 @@ internal object FamilyDelivery {
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         val dial = PendingIntent.getActivity(context, 83,
             Intent(context, AskChildActivity::class.java).setAction(AskChildActivity.DIAL_ONLY), flags)
-        val open = PendingIntent.getActivity(context, 84, Intent(context, MainActivity::class.java), flags)
+        val screen = if (reply == null) Intent(context, MainActivity::class.java) else FamilyStatusActivity.intent(context, reply, single)
+        val open = PendingIntent.getActivity(context, if (reply == null) 84 else 85, screen, flags)
         fun notification(): NotificationCompat.Builder = NotificationCompat.Builder(context, REPLY_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_shield)
             .setSubText(context.getString(R.string.notif_ai_subtext))
@@ -89,7 +107,7 @@ internal object FamilyDelivery {
         try {
             manager.createNotificationChannel(NotificationChannel(REPLY_CHANNEL,
                 context.getString(R.string.family_reply_channel), NotificationManager.IMPORTANCE_DEFAULT))
-            manager.notify(6, detail)
+            manager.notify(NOTIFICATION_ID, detail)
         } catch (error: SecurityException) {
             HcSpikeLog.w("family notification unavailable", error)
         }
@@ -120,6 +138,7 @@ class FamilyDeliveryWorker(context: Context, params: WorkerParameters) : Worker(
             if (id == null) {
                 if (!store.voiceAllowed()) return Result.success()
                 val me = AutoAlerts.api.me(session)
+                FamilyDelivery.singleRecipient = AlertApi.singleRecipient(me)
                 if (!allowed() || !fresh() || isStopped || !store.voiceAllowed()) return Result.success()
                 val sent = AlertApi.hasRecipient(me) && FamilyDelivery.post(app, session, AlertReason.VOICE, true)
                 if (allowed()) FamilyDelivery.show(app, if (sent) R.string.family_send_done else R.string.family_send_failed)
@@ -129,13 +148,16 @@ class FamilyDeliveryWorker(context: Context, params: WorkerParameters) : Worker(
                 } catch (_: IllegalArgumentException) {
                     return Result.failure()
                 }
-                val title = when (AutoAlerts.api.reply(session, alertId)) {
+                val reply = AutoAlerts.api.reply(session, alertId)
+                val title = when (reply) {
                     FamilyReply.SCAM -> R.string.family_reply_scam
                     FamilyReply.CALL_ME -> R.string.family_reply_call
                     FamilyReply.KNOWN -> R.string.family_reply_known
                     null -> return Result.retry()
                 }
-                if (allowed() && fresh() && !isStopped) FamilyDelivery.show(app, title)
+                if (allowed() && fresh() && !isStopped && FamilyDelivery.onScreen != reply) {
+                    FamilyDelivery.show(app, title, reply, FamilyDelivery.latest?.takeIf { it.id == alertId }?.single == true)
+                }
             }
             Result.success()
         } catch (failure: IOException) {

@@ -53,6 +53,7 @@ internal object AutoAlerts {
             var sent = false
             try {
                 val me = api.me(session)
+                FamilyDelivery.singleRecipient = AlertApi.singleRecipient(me)
                 val remote = AlertMode.fromMe(me)
                 // A web downgrade to risk-only must still allow a later explicit "yes" on this screen.
                 if (!manual && !remote.permits(reason.purpose)) return@launch failed()
@@ -73,8 +74,13 @@ internal object AutoAlerts {
                 // A failed POST might already have reached the family. Retry only a user action blocked before it.
                 if (onQueued != null && allowed() && canQueueManual(
                         manual, posting, app.getSystemService(ConnectivityManager::class.java).activeNetwork == null,
-                    ) &&
-                    FamilyDelivery.schedule(app, session, null)) onQueued()
+                    )
+                ) {
+                    val queued = attempts.queueManual(episode, drill) {
+                        FamilyDelivery.schedule(app, session, alertId = null, episode = episode)
+                    }
+                    if (queued) onQueued()
+                }
                 sent = false
             } catch (_: JSONException) {
                 sent = false

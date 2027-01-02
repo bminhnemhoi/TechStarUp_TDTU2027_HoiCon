@@ -150,6 +150,7 @@
     <!-- 6 Trang chính -->
     <string name="sp_home_ok">Đang bảo vệ</string>
     <string name="sp_home_ok_sub">%1$d/%2$d quyền bật</string>
+    <string name="sp_home_ok_does">Canh số lạ gọi và lúc mở ngân hàng</string>
     <string name="sp_home_missing_one">Thiếu 1 quyền</string>
     <string name="sp_home_missing_n">Thiếu %1$d quyền</string>
     <string name="sp_home_window">Số lạ vừa gọi · canh 10 phút</string>
@@ -213,7 +214,6 @@
     <string name="sp_pause_card_ended">Vừa có số lạ gọi</string>
     <string name="sp_pause_card_title">Khoan chuyển tiền đã</string>
     <string name="sp_pause_trial">Chạy thử, không báo cho ai.</string>
-    <string name="sp_pause_leave">Thoát ứng dụng</string>
     <string name="sp_pause_message">Nhắn người thân</string>
     <string name="sp_pause_message_named">Nhắn %1$s</string>
     <string name="pause_trial_done">Chạy thử xong. Khi có thật, SafePause sẽ mở sẵn tin nhắn hoặc cuộc gọi.</string>
@@ -221,7 +221,7 @@
     <string name="sp_pause_title">Có thể là lừa đảo</string>
     <string name="sp_pause_rule">Công an, ngân hàng không gọi đòi chuyển tiền.</string>
     <string name="sp_pause_rule_remote">Công an, ngân hàng không gọi đòi cài ứng dụng.</string>
-    <string name="sp_pause_password">Hỏi mật khẩu gia đình.</string>
+    <string name="sp_pause_password">Hỏi họ mật khẩu gia đình.</string>
     <string name="sp_pause_calm">Chờ 1 phút trước khi quyết định</string>
     <string name="sp_pause_calm_done">Đã đủ 1 phút. Hỏi người thân đã.</string>
     <string name="sp_pause_call">Gọi người thân</string>
@@ -235,8 +235,9 @@
     <string name="sp_alerted_title">Đã báo người thân</string>
     <string name="sp_alerted_title_named">Đã báo %1$s</string>
     <string name="sp_alerted_sent">Đã gửi lời nhắn</string>
-    <string name="sp_alerted_seen">Người thân đã xem</string>
     <string name="sp_alerted_wait">Chờ người thân trả lời</string>
+    <string name="sp_alerted_no_reply">Chưa thấy trả lời. Hãy gọi trực tiếp.</string>
+    <string name="sp_reply_someone">Người thân</string>
     <string name="sp_alerted_todo">Đừng chuyển tiền, đừng đọc mã OTP.</string>
     <string name="sp_reply_title">Người thân đã trả lời</string>
     <string name="sp_reply_scam">Đây là lừa đảo. Đừng chuyển tiền.</string>

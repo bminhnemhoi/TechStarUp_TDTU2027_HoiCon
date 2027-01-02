@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -45,6 +46,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import vn.hoicon.sentinel.R
@@ -88,6 +90,13 @@ fun SpHomeScreen(
     onConnect: () -> Unit = {},
 ) {
     val missing = SP_PERMISSIONS.filter { it !in state.granted }
+    // Nothing to fix and nothing to announce: the shield takes the free space. Any notice brings the compact block back.
+    val calm = missing.isEmpty() && !state.needsRepair && !state.reconfirm && !state.dialerFailed && !state.callOpened && !state.noNumber && !state.deletePending
+    val hero = if (calm && spRoomForArt(740)) {
+        (LocalConfiguration.current.screenHeightDp - (if (state.paired) 520 else 610) - if (state.windowOpen) 48 else 0).coerceAtMost(if (state.windowOpen) 332 else 380).takeIf { it >= 200 }?.dp
+    } else {
+        null
+    }
     val say = spSay(if (missing.isEmpty()) R.array.sp_say_home else R.array.sp_say_missing)
     SpScreen(
         top = { SpBrandBar(say, onSettings = onSettings, settingsLabel = stringResource(R.string.sp_settings)) },
@@ -112,7 +121,7 @@ fun SpHomeScreen(
                 if (state.noNumber) SpNotice(stringResource(R.string.sp_home_no_number), icon = SpIcon.Phone)
             }
         }
-        SpStatusStage(state.granted.count { it in SP_PERMISSIONS }, missing.size, state.windowOpen, onFix = missing.firstOrNull()?.let { p -> { onFix(p) } })
+        SpStatusStage(state.granted.count { it in SP_PERMISSIONS }, missing.size, state.windowOpen, onFix = missing.firstOrNull()?.let { p -> { onFix(p) } }, hero = hero)
         if (missing.isNotEmpty()) {
             SpFixCard(missing, onFix)
         } else if (!state.paired) {
@@ -130,20 +139,30 @@ fun SpHomeScreen(
     }
 }
 
-/** The teal status block: breathing shield, one-word state, five pills, the live risk-window line. */
+/** The teal status block: shield, one-word state, the live risk-window line; five pills while something is missing. [hero] = its height on a calm, tall page. */
 @Composable
-fun SpStatusStage(on: Int, missing: Int, windowOpen: Boolean, onFix: (() -> Unit)? = null) {
+fun SpStatusStage(on: Int, missing: Int, windowOpen: Boolean, onFix: (() -> Unit)? = null, hero: Dp? = null) {
     val warn = missing > 0
     val title = when {
         missing == 0 -> stringResource(R.string.sp_home_ok)
         missing == 1 -> stringResource(R.string.sp_home_missing_one)
         else -> stringResource(R.string.sp_home_missing_n, missing)
     }
-    val sub = stringResource(R.string.sp_home_ok_sub, on, SP_PERMISSIONS.size)
+    val sub = if (warn) stringResource(R.string.sp_home_ok_sub, on, SP_PERMISSIONS.size) else stringResource(R.string.sp_home_ok_does)
     // With very large text the "Bật ngay" button is below the fold: the block that says something is missing opens the same steps.
     val open = if (onFix == null) Modifier else Modifier.clip(RoundedCornerShape(26.dp)).clickable(role = Role.Button, onClickLabel = stringResource(R.string.sp_home_fix), onClick = onFix)
     SpStage(open, warn = warn) {
-        Row(
+        if (hero != null) {
+            Column(
+                Modifier.fillMaxWidth().heightIn(min = hero - 32.dp).semantics(mergeDescendants = true) { contentDescription = "$title. $sub" },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+            ) {
+                SpShieldHero(hero * 0.42f, Modifier.padding(bottom = hero * 0.09f))
+                Text(title, style = SpType.H1, color = Color.White, textAlign = TextAlign.Center)
+                Text(sub, style = SpType.Body, color = Color.White, textAlign = TextAlign.Center)
+            }
+        } else Row(
             Modifier.semantics(mergeDescendants = true) { contentDescription = "$title. $sub" },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -154,7 +173,7 @@ fun SpStatusStage(on: Int, missing: Int, windowOpen: Boolean, onFix: (() -> Unit
                 Text(sub, style = SpType.Body, color = Color.White)
             }
         }
-        SpPills(on, SP_PERMISSIONS.size, if (warn) Color.White else Sp.Butter)
+        if (warn) SpPills(on, SP_PERMISSIONS.size, Color.White)
         if (windowOpen) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.14f))

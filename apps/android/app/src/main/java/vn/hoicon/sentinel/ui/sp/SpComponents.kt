@@ -122,11 +122,11 @@ fun SpScreen(
     SpBarIcons(dark = !darkBars)
     val scroll = rememberScrollState()
     Column(modifier.fillMaxSize().background(background).safeDrawingPadding()) {
-        if (top != null) Box(Modifier.padding(start = 20.dp, end = 20.dp, top = if (compact) 4.dp else 8.dp)) { top() }
+        if (top != null) Box(Modifier.padding(start = 20.dp, end = 12.dp)) { top() } // the round buttons bring 8dp of touch area on every side
         Box(Modifier.weight(1f).fillMaxWidth()) {
             Column(
                 Modifier.fillMaxSize().verticalScroll(scroll)
-                    .padding(start = 20.dp, end = 20.dp, top = if (top != null) (if (compact) 8.dp else 12.dp) else 8.dp, bottom = 12.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = if (top != null) (if (compact) 0.dp else 4.dp) else 8.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(if (compact) gap * 0.6f else gap),
                 content = content,
             )
@@ -164,7 +164,7 @@ fun SpBody(text: String, modifier: Modifier = Modifier, color: Color = Sp.Ink2, 
 /** "Đây là trợ lý AI SafePause." with the logo (rule 6). */
 @Composable
 fun SpAiLine(text: String, modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SpIconView(SpIcon.Mark, Sp.Teal, 22.dp)
         Text(text, style = if (LocalSpUrgent.current) SpType.Ai.copy(fontSize = SpType.Ai.fontSize * 0.85f) else SpType.Ai) // one line beside "Nghe"
     }
@@ -174,46 +174,51 @@ fun SpAiLine(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun SpBrandBar(onListen: (() -> Unit)?, listening: Boolean = false, onSettings: (() -> Unit)? = null, settingsLabel: String = "") {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(0.dp)) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SpIconView(SpIcon.Mark, Sp.Teal, 28.dp)
             // The name is a mark, not text to read: it grows with the text size only as far as it stays on one line.
             val size = with(LocalDensity.current) { minOf(SpType.Title.fontSize.toDp(), 28.dp).toSp() }
             Text("SafePause", style = SpType.Title.copy(fontSize = size), color = Sp.Ink, maxLines = 1, softWrap = false)
         }
-        if (onListen != null) SpListenMini(onListen, listening)
+        if (onListen != null) SpListenMini(onListen, listening = listening)
         if (onSettings != null) SpRoundButton(SpIcon.Gear, settingsLabel, onSettings)
     }
 }
 
 @Composable
 fun SpNavBar(title: String, onBack: (() -> Unit)?, backLabel: String, onListen: (() -> Unit)? = null, listening: Boolean = false) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (onBack != null) SpRoundButton(SpIcon.Back, backLabel, onBack)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (onBack != null) SpRoundButton(SpIcon.Back, backLabel, onBack, Modifier.offset(x = (-8).dp))
         SpH2(title, Modifier.weight(1f))
-        if (onListen != null) SpListenMini(onListen, listening)
+        if (onListen != null) SpListenMini(onListen, listening = listening)
     }
 }
 
-/** Round 48dp control on paper (back, settings). */
+/** Round control on paper (back, settings): drawn at 48dp, touched at 64dp (rule 15). */
 @Composable
-fun SpRoundButton(icon: SpIcon, label: String, onClick: () -> Unit, size: Dp = 48.dp, tint: Color = Sp.Teal) {
+fun SpRoundButton(icon: SpIcon, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
-        Modifier.size(size).spShadow(CircleShape, 6.dp).clip(CircleShape).background(Sp.Paper)
+        modifier.size(64.dp).clip(CircleShape)
             .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
-    ) { SpIconView(icon, tint, 24.dp) }
+    ) { SpDisc(Sp.Paper) { SpIconView(icon, Sp.Teal, 24.dp) } }
 }
+
+@Composable
+private fun SpDisc(color: Color, content: @Composable () -> Unit) =
+    Box(Modifier.size(48.dp).spShadow(CircleShape, 6.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) { content() }
 
 /** "Nghe": pill with the speaker; teal while the screen is being read. */
 @Composable
 fun SpListenPill(onClick: () -> Unit, listening: Boolean = false, label: String = "Nghe") {
     val bg = if (listening) Sp.Teal else Sp.Paper
     Row(
-        Modifier.heightIn(min = 48.dp).spShadow(RoundedCornerShape(50), 6.dp).clip(RoundedCornerShape(50)).background(bg)
-            .clickable(role = Role.Button, onClick = onClick).padding(start = 12.dp, end = 16.dp)
-            .semantics { stateDescription = if (listening) "Đang đọc" else "" },
+        Modifier.padding(end = 8.dp).clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClick = onClick)
+            .semantics { stateDescription = if (listening) "Đang đọc" else "" }.padding(vertical = 8.dp)
+            .heightIn(min = 48.dp).spShadow(RoundedCornerShape(50), 6.dp).clip(RoundedCornerShape(50)).background(bg)
+            .padding(start = 12.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -223,13 +228,13 @@ fun SpListenPill(onClick: () -> Unit, listening: Boolean = false, label: String 
 }
 
 @Composable
-fun SpListenMini(onClick: () -> Unit, listening: Boolean = false, label: String = "Nghe đọc màn này") {
+fun SpListenMini(onClick: () -> Unit, modifier: Modifier = Modifier, listening: Boolean = false, label: String = "Nghe đọc màn này") {
     Box(
-        Modifier.size(48.dp).spShadow(CircleShape, 6.dp).clip(CircleShape).background(if (listening) Sp.Teal else Sp.Paper)
+        modifier.size(64.dp).clip(CircleShape)
             .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label; stateDescription = if (listening) "Đang đọc" else "" },
         contentAlignment = Alignment.Center,
-    ) { SpSpeaker(listening, if (listening) Sp.Butter else Sp.Teal, 24.dp) }
+    ) { SpDisc(if (listening) Sp.Teal else Sp.Paper) { SpSpeaker(listening, if (listening) Sp.Butter else Sp.Teal, 24.dp) } }
 }
 
 @Composable
@@ -273,7 +278,7 @@ fun SpButton(
     }
     val urgent = LocalSpUrgent.current
     val style = when {
-        kind == SpKind.Plain || kind == SpKind.Warn -> SpType.ButtonPlain.copy(fontWeight = SpType.Button.fontWeight)
+        kind == SpKind.Plain || (kind == SpKind.Warn && !urgent) -> SpType.ButtonPlain.copy(fontWeight = SpType.Button.fontWeight)
         urgent -> SpType.Button.copy(fontSize = SpType.Button.fontSize * (24f / 1.25f / 18f)) // 24sp once [SpUrgent] has enlarged it
         else -> SpType.Button
     }
@@ -285,7 +290,7 @@ fun SpButton(
             Box(Modifier.matchParentSize().offset(y = edgeDp).clip(shape).background(edge))
         }
         Row(
-            Modifier.fillMaxWidth().heightIn(min = if (urgent) 64.dp else if (kind == SpKind.Warn || kind == SpKind.Plain) 48.dp else 52.dp)
+            Modifier.fillMaxWidth().heightIn(min = 64.dp)
                 .graphicsLayer { translationY = with(density) { (edgeDp - 1.dp).toPx() } * sink }
                 .clip(shape).background(face)
                 .then(

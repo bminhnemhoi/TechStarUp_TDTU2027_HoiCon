@@ -17,6 +17,8 @@ import vn.hoicon.sentinel.data.threat.ThreatIndexes
  * @property latestScreenedAtMs start of the most recent call (absolute window cap counts from here, SEC-9).
  * @property lastInCallAtMs last moment a call was seen ringing/active; the window ends 10 min after it.
  * @property talk how long the person really talked, for fewer false alarms (rules 0.3.0). Its `activeAtMs` mirrors [lastInCallAtMs].
+ * @property latestFlagged the most recent caller itself is on a warning list. [flagged] is about the whole window and never goes
+ * back down, so only this one may name the number that is calling now.
  * @property known every number behind this window was marked "Số quen" by the person.
  * @property continuedAtMs set when the user chose "Vẫn tiếp tục": valid only for a short return to continuedPackage.
  */
@@ -34,6 +36,7 @@ data class ScreenedCall(
     val continuedPackage: String? = null,
     val talk: TalkClock = TalkClock(activeAtMs = lastInCallAtMs),
     val known: Boolean = false,
+    val latestFlagged: Boolean = flagged,
 ) {
     /** The next reading of the call state; same object when nothing changed (nothing to store). */
     fun tick(nowMs: Long, reading: CallPhase): ScreenedCall {
@@ -55,7 +58,13 @@ data class ScreenedCall(
 
     companion object {
         /** A window rebuilt from a merged [CallSignal] (new risk ⇒ any earlier "Vẫn tiếp tục" no longer applies). */
-        fun from(signal: CallSignal, verificationStatus: Int, nowMs: Long, phase: CallPhase = CallPhase.IDLE) = ScreenedCall(
+        fun from(
+            signal: CallSignal,
+            verificationStatus: Int,
+            nowMs: Long,
+            phase: CallPhase = CallPhase.IDLE,
+            latestFlagged: Boolean = signal.flagged,
+        ) = ScreenedCall(
             phone = signal.phone,
             direction = signal.direction,
             verificationStatus = verificationStatus,
@@ -67,6 +76,7 @@ data class ScreenedCall(
             // The new call has not been seen ringing yet: its talk time counts only once the phone reports it.
             talk = TalkClock(signal.talkedMs, heard = phase != CallPhase.IDLE, phase = phase, activeAtMs = nowMs),
             known = signal.known,
+            latestFlagged = latestFlagged,
         )
     }
 }
@@ -100,6 +110,7 @@ object CallSignalStore {
             .putBoolean("talk_heard", call.talk.heard)
             .putString("talk_phase", call.talk.phase.name)
             .putBoolean("known", call.known)
+            .putBoolean("latest_flagged", call.latestFlagged)
             .apply()
     }
 
@@ -131,6 +142,7 @@ object CallSignalStore {
                 activeAtMs = lastInCallAt,
             ),
             known = p.getBoolean("known", false),
+            latestFlagged = p.getBoolean("latest_flagged", p.getBoolean("flagged", false)),
         )
     }
 

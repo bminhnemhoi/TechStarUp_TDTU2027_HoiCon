@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import vn.hoicon.sentinel.ui.theme.BeVietnamPro
@@ -208,6 +209,109 @@ fun SpSnapLogo(modifier: Modifier = Modifier) {
         }
         translate(shift, 0f) {
             rotate(turn, Offset(46f * s, 32f * s)) { scale(s, s, Offset.Zero) { drawPath(right, Color.White.copy(alpha = alpha)) } }
+        }
+    }
+}
+
+/** Room for a picture: a tall enough phone at a normal text size. Otherwise the words and buttons keep the whole page. */
+@Composable
+internal fun spRoomForArt(minHeight: Int = 780): Boolean {
+    // Read from the configuration, not LocalDensity: SpUrgent enlarges the latter.
+    val config = androidx.compose.ui.platform.LocalConfiguration.current
+    return config.screenHeightDp >= minHeight && config.fontScale <= 1.15f
+}
+
+/**
+ * Home: the two halves of the shield close once when the page opens, then soft rings leave it while the phone is watched.
+ * Values are read while drawing only, so nothing recomposes. Closed and still when animations are off.
+ */
+@Composable
+fun SpShieldHero(size: Dp, modifier: Modifier = Modifier) {
+    val motion = spMotionOn()
+    val close = remember { Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(motion) {
+        if (motion) {
+            kotlinx.coroutines.delay(400) // the launch screen is still fading over the page before that
+            close.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 260f))
+        }
+    }
+    val pulse = if (motion) {
+        rememberInfiniteTransition(label = "watch").animateFloat(0f, 1f, infiniteRepeatable(tween(4_000, easing = LinearEasing)), label = "ring")
+    } else {
+        null
+    }
+    val left = remember { path(SHIELD_L) }
+    val right = remember { path(SHIELD_R) }
+    Canvas(modifier.size(size)) {
+        val s = this.size.minDimension / 64f
+        val v = close.value
+        val middle = Offset(32f * s, 32.5f * s)
+        if (pulse == null) {
+            drawCircle(Color.White.copy(alpha = 0.18f), 40f * s, middle, style = Stroke(1.5.dp.toPx()))
+        } else {
+            for (shift in listOf(0f, 0.5f)) {
+                val k = (pulse.value + shift) % 1f
+                drawCircle(Color.White.copy(alpha = 0.35f * (1f - k) * v.coerceIn(0f, 1f)), (34f + 18f * k) * s, middle, style = Stroke(1.5.dp.toPx()))
+            }
+        }
+        val gap = (1f - v) * 9f * s
+        translate(-gap, 0f) { scale(s, s, Offset.Zero) { drawPath(left, Brush.verticalGradient(listOf(Color(0xFFFFEC8F), Sp.Butter), 8f, 57f)) } }
+        translate(gap, 0f) { scale(s, s, Offset.Zero) { drawPath(right, Brush.verticalGradient(listOf(Sp.Butter, Color(0xFFF2C736)), 8f, 57f)) } }
+    }
+}
+
+/** The pause in one picture: the shield stands between the caller and the bank. Still, and complete in the first frame. */
+@Composable
+fun SpBlockArt(target: SpIcon, modifier: Modifier = Modifier) {
+    val left = remember { path(SHIELD_L) }
+    val right = remember { path(SHIELD_R) }
+    Box(modifier.fillMaxWidth().height(104.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val y = size.height / 2f
+            val c = size.width / 2f
+            val reach = 52.dp.toPx()
+            // The caller's line stops at the shield; the way to the money stays empty.
+            drawLine(Sp.HighAc, Offset(36.dp.toPx(), y), Offset(c - reach, y), 4.dp.toPx(), StrokeCap.Round)
+            drawLine(
+                Sp.Line, Offset(c + reach, y), Offset(size.width - 36.dp.toPx(), y), 4.dp.toPx(), StrokeCap.Round,
+                PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 10.dp.toPx())),
+            )
+            val s = 92.dp.toPx() / 64f
+            translate(c - 32f * s, y - 32.5f * s) {
+                scale(s, s, Offset.Zero) { drawPath(left, Sp.Teal); drawPath(right, Sp.TealDeco) }
+            }
+        }
+        SpTile(SpIcon.Incoming, Modifier.align(Alignment.CenterStart), bg = Sp.HighAc, fg = Color.White, size = 64.dp, iconSize = 34.dp, radius = 20.dp)
+        SpTile(target, Modifier.align(Alignment.CenterEnd), size = 64.dp, iconSize = 34.dp, radius = 20.dp)
+    }
+}
+
+/** "Đã báo": the message travels once from this phone to the family member, then rests next to them. */
+@Composable
+fun SpSentArt(initial: String?, modifier: Modifier = Modifier) {
+    val motion = spMotionOn()
+    val go = remember { Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(motion) { if (motion) go.animateTo(1f, tween(900, delayMillis = 150, easing = FastOutSlowInEasing)) }
+    val chat = rememberVectorPainter(SpIcon.Chat.vector(Sp.Teal))
+    SpStage(modifier, padding = 20.dp) {
+        Box(Modifier.fillMaxWidth().height(96.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) {
+                val y = size.height / 2f
+                val from = 84.dp.toPx()
+                val to = size.width - 84.dp.toPx()
+                drawLine(
+                    Color.White.copy(alpha = 0.45f), Offset(from, y), Offset(to, y), 3.dp.toPx(), StrokeCap.Round,
+                    PathEffect.dashPathEffect(floatArrayOf(1.dp.toPx(), 9.dp.toPx())),
+                )
+                val r = 22.dp.toPx()
+                val at = Offset(from + r + (to - from - 2 * r) * go.value, y)
+                drawCircle(Color.White, r, at)
+                val w = 24.dp.toPx()
+                translate(at.x - w / 2f, at.y - w / 2f) { with(chat) { draw(Size(w, w)) } }
+            }
+            SpTile(SpIcon.Mark, Modifier.align(Alignment.CenterStart), bg = Color.White.copy(alpha = 0.14f), fg = Sp.Butter, size = 72.dp, iconSize = 42.dp, radius = 22.dp)
+            if (initial != null) SpAvatar(initial, Modifier.align(Alignment.CenterEnd), size = 72.dp)
+            else SpTile(SpIcon.Users, Modifier.align(Alignment.CenterEnd), bg = Sp.Butter, size = 72.dp, iconSize = 38.dp, radius = 36.dp)
         }
     }
 }

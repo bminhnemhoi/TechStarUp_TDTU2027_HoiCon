@@ -102,5 +102,11 @@ internal class AlertApi(base: String) {
             val members = me.optJSONObject("circle")?.optJSONArray("members") ?: return false
             return (0 until members.length()).any { members.optJSONObject(it)?.opt("can_receive") == true }
         }
+
+        /** With several people in the circle the reply does not say who wrote it, so no name may be shown. */
+        fun singleRecipient(me: JSONObject): Boolean {
+            val members = me.optJSONObject("circle")?.optJSONArray("members") ?: return false
+            return (0 until members.length()).count { members.optJSONObject(it)?.opt("can_receive") == true } == 1
+        }
     }
 }

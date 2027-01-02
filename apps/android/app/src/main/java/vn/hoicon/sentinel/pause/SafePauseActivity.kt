@@ -41,6 +41,8 @@ import vn.hoicon.sentinel.sensing.HcSpikeLog
 import vn.hoicon.sentinel.sensing.HcTiming
 import vn.hoicon.sentinel.intervention.AlertReason
 import vn.hoicon.sentinel.intervention.AutoAlerts
+import vn.hoicon.sentinel.intervention.FamilyDelivery
+import vn.hoicon.sentinel.intervention.FamilyStatusActivity
 import vn.hoicon.sentinel.sensing.Notifications
 import vn.hoicon.sentinel.ui.PAUSE_COUNTDOWN_SECONDS
 import vn.hoicon.sentinel.ui.SafePauseActions
@@ -385,9 +387,10 @@ class SafePauseActivity : ComponentActivity(), HoldToContinue.Listener {
         HcTiming.mark("pause_cancelled")
         record(RiskEventType.SAFE_PAUSE_CANCELLED, System.currentTimeMillis())
         try {
-            startActivity(
-                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
+            val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            // The bank is out of the way either way; when the family was really told, that page waits above the home screen.
+            val told = FamilyDelivery.latest?.waiting(System.currentTimeMillis()) == true
+            startActivities(if (told) arrayOf(home, FamilyStatusActivity.intent(this)) else arrayOf(home))
         } catch (e: ActivityNotFoundException) {
             HcSpikeLog.w("no home activity", e)
         }
