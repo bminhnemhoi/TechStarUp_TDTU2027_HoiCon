@@ -43,7 +43,7 @@ export function SiteHeader() {
       </div>
       <Sheet open={open} onClose={close} title="SafePause">
         <nav aria-label="Danh mục" className="-mx-2 grid">
-          {[{ href: "/", label: "Kiểm một tin nhắn" }, ...NAV, { href: "/quyen-rieng-tu", label: "Quyền riêng tư" }, { href: "/dang-nhap", label: "Đăng nhập" }].map((item) => (
+          {[{ href: "/app", label: "Kiểm một tin nhắn" }, ...NAV, { href: "/quyen-rieng-tu", label: "Quyền riêng tư" }, { href: "/dang-nhap", label: "Đăng nhập" }].map((item) => (
             <Link key={item.href} href={item.href} onClick={close} className="flex min-h-14 items-center justify-between rounded-sp px-2 text-sp-lead font-medium hover:bg-sp-sand">
               {item.label}
               <Icon name="chevron-right" className="text-sp-mute" />

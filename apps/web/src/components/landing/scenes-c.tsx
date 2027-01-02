@@ -358,7 +358,7 @@ export function Passphrase() {
     c.font = '900 80px "Nunito", sans-serif';
     c.fillText(text.trim(), 72, 260, W - 144);
     c.fillStyle = "#3b3540";
-    c.font = '400 30px "Hanken Grotesk", sans-serif';
+    c.font = `400 30px ${getComputedStyle(document.body).fontFamily}`;
     c.fillText("Ai gọi xưng là người nhà mà không nói được câu này:", 72, 390);
     c.fillText("cúp máy, gọi lại số quen.", 72, 434);
     c.fillStyle = "#0f6e62";
@@ -508,6 +508,7 @@ export function Footer() {
         </div>
         <nav aria-label="Liên kết chân trang" className="sp-foot-links">
           <a href="/app">Kiểm tin trên web</a>
+          <a href="/tim-hieu">Tìm hiểu thêm</a>
           <a href="/gia">Cho gia đình</a>
           <a href="/to-chuc">Cho tổ chức</a>
           <a href="/quyen-rieng-tu">Quyền riêng tư</a>

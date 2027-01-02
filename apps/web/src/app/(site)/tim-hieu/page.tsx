@@ -12,7 +12,7 @@ import { Icon } from "@/components/sp/icons";
 import { ButtonLink } from "@/components/sp/ui";
 import { DEMO_OPEN } from "@/lib/sp/demo";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = { title: "Cách SafePause giữ tiền cho nhà mình", alternates: { canonical: "/tim-hieu" } };
 
 // Bốn vụ tiền được giữ lại, đối chiếu từng vụ với bộ bài báo đã lưu của nhóm (docs/competition/truong/assets/news/news.json,
 // mục 30, 26, 12, 10). Chỉ dẫn chữ và link, không chép ảnh trang báo.
@@ -86,10 +86,10 @@ export default function Home() {
           </p>
         </div>
         <div className="sp-slabs">
-          <div className="sp-slab sp-on-ink bg-sp-ink text-sp-on-ink">
+          <div className="sp-slab sp-on-ink bg-sp-deep text-sp-on-ink">
             <TapDemo />
           </div>
-          <div className="sp-slab bg-sp-stop-fill text-white [--sp-ring:#14273f]">
+          <div className="sp-slab bg-sp-stop-fill text-white [--sp-ring:#ffe15a]">
             <BankDemo />
           </div>
         </div>

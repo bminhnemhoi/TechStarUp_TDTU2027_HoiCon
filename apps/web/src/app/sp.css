@@ -24,11 +24,16 @@
     caret-color: var(--color-sp-stop);
   }
   .sp ::selection {
-    background: #f2a65a;
-    color: #14273f;
+    background: #ffe15a;
+    color: #1a1626;
   }
   .sp :is(h1, h2, h3) {
     text-wrap: balance;
+  }
+  /* Nunito cần nét đậm mới ra chữ tròn béo của landing; ghi đè font-semibold đang gắn ở từng trang. */
+  .sp .font-serif {
+    font-weight: 900 !important;
+    letter-spacing: -0.02em;
   }
   .sp p {
     text-wrap: pretty;
@@ -38,7 +43,7 @@
     outline-offset: 3px;
   }
   .sp-on-ink {
-    --sp-ring: #f2a65a;
+    --sp-ring: #ffe15a;
   }
   .sp :is(button, summary, [role="button"], label[for]):not(:disabled) {
     cursor: pointer;
@@ -91,10 +96,10 @@
     align-items: center;
     justify-content: center;
     gap: 0.625rem;
-    border: 1.5px solid transparent;
+    border: 2px solid transparent;
     border-radius: var(--radius-sp);
     padding: 0.625rem 1.375rem;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.35;
     text-align: center;
     text-decoration: none;
@@ -102,7 +107,8 @@
       background-color var(--sp-fast),
       border-color var(--sp-fast),
       color var(--sp-fast),
-      transform var(--sp-fast);
+      box-shadow 90ms,
+      transform 90ms;
     -webkit-tap-highlight-color: transparent;
   }
   /* Chữ dài hoặc chữ 200%: biểu tượng giữ nguyên cỡ, không bị ép còn một chấm. */
@@ -132,40 +138,58 @@
     padding: 0.375rem 0.875rem;
     font-size: var(--text-sp-sm);
   }
-  .sp-btn[data-variant="primary"] {
-    background: var(--color-sp-ink);
+  /* Nút có gờ dưới như trên app: bấm thì lún xuống đúng chiều cao của gờ. */
+  .sp-btn[data-variant]:not([data-variant="quiet"]) {
+    --lift: 4px;
+    box-shadow: 0 var(--lift) 0 var(--lip);
+  }
+  .sp-btn[data-size="sm"] {
+    --lift: 3px;
+  }
+  .sp-btn[data-variant]:not([data-variant="quiet"]):active:not(:disabled) {
+    transform: translateY(var(--lift));
+    box-shadow: 0 0 0 var(--lip);
+  }
+  .sp-btn:is([data-variant="primary"], [data-variant="stop"]) {
+    --lip: var(--color-sp-deep-edge);
+    background: var(--color-sp-deep);
     color: var(--color-sp-on-ink);
   }
-  .sp-btn[data-variant="primary"]:hover:not(:disabled) {
+  .sp-btn:is([data-variant="primary"], [data-variant="stop"]):hover:not(:disabled) {
     background: var(--color-sp-navy);
   }
-  .sp-btn[data-variant="stop"] {
-    background: var(--color-sp-stop-fill);
-    color: #fff;
-  }
-  .sp-btn[data-variant="stop"]:hover:not(:disabled) {
-    background: var(--color-sp-stop-press);
-  }
   .sp-btn[data-variant="danger"] {
+    --lip: #5f1010;
     background: var(--color-sp-danger-text);
     color: #fff;
   }
   .sp-btn[data-variant="danger"]:hover:not(:disabled) {
     background: #7f1616;
   }
-  .sp-btn[data-variant="paper"] {
-    background: var(--color-sp-paper);
+  .sp-btn:is([data-variant="paper"], [data-variant="line"]) {
+    --lip: #bcd8d2;
+    border-color: var(--color-sp-deep);
+    background: var(--color-sp-sheet);
+    color: var(--color-sp-deep);
+  }
+  .sp-btn:is([data-variant="paper"], [data-variant="line"]):hover:not(:disabled) {
+    background: var(--color-sp-tint);
+  }
+  .sp-on-ink .sp-btn:is([data-variant="primary"], [data-variant="stop"]) {
+    background: var(--color-sp-butter);
     color: var(--color-sp-ink);
   }
-  .sp-btn[data-variant="paper"]:hover:not(:disabled) {
-    background: var(--color-sp-sand);
+  .sp-on-ink .sp-btn:is([data-variant="primary"], [data-variant="stop"]):hover:not(:disabled) {
+    background: #ffe981;
   }
-  .sp-btn[data-variant="line"] {
+  .sp-on-ink .sp-btn[data-variant="line"] {
     border-color: currentColor;
+    background: none;
     color: inherit;
+    box-shadow: none;
   }
-  .sp-btn[data-variant="line"]:hover:not(:disabled) {
-    background: color-mix(in srgb, currentColor 9%, transparent);
+  .sp-on-ink .sp-btn[data-variant="line"]:hover:not(:disabled) {
+    background: var(--color-sp-ink-raised);
   }
   .sp-btn[data-variant="quiet"] {
     padding-inline: 0.75rem;
@@ -232,7 +256,7 @@
     transition: border-color var(--sp-fast);
   }
   .sp-input::placeholder {
-    color: #667084;
+    color: #75574d;
     opacity: 1;
   }
   .sp-input:hover:not(:disabled) {
@@ -258,7 +282,7 @@
   select.sp-input {
     appearance: none;
     padding-right: 2.75rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%2314273f' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%230a4f46' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
   }
@@ -314,7 +338,7 @@
     background: var(--color-sp-sand);
   }
   .sp-seg label:has(:checked) {
-    background: var(--color-sp-ink);
+    background: var(--color-sp-deep);
     color: var(--color-sp-on-ink);
   }
   .sp-seg input {
@@ -405,7 +429,7 @@
     }
   }
   .sp-sheet::backdrop {
-    background: rgb(20 39 63 / 0.55);
+    background: rgb(26 22 38 / 0.55);
   }
   @media (min-width: 48rem) {
     .sp-sheet {
@@ -438,7 +462,7 @@
     align-items: start;
     gap: 0.625rem;
     border-radius: var(--radius-sp);
-    background: var(--color-sp-ink);
+    background: var(--color-sp-deep);
     padding: 0.8rem 1.1rem;
     font-weight: 500;
     color: var(--color-sp-on-ink);
@@ -527,7 +551,7 @@
     align-content: center;
     gap: 1.5rem;
     border-radius: 1.5rem;
-    background: var(--color-sp-ink);
+    background: var(--color-sp-deep);
     padding: clamp(1.25rem, 4vw, 2rem);
     color: var(--color-sp-on-ink);
   }
@@ -545,7 +569,7 @@
     display: grid;
     overflow: hidden;
     border-radius: 1.5rem;
-    background: var(--color-sp-ink);
+    background: var(--color-sp-deep);
   }
   .sp-ask-answer {
     position: relative;
@@ -558,7 +582,7 @@
   }
   .sp-ask-answer[data-phase="checking"] {
     padding: 0;
-    background: var(--color-sp-ink);
+    background: var(--color-sp-deep);
   }
   /* Kết luận đi ra từ khe, về phía người đọc */
   .sp-ask-answer[data-phase="answer"] {

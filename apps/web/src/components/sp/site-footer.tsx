@@ -18,7 +18,7 @@ const PHOTOS = [
 
 export function SiteFooter() {
   return (
-    <footer className="sp-on-ink mt-auto bg-sp-ink pb-[env(safe-area-inset-bottom)] text-sp-on-ink">
+    <footer className="sp-on-ink mt-auto bg-sp-deep pb-[env(safe-area-inset-bottom)] text-sp-on-ink">
       <div className="sp-wrap grid gap-5 py-9 lg:gap-10 lg:py-14 lg:grid-cols-[1.2fr_1fr]">
         <div className="grid content-start gap-4">
           <Logo onInk height={34} />

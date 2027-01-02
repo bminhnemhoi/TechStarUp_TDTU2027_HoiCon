@@ -94,7 +94,7 @@ export function TapDemo() {
                 <li>Đừng chuyển tiền.</li>
                 <li>Tự tìm số công an phường rồi gọi hỏi lại.</li>
               </ul>
-              <p className="rounded-sp bg-sp-ink px-3 py-2.5 text-center text-[0.8125rem] font-semibold text-sp-on-ink">Gửi người thân xem giúp</p>
+              <p className="rounded-sp bg-sp-deep px-3 py-2.5 text-center text-[0.8125rem] font-semibold text-sp-on-ink">Gửi người thân xem giúp</p>
             </div>
           )}
         </Phone>

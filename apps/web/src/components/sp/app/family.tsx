@@ -7,7 +7,7 @@ import { Icon } from "../icons";
 import { useInstall } from "../pwa";
 
 // Số người thân và mật khẩu gia đình: chỉ nằm trên máy này (localStorage), không gửi đi đâu.
-// Dùng ở /dung (nền mực) lẫn /app (nền giấy) nên ô nhập lấy màu theo chữ xung quanh.
+// Ô nhập lấy màu theo chữ xung quanh nên đặt được trên nền sáng lẫn mảng ngọc đậm.
 
 function useStored<K extends "family" | "password">(key: K): [Stored[K] | null, (value: Stored[K] | null) => boolean] {
   const [value, setValue] = useState<Stored[K] | null>(null);
@@ -48,7 +48,7 @@ function WhereKept({ what }: { what: string }) {
 const text = (form: HTMLFormElement, name: string, max: number) => String(new FormData(form).get(name) ?? "").trim().slice(0, max);
 
 /** Nút gọi người thân. Chưa có số thì nhập ngay tại chỗ rồi gọi luôn. */
-export function CallFamily({ variant = "paper", onCall }: { /** paper: nền mực của /dung, tương phản 14:1. */ variant?: "paper" | "primary"; onCall?: () => void }) {
+export function CallFamily({ variant = "paper", onCall }: { variant?: "paper" | "primary"; onCall?: () => void }) {
   const [family, save] = useStored("family");
   const [editing, setEditing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);

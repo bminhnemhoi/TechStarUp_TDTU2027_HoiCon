@@ -102,7 +102,7 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
 
   if (step === "done")
     return (
-      <Frame tone="paper">
+      <Frame tone="after">
         <Main className="sp-call-body sp-app-main sp-step grid content-start gap-8 text-sp-lead">
           <AfterCall
             title={title("Xong việc khó nhất rồi. Giờ gọi người nhà.", "text-[2rem]")}
@@ -120,9 +120,14 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
 
   const hangingUp = step === "hang-up" || step === "held";
   return (
-    <Frame tone="ink" foot={hangingUp && COACHED_LINE}>
-      <Main className="sp-call-body grid content-center gap-5">
+    <Frame tone="live" foot={hangingUp && COACHED_LINE}>
+      <Main className="sp-call-body sp-call-split">
         <div key={step} className="sp-step grid gap-4">
+          {step === "ask" && (
+            <span className="sp-disc mx-auto my-5" data-size="lg" aria-hidden="true">
+              <Icon name="phone" size={44} />
+            </span>
+          )}
           {step === "ask" && title("Họ có nhắc tới tiền, mã số, cài ứng dụng, hay dặn giữ kín không?", "text-[2.125rem]")}
           {step === "no-sign" && (
             <>
@@ -237,7 +242,7 @@ function AfterCall({ title, callers, banks, isDrill, onDrillNext, hideAnswer, on
           <p className="rounded-sp bg-sp-sand p-4">Cần mạng. Bỏ qua bước này vẫn xem được phần còn lại.</p>
         ) : (
           <SessionProvider>
-            <AskFamily kind="pause" isDrill={isDrill} initial={sent} />
+            <AskFamily kind="pause" isDrill={isDrill} initial={sent} variant={isDrill ? "primary" : "line"} />
           </SessionProvider>
         )}
         {isDrill && (
@@ -324,7 +329,7 @@ function Sign() {
   const [who, setWho] = useState<string | null>(null);
   if (!who)
     return (
-      <Frame tone="ink">
+      <Frame tone="live">
         <main className="sp-call-body grid content-center gap-6">
           <h1 className="font-serif text-[2.125rem] leading-[1.22] font-semibold text-balance">Ai đang nghe máy?</h1>
           <div className="grid grid-cols-2 gap-3">

@@ -8,7 +8,7 @@
     z-index: 10;
     display: grid;
     gap: 0.25rem;
-    background: var(--color-sp-ink);
+    background: var(--color-sp-deep);
     padding-top: max(0.5rem, env(safe-area-inset-top));
     color: var(--color-sp-on-ink);
   }

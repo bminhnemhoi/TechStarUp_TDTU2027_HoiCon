@@ -33,11 +33,13 @@ export function ProcedureList({ topics, ...checked }: { topics: Pick<Procedure, 
       <h1 className="font-serif text-sp-h2">Làm thủ tục đúng kênh</h1>
       <p>Có người gọi, nhắn bảo bác làm gì? Chọn việc đó.</p>
       <Checked {...checked} />
-      <ul className="border-t border-sp-line">
+      <ul className="grid gap-2.5">
         {topics.map(({ id, short, icon }) => (
-          <li key={id} className="border-b border-sp-line">
-            <a href={`/app/thu-tuc/${id}`} className="flex min-h-16 items-center gap-4 py-2 font-semibold">
-              <Icon name={icon} size={28} className="flex-none text-sp-stop" />
+          <li key={id}>
+            <a href={`/app/thu-tuc/${id}`} className="sp-row-card">
+              <span className="sp-disc" data-tone="tint">
+                <Icon name={icon} size={24} />
+              </span>
               <span className="min-w-0 flex-1">{short}</span>
               <Icon name="chevron-right" className="flex-none" />
             </a>

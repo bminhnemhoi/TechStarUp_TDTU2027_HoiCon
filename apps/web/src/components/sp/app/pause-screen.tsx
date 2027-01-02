@@ -93,10 +93,10 @@ export function PauseScreen() {
   }, [title, say, body, reading]);
 
   return (
-    <div className="sp-pause sp-on-ink">
+    <div className="sp-pause">
       <header className="flex flex-wrap items-center justify-between gap-x-3">
-        <p className="flex grow basis-48 items-center gap-3 text-[1.375rem] leading-tight font-bold">
-          <PauseMark state="closed" size={44} onInk className="sp-breath flex-none" />
+        <p className="flex grow basis-48 items-center gap-3 text-[1.375rem] leading-tight font-bold text-sp-deep">
+          <PauseMark state="closed" size={44} className="sp-breath flex-none" />
           Khoan chuyển tiền đã
         </p>
         {/* Vào từ phím tắt là đang nghe máy: đọc to thì đầu dây bên kia nghe thấy (giống /goi). */}
@@ -111,7 +111,7 @@ export function PauseScreen() {
       <main className="grid content-center gap-6">
         <div key={title} className="sp-step grid gap-5">
           {asking && (
-            <p className="sp-num text-sp-on-ink-mute">
+            <p className="sp-num text-sp-mute">
               Câu {step + 1} trong {QUESTIONS.length}
             </p>
           )}
@@ -134,7 +134,7 @@ export function PauseScreen() {
                 key={String(answer)}
                 type="button"
                 className="sp-btn"
-                data-variant="paper"
+                data-variant="line"
                 data-size="xl"
                 disabled={locked}
                 data-busy={locked} // giữ nguyên độ đậm, không nháy mờ mỗi lần sang câu
@@ -152,7 +152,7 @@ export function PauseScreen() {
           </div>
         ) : (
           <div className="grid gap-3">
-            <CallFamily onCall={() => record("called")} />
+            <CallFamily variant="primary" onCall={() => record("called")} />
             <a href="/app" className="sp-btn" data-variant="line" data-size="xl" onClick={() => record("stopped")}>
               <Icon name="search" size={26} />
               Kiểm tin nhắn

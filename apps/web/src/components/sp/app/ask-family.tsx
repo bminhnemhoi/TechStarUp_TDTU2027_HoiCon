@@ -97,7 +97,7 @@ function Replies({ alert, url }: { alert: Alert | null; url: string }) {
   return (
     <ul className="grid gap-3" aria-live="assertive">
       {replies.map((reply) => (
-        <li key={reply.id ?? reply.created_at} className="grid gap-2 rounded-sp bg-sp-ink p-5 text-sp-on-ink">
+        <li key={reply.id ?? reply.created_at} className="grid gap-2 rounded-sp bg-sp-deep p-5 text-sp-on-ink">
           <p className="text-sp-base">
             {replier(reply)}, lúc {new Date(reply.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
           </p>
@@ -160,10 +160,12 @@ type AskFamilyProps = {
   auto?: "risk" | "open";
   /** Lời nhắn màn trước đã tự gửi: hiện luôn câu trả lời, không gửi lần hai. */
   initial?: Sent | null;
+  /** Đứng dưới một nút chính khác thì để line: mỗi nhóm chỉ một nút đặc. */
+  variant?: "primary" | "line";
 };
 
 /** Nút nhờ người thân: tạo link, mở bảng chia sẻ, rồi chờ trả lời ngay tại chỗ. Cần `SessionProvider` bọc ngoài. */
-export function AskFamily({ kind, message, isDrill = false, checkId, auto, initial = null }: AskFamilyProps) {
+export function AskFamily({ kind, message, isDrill = false, checkId, auto, initial = null, variant = "primary" }: AskFamilyProps) {
   const { me } = useSession();
   const { button } = ASK[kind];
   const says = isDrill ? `[DIỄN TẬP] Không có chuyện thật. ${ASK[kind].says}` : ASK[kind].says;
@@ -204,7 +206,7 @@ export function AskFamily({ kind, message, isDrill = false, checkId, auto, initi
   if (!sent)
     return (
       <div className="grid gap-2">
-        <button type="button" className="sp-btn" data-variant="primary" data-size="xl" disabled={busy} aria-busy={busy} data-busy={busy} onClick={create}>
+        <button type="button" className="sp-btn" data-variant={variant} data-size="xl" disabled={busy} aria-busy={busy} data-busy={busy} onClick={create}>
           <Icon name="users" size={26} />
           {busy ? "Đang tạo link" : button}
         </button>
@@ -226,7 +228,7 @@ export function AskFamily({ kind, message, isDrill = false, checkId, auto, initi
     );
 
   return (
-    <section aria-label={button} className={alert?.replies.length ? "grid gap-5" : "grid gap-5 rounded-sp-lg border-2 border-sp-ink p-5"}>
+    <section aria-label={button} className={alert?.replies.length ? "grid gap-5" : "grid gap-5 rounded-sp-lg border-2 border-sp-deep p-5"}>
       {(byItself || sent.pushed > 0) && (
         <p className="flex items-center gap-2 font-semibold" role={byItself ? "status" : undefined}>
           <Icon name="bell" className="flex-none" />
@@ -257,7 +259,7 @@ export function WaitingForFamily() {
   const { alert, gone } = useAlert(waiting?.id ?? null);
   if (!waiting || gone) return null;
   return (
-    <section aria-labelledby="dang-cho" className="grid gap-4 rounded-sp-lg border-2 border-sp-ink p-5 text-sp-lead">
+    <section aria-labelledby="dang-cho" className="grid gap-4 rounded-sp-lg border-2 border-sp-deep p-5 text-sp-lead">
       <div className="flex items-start justify-between gap-3">
         <h2 id="dang-cho" className="text-sp-h4">
           Lời nhờ người thân lúc {new Date(waiting.at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}

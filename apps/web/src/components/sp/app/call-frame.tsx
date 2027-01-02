@@ -25,16 +25,16 @@ export function Frame({
   foot,
   children,
 }: {
-  tone: "ink" | "paper";
+  /** live = đang nghe máy, after = đã cúp máy. */
+  tone: "live" | "after";
   intro?: string;
   foot?: ReactNode;
   children: ReactNode;
 }) {
-  const onInk = tone === "ink";
   return (
-    <div className={`sp-call ${onInk ? "sp-on-ink" : ""}`} data-tone={tone}>
-      <header className="flex items-center gap-3 leading-snug font-semibold">
-        <PauseMark state="closed" size={40} onInk={onInk} className="flex-none" />
+    <div className="sp-call" data-tone={tone}>
+      <header className="flex items-center gap-3 leading-snug font-semibold text-sp-deep">
+        <PauseMark state="closed" size={40} className="flex-none" />
         <p>{intro}</p>
       </header>
       {children}
@@ -48,7 +48,7 @@ export function Frame({
 }
 
 export const Choice = ({ quiet = false, onClick, children }: { quiet?: boolean; onClick?: () => void; children: ReactNode }) => (
-  <button type="button" className="sp-btn" data-variant={quiet ? "line" : "paper"} data-size="xl" onClick={onClick}>
+  <button type="button" className="sp-btn" data-variant={quiet ? "line" : "primary"} data-size="xl" onClick={onClick}>
     {children}
   </button>
 );

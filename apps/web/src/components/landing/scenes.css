@@ -10,7 +10,7 @@
   --coral-ink: #b8361c;
 }
 
-.sp-wrap {
+.hl .sp-wrap {
   width: min(1240px, 100%);
   margin: 0 auto;
   padding-inline: clamp(20px, 4vw, 56px);
@@ -38,14 +38,14 @@
 }
 
 /* ---------- chữ ---------- */
-.sp-h2 {
+.hl .sp-h2 {
   margin: 0;
   max-width: 15em;
   font: 900 clamp(36px, 4.6vw, 66px) / 1.05 var(--round);
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
-.sp-h2 em {
+.hl .sp-h2 em {
   font-style: normal;
   color: var(--pri);
   background: linear-gradient(transparent 66%, var(--mark) 66% 92%, transparent 92%);
@@ -54,7 +54,7 @@
   margin-inline: auto;
   text-align: center;
 }
-.sp-lead {
+.hl .sp-lead {
   max-width: 30em;
   margin: 20px 0 0;
   font: 400 clamp(17px, 1.35vw, 20px) / 1.55 var(--text);
@@ -70,8 +70,8 @@
 .sp-copy--center {
   text-align: center;
 }
-.sp-copy--center .sp-h2,
-.sp-copy--center .sp-lead {
+.hl .sp-copy--center .sp-h2,
+.hl .sp-copy--center .sp-lead {
   margin-inline: auto;
 }
 .sp-split {
@@ -93,7 +93,7 @@
 }
 
 /* ---------- nút (cùng kiểu nút khối của hero) ---------- */
-.sp-btn {
+.hl .sp-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -112,32 +112,32 @@
     transform 120ms cubic-bezier(0.2, 0.7, 0.2, 1),
     box-shadow 120ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.sp-row .sp-btn {
+.hl .sp-row .sp-btn {
   margin-top: 0;
 }
-.sp-btn:hover {
+.hl .sp-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 0 var(--pri-deep);
 }
-.sp-btn:active {
+.hl .sp-btn:active {
   transform: translateY(6px);
   box-shadow: 0 0 0 var(--pri-deep);
 }
-.sp-btn--hi {
+.hl .sp-btn--hi {
   background: var(--hi);
   color: var(--ink);
   box-shadow: 0 6px 0 #b8980f;
 }
-.sp-btn--hi:hover {
+.hl .sp-btn--hi:hover {
   box-shadow: 0 8px 0 #b8980f;
 }
-.sp-btn--ghost {
+.hl .sp-btn--ghost {
   background: transparent;
   color: var(--ink);
   box-shadow: inset 0 0 0 3px var(--ink);
 }
-.sp-btn--ghost:hover,
-.sp-btn--ghost:active {
+.hl .sp-btn--ghost:hover,
+.hl .sp-btn--ghost:active {
   box-shadow: inset 0 0 0 3px var(--ink);
 }
 .hl button:focus-visible,
@@ -145,7 +145,7 @@
   outline: 3px solid var(--pri);
   outline-offset: 3px;
 }
-.sp-link {
+.hl .sp-link {
   display: inline-block;
   margin-top: 28px;
   color: inherit;
@@ -350,7 +350,7 @@
 }
 
 /* ---------- cảnh 4: năm bước (ghim cuộn trên desktop) ---------- */
-.sp-steps {
+.hl .sp-steps {
   --band: var(--lilac);
 }
 .sp-steps-grid {
@@ -425,7 +425,7 @@
   margin: 22px 0 0;
   font: 400 clamp(28px, 2.7vw, 40px) / 1.18 var(--hand);
 }
-.sp-answer {
+.hl .sp-answer {
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -437,7 +437,7 @@
   font: 400 clamp(16px, 1.3vw, 19px) / 1.45 var(--text);
   box-shadow: 0 5px 0 var(--pri-ink);
 }
-.sp-answer b {
+.hl .sp-answer b {
   font: 900 1.05em/1 var(--round);
 }
 .sp-answer-ico {
@@ -452,18 +452,18 @@
   color: var(--pri);
 }
 @media (min-width: 961px) {
-  .sp-steps {
+  .hl .sp-steps {
     min-height: 100svh;
     display: flex;
     align-items: center;
   }
-  .sp-steps > .sp-wrap {
+  .hl .sp-steps > .sp-wrap {
     width: min(1240px, 100%);
   }
 }
 
 /* ---------- cảnh 5: kiểm tin ---------- */
-.sp-check {
+.hl .sp-check {
   --band: var(--paper);
 }
 .sp-chips {
@@ -490,7 +490,7 @@
   background: var(--ink);
   color: #fff;
 }
-.sp-paper {
+.hl .sp-paper {
   position: relative;
   padding: clamp(26px, 3vw, 38px);
   border-radius: 24px;
@@ -549,7 +549,7 @@
   font: 400 clamp(18px, 1.5vw, 21px) / 1.3 var(--hand);
   color: var(--coral-ink);
 }
-.sp-verdict {
+.hl .sp-verdict {
   position: absolute;
   top: -24px;
   right: -14px;
@@ -609,7 +609,7 @@
   background: var(--coral);
   box-shadow: 0 4px 10px rgba(29, 22, 34, 0.3);
 }
-.sp-ring {
+.hl .sp-ring {
   position: absolute;
   inset: -8px;
   border: 4px solid var(--hi);
@@ -788,7 +788,7 @@
   --band: var(--pri-ink);
   --fg: #fff;
 }
-.sp-dark .sp-h2 em {
+.hl .sp-dark .sp-h2 em {
   color: var(--hi);
   background: none;
 }
@@ -857,7 +857,7 @@
   font: 400 16px/1.45 var(--text);
   opacity: 0.78;
 }
-.sp-dark .sp-link {
+.hl .sp-dark .sp-link {
   display: table;
   margin-inline: auto;
   color: var(--hi);
@@ -935,16 +935,16 @@
   --band: var(--hi);
   --mark: #fff;
 }
-.sp-field {
+.hl .sp-field {
   display: grid;
   gap: 8px;
   max-width: 460px;
   margin-top: 28px;
 }
-.sp-field label {
+.hl .sp-field label {
   font: 700 16px/1 var(--text);
 }
-.sp-field input {
+.hl .sp-field input {
   height: 60px;
   padding: 0 18px;
   border: 3px solid var(--ink);
@@ -953,7 +953,7 @@
   color: var(--ink);
   font: 600 20px/1 var(--text);
 }
-.sp-field input:disabled {
+.hl .sp-field input:disabled {
   opacity: 0.6;
 }
 .sp-field-hint,
@@ -1184,15 +1184,15 @@
     inset: auto;
     min-height: 300px;
   }
-  .sp-answer {
+  .hl .sp-answer {
     margin-top: 24px;
   }
 
-  .sp-paper {
+  .hl .sp-paper {
     rotate: 0deg;
     margin-top: 10px;
   }
-  .sp-verdict {
+  .hl .sp-verdict {
     right: 10px;
     font-size: 17px;
   }
@@ -1243,7 +1243,7 @@
     inset: auto;
     min-height: 300px;
   }
-  .sp-answer {
+  .hl .sp-answer {
     margin-top: 24px;
   }
   .sp-msg mark,
@@ -1252,7 +1252,7 @@
     transition: none !important;
     animation: none !important;
   }
-  .sp-ring,
+  .hl .sp-ring,
   .sp-env,
   .sp-scan {
     display: none;

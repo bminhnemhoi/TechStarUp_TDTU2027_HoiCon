@@ -59,7 +59,7 @@
     position: absolute;
     inset-block: 4dvh;
     width: 30vw;
-    background: var(--color-sp-ink);
+    background: var(--color-sp-deep);
     transition:
       transform 900ms var(--ease-sp),
       background-color 400ms;
@@ -176,7 +176,7 @@
   }
   .sp-beat-cell {
     border-radius: 0.75rem 0.75rem 0.75rem 1.5rem;
-    background: var(--color-sp-ink);
+    background: var(--color-sp-deep);
     padding: 0.625rem 0.75rem 0.75rem;
     font-size: var(--text-sp-base);
     line-height: 1.45;
@@ -303,7 +303,7 @@
     transition: background-color var(--sp-med);
   }
   .sp-phone-screen[data-dark="true"] {
-    background: var(--color-sp-ink);
+    background: var(--color-sp-deep);
     color: var(--color-sp-on-ink);
   }
   .sp-phone-screen::before {
@@ -342,7 +342,7 @@
     transition: scale var(--sp-fast);
   }
   .sp-phone-app[data-on="true"] {
-    background: var(--color-sp-ink);
+    background: var(--color-sp-deep);
     color: #fff;
   }
   .sp-phone-app[data-tap="true"] {

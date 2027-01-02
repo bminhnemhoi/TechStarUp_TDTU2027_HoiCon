@@ -25,7 +25,7 @@ export default function PricingPage() {
         <p className="mt-4 max-w-2xl text-sp-lead text-sp-mute">Gói Gia đình thêm lượt AI và chỗ cho cả nhà. Hiện mới nhận giữ chỗ, chưa thu đồng nào.</p>
       </div>
       <div className="sp-slabs">
-        <section aria-labelledby="mien-phi" className="sp-slab sp-on-ink bg-sp-ink p-[clamp(1.5rem,4.5vw,4.5rem)] text-sp-on-ink">
+        <section aria-labelledby="mien-phi" className="sp-slab sp-on-ink bg-sp-deep p-[clamp(1.5rem,4.5vw,4.5rem)] text-sp-on-ink">
           <h2 id="mien-phi" className="text-sp-h4">
             Cho mọi người
           </h2>

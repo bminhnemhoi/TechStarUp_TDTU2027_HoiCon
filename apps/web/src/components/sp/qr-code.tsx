@@ -30,7 +30,7 @@ export function QrCode({ path, label, raw = false }: { path: string; label: stri
     <div className="aspect-square rounded-sp-lg border border-sp-line bg-white p-5">
       {qr && (
         <svg viewBox={`0 0 ${qr.size} ${qr.size}`} shapeRendering="crispEdges" role="img" aria-label={label}>
-          <path d={qr.d} fill="#14273F" />
+          <path d={qr.d} fill="#1A1626" />
         </svg>
       )}
     </div>

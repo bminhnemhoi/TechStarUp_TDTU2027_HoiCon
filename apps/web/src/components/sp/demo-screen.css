@@ -52,7 +52,7 @@
     align-items: center;
     gap: 2rem;
     border-radius: 0 0 calc(var(--radius-sp-lg) - 3px) calc(var(--radius-sp-lg) - 3px);
-    background: var(--color-sp-ink);
+    background: var(--color-sp-deep);
     padding: 2rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
     color: var(--color-sp-on-ink);
   }

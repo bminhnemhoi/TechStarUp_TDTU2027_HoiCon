@@ -11,7 +11,7 @@ import { Await, Bar, PageHead, useGet } from "./kit";
 // Từ nặng tới nhẹ; "chưa đủ để kết luận" đứng cuối vì không phải một mức. Màu luôn đi kèm biểu tượng và chữ.
 const LEVELS: { level: Level; label: string; color: string }[] = [
   { level: "critical", label: "Rất giống lừa đảo", color: "var(--color-sp-danger-text)" },
-  { level: "high", label: "Nhiều dấu hiệu lừa đảo", color: "var(--color-sp-stop)" },
+  { level: "high", label: "Nhiều dấu hiệu lừa đảo", color: "var(--color-sp-high)" },
   { level: "medium", label: "Có điểm đáng ngờ", color: "var(--color-sp-warn)" },
   { level: "low", label: "Khớp địa chỉ chính thức", color: "var(--color-sp-safe)" },
   { level: "unknown", label: "Chưa đủ để kết luận", color: "#75839a" },
@@ -20,7 +20,7 @@ const percent = (part: number, whole: number) => `${num(whole ? Math.round((part
 
 function Queue({ href, count, children }: { href: string; count: number; children: ReactNode }) {
   return (
-    <Link href={href} className="group flex items-baseline gap-3 border-t-[1.5px] border-sp-ink py-3 sm:block sm:py-4">
+    <Link href={href} className="group flex items-baseline gap-3 border-t-[1.5px] border-sp-deep py-3 sm:block sm:py-4">
       <strong className="min-w-10 text-[2rem] leading-none font-semibold">{num(count)}</strong>
       <span className="underline-offset-4 group-hover:underline sm:mt-1.5 sm:block">{children}</span>
     </Link>

@@ -44,7 +44,7 @@ export function AndroidApp() {
   const info = apkInfo();
   return (
     <section id="app-android" aria-labelledby="app-android-h" className="sp-wrap pb-[var(--sp-section)]">
-      <div className="grid gap-8 rounded-sp border-2 border-sp-ink p-[clamp(1.25rem,4vw,3rem)] lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+      <div className="grid gap-8 rounded-sp border-2 border-sp-deep p-[clamp(1.25rem,4vw,3rem)] lg:grid-cols-[1.1fr_1fr] lg:gap-14">
         <div>
           <p className="text-sp-sm font-semibold tracking-wide text-sp-stop uppercase">Mới · Android 10 trở lên</p>
           <h2 id="app-android-h" className="mt-2 font-serif text-sp-h2">

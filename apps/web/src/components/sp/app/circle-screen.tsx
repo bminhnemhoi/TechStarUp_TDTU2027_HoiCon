@@ -21,18 +21,20 @@ export const when = (iso: string) => new Date(iso).toLocaleString("vi-VN", { hou
 export function CircleScreen() {
   const { status, me } = useSession();
   return (
-    <div className="grid gap-10">
+    <div className="grid gap-5">
       <h1 className="font-serif text-sp-h2">Người thân</h1>
       {status === "loading" && <Skeleton lines={5} />}
       {me && <Inbox />}
       {me && <People me={me} />}
       {status === "guest" && (
-        <SignInPrompt title="Lập vòng tin cậy để cả nhà nhận được báo ngay">
+        <div className="sp-panel">
+          <SignInPrompt title="Lập vòng tin cậy để cả nhà nhận được báo ngay">
           Chưa có tài khoản, bạn vẫn hỏi được người thân bằng link gửi qua Zalo. Có tài khoản thì lời nhờ tới thẳng điện thoại của họ.
-        </SignInPrompt>
+          </SignInPrompt>
+        </div>
       )}
       {me && <PushSetup />}
-      <section aria-labelledby="so-goi-nhanh" className="grid gap-4 border-t border-sp-line pt-7">
+      <section aria-labelledby="so-goi-nhanh" className="sp-panel">
         <h2 id="so-goi-nhanh" className="font-serif text-sp-h3">
           Số gọi nhanh
         </h2>
@@ -41,7 +43,7 @@ export function CircleScreen() {
           <CallFamily variant="primary" />
         </div>
       </section>
-      <section aria-labelledby="mat-khau-gia-dinh" className="grid gap-4 border-t border-sp-line pt-7">
+      <section aria-labelledby="mat-khau-gia-dinh" className="sp-panel">
         <h2 id="mat-khau-gia-dinh" className="font-serif text-sp-h3">
           Mật khẩu gia đình
         </h2>
@@ -149,7 +151,7 @@ function WaitingAlert({ alert, onReplied }: { alert: Alert; onReplied: () => voi
     }
   }
   return (
-    <article className="grid gap-4 rounded-sp-lg border-2 border-sp-ink p-5 text-sp-lead">
+    <article className="grid gap-4 rounded-sp-lg border-2 border-sp-deep p-5 text-sp-lead">
       <p>
         <strong className="text-sp-h4">{alert.from_name}</strong>, {when(alert.created_at)}
       </p>
@@ -212,7 +214,7 @@ function People({ me }: { me: Me }) {
   }
 
   return (
-    <section aria-labelledby="vong-tin-cay" className="grid gap-4">
+    <section aria-labelledby="vong-tin-cay" className="sp-panel">
       <h2 id="vong-tin-cay" className="font-serif text-sp-h3">
         {me.circle?.name ?? "Vòng tin cậy"}
       </h2>
@@ -366,7 +368,7 @@ function PushSetup() {
 
   if (state === "checking" && !needsInstall) return null;
   return (
-    <section aria-labelledby="bao-tren-may" className="grid gap-4 border-t border-sp-line pt-7">
+    <section aria-labelledby="bao-tren-may" className="sp-panel">
       <h2 id="bao-tren-may" className="font-serif text-sp-h3">
         Báo ngay trên máy này
       </h2>

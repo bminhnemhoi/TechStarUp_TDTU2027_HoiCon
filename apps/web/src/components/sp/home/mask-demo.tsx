@@ -19,12 +19,12 @@ export function MaskDemo() {
         </label>
         <textarea id={id} value={text} maxLength={600} onChange={(event) => setText(event.target.value)} spellCheck={false} rows={5} className="sp-mask-text resize-none" />
       </div>
-      <div className="sp-slab sp-mask sp-on-ink bg-sp-ink text-sp-on-ink">
+      <div className="sp-slab sp-mask sp-on-ink bg-sp-deep text-sp-on-ink">
         <p className="text-sp-h4">Những gì được gửi đi</p>
         <output htmlFor={id} className="sp-mask-text block whitespace-pre-wrap">
           {parts.map((part, i) =>
             i % 2 ? (
-              <mark key={i} className="rounded bg-sp-stop-fill px-1.5 font-semibold whitespace-nowrap text-white">
+              <mark key={i} className="rounded bg-sp-butter px-1.5 font-semibold whitespace-nowrap text-sp-ink">
                 {part.slice(1, -1)}
               </mark>
             ) : (
