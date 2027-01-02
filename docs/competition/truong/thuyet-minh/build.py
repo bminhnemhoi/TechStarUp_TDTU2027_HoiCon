@@ -2,7 +2,7 @@
 
 Chạy:  python -X utf8 build.py [--no-docx]
 Đọc:   ../brand.json (tên dự án), members.private.json (tùy chọn: số điện thoại, email — KHÔNG commit).
-Ghi:   ../out/TDTU_<name_ascii>/TDTU_<name_ascii>_Phu luc 2_Thuyet minh du an.pdf|.docx, build/ (trung gian).
+Ghi:   ../out/CHUNG-KET/1_Thuyet minh_<name_ascii>.pdf|.docx, build/ (trung gian).
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ FOOTER = (
     "<div style=\"width:100%;text-align:center;font-family:'Times New Roman',serif;"
     'font-size:12pt;color:#000;padding-left:1cm;"><span class="pageNumber"></span></div>'
 )
-FORBIDDEN = ["5 thành viên", "đang tuyển", "Đang tuyển", "20% người Việt"]  # cấm ở mọi trang
+FORBIDDEN = ["đang tuyển", "Đang tuyển", "20% người Việt"]  # cấm ở mọi trang
 FRONT_FORBIDDEN = ["Tech Startup Challenger"]  # cấm ở bìa, trang 1–3 (tên cuộc thi cấp Khoa)
 
 
@@ -163,49 +163,98 @@ def check_pdf(pdf: Path) -> None:
     assert idea <= 5 and desc <= 10, "trang tóm tắt vượt số dòng của biểu mẫu"
 
 
+WORD_CSS = """
+@page { size: 21cm 29.7cm; margin: 2cm 2cm 2cm 3cm; }
+@page S0 { size: 21cm 29.7cm; margin: 2cm 2cm 2cm 3cm; } div.S0 { page: S0; }
+@page S1 { size: 21cm 29.7cm; margin: 2cm 2cm 2cm 3cm; } div.S1 { page: S1; }
+@page S2 { size: 29.7cm 21cm; mso-page-orientation: landscape; margin: 2.2cm 2cm 1.6cm 2cm; } div.S2 { page: S2; }
+@page S3 { size: 21cm 29.7cm; margin: 2cm 2cm 2cm 3cm; } div.S3 { page: S3; }
+body, p, li, td, th, h1, h2 { font-family: "Times New Roman"; }
+p.fig { text-align: center; text-indent: 0; margin: 6pt 0 2pt; page-break-after: avoid; }
+p.figcap { text-align: center; text-indent: 0; font-size: 13pt; font-weight: bold; margin: 2pt 0 0; page-break-after: avoid; }
+p.figsrc { text-align: center; text-indent: 0; font-size: 11.5pt; font-style: italic; margin: 0 0 8pt; }
+table.plain td { border: none; text-align: center; font-size: 10.5pt; }
+table.plain p { text-indent: 0; text-align: center; }
+table.coverbox { height: 25cm; } table.coverbox td { border: 3pt double #000; vertical-align: middle; text-align: center; }
+table.coverbox p { text-align: center; text-indent: 0; margin: 0 0 6pt; }
+p.ref { text-indent: -1cm; margin: 0 0 2pt 1cm; font-size: 11pt; text-align: left; }
+p.q, h2, p.cap { page-break-after: avoid; } tr { page-break-inside: avoid; }
+"""
+
+
+COVER_CSS = {
+    "contest": "font-size:16pt;font-weight:bold;line-height:150%;margin:0",
+    "label": "font-size:14pt;margin:48pt 0 8pt",
+    "name": "font-size:44pt;font-weight:bold;margin:0",
+    "desc": "font-size:18pt;font-weight:bold;margin:8pt 0 0",
+    "former": "font-size:12pt;font-style:italic;margin:8pt 0 48pt",
+    "place": "font-size:14pt;font-weight:bold;margin:60pt 0 0",
+}
+
+
 def make_docx(built_html: str, out_docx: Path) -> None:
+    """HTML đã dựng -> HTML mà Word hiểu (hình thành PNG, ảnh xếp bằng bảng, 4 section) -> DOCX qua Word."""
+    from urllib.parse import unquote, urlparse
+    from urllib.request import url2pathname
+
+    from PIL import Image
+
     n = 0
+
+    def sized(uri: str, width: int) -> str:  # Word không tự giữ tỷ lệ ảnh khi chỉ có width
+        w, h = Image.open(url2pathname(unquote(urlparse(uri).path))).size
+        return f'<img src="{uri}" width="{width}" height="{round(width * h / w)}">'
 
     def img(_: re.Match) -> str:
         nonlocal n
         n += 1
-        return f'<img src="figs/hinh-{n}.png" style="width:16cm" />'
+        return f'<p class="fig">{sized((BUILD / "figs" / f"hinh-{n}.png").as_uri(), 604)}</p>'
 
-    html = re.sub(r"<svg\b.*?</svg>", img, built_html, flags=re.S).replace(ROOT.as_uri(), ROOT.as_posix())
-    src = BUILD / "docx.html"
-    src.write_text(html, encoding="utf-8")
-    subprocess.run(
-        [
-            "pandoc",
-            str(src),
-            "-f",
-            "html",
-            "-t",
-            "docx",
-            "--resource-path",
-            str(BUILD),
-            "-o",
-            str(out_docx),
-        ],
-        check=True,
-        cwd=BUILD,
+    html = re.sub(r"<svg\b.*?</svg>", img, built_html, flags=re.S)
+    imgs = lambda block, w: re.sub(r'<img src="([^"]+)"[^>]*>', lambda m: sized(m.group(1), w) + "<br>", block)  # noqa: E731
+
+    def shots(m: re.Match) -> str:
+        cells = re.findall(r"<div>(<img[^>]*>)<span>(.*?)</span></div>", m.group(1))
+        return '<table class="plain"><tr>' + "".join(f"<td>{imgs(i, 112)}{t}</td>" for i, t in cells) + "</tr></table>"
+
+    def news(m: re.Match) -> str:
+        cols = re.findall(r"<div>(.*?)</div>", m.group(1), flags=re.S)
+        return '<table class="plain"><tr>' + "".join(f"<td valign=top>{imgs(c, 190)}</td>" for c in cols) + "</tr></table>"
+
+    html = re.sub(r'<div class="shots five">(.*?)</div>\s*<figcaption>', lambda m: shots(m) + "<figcaption>", html, flags=re.S)
+    html = re.sub(r'<div class="news">(.*?)</div>\s*<figcaption>', lambda m: news(m) + "<figcaption>", html, flags=re.S)
+    html = re.sub(r"<figcaption>(.*?)<span>(.*?)</span></figcaption>", r'<p class="figcap">\1</p><p class="figsrc">\2</p>', html, flags=re.S)
+    html = re.sub(r"</?figure[^>]*>", "", html)
+    refs = iter(range(1, 999))
+    head, sep, tail = html.partition('<ol id="refs">')
+    tail = re.sub(r"<li>(.*?)</li>", lambda m: f'<p class="ref">[{next(refs)}]&nbsp;&nbsp;{m.group(1)}</p>', tail, flags=re.S).replace("</ol>", "", 1)
+    html = head + tail
+    # Bốn section: bìa, hai trang biểu mẫu, BMC xoay ngang, phần còn lại.
+    cover, rest = html.split('<section class="page form">', 1)
+    front, rest = rest.split('<section class="bmc-page">', 1)
+    bmc, rest = rest.split("</section>", 1)
+    pre, cover = cover.split('<section class="cover"><div>', 1)
+    cover = cover.replace("</div></section>", "").replace("<div>", "").replace("</div>", "<p>&nbsp;</p><p>&nbsp;</p>").replace('<div class="meta">', "")
+    front = front.replace("</section>", "", 1).replace('<section class="page form">', '<br clear=all style="page-break-before:always">').replace("</section>", "")
+    bmc = re.sub(r'<b class="h">(.*?)</b>', r'<p style="text-align:center;text-indent:0;margin:0 0 2pt"><b>\1</b></p>', bmc)
+    bmc = re.sub(r"<li>(.*?)</li>", r'<p style="margin:0 0 1pt .35cm;text-indent:-.35cm;text-align:left">• \1</p>', bmc, flags=re.S)
+    bmc = re.sub(r"</?ul>", "", bmc)
+    for cls, css in COVER_CSS.items():
+        cover = cover.replace(f'<p class="{cls}"', f'<p style="text-align:center;text-indent:0;{css}"')
+    cover = cover.replace("<p>", '<p style="text-align:center;text-indent:0;font-size:14pt;margin:0 0 6pt">')
+    brk = '<br clear=all style="page-break-before:always;mso-break-type:section-break">'
+    html = (
+        pre.replace("</style>", WORD_CSS + "</style>")
+        + f'<div class="S0"><table class="coverbox" width="100%"><tr style="height:24.6cm"><td valign="middle">{cover}</td></tr></table></div>{brk}'
+        + f'<div class="S1 form">{front}</div>{brk}<div class="S2">{bmc}</div>{brk}<div class="S3">'
+        + rest.replace("</body>", "</div></body>")
     )
-    from docx import Document  # chỉnh phông và lề cho gần biểu mẫu
-    from docx.shared import Cm, Pt
-
-    d = Document(str(out_docx))
-    for style in d.styles:
-        if getattr(style, "font", None) is not None:
-            style.font.name = "Times New Roman"
-    d.styles["Normal"].font.size = Pt(14)
-    for s in d.sections:
-        s.left_margin, s.right_margin, s.top_margin, s.bottom_margin = (
-            Cm(3),
-            Cm(2),
-            Cm(2),
-            Cm(2),
-        )
-    d.save(str(out_docx))
+    src = BUILD / "word.html"
+    src.write_text(html, encoding="utf-8-sig")
+    subprocess.run(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(HERE / "word.ps1"), str(src), str(out_docx), str(BUILD / "word-check.pdf")],
+        check=True,
+    )
 
 
 def main() -> None:
@@ -224,9 +273,9 @@ def main() -> None:
     )
     print(f"  {len(order)} nguồn được trích")
 
-    out_dir = ROOT / "out" / f"TDTU_{brand['name_ascii']}"
+    out_dir = ROOT / "out" / "CHUNG-KET"
     out_dir.mkdir(parents=True, exist_ok=True)
-    stem = f"TDTU_{brand['name_ascii']}_Phu luc 2_Thuyet minh du an"
+    stem = f"1_Thuyet minh_{brand['name_ascii']}"
     pdf = out_dir / f"{stem}.pdf"
     docx = "--no-docx" not in sys.argv
     render_pdf(built, pdf, BUILD / "figs" if docx else None)

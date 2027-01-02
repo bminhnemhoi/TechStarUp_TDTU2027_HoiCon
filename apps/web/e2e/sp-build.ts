@@ -11,15 +11,17 @@ const built = path.join(web, ".next/server/app");
 export const hasBuild = existsSync(path.join(built, "dung.html"));
 const TYPES: Record<string, string> = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json", ".jpg": "image/jpeg", ".webp": "image/webp" };
 
-export async function serveBuild(): Promise<{ origin: string; server: Server; seen: string[]; /** Đường dẫn bị ép trả 500. */ broken: Set<string> }> {
+export async function serveBuild(): Promise<{ origin: string; server: Server; seen: string[]; /** Đường dẫn bị ép trả 500. */ broken: Set<string>; /** Đường dẫn treo, không bao giờ trả lời. */ held: Set<string> }> {
   const common = (await nextConfig.headers!()).find((rule) => rule.source === "/:path*")!.headers;
   const seen: string[] = [];
   const broken = new Set<string>();
+  const held = new Set<string>();
   const server = createServer((req, res) => {
     const { pathname } = new URL(req.url ?? "/", "http://x");
     seen.push(`${req.method} ${req.url}`);
     for (const { key, value } of common) res.setHeader(key, value);
     const send = (file: string, type: string, cache: string) => res.writeHead(200, { "Content-Type": type, "Cache-Control": cache }).end(readFileSync(file));
+    if (held.has(pathname)) return;
     if (broken.has(pathname)) return res.writeHead(500).end();
     if (pathname.startsWith("/v2/")) return res.writeHead(401, { "Content-Type": "application/json" }).end('{"detail":"Bạn cần đăng nhập.","code":"unauthorized"}');
     if (pathname === "/manifest.webmanifest") return send(path.join(built, "manifest.webmanifest.body"), "application/manifest+json", "public, max-age=0");
@@ -30,5 +32,5 @@ export async function serveBuild(): Promise<{ origin: string; server: Server; se
     res.writeHead(404).end();
   });
   await new Promise<void>((done) => server.listen(0, "localhost", done));
-  return { origin: `http://localhost:${(server.address() as AddressInfo).port}`, server, seen, broken };
+  return { origin: `http://localhost:${(server.address() as AddressInfo).port}`, server, seen, broken, held };
 }
