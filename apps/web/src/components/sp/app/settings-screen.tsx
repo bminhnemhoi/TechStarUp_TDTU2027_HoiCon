@@ -18,7 +18,7 @@ export function SettingsScreen() {
   const { platform, installed } = useInstall();
   const ios = platform === "ios";
   return (
-    <div className="grid gap-9">
+    <div className="grid gap-5">
       <h1 className="font-serif text-sp-h2">Cài đặt</h1>
 
       <Group id="de-nhin" title="Dễ nhìn hơn">
@@ -31,7 +31,7 @@ export function SettingsScreen() {
       </Group>
 
       <Group id="dung-nhanh" title={ios ? "Phím tắt trên iPhone" : "Dùng nhanh hơn"}>
-        <ul className="divide-y divide-sp-line border-y border-sp-line">
+        <ul className="divide-y divide-sp-line">
           {ios ? (
             <>
               <Row href="/cai-dat#go-lung-may" icon="device" title="Gõ lưng máy để hỏi" text="Đang xem tin lạ, gõ hai lần vào lưng iPhone là có kết quả." />
@@ -49,7 +49,7 @@ export function SettingsScreen() {
       {me ? (
         <Account me={me} />
       ) : (
-        status !== "loading" && <SignInPrompt title="Chưa đăng nhập">Kiểm tin, Khoảng dừng và Giờ vàng dùng được ngay. Tài khoản chỉ cần khi bạn muốn lưu lịch sử hoặc lập vòng tin cậy.</SignInPrompt>
+        status !== "loading" && <div className="sp-panel"><SignInPrompt title="Chưa đăng nhập">Kiểm tin, Khoảng dừng và Giờ vàng dùng được ngay. Tài khoản chỉ cần khi bạn muốn lưu lịch sử hoặc lập vòng tin cậy.</SignInPrompt></div>
       )}
 
       <p className="text-sp-sm">
@@ -63,7 +63,7 @@ export function SettingsScreen() {
 
 function Group({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="grid gap-4">
+    <section aria-labelledby={id} className="sp-panel">
       <h2 id={id} className="font-serif text-sp-h3">
         {title}
       </h2>
@@ -76,7 +76,9 @@ function Row({ href, icon, title, text }: { href: string; icon: IconName; title:
   return (
     <li>
       <Link href={href} className="grid min-h-16 grid-cols-[auto_1fr_auto] items-center gap-4 rounded-sp py-3 hover:bg-sp-sand">
-        <Icon name={icon} size={26} />
+        <span className="sp-disc" data-tone="tint">
+          <Icon name={icon} size={24} />
+        </span>
         <span>
           <span className="block font-semibold">{title}</span>
           <span className="block text-sp-sm text-sp-mute">{text}</span>

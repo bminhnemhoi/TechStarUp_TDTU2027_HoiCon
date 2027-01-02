@@ -1,47 +1,53 @@
-/* Màn trợ lý cuộc gọi: /goi và màn 5 của /demo (spec 061). Hai màn đầu nền mực; cúp máy xong thì trang mở ra nền giấy. */
+/* Màn trợ lý cuộc gọi: /goi và màn 5 của /demo (spec 061). data-tone: live = đang nghe máy (nút nằm vùng ngón cái), after = đã cúp máy. */
 @layer components {
   .sp-call {
     min-height: 100dvh;
     display: grid;
     grid-template-rows: auto 1fr auto;
     gap: 1rem;
-    background: var(--color-sp-ink);
-    padding: max(1rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left));
+    background: var(--color-sp-paper);
+    padding: max(1rem, env(safe-area-inset-top)) max(min(1.25rem, 5vw), env(safe-area-inset-right)) 0 max(min(1.25rem, 5vw), env(safe-area-inset-left));
     font-size: 1.25rem;
     line-height: 1.5;
-    color: var(--color-sp-on-ink);
+    color: var(--color-sp-ink);
   }
   .sp-call > * {
     width: 100%;
     max-width: 34rem;
     margin-inline: auto;
   }
-  .sp-call[data-tone="paper"] {
-    background: var(--color-sp-paper);
-    color: var(--color-sp-ink);
-  }
-  .sp-call[data-tone="paper"] > .sp-call-body {
+  .sp-call[data-tone="after"] > .sp-call-body {
     padding-inline: 0;
   }
-  .sp-call[data-tone="ink"] > .sp-call-body {
+  .sp-call[data-tone="live"] > .sp-call-body {
     padding-bottom: 0.25rem;
   }
-  .sp-call[data-tone="ink"] > .sp-call-body:last-child {
+  .sp-call[data-tone="live"] > .sp-call-body:last-child {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
-  html:has(.sp > .sp-call[data-tone="ink"]),
-  body:has(.sp > .sp-call[data-tone="ink"]) {
-    background: var(--color-sp-ink);
+
+  /* Điện thoại: câu hỏi ở trên, nút ở vùng ngón cái như app. Màn rộng: gom lại giữa. */
+  .sp-call-split {
+    display: grid;
+    align-content: space-between;
+    gap: min(1.5rem, 6vw);
+  }
+  @media (min-width: 48rem) {
+    .sp-call-split {
+      align-content: center;
+      gap: 2rem;
+    }
   }
 
-  /* Câu để đọc lên: thứ to nhất màn, mực trên giấy để liếc là thấy khi máy vừa rời tai. */
+  /* Câu để đọc lên: thứ to nhất màn, bong bóng vàng bơ để liếc là thấy khi máy vừa rời tai. */
   .sp-call-say {
-    border-radius: 0.75rem 0.75rem 3rem 0.75rem;
-    background: var(--color-sp-paper);
+    border-radius: 1.5rem 1.5rem 1.5rem 0.375rem;
+    background: var(--color-sp-butter);
     padding: 1rem 1.25rem 1.1rem;
     font-family: var(--font-serif);
-    font-size: 1.875rem;
-    font-weight: 600;
+    font-size: 1.75rem;
+    font-weight: 900;
+    letter-spacing: -0.01em;
     line-height: 1.28;
     color: var(--color-sp-ink);
     text-wrap: pretty;
@@ -73,8 +79,8 @@
     position: sticky;
     /* Dính ở chân khi màn cao hơn 42rem. Máy thấp hoặc chữ phóng to thì nằm cuối trang, không che câu để nói và nút. */
     bottom: clamp(-9999px, (100dvh - 42rem) * 1000, 0px);
-    border-top: 1px solid var(--color-sp-ink-line);
-    background: var(--color-sp-ink);
+    border-top: 2px solid var(--color-sp-line);
+    background: var(--color-sp-paper);
     padding-block: 0.75rem max(0.75rem, env(safe-area-inset-bottom));
     font-weight: 600;
     line-height: 1.4;
@@ -96,9 +102,6 @@
   .sp-call-steps ::marker {
     font-weight: 700;
     color: var(--color-sp-stop-text);
-  }
-  .sp-call[data-tone="ink"] .sp-call-steps ::marker {
-    color: var(--color-sp-stop-glow);
   }
 
   /* Tấm biển: chữ chiếm cả màn, đọc được từ 2 m. Cỡ chữ theo khung nhìn nên không đổi theo chế độ chữ lớn. */

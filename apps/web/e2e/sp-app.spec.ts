@@ -34,7 +34,7 @@ test("khách dán tin, thấy kết luận, chữ thô không rời máy", async
   await shot(page, info.project.name, "app-02-da-dan");
   await page.getByRole("button", { name: "Kiểm", exact: true }).click();
   await expect(page.getByText("Rất giống lừa đảo")).toBeVisible();
-  await expect(page.getByText("Đã đối chiếu xong.")).toBeVisible();
+  await expect(page.getByText("Trợ lý AI SafePause đã đối chiếu xong.")).toBeVisible();
   await shot(page, info.project.name, "app-03-ket-qua");
   const sent = seen.find((request) => request.method === "POST" && request.url.endsWith("/v2/checks"))!;
   expect(JSON.parse(sent.body)).toMatchObject({ kind: "text", channel: "web", ai: true });
@@ -81,7 +81,7 @@ test("hết lượt AI: vẫn có kết quả, chỉ thêm một dòng giải th
   await page.goto("/app");
   await page.getByRole("textbox").fill(RAW);
   await page.getByRole("button", { name: "Kiểm", exact: true }).click();
-  await expect(page.getByText("Trợ lý AI đã hết lượt trong giờ này.")).toBeVisible();
+  await expect(page.getByText("Trợ lý AI SafePause đã hết lượt trong giờ này.")).toBeVisible();
   await expect(page.locator(".sp-answer")).toContainText("Rất giống lừa đảo");
   await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
   void info;
@@ -94,7 +94,7 @@ test("không dùng trợ lý AI: gửi ai=false", async ({ page }) => {
   await page.getByRole("textbox").fill(RAW);
   await page.getByText("Không dùng trợ lý AI").click();
   await page.getByRole("button", { name: "Kiểm", exact: true }).click();
-  await expect(page.getByText("Bạn chọn không dùng trợ lý AI.")).toBeVisible();
+  await expect(page.getByText("Bạn chọn không dùng Trợ lý AI SafePause.")).toBeVisible();
   expect(JSON.parse(seen.find((request) => request.url.endsWith("/v2/checks"))!.body).ai).toBe(false);
 });
 
@@ -114,7 +114,7 @@ test("hỏi người thân: khách tạo link, người thân trả lời, câu 
   await page.goto("/app");
   await page.getByRole("textbox").fill(RAW);
   await page.getByRole("button", { name: "Kiểm", exact: true }).click();
-  await expect(page.getByText("Đã đối chiếu xong.")).toBeVisible();
+  await expect(page.getByText("Trợ lý AI SafePause đã đối chiếu xong.")).toBeVisible();
   await page.getByRole("button", { name: "Hỏi người thân" }).click();
   await expect(page.getByText("Đang chờ người thân trả lời")).toBeVisible();
   await shot(page, info.project.name, "app-06-cho-nguoi-than");

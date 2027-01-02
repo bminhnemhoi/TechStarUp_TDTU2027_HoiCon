@@ -25,7 +25,7 @@ export const SAMPLES = [
 ] as const;
 
 const Checking = () => (
-  <div className="grid h-full min-h-72 place-content-center justify-items-center gap-5 bg-sp-ink text-sp-on-ink" role="status">
+  <div className="grid h-full min-h-72 place-content-center justify-items-center gap-5 bg-sp-deep text-sp-on-ink" role="status">
     <PauseMark state="checking" size={132} onInk />
     <p className="text-sp-lead font-medium">Đang đối chiếu…</p>
   </div>

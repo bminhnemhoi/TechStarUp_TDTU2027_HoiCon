@@ -18,14 +18,14 @@ const PHOTOS = [
 
 export function SiteFooter() {
   return (
-    <footer className="sp-on-ink mt-auto bg-sp-ink pb-[env(safe-area-inset-bottom)] text-sp-on-ink">
+    <footer className="sp-on-ink mt-auto bg-sp-deep pb-[env(safe-area-inset-bottom)] text-sp-on-ink">
       <div className="sp-wrap grid gap-5 py-9 lg:gap-10 lg:py-14 lg:grid-cols-[1.2fr_1fr]">
         <div className="grid content-start gap-4">
           <Logo onInk height={34} />
           <p className="max-w-md text-sp-on-ink-mute">
             SafePause là trợ lý AI, không phải công an hay ngân hàng. Kết quả giúp bạn dừng lại hỏi thêm, quyết định vẫn là của bạn.
           </p>
-          <p className="max-w-md font-semibold">SafePause không bao giờ gọi điện cho bác. Ai xưng là SafePause gọi tới là giả.</p>
+          <p className="max-w-md font-semibold">SafePause không bao giờ gọi điện cho bạn. Ai xưng là SafePause gọi tới là giả.</p>
           <p className="max-w-md text-sp-on-ink-mute">Do ba sinh viên Khoa Công nghệ thông tin, Trường Đại học Tôn Đức Thắng xây dựng: Ngô Bình Minh, Ngô Lâm Tiến, Lê Xuân Khánh.</p>
         </div>
         <nav aria-label="Cuối trang">

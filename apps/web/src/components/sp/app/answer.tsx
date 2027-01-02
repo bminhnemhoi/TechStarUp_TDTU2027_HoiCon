@@ -36,10 +36,10 @@ function highlight(text: string, signals: Signal[]): { text: string; marked: boo
 const BASIS = "Kết quả dựa trên luật và dữ liệu, vẫn dùng được.";
 /** Vì sao không có phần trợ lý AI. Là lời giải thích, không phải lỗi. */
 const NO_AI: Record<string, string> = {
-  not_needed: "Đã đối chiếu xong.",
-  quota: `Trợ lý AI đã hết lượt trong giờ này. ${BASIS}`,
-  consent: `Bạn đã tắt trợ lý AI trong Cài đặt. ${BASIS}`,
-  rules_only: `Bạn chọn không dùng trợ lý AI. ${BASIS}`,
+  not_needed: "Trợ lý AI SafePause đã đối chiếu xong.",
+  quota: `Trợ lý AI SafePause đã hết lượt trong giờ này. ${BASIS}`,
+  consent: `Bạn đã tắt Trợ lý AI SafePause trong Cài đặt. ${BASIS}`,
+  rules_only: `Bạn chọn không dùng Trợ lý AI SafePause. ${BASIS}`,
 };
 
 export function Answer({ state, notice, onAgain, onEdit, onRetry }: { state: Exclude<AskState, { phase: "idle" }>; notice?: string | null; onAgain: () => void; onEdit: () => void; onRetry: () => void }) {
@@ -57,20 +57,20 @@ export function Answer({ state, notice, onAgain, onEdit, onRetry }: { state: Exc
 
   const status = !done
     ? shown
-      ? "Đang đối chiếu dữ liệu và hỏi trợ lý AI. Mức này chỉ có thể nặng hơn."
-      : "Đang đối chiếu dữ liệu và hỏi trợ lý AI."
+      ? "Trợ lý AI SafePause đang đối chiếu. Mức này chỉ có thể nặng hơn."
+      : "Trợ lý AI SafePause đang đối chiếu."
     : localReason
       ? localReason
       : result?.ai.used
-        ? "Đã đối chiếu xong."
-        : (NO_AI[result?.ai.reason ?? ""] ?? `Trợ lý AI chưa trả lời được lúc này. ${BASIS}`);
+        ? "Trợ lý AI SafePause đã đối chiếu xong."
+        : (NO_AI[result?.ai.reason ?? ""] ?? `Trợ lý AI SafePause chưa trả lời được lúc này. ${BASIS}`);
 
   const official = result?.advice.find((advice) => advice.href && (advice.action === "call_official" || advice.action === "open_official"));
 
   return (
     <div className="grid gap-5 text-sp-lead">
-      <div className="flex items-center justify-between gap-3">
-        <Button variant="quiet" size="sm" icon="arrow-left" className="-ml-3" onClick={onAgain}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Button variant="quiet" size="lg" icon="arrow-left" className="-ml-3 min-h-[64px] px-3 text-[min(1.25rem,6vw)]" onClick={onAgain}>
           Kiểm tin khác
         </Button>
         {result && <ReadAloud result={result} />}
@@ -79,11 +79,11 @@ export function Answer({ state, notice, onAgain, onEdit, onRetry }: { state: Exc
       <div ref={panel} tabIndex={-1} className="sp-answer" data-level={result?.level ?? "pending"} aria-live="polite">
         {result ? (
           <>
-            <p className="flex items-center gap-3 text-[1.5rem] leading-tight font-bold">
+            <p className="flex items-center gap-3 text-[min(1.5rem,7vw)] leading-tight font-bold">
               <Icon name={LEVEL_ICON[result.level]} size={38} className="flex-none" />
               {result.label}
             </p>
-            <h1 className="font-serif text-[1.75rem] leading-[1.25] font-semibold">{result.headline}</h1>
+            <h1 className="font-serif text-[min(1.75rem,7.5vw)] leading-[1.25] font-semibold">{result.headline}</h1>
           </>
         ) : (
           <div className="grid justify-items-center gap-3 text-center">
@@ -93,12 +93,12 @@ export function Answer({ state, notice, onAgain, onEdit, onRetry }: { state: Exc
         )}
       </div>
 
-      <div className="flex min-h-14 items-center gap-3 text-sp-base" role="status">
+      <div className="flex min-h-14 items-center gap-3" role="status">
         <PauseMark state={done ? "closed" : "checking"} size={38} className="flex-none" />
         <p>{status}</p>
       </div>
 
-      {notice && <p className="rounded-sp bg-sp-sand px-4 py-3 text-sp-base font-medium">{notice}</p>}
+      {notice && <p className="rounded-sp bg-sp-sand px-4 py-3 font-medium">{notice}</p>}
 
       {result && (
         <>
@@ -143,7 +143,8 @@ function ReadAloud({ result }: { result: CheckResult }) {
   return (
     <Button
       variant="line"
-      size="sm"
+      size="lg"
+      className="min-h-[64px] px-5 text-[min(1.25rem,6vw)]"
       icon={speaking ? "pause" : "message"}
       aria-pressed={speaking}
       onClick={() => {
@@ -168,17 +169,14 @@ function AdviceList({ advice }: { advice: Advice[] }) {
         {advice.map((item) => (
           <li key={item.text} className="grid grid-cols-[1.75rem_1fr] gap-x-3">
             <Icon name="arrow-right" size={26} className="mt-1 text-sp-stop" />
-            <p>
-              {item.text}
+            <div>
+              <p>{item.text}</p>
               {item.action === "golden_hour" && (
-                <>
-                  {" "}
-                  <a className="sp-link" href={item.href ?? "/app/gio-vang"}>
-                    Mở Giờ vàng
-                  </a>
-                </>
+                <a className="sp-link inline-flex min-h-16 items-center font-semibold" href={item.href ?? "/app/gio-vang"}>
+                  Mở Giờ vàng
+                </a>
               )}
-            </p>
+            </div>
           </li>
         ))}
       </ul>
@@ -204,13 +202,13 @@ function Reasons({ text, result, onEdit }: { text: string; result: CheckResult; 
             <li key={signal.code + signal.text} className="grid grid-cols-[1.75rem_1fr] gap-x-3">
               <Icon name="flag" size={24} className="mt-1 text-sp-stop" />
               <p>
-                <span className="font-semibold">{signal.text}</span> <span className="text-sp-base text-sp-mute">({BY[signal.by] ?? signal.by})</span>
+                <span className="font-semibold">{signal.text}</span> <span className="text-sp-mute">({BY[signal.by] ?? signal.by})</span>
               </p>
             </li>
           ))}
         </ul>
       )}
-      <Button variant="quiet" size="sm" icon="edit" className="-ml-3 mt-2" onClick={onEdit}>
+      <Button variant="quiet" size="lg" icon="edit" className="-ml-3 mt-2 px-3" onClick={onEdit}>
         Sửa chữ rồi kiểm lại
       </Button>
     </section>
@@ -220,14 +218,14 @@ function Reasons({ text, result, onEdit }: { text: string; result: CheckResult; 
 function Sources({ result }: { result: CheckResult }) {
   if (!result.sources.length && !result.disclaimer) return null;
   return (
-    <section aria-label="Nguồn đối chiếu" className="border-t border-sp-line pt-4 text-sp-base">
+    <section aria-label="Nguồn đối chiếu" className="border-t border-sp-line pt-4">
       {result.sources.length > 0 && (
         <>
           <h2 className="font-semibold">Đã đối chiếu với</h2>
           <ul className="mt-1 grid gap-1">
             {result.sources.map((source) => (
               <li key={source.name + source.url}>
-                <a className="sp-link" href={source.url} target="_blank" rel="noopener noreferrer">
+                <a className="sp-link inline-flex min-h-16 items-center" href={source.url} target="_blank" rel="noopener noreferrer">
                   {source.name}
                 </a>
                 {source.checked_at && `, cập nhật ${new Date(source.checked_at).toLocaleDateString("vi-VN")}`}
@@ -249,13 +247,13 @@ function Feedback({ result }: { result: CheckResult }) {
   if (!result.id) return null; // chưa lên máy chủ thì chưa có gì để báo sai
   if (step === "sent")
     return (
-      <p role="status" className="flex items-center gap-2 text-sp-base font-semibold">
+      <p role="status" className="flex items-center gap-2 font-semibold">
         <Icon name="check" /> Đã ghi nhận. Cảm ơn bạn, người phụ trách sẽ xem lại.
       </p>
     );
   if (step === "ask")
     return (
-      <Button variant="quiet" size="sm" icon="flag" className="-ml-3 w-fit" onClick={() => setStep("write")}>
+      <Button variant="quiet" size="lg" icon="flag" className="-ml-3 w-fit px-3" onClick={() => setStep("write")}>
         Kết quả này sai
       </Button>
     );

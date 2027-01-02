@@ -217,9 +217,12 @@ export function AskScreen() {
   return (
     <div className="grid gap-5">
       {/* Thẻ <a> thường, như /dung: mở được từ bản lưu của service worker khi mất mạng */}
-      <a href="/goi" className="sp-btn" data-variant="line" data-size="lg">
-        <Icon name="phone" />
-        Đang nghe máy lạ
+      <a href="/goi" className="sp-live-card">
+        <span className="sp-disc">
+          <Icon name="phone" size={28} />
+        </span>
+        <span className="min-w-0 flex-1">Đang nghe máy lạ</span>
+        <Icon name="chevron-right" className="flex-none" />
       </a>
       <h1 className="font-serif text-sp-h2">Dán tin đáng ngờ vào đây</h1>
       <WaitingForFamily />
@@ -298,7 +301,7 @@ export function AskScreen() {
             <PauseMark state="checking" size={44} />
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{reading.phase === "loading" ? "Đang mở bộ đọc chữ" : "Đang đọc chữ trong ảnh"}</p>
-              <progress className="mt-1.5 h-2 w-full accent-sp-ink" max={1} value={reading.ratio} aria-label="Tiến độ đọc ảnh" />
+              <progress className="mt-1.5 h-2 w-full accent-sp-deep" max={1} value={reading.ratio} aria-label="Tiến độ đọc ảnh" />
             </div>
           </div>
         )}
@@ -339,10 +342,12 @@ export function AskScreen() {
         )}
       </form>
 
-      <nav aria-label="Hướng dẫn mở được khi mất mạng" className="border-t border-sp-line text-sp-lead font-semibold">
+      <nav aria-label="Hướng dẫn mở được khi mất mạng" className="grid gap-3">
         {GUIDES.map(({ href, icon, label }) => (
-          <a key={href} href={href} className="flex min-h-16 items-center gap-2.5 border-b border-sp-line py-2">
-            <Icon name={icon} size={24} className="flex-none text-sp-stop" />
+          <a key={href} href={href} className="sp-row-card">
+            <span className="sp-disc" data-tone="tint">
+              <Icon name={icon} size={24} />
+            </span>
             <span className="min-w-0 flex-1">{label}</span>
             <Icon name="chevron-right" className="flex-none" />
           </a>
@@ -392,7 +397,7 @@ function QrCard({ qr }: { qr: VietQr }) {
     ["Nội dung", qr.memo ?? "Không có"],
   ];
   return (
-    <section aria-label="Nội dung mã QR" className="rounded-sp border-[1.5px] border-sp-ink bg-sp-sheet p-4">
+    <section aria-label="Nội dung mã QR" className="rounded-sp border-[1.5px] border-sp-deep bg-sp-sheet p-4">
       <h2 className="text-sp-h4">Quét mã này là chuyển tiền tới</h2>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1">
         {rows.map(([name, value]) => (

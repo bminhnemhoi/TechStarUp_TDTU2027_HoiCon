@@ -56,9 +56,9 @@ export function QrScanner({ onFound, onClose }: { onFound: (raw: string) => void
           {problem}
         </p>
       ) : (
-        <div className="relative aspect-square overflow-hidden rounded-sp-lg bg-sp-ink">
+        <div className="relative aspect-square overflow-hidden rounded-sp-lg bg-sp-deep">
           <video ref={video} muted playsInline className="size-full object-cover" aria-label="Hình từ camera" />
-          <p role="status" className="absolute inset-x-0 bottom-0 bg-sp-ink/85 px-4 py-3 text-center font-medium text-sp-on-ink">
+          <p role="status" className="absolute inset-x-0 bottom-0 bg-sp-deep/85 px-4 py-3 text-center font-medium text-sp-on-ink">
             {ready ? "Đưa mã QR vào giữa khung" : "Đang mở camera"}
           </p>
         </div>

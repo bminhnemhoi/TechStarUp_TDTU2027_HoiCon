@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 
 // Font tự lưu (OFL), đã rút gọn còn Latin + tiếng Việt: không gọi Google Fonts lúc build hay lúc chạy, máy ngoại tuyến vẫn có
-// chữ. Be Vietnam Pro dùng chung cho trang cũ lẫn SafePause; Source Serif 4 (opsz 32, trục wght 400–700) chỉ cho tiêu đề.
+// chữ. Be Vietnam Pro dùng chung cho trang cũ lẫn SafePause; tiêu đề SafePause dùng Nunito, khai báo ở sp-tokens.css.
 const beVietnamPro = localFont({
   variable: "--font-be-vietnam-pro",
   display: "swap",
@@ -13,13 +13,6 @@ const beVietnamPro = localFont({
     { path: "./fonts/be-vietnam-pro-SemiBold.woff2", weight: "600" },
     { path: "./fonts/be-vietnam-pro-Bold.woff2", weight: "700" },
   ],
-});
-const sourceSerif = localFont({
-  variable: "--font-source-serif",
-  display: "swap",
-  adjustFontFallback: "Times New Roman",
-  src: "./fonts/source-serif-4.woff2",
-  weight: "400 700",
 });
 
 const title = "SafePause: hỏi một câu trước khi chuyển tiền";
@@ -39,7 +32,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className={`${beVietnamPro.variable} ${sourceSerif.variable} h-full antialiased`}>
+    <html lang="vi" className={`${beVietnamPro.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

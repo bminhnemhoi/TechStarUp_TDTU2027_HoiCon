@@ -12,7 +12,7 @@ export function AuthPage({ mode, title, children }: { mode: "login" | "register"
           <AuthForm mode={mode} />
         </div>
       </div>
-      <div className="sp-slab sp-on-ink grid content-center gap-6 bg-sp-ink px-5 py-10 text-sp-on-ink lg:px-[clamp(2rem,5vw,5.5rem)] lg:py-16">
+      <div className="sp-slab sp-on-ink grid content-center gap-6 bg-sp-deep px-5 py-10 text-sp-on-ink lg:px-[clamp(2rem,5vw,5.5rem)] lg:py-16">
         {children}
         <ButtonLink href="/app" variant="line" className="w-fit">
           Kiểm tin ngay, không cần tài khoản

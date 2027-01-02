@@ -239,7 +239,7 @@ test("Mức can thiệp: mặc định không tự báo; chọn mức 1 thì r�
     await page.goto("/app");
     await page.getByRole("textbox").fill("Công an yêu cầu chuyển tiền vào tài khoản an toàn ngay hôm nay");
     await page.getByRole("button", { name: "Kiểm", exact: true }).click();
-    await expect(page.getByText("Đã đối chiếu xong.")).toBeVisible();
+    await expect(page.getByText("Trợ lý AI SafePause đã đối chiếu xong.")).toBeVisible();
   };
 
   await check(); // mức 0: im lặng không phải đồng ý, không gửi gì

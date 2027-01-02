@@ -3,12 +3,12 @@
   /* Chữ phụ trong ứng dụng đậm hơn trang công khai: người lớn tuổi cần ≥ 7:1 trên mọi nền giấy. */
   .sp-app,
   .sp-app-main {
-    --color-sp-mute: #3f495a;
+    --color-sp-mute: #543830;
   }
 
   /* ---- Khung /app: thanh dưới trên điện thoại, thanh bên trên máy tính ---- */
   .sp-app {
-    --sp-tabbar: 4.25rem;
+    --sp-tabbar: min(4.5rem, 76px);
     flex: 1;
     display: grid;
     align-content: start;
@@ -54,7 +54,7 @@
     margin-inline: auto;
   }
   .sp-app-nav li {
-    flex: 1;
+    flex: 1 1 auto; /* "Người thân" dài nhất: lấy chỗ dư của nhãn ngắn để vẫn một dòng ở 360 px */
     min-width: 0;
   }
   .sp-app-nav li a {
@@ -62,8 +62,8 @@
     height: 100%;
     align-content: center;
     justify-items: center;
-    gap: 0.2rem;
-    font-size: min(0.8125rem, 3.4vw); /* chế độ chữ lớn phóng cả rem: 5 nhãn vẫn phải nằm một dòng */
+    gap: 3px;
+    font-size: min(0.9375rem, 4.2vw); /* chế độ chữ lớn phóng cả rem: 5 nhãn vẫn phải nằm một dòng */
     white-space: nowrap;
     line-height: 1.2;
     font-weight: 500;
@@ -74,8 +74,14 @@
     font-weight: 700;
     color: var(--color-sp-ink);
   }
-  .sp-app-nav li a[aria-current="page"] svg {
-    color: var(--color-sp-stop);
+  .sp-app-nav li a > span:first-child {
+    border-radius: 999px;
+    padding: 2px min(0.95rem, 15px);
+    transition: background-color var(--sp-fast);
+  }
+  .sp-app-nav li a[aria-current="page"] > span:first-child {
+    background: var(--color-sp-deep);
+    color: var(--color-sp-butter);
   }
   .sp-app-nav li a:focus-visible {
     outline-offset: -4px;
@@ -148,11 +154,14 @@
       font-size: var(--text-sp-base);
       color: var(--color-sp-ink);
     }
+    .sp-app-nav li a > span:first-child {
+      padding: 0;
+    }
     .sp-app-nav li a:hover {
       background: var(--color-sp-sand);
     }
     .sp-app-nav li a[aria-current="page"] {
-      background: var(--color-sp-ink);
+      background: var(--color-sp-deep);
       color: var(--color-sp-on-ink);
     }
     .sp-app-nav li a[aria-current="page"] svg {
@@ -173,16 +182,89 @@
     }
   }
 
+  /* ---- Lối tắt khi đang nghe máy: thẻ ngọc như thẻ "Đang bảo vệ" của app ---- */
+  .sp-live-card {
+    display: flex;
+    min-height: 5.5rem;
+    align-items: center;
+    gap: min(1rem, 5vw); /* chữ 200% trên máy 360 px: khoảng trống và đĩa co lại, chữ thì không */
+    border-radius: var(--radius-sp-lg);
+    background: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.13) 1px, transparent 1.5px) 0 0 / 14px 14px, var(--color-sp-deep);
+    padding: 1rem min(1.125rem, 5.5vw);
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    font-weight: 900;
+    line-height: 1.25;
+    color: var(--color-sp-on-ink);
+    box-shadow: var(--shadow-sp-card);
+    transition: transform 90ms;
+  }
+  .sp-live-card:active,
+  .sp-row-card:active {
+    transform: scale(0.98);
+  }
+  .sp-disc {
+    display: grid;
+    width: min(3.25rem, 18vw);
+    height: min(3.25rem, 18vw);
+    flex: none;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--color-sp-butter);
+    color: var(--color-sp-deep);
+  }
+  .sp-disc[data-tone="tint"] {
+    width: min(2.75rem, 15vw);
+    height: min(2.75rem, 15vw);
+    background: var(--color-sp-tint);
+  }
+  .sp-disc[data-size="lg"] {
+    width: min(5.5rem, 22vw);
+    height: min(5.5rem, 22vw);
+    box-shadow: 0 0 0 0.75rem rgb(255 225 90 / 0.35);
+  }
+  .sp-row-card {
+    display: flex;
+    min-height: 4.5rem;
+    align-items: center;
+    gap: min(0.875rem, 5vw);
+    border-radius: var(--radius-sp);
+    background: var(--color-sp-sheet);
+    padding: 0.75rem min(1rem, 5.5vw);
+    font-weight: 700;
+    line-height: 1.35;
+    box-shadow: var(--shadow-sp-card);
+    transition: transform 90ms;
+  }
+
+  /* ---- Thẻ nội dung: mỗi nhóm việc một thẻ, như app Android ---- */
+  .sp-panel {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    border-radius: var(--radius-sp-lg);
+    background: var(--color-sp-sheet);
+    padding: 1.5rem 1.25rem;
+    box-shadow: var(--shadow-sp-card);
+  }
+  .sp-panel > :only-child {
+    padding-block: 0 !important; /* thắng py-8 của EmptyState: nó tự chừa khoảng trên dưới, trong thẻ thì thừa */
+  }
+  .sp-row-card:hover {
+    background: var(--color-sp-tint);
+  }
+
   /* ---- Ô hỏi ---- */
   .sp-composer {
     display: grid;
-    border: 1.5px solid var(--color-sp-edge);
+    border: 2px solid var(--color-sp-edge);
     border-radius: var(--radius-sp-lg);
     background: var(--color-sp-sheet);
+    box-shadow: var(--shadow-sp-card);
     transition: border-color var(--sp-fast);
   }
   .sp-composer:focus-within {
-    border-color: var(--color-sp-ink);
+    border-color: var(--color-sp-deep);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sp-focus) 30%, transparent);
   }
   .sp-composer textarea {
@@ -201,7 +283,7 @@
     outline: none;
   }
   .sp-composer textarea::placeholder {
-    color: #667084;
+    color: #75574d;
     opacity: 1;
   }
   .sp-tools {
@@ -216,9 +298,15 @@
     align-content: center;
     justify-items: center;
     gap: 0.15rem;
-    font-size: var(--text-sp-sm);
+    font-size: min(var(--text-sp-sm), 4.2vw); /* chữ 200%: bốn nút không được đẩy trang ra sát mép phải */
     font-weight: 600;
     -webkit-tap-highlight-color: transparent;
+  }
+  .sp-tools svg {
+    color: var(--color-sp-stop);
+  }
+  .sp-tools > [aria-pressed="true"] svg {
+    color: inherit;
   }
   .sp-tools > * + * {
     border-left: 1px solid var(--color-sp-line);
@@ -233,7 +321,7 @@
     border-bottom-right-radius: calc(var(--radius-sp-lg) - 2px);
   }
   .sp-tools > [aria-pressed="true"] {
-    background: var(--color-sp-ink);
+    background: var(--color-sp-deep);
     color: var(--color-sp-on-ink);
   }
 
@@ -251,7 +339,7 @@
     min-height: 11rem;
     align-content: center;
     border-radius: var(--radius-sp-lg);
-    padding: 1.5rem 1.375rem;
+    padding: 1.5rem min(1.375rem, 5vw);
     outline: none !important; /* nhận tiêu điểm bằng mã để trình đọc màn hình đọc, không phải điều khiển */
     transition: background-color var(--sp-med);
   }
@@ -276,7 +364,7 @@
     box-shadow: inset 0 0 0 2px #75839a;
   }
   .sp-answer[data-level="pending"] {
-    background: var(--color-sp-ink);
+    background: var(--color-sp-deep);
     color: var(--color-sp-on-ink);
   }
   .sp-quote {
@@ -296,7 +384,7 @@
     font-weight: 600;
     color: var(--color-sp-stop-text);
     text-decoration: underline;
-    text-decoration-color: var(--color-sp-stop);
+    text-decoration-color: var(--color-sp-high);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.2em;
   }
@@ -349,7 +437,7 @@
     height: 2.5rem;
     place-items: center;
     border-radius: 999px;
-    background: var(--color-sp-ink);
+    background: var(--color-sp-deep);
     font-weight: 700;
     color: var(--color-sp-on-ink);
   }
@@ -375,7 +463,7 @@
     font-size: 1.0625rem;
     line-height: 1.6;
     overflow-wrap: anywhere;
-    box-shadow: 0 1px 2px rgb(20 39 63 / 0.12), 0 8px 24px rgb(20 39 63 / 0.1);
+    box-shadow: 0 1px 2px rgb(90 45 26 / 0.12), 0 8px 24px rgb(90 45 26 / 0.1);
   }
   @media print {
     body:has(.sp-paper) * {
@@ -436,15 +524,11 @@
     display: grid;
     grid-template-rows: auto 1fr auto;
     gap: 1.25rem;
-    background: var(--color-sp-ink);
-    padding: max(1rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+    background: var(--color-sp-paper);
+    padding: max(1rem, env(safe-area-inset-top)) max(min(1.25rem, 5vw), env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom)) max(min(1.25rem, 5vw), env(safe-area-inset-left));
     font-size: 1.25rem;
     line-height: 1.55;
-    color: var(--color-sp-on-ink);
-  }
-  html:has(.sp-pause),
-  body:has(.sp-pause) {
-    background: var(--color-sp-ink);
+    color: var(--color-sp-ink);
   }
   .sp-pause > * {
     width: 100%;
@@ -466,11 +550,15 @@
     overflow: hidden;
     min-height: 4rem;
     width: 100%;
-    border: 2px solid var(--color-sp-on-ink-mute);
+    padding: 0.625rem 0.75rem;
+    line-height: 1.3;
+    text-wrap: balance;
+    border: 2px solid var(--color-sp-edge);
+    background: var(--color-sp-sheet);
     border-radius: var(--radius-sp);
     font-size: 1.25rem;
     font-weight: 600;
-    color: var(--color-sp-on-ink);
+    color: var(--color-sp-ink);
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
@@ -481,7 +569,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--color-sp-ink-line);
+    background: #ffd6c2;
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 200ms;

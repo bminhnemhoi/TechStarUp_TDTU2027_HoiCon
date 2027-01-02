@@ -33,7 +33,7 @@ export function VideoCallScreen() {
   const callBack = (
     <div className="grid gap-3">
       {/* Bàn phím mở trống: app không đọc danh bạ, bác tự chọn số đã lưu. */}
-      <a href="tel:" className="sp-btn" data-variant="paper" data-size="xl">
+      <a href="tel:" className="sp-btn" data-variant="primary" data-size="xl">
         Mở điện thoại gọi lại
       </a>
       <p>Chạm Danh bạ, chọn tên người đó.</p>
@@ -45,11 +45,11 @@ export function VideoCallScreen() {
 
   return (
     <Frame
-      tone="ink"
+      tone="live"
       intro="Trợ lý AI SafePause. Tôi không xem cuộc gọi của bác."
       foot={
         <>
-          Họ bảo bác quay mặt, ngước lên? <strong className="text-sp-stop-glow">Đừng làm theo.</strong> Họ có thể quay lại mặt bác để mở tài khoản.
+          Họ bảo bác quay mặt, ngước lên? <strong className="text-sp-stop-text">Đừng làm theo.</strong> Họ có thể quay lại mặt bác để mở tài khoản.
         </>
       }
     >
@@ -135,7 +135,7 @@ export function VideoCallScreen() {
               <a
                 href={SMS}
                 className="sp-btn"
-                data-variant="paper"
+                data-variant="primary"
                 data-size="xl"
                 onClick={(event) => {
                   if (!("share" in navigator)) return; // không có bảng chia sẻ: để liên kết mở app tin nhắn

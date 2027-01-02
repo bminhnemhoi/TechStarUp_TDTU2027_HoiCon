@@ -39,7 +39,7 @@ export default function OrganisationsPage() {
   return (
     <>
       <div className="sp-slabs">
-        <div className="sp-slab sp-on-ink grid content-center gap-6 bg-sp-ink px-5 py-10 text-sp-on-ink lg:min-h-[34rem] lg:px-[clamp(2rem,4.6vw,4.75rem)]">
+        <div className="sp-slab sp-on-ink grid content-center gap-6 bg-sp-deep px-5 py-10 text-sp-on-ink lg:min-h-[34rem] lg:px-[clamp(2rem,4.6vw,4.75rem)]">
           <h1 className="font-serif text-sp-h1">Dạy cách dừng lại, trước khi có người mất tiền</h1>
           <p className="max-w-xl text-sp-lead text-sp-on-ink-mute">Cho trường học, ngân hàng và nơi làm việc. Chúng tôi đang tìm nơi chạy thử đầu tiên, và sẽ đo kết quả cùng bạn.</p>
           <ButtonLink href="#lien-he" variant="stop" size="lg" className="w-fit">

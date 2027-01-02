@@ -11,7 +11,7 @@ export default function NotFound() {
     <SpRoot>
       <SiteHeader />
       <main className="sp-slabs pb-[var(--sp-section)]">
-        <div className="sp-slab sp-on-ink grid content-center gap-5 bg-sp-ink px-5 py-12 text-sp-on-ink lg:min-h-[30rem] lg:px-[clamp(2rem,4.6vw,4.75rem)]">
+        <div className="sp-slab sp-on-ink grid content-center gap-5 bg-sp-deep px-5 py-12 text-sp-on-ink lg:min-h-[30rem] lg:px-[clamp(2rem,4.6vw,4.75rem)]">
           <h1 className="font-serif text-sp-h1">Không có trang này</h1>
           <p className="max-w-md text-sp-lead text-sp-on-ink-mute">Link có thể thiếu chữ, hoặc trang đã đổi chỗ.</p>
           <ButtonLink href="/" variant="paper" size="lg" className="w-fit">
