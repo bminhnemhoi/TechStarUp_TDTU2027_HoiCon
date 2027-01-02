@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
 import { levelOf, type AlertLevel } from "@/lib/sp/alerts";
 import { errorText, sp, type Me } from "@/lib/sp/api";
+import { signOut } from "@/lib/sp/device/push";
 import { clearStore } from "@/lib/sp/device/store";
 import { Icon, type IconName } from "../icons";
 import { Sheet, useToast } from "../overlay";
@@ -184,8 +185,8 @@ function Account({ me }: { me: Me }) {
   const { setMe } = useSession();
   const toast = useToast();
   const router = useRouter();
-  const [busy, setBusy] = useState<"name" | "export" | "logout" | "delete" | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [busy, setBusy] = useState<"name" | "password" | "export" | "logout" | "delete" | null>(null);
+  const [sheet, setSheet] = useState<"password" | "delete" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
   async function run(what: NonNullable<typeof busy>, work: () => Promise<void>) {
@@ -199,6 +200,10 @@ function Account({ me }: { me: Me }) {
       setBusy(null);
     }
   }
+  const closeSheet = () => {
+    setSheet(null);
+    setProblem(null);
+  };
   const leave = (wipe: boolean) => {
     if (wipe) clearStore(); // đăng xuất thì giữ số gọi nhanh: trang Khoảng dừng vẫn cần nó
     setMe(null);
@@ -216,7 +221,7 @@ function Account({ me }: { me: Me }) {
             change={(ai_processing) => ({ consents: { ai_processing } })}
           />
           <MeSwitch label="Lưu lịch sử kiểm" hint="Giữ chữ đã che và kết luận để bạn xem lại. Tắt thì xóa luôn những lượt đã lưu." confirmOff="Tắt lịch sử sẽ xóa luôn những lượt kiểm đã lưu, không lấy lại được. Bạn vẫn muốn tắt?" on={me.save_history} change={(history) => ({ save_history: history, consents: { history } })} />
-          <MeSwitch label="Gửi thông báo" hint="Báo khi người thân nhờ xem giúp hoặc trả lời. Bật trên từng máy ở mục Người thân." on={me.consents.push} change={(push) => ({ consents: { push } })} />
+          <MeSwitch label="Gửi thông báo" hint="Báo khi người thân cần bạn hoặc trả lời bạn, và khi điện thoại đã ghép ngừng bảo vệ. Bật trên từng máy ở mục Người thân." on={me.consents.push} change={(push) => ({ consents: { push } })} />
         </div>
       </Group>
 
@@ -257,26 +262,43 @@ function Account({ me }: { me: Me }) {
           >
             Tải dữ liệu của tôi
           </Button>
-          <Button variant="line" icon="logout" busy={busy === "logout"} busyText="Đang thoát" onClick={() => run("logout", async () => (await sp.post("/auth/logout"), leave(false)))}>
+          <Button variant="line" icon="lock" onClick={() => setSheet("password")}>
+            Đổi mật khẩu
+          </Button>
+          <Button variant="line" icon="logout" busy={busy === "logout"} busyText="Đang thoát" onClick={() => run("logout", async () => (await signOut(), leave(false)))}>
             Đăng xuất
           </Button>
         </div>
-        {problem && !deleting && (
+        {problem && !sheet && (
           <p role="alert" className="font-semibold text-sp-danger-text">
             {problem}
           </p>
         )}
-        <Button variant="quiet" icon="trash" className="-ml-3 w-fit text-sp-danger-text" onClick={() => setDeleting(true)}>
+        <Button variant="quiet" icon="trash" className="-ml-3 w-fit text-sp-danger-text" onClick={() => setSheet("delete")}>
           Xóa tài khoản
         </Button>
-        <Sheet
-          open={deleting}
-          onClose={() => {
-            setDeleting(false);
-            setProblem(null);
-          }}
-          title="Xóa tài khoản và mọi dữ liệu?"
-        >
+        <Sheet open={sheet === "password"} onClose={closeSheet} title="Đổi mật khẩu">
+          <p>Mọi máy khác đang đăng nhập bằng tài khoản này sẽ bị đăng xuất. Mất điện thoại thì làm việc này ngay.</p>
+          <form
+            className="grid gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const form = new FormData(event.currentTarget);
+              void run("password", async () => {
+                await sp.post("/auth/password", { current: form.get("current"), new: form.get("new") });
+                closeSheet();
+                toast("Đã đổi mật khẩu. Các máy khác đã bị đăng xuất.");
+              });
+            }}
+          >
+            <PasswordField label="Mật khẩu hiện tại" name="current" autoComplete="current-password" required maxLength={200} error={problem} />
+            <PasswordField label="Mật khẩu mới" hint="Ít nhất 10 ký tự. Một câu ngắn dễ nhớ là tốt nhất." name="new" autoComplete="new-password" required minLength={10} maxLength={200} />
+            <Button type="submit" busy={busy === "password"} busyText="Đang đổi">
+              Đổi mật khẩu
+            </Button>
+          </form>
+        </Sheet>
+        <Sheet open={sheet === "delete"} onClose={closeSheet} title="Xóa tài khoản và mọi dữ liệu?">
           <p>Lịch sử kiểm, vòng tin cậy và lời nhờ sẽ bị xóa, không lấy lại được. Nên tải dữ liệu về trước.</p>
           <form
             className="grid gap-4"

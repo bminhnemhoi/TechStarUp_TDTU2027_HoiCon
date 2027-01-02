@@ -23,6 +23,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from sqlalchemy import delete, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from hoicon.config import get_settings
 from hoicon.db.session import get_sessionmaker
@@ -34,7 +35,7 @@ logger = logging.getLogger(__name__)
 _HOSTS = ("fcm.googleapis.com", "updates.push.services.mozilla.com", "web.push.apple.com")
 _HOST_SUFFIXES = (".push.services.mozilla.com", ".push.apple.com", ".notify.windows.com")
 TTL_S = 24 * 3600
-TIMEOUT_S = 5.0
+TIMEOUT_S = 3.0  # cả lượt gửi, không phải từng pha: app Android chỉ chờ câu trả lời 6 giây
 MAX_FAILURES = 5
 RECORD_SIZE = 4096
 
@@ -123,29 +124,46 @@ def _authorization(endpoint: str) -> str:
 
 
 async def _send(http: httpx.AsyncClient, sub: SpPushSub, payload: bytes) -> int:
-    """⇒ mã HTTP; 0 = không tới được."""
+    """⇒ mã HTTP; 0 = không tới được, hoặc quá hạn nên không biết."""
     try:
-        response = await http.post(
-            sub.endpoint,
-            content=encrypt(payload, sub.p256dh, sub.auth),
-            headers={
-                "Authorization": _authorization(sub.endpoint),
-                "Content-Encoding": "aes128gcm",
-                "Content-Type": "application/octet-stream",
-                "TTL": str(TTL_S),
-                "Urgency": "high",
-            },
-        )
-    except httpx.HTTPError as exc:
+        async with asyncio.timeout(TIMEOUT_S):
+            response = await http.post(
+                sub.endpoint,
+                content=encrypt(payload, sub.p256dh, sub.auth),
+                headers={
+                    "Authorization": _authorization(sub.endpoint),
+                    "Content-Encoding": "aes128gcm",
+                    "Content-Type": "application/octet-stream",
+                    "TTL": str(TTL_S),
+                    "Urgency": "high",
+                },
+            )
+    except (httpx.HTTPError, TimeoutError) as exc:
         logger.warning("push: %s", type(exc).__name__)
         return 0
     return response.status_code
 
 
+async def has_device(user_id: uuid.UUID, session: AsyncSession | None = None) -> bool:
+    """Người này còn máy nào bật thông báo không. Đang trong giao dịch thì truyền `session`, đừng mượn thêm kết nối."""
+    query = select(SpPushSub.id).where(SpPushSub.user_id == user_id, SpPushSub.disabled_at.is_(None)).limit(1)
+    if session is not None:
+        return await session.scalar(query) is not None
+    async with get_sessionmaker()() as own:
+        return await own.scalar(query) is not None
+
+
 async def send_to(
-    user_ids: Sequence[uuid.UUID], *, title: str, body: str, url: str, client: httpx.AsyncClient | None = None
+    user_ids: Sequence[uuid.UUID],
+    *,
+    title: str,
+    body: str,
+    url: str,
+    tag: str | None = None,
+    client: httpx.AsyncClient | None = None,
 ) -> int:
-    """Gửi tới mọi máy đã bật thông báo của những người này ⇒ số máy nhận được."""
+    """Gửi tới mọi máy đã bật thông báo của những người này ⇒ số máy nhận được. Cùng `tag` thì thông báo sau thay thông
+    báo trước mà không kêu lại: chỉ dùng cho tin gửi lại, đừng dùng cho lời nhờ."""
     if not user_ids or not configured():
         return 0
     async with get_sessionmaker()() as session:
@@ -156,7 +174,7 @@ async def send_to(
         )
     if not subs:
         return 0
-    payload = json.dumps({"title": title, "body": body, "url": url}, ensure_ascii=False).encode()
+    payload = json.dumps({"title": title, "body": body, "url": url, "tag": tag}, ensure_ascii=False).encode()
     http = client or httpx.AsyncClient(timeout=TIMEOUT_S, follow_redirects=False)
     try:
         codes = await asyncio.gather(*(_send(http, sub, payload) for sub in subs))
@@ -165,7 +183,9 @@ async def send_to(
             await http.aclose()
     gone = [sub.id for sub, code in zip(subs, codes, strict=True) if code in (404, 410)]
     sent = [sub.id for sub, code in zip(subs, codes, strict=True) if 200 <= code < 300]
-    failed = [sub.id for sub in subs if sub.id not in gone and sub.id not in sent]
+    # Chỉ đếm khi dịch vụ đẩy thật sự từ chối. Máy chủ mất mạng (mã 0) mà cũng đếm thì 5 lượt là mất đăng ký còn tốt.
+    unknown = [sub.id for sub, code in zip(subs, codes, strict=True) if code == 0]
+    failed = [sub.id for sub in subs if sub.id not in (*gone, *sent, *unknown)]
     async with get_sessionmaker().begin() as session:
         if gone:  # người dùng đã gỡ app hoặc tắt thông báo ở máy đó
             await session.execute(delete(SpPushSub).where(SpPushSub.id.in_(gone)))

@@ -10,7 +10,7 @@ import { readStore, writeStore } from "@/lib/sp/device/store";
 import { useAsk } from "@/lib/sp/use-ask";
 import { SAMPLES } from "../ask-box";
 import { PauseMark } from "../brand";
-import { Icon } from "../icons";
+import { Icon, type IconName } from "../icons";
 import { Button, Checkbox } from "../ui";
 import { Answer } from "./answer";
 import { WaitingForFamily } from "./ask-family";
@@ -35,6 +35,10 @@ async function detectKind(text: string): Promise<CheckKind> {
 
 /** Phím tắt iPhone chuyển chữ qua địa chỉ: dài hơn mức này thì cắt và báo rõ (R6). */
 const SHORTCUT_MAX = 2000;
+const GUIDES: { href: string; icon: IconName; label: string }[] = [
+  { href: "/goi-video", icon: "video", label: "Người thân gọi video hỏi tiền" },
+  { href: "/app/thu-tuc", icon: "edit", label: "Làm thủ tục đúng kênh" },
+];
 const money = new Intl.NumberFormat("vi-VN");
 
 export function AskScreen() {
@@ -335,8 +339,18 @@ export function AskScreen() {
         )}
       </form>
 
+      <nav aria-label="Hướng dẫn mở được khi mất mạng" className="border-t border-sp-line text-sp-lead font-semibold">
+        {GUIDES.map(({ href, icon, label }) => (
+          <a key={href} href={href} className="flex min-h-16 items-center gap-2.5 border-b border-sp-line py-2">
+            <Icon name={icon} size={24} className="flex-none text-sp-stop" />
+            <span className="min-w-0 flex-1">{label}</span>
+            <Icon name="chevron-right" className="flex-none" />
+          </a>
+        ))}
+      </nav>
+
       {!text && (
-        <div className="grid gap-2.5 border-t border-sp-line pt-5">
+        <div className="grid gap-2.5">
           <p className="text-sp-mute">Chưa có tin nào? Thử một tin mẫu:</p>
           <div className="flex flex-wrap gap-2">
             {SAMPLES.map((sample) => (

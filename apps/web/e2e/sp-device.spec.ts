@@ -6,7 +6,9 @@ import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { extractLinks, hashPhone, maskText, prepare, toE164 } from "../src/lib/sp/device/mask";
 import { crc16, parseVietQr } from "../src/lib/sp/device/qr";
+import { localResult } from "../src/lib/sp/device/local-result";
 import { scan } from "../src/lib/sp/device/rules";
+import { PROCEDURES } from "../src/lib/sp/procedures";
 
 const fixture = (name: string) =>
   JSON.parse(readFileSync(path.join(__dirname, "../../../docs/schemas/fixtures", name), "utf8"));
@@ -67,6 +69,31 @@ test("luật trên máy cho cùng kết quả với máy chủ", () => {
     expect(mine, JSON.stringify(row.text)).toEqual({ level: row.level, category: row.category, score: row.score, codes: row.codes, signals: row.signals });
   }
   console.log(rows.length, "ca khớp");
+});
+
+// Chờ máy chủ thì chưa kết tội link; mất mạng thì không còn ai tra hộ nên link ngoài sổ chính thức phải bị tính.
+test("mất mạng: link lạ bị tính, trang chính thức và .gov.vn thì không", async () => {
+  const text = (link: string) => `Vietcombank: Tài khoản của bạn vừa đăng nhập ở thiết bị lạ. Nếu không phải bạn, vào ${link} để hủy`;
+  const levels = async (link: string) => {
+    const p = await prepare(text(link));
+    return [localResult(p).level, localResult(p, true).level];
+  };
+  const [waiting, offline] = await levels("http://vietcombank-huy.top");
+  expect(waiting).toBe("unknown");
+  expect(["high", "critical"]).toContain(offline);
+  expect((await levels("https://vietcombank.com.vn@vietcombank-huy.top/a"))[1]).toBe(offline);
+  for (const good of ["https://portal.vietcombank.com.vn/a", "https://dichvucong.gov.vn"]) expect((await levels(good))[1], good).toBe("unknown");
+});
+
+test("làm thủ tục đúng kênh: đủ nguồn có ngày, số gọi được, không nói an toàn, có trong danh sách mở khi mất mạng", () => {
+  const worker = readFileSync(path.join(__dirname, "../public/sw.js"), "utf8");
+  for (const topic of PROCEDURES) {
+    expect(topic.steps, topic.id).toHaveLength(3);
+    for (const { source } of [...topic.never, ...topic.scams]) expect(source, topic.id).toMatch(/, \d{1,2}\/20\d{2}$/);
+    for (const { kind, value } of topic.official) if (kind === "hotline" && value !== "banks:*") expect(value.replace(/\s/g, ""), topic.id).toMatch(/^\d{4,10}$/);
+    expect(JSON.stringify(topic), topic.id).not.toMatch(/an toàn/i);
+    expect(worker, "public/sw.js thiếu mục này trong TOPICS").toContain(`"${topic.id}"`);
+  }
 });
 
 test("giải mã VietQR: ngân hàng, số tài khoản, số tiền, nội dung, mã kiểm", () => {

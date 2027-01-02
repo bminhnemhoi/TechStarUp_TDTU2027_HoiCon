@@ -39,6 +39,11 @@ def test_every_run_makes_a_different_token(capsys: pytest.CaptureFixture[str]) -
     assert first != second
 
 
+def test_a_partner_token_goes_to_the_connect_list_only(capsys: pytest.CaptureFixture[str]) -> None:
+    out = run(capsys, "new", "--server", "connect", "--client", "ngan-hang-minh-hoa")[1]
+    assert "HOICON_MCP_CONNECT_CLIENTS={" in out and "HOICON_MCP_THREAT_CLIENTS" not in out
+
+
 @pytest.mark.parametrize("bad", ["", "Có Dấu", "a b", "x" * 33, "../etc", 'a"b'])
 def test_client_name_is_validated(bad: str, capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exc:

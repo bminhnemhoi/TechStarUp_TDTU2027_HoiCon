@@ -167,8 +167,11 @@ export function AskFamily({ kind, message, isDrill = false, checkId, auto, initi
   const { me } = useSession();
   const { button } = ASK[kind];
   const says = isDrill ? `[DIỄN TẬP] Không có chuyện thật. ${ASK[kind].says}` : ASK[kind].says;
-  const [sent, setSent] = useState<Sent | null>(initial);
-  const [byItself, setByItself] = useState(initial !== null);
+  const [made, setMade] = useState<Sent | null>(null);
+  const [wasAuto, setWasAuto] = useState(false);
+  // Lượt tự báo của màn trước có thể về sau khi màn này đã mở: đọc thẳng `initial`, đừng chép vào state.
+  const sent = made ?? initial;
+  const byItself = made ? wasAuto : initial !== null;
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<unknown>(null);
   const { alert } = useAlert(sent?.id ?? null);
@@ -177,11 +180,15 @@ export function AskFamily({ kind, message, isDrill = false, checkId, auto, initi
   useEffect(() => {
     if (!auto || isDrill || tried.current) return;
     tried.current = true;
-    void autoAlert(auto, { kind, checkId, message }).then((made) => {
-      if (!made) return; // chưa bật, mất mạng hay quá lượt: nút tự bấm vẫn ở đó
-      writeStore("waiting", { id: made.id, url: made.url, at: Date.now() });
-      setByItself(true);
-      setSent(made);
+    void autoAlert(auto, { kind, checkId, message }).then((result) => {
+      if (!result) return; // mức đã chọn không cho tự báo
+      if (typeof result === "string") {
+        const text = result === "unsure" ? "Chưa chắc đã báo được cho người thân. Bạn gọi cho họ nhé." : "Chưa báo được cho người thân. Bạn gọi cho họ, hoặc có mạng thì bấm nút trên để gửi.";
+        return setProblem(new SpApiError(0, text, "auto"));
+      }
+      writeStore("waiting", { id: result.id, url: result.url, at: Date.now() });
+      setWasAuto(true);
+      setMade(result);
     });
   }, [auto, isDrill, kind, checkId, message]);
 
@@ -191,7 +198,7 @@ export function AskFamily({ kind, message, isDrill = false, checkId, auto, initi
     try {
       const made = await sendAlert({ kind, checkId, message, isDrill });
       if (!isDrill) writeStore("waiting", { id: made.id, url: made.url, at: Date.now() });
-      setSent(made);
+      setMade(made);
       // Điện thoại: mở luôn bảng chia sẻ, bớt một lần bấm. Trình duyệt không cho thì vẫn còn nút bên dưới.
       if (!isDrill && "share" in navigator && matchMedia("(pointer: coarse)").matches) navigator.share({ text: says, url: made.url }).catch(() => {});
     } catch (error) {
@@ -201,6 +208,7 @@ export function AskFamily({ kind, message, isDrill = false, checkId, auto, initi
     }
   }
 
+  const circle = me?.circle?.name ?? "vòng tin cậy";
   if (!sent)
     return (
       <div className="grid gap-2">
@@ -229,12 +237,13 @@ export function AskFamily({ kind, message, isDrill = false, checkId, auto, initi
     <section aria-label={button} className={alert?.replies.length ? "grid gap-5" : "grid gap-5 rounded-sp-lg border-2 border-sp-ink p-5"}>
       {(byItself || sent.pushed > 0) && (
         <p className="flex items-center gap-2 font-semibold" role={byItself ? "status" : undefined}>
-          <Icon name="bell" className="flex-none" />
+          <Icon name={sent.pushed ? "bell" : "alert"} className="flex-none" />
           <span>
-            {byItself ? "SafePause đã tự báo cho " : "Đã báo cho "}
-            {sent.pushed > 0 ? `${sent.pushed} người trong ` : ""}
-            {me?.circle?.name ?? "vòng tin cậy"}
-            {byItself ? " theo mức bạn chọn trong Cài đặt." : "."}
+            {sent.pushed === 0
+              ? `Đã lưu lời nhắn cho ${circle}, nhưng chưa máy nào kêu. Gửi link bên dưới hoặc gọi cho họ.`
+              : byItself
+                ? `SafePause đã tự báo cho người thân trong ${circle} theo mức bạn chọn trong Cài đặt.`
+                : `Đã báo cho người thân trong ${circle}.`}
           </span>
         </p>
       )}

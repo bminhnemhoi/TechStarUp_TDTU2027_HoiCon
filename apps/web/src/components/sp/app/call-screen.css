@@ -97,6 +97,9 @@
     font-weight: 700;
     color: var(--color-sp-stop-text);
   }
+  .sp-call[data-tone="ink"] .sp-call-steps ::marker {
+    color: var(--color-sp-stop-glow);
+  }
 
   /* Tấm biển: chữ chiếm cả màn, đọc được từ 2 m. Cỡ chữ theo khung nhìn nên không đổi theo chế độ chữ lớn. */
   .sp-call-sign {

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { errorText, sp } from "@/lib/sp/api";
+import { errorText } from "@/lib/sp/api";
+import { signOut } from "@/lib/sp/device/push";
 import { Logo } from "../brand";
 import { useToast } from "../overlay";
 import { Button } from "../ui";
@@ -32,10 +33,10 @@ export function AdminNav({ name }: { name: string }) {
     if (strip && current) strip.scrollLeft = current.offsetLeft - strip.clientWidth / 3;
   }, [path]);
 
-  async function signOut() {
+  async function leave() {
     setBusy(true);
     try {
-      await sp.post("/auth/logout");
+      await signOut();
       router.push("/");
     } catch (error) {
       setBusy(false);
@@ -50,7 +51,7 @@ export function AdminNav({ name }: { name: string }) {
           <Logo onInk height={28} />
         </Link>
         <p className="mt-4 text-sp-sm text-sp-on-ink-mute max-lg:hidden">Quản trị: {name}</p>
-        <Button variant="quiet" size="sm" icon="logout" busy={busy} onClick={signOut} className="!text-sp-on-ink lg:hidden">
+        <Button variant="quiet" size="sm" icon="logout" busy={busy} onClick={leave} className="!text-sp-on-ink lg:hidden">
           Đăng xuất
         </Button>
       </div>
@@ -61,7 +62,7 @@ export function AdminNav({ name }: { name: string }) {
           </Link>
         ))}
       </nav>
-      <Button variant="line" size="sm" icon="logout" busy={busy} busyText="Đang thoát" onClick={signOut} className="mx-3 mt-auto w-fit max-lg:hidden">
+      <Button variant="line" size="sm" icon="logout" busy={busy} busyText="Đang thoát" onClick={leave} className="mx-3 mt-auto w-fit max-lg:hidden">
         Đăng xuất
       </Button>
     </div>

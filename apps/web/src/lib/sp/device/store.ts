@@ -14,6 +14,8 @@ export type Stored = {
   golden: { bank: string; done: string[] };
   /** Lần nhờ người thân gần nhất, để còn thấy câu trả lời khi trình duyệt đóng trang giữa chừng. */
   waiting: { id: string; url: string; at: number };
+  /** Mã tài khoản đã bấm Bật thông báo ở máy này: người khác đăng nhập vào thì máy không tự kêu theo họ. */
+  "push-user": string;
 };
 
 export function readStore<K extends keyof Stored>(key: K): Stored[K] | null {

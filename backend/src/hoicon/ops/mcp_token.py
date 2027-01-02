@@ -1,6 +1,7 @@
-"""Sinh token Bearer cho `/mcp/threat` (spec 003, FR-008):
+"""Sinh token Bearer cho `/mcp/threat` (spec 003, FR-008) hoặc `/mcp/connect` (`--server connect`):
 
     uv run --directory backend python -m hoicon.ops.mcp_token new --client claude-team
+    uv run --directory backend python -m hoicon.ops.mcp_token new --server connect --client ngan-hang-minh-hoa
 
 In token MỘT lần (hiển thị cho người dùng, không lưu ở đâu) và một dòng cấu hình chỉ chứa SHA-256 của token để
 người dùng TỰ dán vào `backend/.env` — lệnh này không đọc, không ghi `.env` hay tệp nào. Thu hồi: xóa client khỏi
@@ -26,7 +27,9 @@ def _client(value: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("new", help="sinh token mới cho một client").add_argument("--client", required=True, type=_client)
+    new = sub.add_parser("new", help="sinh token mới cho một client")
+    new.add_argument("--client", required=True, type=_client)
+    new.add_argument("--server", choices=("threat", "connect"), default="threat")
     args = parser.parse_args(argv)
     token = secrets.token_urlsafe(32)  # 32 byte ngẫu nhiên
     digest = hashlib.sha256(token.encode()).hexdigest()
@@ -35,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         "Dán dòng sau vào backend/.env (chỉ chứa hash; client khác thì gộp vào cùng đối tượng), rồi khởi động lại API:"
     )
-    print(f"HOICON_MCP_THREAT_CLIENTS={json.dumps({args.client: digest})}")
+    print(f"HOICON_MCP_{args.server.upper()}_CLIENTS={json.dumps({args.client: digest})}")
     return 0
 
 

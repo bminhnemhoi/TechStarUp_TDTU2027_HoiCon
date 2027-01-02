@@ -41,7 +41,7 @@ from hoicon.channels.zalo import mock_allowed
 from hoicon.channels.zalo_poll import local_poll
 from hoicon.config import get_settings
 from hoicon.db.session import get_engine
-from hoicon.mcp_servers import threat
+from hoicon.mcp_servers import connect, threat
 from hoicon.mcp_servers.auth import McpGuard
 from hoicon.safepause import deps as safepause_deps
 from hoicon.safepause.routers import ROUTERS as SAFEPAUSE_ROUTERS
@@ -71,6 +71,7 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     feeds_enabled = settings.url_feeds_enabled and settings.env.strip().lower() not in {"test", "ci"}
     async with (
         threat.mcp.session_manager.run(),
+        connect.mcp.session_manager.run(),
         background_worker(settings.run_worker),
         handoffs(settings.env.strip().lower() not in {"test", "ci"}),
         local_poll(settings),
@@ -123,6 +124,14 @@ app.include_router(webhooks.router)  # cùng route với ứng dụng con `hoico
 app.mount(
     "/mcp/threat",
     McpGuard(threat.mcp.streamable_http_app(streamable_http_path="/", stateless_http=True, json_response=True)),
+)
+# /mcp/connect: bản mẫu cho ứng dụng đối tác. Cùng guard, danh sách client RIÊNG (rỗng ⇒ 401).
+app.mount(
+    "/mcp/connect",
+    McpGuard(
+        connect.mcp.streamable_http_app(streamable_http_path="/", stateless_http=True, json_response=True),
+        clients=lambda: get_settings().mcp_connect_clients,
+    ),
 )
 
 

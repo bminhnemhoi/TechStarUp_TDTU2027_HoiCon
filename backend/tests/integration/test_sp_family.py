@@ -13,7 +13,7 @@ from uuid import UUID
 
 import httpx
 import pytest
-from sp_support import Browser, SpWorld
+from sp_support import PASSWORD, Browser, SpWorld
 from sqlalchemy import select, text, update
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
@@ -459,6 +459,52 @@ async def test_push_goes_to_the_circle_without_message_text(sp: SpWorld, vapid: 
         assert await session.scalar(select(SpPushSub).where(SpPushSub.endpoint == ENDPOINT + tail)) is None
 
 
+async def test_only_a_refusal_ends_a_push_subscription(sp: SpWorld, vapid: SimpleNamespace) -> None:
+    """Máy chủ mất mạng bao nhiêu lượt cũng không được xóa đăng ký của người thân."""
+    son = await sp.user("Con")
+    await son.post("/push/subscribe", subscription(vapid, son.me["id"]))
+
+    async def tries(handler: Any) -> bool:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            for _ in range(push.MAX_FAILURES):
+                assert await push.send_to([son.me["id"]], title="T", body="B", url="/app", client=client) == 0
+        return await push.has_device(UUID(son.me["id"]))
+
+    def offline(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("mất mạng", request=request)
+
+    assert await tries(offline)
+    assert not await tries(lambda _: httpx.Response(500))
+
+
+async def test_the_next_person_never_waits_for_someone_without_a_device(
+    sp: SpWorld, vapid: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner, silent, broken, last = [await sp.user(label) for label in ("Mẹ", "Chưa bật", "Lỗi mạng", "Út")]
+    for person in (silent, broken, last):
+        await sp.link(owner, person)
+    await broken.post("/push/subscribe", subscription(vapid, broken.me["id"]))
+
+    reached = 1
+    called: list[str] = []
+
+    async def record(people: list[UUID], **message: Any) -> int:
+        called.extend(str(person) for person in people)
+        return reached
+
+    monkeypatch.setattr(push, "send_to", record)
+    made, _ = await ask(owner)
+    path = f"/alerts/{made['id']}"
+    # Người đầu chưa bật thông báo: máy người kế kêu ngay trong lượt gửi, nên câu trả lời cho mẹ nói đúng là đã kêu.
+    assert made["delivered"]["push"] == 1 and called == [broken.me["id"]]
+    assert (await silent.get(path)).status_code == (await broken.get(path)).status_code == 200
+
+    reached = 0  # có máy mà gửi lỗi: vẫn chờ 2 phút, kẻo mất mạng là báo trượt cả nhà
+    made, _ = await ask(owner)
+    assert made["delivered"]["push"] == 0 and not await notify.advance_due()
+    assert (await last.get(f"/alerts/{made['id']}")).status_code == 404
+
+
 async def test_alert_push_says_it_is_ai_and_never_carries_the_text(
     sp: SpWorld, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -574,6 +620,37 @@ async def test_push_subscription_is_validated_and_removable(sp: SpWorld, vapid: 
     assert (await user.get("/me")).json()["consents"]["push"] is True
     assert (await user.delete("/push/subscribe", {"endpoint": good["endpoint"]})).status_code == 204
     assert (await user.get("/me")).json()["consents"]["push"] is False
+    # Máy kia còn mở trang cũ rồi tự khai lại: không được bật lại điều người dùng vừa tắt.
+    again = await user.post("/push/subscribe", good | {"resync": True})
+    assert (again.status_code, again.json()["code"]) == (409, "push_off")
+    assert (await user.get("/me")).json()["consents"]["push"] is False
+    assert not await push.has_device(UUID(user.me["id"]))
+
+
+async def test_signing_out_silences_this_device_without_withdrawing_consent(
+    sp: SpWorld, vapid: SimpleNamespace
+) -> None:
+    son, other = await sp.user("Con"), await sp.user("Khác")
+    mine, theirs = subscription(vapid, son.me["id"]), subscription(vapid, other.me["id"])
+    await son.post("/push/subscribe", mine)
+    await other.post("/push/subscribe", theirs)
+    assert (await son.post("/auth/logout", {"endpoint": theirs["endpoint"]})).status_code == 204
+    assert await push.has_device(UUID(other.me["id"]))  # không gỡ được của người khác
+
+    await son.post("/auth/login", {"email": son.email, "password": PASSWORD})
+    assert (await son.post("/auth/logout", {"endpoint": mine["endpoint"]})).status_code == 204
+    assert not await push.has_device(UUID(son.me["id"]))
+    await son.post("/auth/login", {"email": son.email, "password": PASSWORD})
+    assert (await son.get("/me")).json()["consents"]["push"] is True
+    assert (await son.post("/push/subscribe", mine | {"resync": True})).status_code == 200
+    assert await push.has_device(UUID(son.me["id"]))
+
+    async with get_sessionmaker().begin() as session:  # phiên hết hạn rồi mới bấm Đăng xuất
+        await session.execute(
+            update(SpSession).where(SpSession.user_id == son.me["id"]).values(expires_at=datetime.now(UTC))
+        )
+    assert (await son.post("/auth/logout", {"endpoint": mine["endpoint"]})).status_code == 204
+    assert not await push.has_device(UUID(son.me["id"]))
 
 
 async def test_pause_events_are_only_statistics(sp: SpWorld) -> None:
@@ -626,7 +703,10 @@ async def test_auto_alert_needs_the_matching_consent(sp: SpWorld, monkeypatch: p
     assert opened.json()["code"] == "no_consent"  # mức 2 không kéo theo mức 3
     await mother.patch("/me", {"consents": {"alert_open": True}})
     assert (await mother.post("/alerts", {"kind": "help", "auto": "open"})).status_code == 201
-    assert sent[-1]["body"] == "Mẹ vừa bấm nút dừng của SafePause. Gọi hỏi thăm ngay nhé."
+    assert sent[-1]["body"] == "Màn dừng của SafePause vừa mở trên máy của Mẹ. Gọi hỏi thăm nhé."
+    # App Android gửi cùng `kind` này cả khi chỉ mở app ngân hàng sau cuộc gọi lạ: không kể dấu hiệu chưa chắc có.
+    assert (await mother.post("/alerts", {"kind": "pause", "auto": "risk"})).status_code == 201
+    assert sent[-1]["body"] == "Mẹ đang ở tình huống dễ bị lừa chuyển tiền. Gọi ngay nhé."
 
     await mother.patch("/me", {"consents": {"alert_risk": False, "alert_open": False}})
     assert (await mother.post("/alerts", auto_check)).json()["code"] == "no_consent"

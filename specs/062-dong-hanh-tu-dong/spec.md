@@ -158,7 +158,7 @@ máy ảo); hãng điện thoại có thể sửa AudioPolicy.
 | Từ khóa | `Spotter.kt`, luật tất định, 6 nhóm (xưng cơ quan, dọa bắt, đòi tiền, đòi mã, giữ bí mật, cài app). Đỏ = cụm đặc trưng (ví dụ "cảnh sát an ninh", "tài khoản an toàn") hoặc ≥ 2 nhóm, gộp qua các câu của cuộc gọi |
 | Cảnh báo | Thẻ `TYPE_ACCESSIBILITY_OVERLAY` hiện đúng cụm vừa nghe + rung + nút "Bật loa ngoài"; không che nút cúp máy |
 | Báo người thân | Mức 1: đỏ ⇒ `POST /v2/alerts {kind: pause, auto: risk}` (mức `high`); mức 2: thêm `{kind: help, auto: call}` khi nghe máy số lạ (đồng ý riêng `alert_call`, câu đẩy không nói "lừa đảo"); mức 0: nút tự bấm. Máy chủ kiểm sổ đồng ý. Thẻ chỉ nói "đã gửi" khi máy chủ nhận và vòng tin cậy có người; lỗi/phiên hết hạn thì nói rõ + nút "Thử báo lại" |
-| Đăng nhập | `POST /v2/auth/app-token` ⇒ token phiên, gửi `Authorization: Bearer` (không cookie nên không cần kiểm cùng nguồn) |
+| Đăng nhập | `POST /v2/auth/app-token` ⇒ token phiên, gửi `Authorization: Bearer` (không cookie nên không cần kiểm cùng nguồn). Token đã thu hồi hay hết hạn ⇒ 401 `unauthorized` ở mọi đường `/v2`, kể cả đường cho khách: app không được tưởng đã báo người thân |
 | Sau cuộc gọi | "Đánh dấu lừa đảo" ⇒ lưu h1 trên máy; lần sau số đó gọi, thẻ chuông chuyển đỏ |
 | Đồng ý | Sổ chỉ-ghi-thêm trên máy + mục `listen_calls`, `listen_all` (đồng ý riêng, câu chữ riêng), `alert_call` trong `sp_consents` (migration 0019, văn bản `2026-12-21c`). Đổi câu chữ ⇒ tăng `LISTEN_TEXT_VERSION`, app hỏi lại |
 | An toàn bản phát hành | Khóa cứng máy chủ (chỉ bản debug sửa được), chỉ HTTPS, mô hình nằm trong APK, không sao lưu/chuyển máy, thẻ cao ≤ ½ màn hình (chữ cuộn, nút luôn hiện), thẻ đầu mỗi cuộc gọi có "Đây là trợ lý AI SafePause", thôi nghe sau 3 giờ |
@@ -214,6 +214,11 @@ Giữ ba mức tự báo. Mỗi lần báo tạo một lời nhắn. Máy chủ 
 [thứ tự ưu tiên](../../docs/API.md) rồi thời điểm tham gia. Người đầu được báo ngay, người thứ hai sau ít nhất
 120 giây chưa xem, người thứ ba sau ít nhất 120 giây tiếp theo. Khi chạy lại máy chủ, xử lý từng lượt tới hạn.
 Gỡ người nhận, rút đồng ý hoặc hết hạn phải được tôn trọng cả khi cảnh báo đã tạo.
+Người tới lượt chưa bật thông báo ở máy nào và không đang mở trang thì chuyển lượt ngay (P2-26).
+
+Màn dừng chỉ nói "đã báo" khi ít nhất một máy của người thân đã nhận. Đã lưu mà chưa máy nào kêu, hoặc chưa gửi được,
+thì nói đúng như vậy và nhắc tự gọi. Lượt chắc chắn chưa tới máy chủ (mất mạng, bị từ chối) được gửi lại ở dấu hiệu
+kế tiếp; lượt không chắc thì không gửi lần hai.
 
 Web chỉ gửi xác nhận khi phần tóm tắt đã hiện trong cửa sổ đang hoạt động liên tục một giây. Thành viên
 đã nhận mở xem hoặc trả lời thì dừng chuyển tiếp. Khách qua đường dẫn không thể làm dừng luồng này.

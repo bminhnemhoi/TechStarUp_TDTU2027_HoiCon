@@ -2,6 +2,7 @@
 # Sao lưu mã hóa Postgres của HỏiCon (spec 034). Chạy từ thư mục gốc repo:
 #   bash scripts/backup.sh               # sao lưu + xoay vòng (giữ 7 bản ngày + 4 bản tuần)
 #   bash scripts/backup.sh restore-check # khôi phục bản mới nhất vào DB tạm hoicon_restore_check rồi kiểm
+#   bash scripts/backup.sh restore --to <csdl_rỗng> [--file <tệp>]   # khôi phục THẬT (docs/setup/BACKUP.md)
 # Cần: docker (container Postgres, tên trong HOICON_BACKUP_CONTAINER), HOICON_BACKUP_KEY_<kid> trong backend/.env.
 # Lịch chạy (cron/systemd timer) và nơi lưu ngoài máy thuộc spec 012; xem docs/setup/BACKUP.md.
 set -euo pipefail
@@ -18,11 +19,14 @@ case "${1:-backup}" in
   restore-check)
     run restore-check
     ;;
+  restore)
+    run restore "${@:2}"
+    ;;
   rotate)
     run rotate "${@:2}"
     ;;
   *)
-    echo "Dùng: scripts/backup.sh [backup|restore-check|rotate [--dry-run]]" >&2
+    echo "Dùng: scripts/backup.sh [backup|restore-check|restore --to <csdl_rỗng> [--file <tệp>]|rotate [--dry-run]]" >&2
     exit 2
     ;;
 esac

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>SafePause · Poster A1 Chung kết</title>
+<!-- Poster A1 dọc 594 × 841 mm, khung 2245 × 3179 px CSS. Xuất: python -X utf8 build.py chung-ket
+     Thay ảnh Hiếu, Luân: đặt ../assets/team/hieu-color.jpg và luan-color.jpg (640 × 800) rồi dựng lại. -->
+<style>
+@font-face { font-family: BVP; src: url("../assets/fonts/BeVietnamPro-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: BVP; src: url("../assets/fonts/BeVietnamPro-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: BVP; src: url("../assets/fonts/BeVietnamPro-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: BVP; src: url("../assets/fonts/BeVietnamPro-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: BVP; src: url("../assets/fonts/BeVietnamPro-ExtraBold.ttf"); font-weight: 800; }
+:root { --bg: #FFF6F0; --peach: #FFE9DD; --ink: #1A1626; --muted: #5A3E36; --green: #0A4F46; --mint: #E3F1EE; --yellow: #FFE15A; --cream: #FFF3C2; --warn: #8C2F10; --rust: #C4561D; --line: #E9CFC2; --pad: 72px; }
+@page { size: 594mm 841mm; margin: 0; }
+* { box-sizing: border-box; margin: 0; }
+html, body { background: #777; }
+.poster { width: 2245px; height: 3179px; margin: 0 auto; background: var(--bg); color: var(--ink); font: 400 29px/1.35 BVP, sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+b { font-weight: 700; }
+.top { flex: none; background: #fff; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 12px var(--pad); border-bottom: 8px solid var(--green); }
+.top .tdtu { height: 118px; }
+.top .khoa { height: 134px; justify-self: end; }
+.top div { text-align: center; }
+.top b { display: block; font-size: 44px; color: var(--green); font-weight: 800; }
+.top span { font-size: 27px; color: var(--muted); }
+.hero { flex: none; position: relative; height: 520px; background: var(--green); color: #fff; overflow: hidden; }
+.hero .photo { position: absolute; right: 0; top: 0; width: 960px; height: 520px; object-fit: cover; object-position: 60% 22%; clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%); }
+.hero .in { position: absolute; left: var(--pad); top: 34px; width: 1260px; }
+.hero h1 { font-size: 160px; line-height: 1; font-weight: 800; letter-spacing: -.03em; display: flex; align-items: center; gap: 34px; }
+.hero h1 svg { width: 124px; height: 136px; }
+.hero h2 { font-size: 52px; line-height: 1.18; font-weight: 700; margin: 16px 0 20px; white-space: nowrap; }
+.hero .tag { display: inline-block; background: var(--yellow); color: var(--ink); font-size: 46px; font-weight: 800; border-radius: 60px; padding: 8px 40px 12px; }
+.hero .for { margin-top: 18px; font-size: 28px; width: 1040px; }
+.hero .for b { color: var(--yellow); }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 22px var(--pad) 14px; }
+h3 { font-size: 50px; line-height: 1.1; font-weight: 800; color: var(--green); letter-spacing: -.015em; margin-bottom: 12px; }
+h3 small { font-size: 28px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 18px; }
+.card { background: #fff; border: 2.5px solid var(--line); border-radius: 26px; }
+/* 1 */
+.why { display: grid; grid-template-columns: 690px 1fr; gap: 44px; }
+.big { font-size: 112px; font-weight: 800; line-height: 1; color: var(--warn); letter-spacing: -.03em; white-space: nowrap; }
+.big small { font-size: 52px; letter-spacing: 0; }
+.why p { font-size: 31px; }
+.why p + p { margin-top: 8px; }
+.who { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.who div { overflow: hidden; }
+.who img { display: block; width: 100%; height: 176px; object-fit: cover; }
+.who p { padding: 8px 16px 12px; font-size: 24px; line-height: 1.28; margin: 0; }
+.who b { display: block; font-size: 29px; color: var(--green); }
+.chain { grid-column: 1 / -1; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: -30px; }
+.chain span { background: var(--peach); color: var(--warn); font-size: 34px; font-weight: 700; text-align: center; padding: 9px 0 12px; clip-path: polygon(0 0, 94% 0, 100% 50%, 94% 100%, 0 100%, 6% 50%); }
+.chain span:first-child { clip-path: polygon(0 0, 94% 0, 100% 50%, 94% 100%, 0 100%); }
+.chain .hot { background: var(--warn); color: #fff; }
+/* 2 */
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; }
+.flow figure { display: grid; grid-template-columns: 222px 1fr; gap: 20px; align-items: center; }
+.flow img { width: 222px; height: 384px; border-radius: 22px; border: 6px solid var(--ink); background: var(--ink); }
+.flow i { font-style: normal; display: block; width: 58px; height: 58px; line-height: 56px; border-radius: 50%; background: var(--yellow); font-weight: 800; font-size: 34px; text-align: center; margin-bottom: 12px; }
+.flow b { display: block; font-size: 34px; line-height: 1.12; color: var(--green); font-weight: 800; margin-bottom: 8px; }
+.flow figcaption { font-size: 26px; line-height: 1.3; }
+.lanes { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 26px; margin-top: 12px; font-size: 27px; font-weight: 700; text-align: center; }
+.lanes span { border-radius: 16px; padding: 7px 14px 9px; }
+.l1 { background: var(--peach); color: var(--warn); } .l2 { background: var(--mint); color: var(--green); } .l3 { background: var(--yellow); }
+/* 3 */
+.eco { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.eco > div { padding: 14px; }
+.eco img, .eco pre { display: block; width: 100%; height: 168px; object-fit: cover; object-position: top; border-radius: 16px; }
+.eco pre { background: var(--ink); color: #CFE7E2; font: 500 23px/1.42 Consolas, monospace; padding: 15px 20px; }
+.eco pre b { color: var(--yellow); }
+.eco b.n { display: block; font-size: 36px; font-weight: 800; color: var(--green); margin: 8px 6px 0; }
+.eco p { font-size: 25px; line-height: 1.3; margin: 0 6px; height: 68px; }
+.st { display: inline-block; font-size: 23px; font-weight: 700; border-radius: 30px; padding: 4px 20px 6px; margin: 10px 6px 4px; border: 2.5px solid transparent; }
+.ok { background: var(--green); color: #fff; } .proto { background: var(--yellow); } .plan { border: 2.5px dashed var(--muted); color: var(--muted); }
+.core { background: var(--green); color: #fff; border-radius: 24px; padding: 12px 24px 14px; margin-top: 14px; display: grid; grid-template-columns: 330px repeat(5, 1fr); gap: 14px; align-items: center; }
+.core > b { font-size: 34px; line-height: 1.12; color: var(--yellow); font-weight: 800; }
+.core span { background: #fff; color: var(--muted); border-radius: 16px; text-align: center; font-size: 24px; line-height: 1.25; padding: 8px 6px 10px; }
+.core span b { display: block; font-size: 30px; color: var(--green); }
+/* 4 */
+.biz { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+table { width: 100%; border-collapse: collapse; font-size: 25px; line-height: 1.25; }
+td, th { padding: 9px 12px; text-align: left; border-bottom: 2px solid var(--line); vertical-align: middle; }
+th { font-size: 23px; color: var(--muted); font-weight: 600; }
+tr.us td { background: var(--green); color: #fff; font-weight: 700; border: 0; }
+tr.us td:first-child { color: var(--yellow); font-size: 30px; font-weight: 800; border-radius: 16px 0 0 16px; } tr.us td:last-child { border-radius: 0 16px 16px 0; }
+.price { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.price div { padding: 12px 18px 14px; font-size: 23px; line-height: 1.28; }
+.price b { display: block; font-size: 42px; line-height: 1.15; color: var(--rust); font-weight: 800; white-space: nowrap; }
+.rev { display: grid; grid-template-columns: 500px 1fr; gap: 24px; margin-top: 14px; align-items: stretch; }
+.rev p { font-size: 25px; line-height: 1.32; border-radius: 20px; padding: 12px 20px; display: flex; flex-direction: column; justify-content: center; }
+.rev p b { font-size: 34px; font-weight: 800; }
+.rev .r { display: grid; gap: 12px; }
+/* 5 */
+.foot { display: grid; grid-template-columns: 1290px 1fr; gap: 44px; }
+.team { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; text-align: center; }
+.team img, .team i { display: block; width: 130px; height: 148px; object-fit: cover; object-position: top; border-radius: 70px; margin: 0 auto 8px; }
+.team i { background: var(--mint); color: var(--green); font: 800 48px/148px BVP; }
+.team b { display: block; font-size: 25px; line-height: 1.15; white-space: nowrap; letter-spacing: -.02em; }
+.team span { font-size: 22px; color: var(--muted); }
+.road { display: grid; gap: 9px; font-size: 26px; line-height: 1.25; }
+.road p { background: var(--mint); border-radius: 16px; padding: 10px 20px 12px; }
+.road b { color: var(--green); }
+.sources { padding: 10px var(--pad) 16px; font-size: 15px; line-height: 1.42; color: var(--muted); border-top: 3px solid var(--green); }
+</style>
+</head>
+<body>
+<div class="poster">
+  <header class="top">
+    <img class="tdtu" src="../assets/logos/tdtu-logo-600.png" alt="Trường Đại học Tôn Đức Thắng">
+    <div><b>TDTU's InnoStartup Challenge 2026–2027 · Chung kết</b><span>Cuộc thi Tìm kiếm ý tưởng khởi nghiệp sinh viên mở rộng TDTU</span></div>
+    <img class="khoa" src="assets/khoa-cntt.png" alt="Khoa Công nghệ thông tin">
+  </header>
+
+  <section class="hero">
+    <img class="photo" src="../web-demo/assets/photos/hero-chu-xem-dien-thoai-pho-dem.jpg" alt="">
+    <div class="in">
+      <h1><svg viewBox="7 6 50 53"><path d="M9 14A6 6 0 0 1 15 8H24.5A3.5 3.5 0 0 1 28 11.5V54.5A3 3 0 0 1 23.6 57.1C15 52.6 9 43.2 9 31Z" fill="#FFE15A"/><path d="M55 14A6 6 0 0 0 49 8H39.5A3.5 3.5 0 0 0 36 11.5V54.5A3 3 0 0 0 40.4 57.1C49 52.6 55 43.2 55 31Z" fill="#fff"/></svg>SafePause</h1>
+      <h2>Trợ lý AI chặn lừa đảo kịp lúc cho mọi nhà</h2>
+      <div class="tag">Kịp dừng. Kịp hỏi. Kịp giữ.</div>
+      <p class="for">Mọi vụ lừa đảo đều có một khoảnh khắc còn kịp.<br><b>Nhóm Fprinciples</b> · Khoa Công nghệ thông tin, TDTU</p>
+    </div>
+  </section>
+
+  <main>
+    <section class="why">
+      <div>
+        <h3>Kẻ gian thắng khi nạn nhân chỉ có một mình</h3>
+        <div class="big">8.000 <small>tỷ đồng</small></div>
+        <p>mất vì lừa đảo trực tuyến trong năm 2025.</p>
+        <p><b>Chỉ 32%</b> nạn nhân trình báo.</p>
+      </div>
+      <div class="who">
+        <div class="card"><img src="../web-demo/assets/photos/cao-tuoi-co-xem-dien-thoai-ben-mam-com-960.jpg" style="object-position:50% 25%" alt=""><p><b>Cha mẹ lớn tuổi</b>Bị dọa bắt giam khi con không ở cạnh</p></div>
+        <div class="card"><img src="../web-demo/assets/photos/di-lam-cho-tau-xem-dien-thoai-960.jpg" style="object-position:40% 40%" alt=""><p><b>Sinh viên</b>Việc nhẹ lương cao, “bắt cóc online”</p></div>
+        <div class="card"><img src="../web-demo/assets/photos/tieu-thuong-cho-hai-san-nghe-dien-thoai-960.jpg" style="object-position:70% 20%" alt=""><p><b>Tiểu thương</b>Giả biên lai, giả người giao hàng</p></div>
+        <div class="card"><img src="assets/ck/th-banlang.jpg" style="object-position:50% 60%" alt=""><p><b>Đồng bào dân tộc</b>Cảnh báo toàn chữ, 1/3 người Mông chưa đọc được</p></div>
+      </div>
+      <div class="chain"><span>Mạo danh</span><span>Thúc giục</span><span class="hot">Dặn giữ bí mật</span><span>Chuyển tiền</span></div>
+    </section>
+
+    <section>
+      <h3>Máy dừng trước, AI giúp sau, con người quyết<small>giao diện app trên máy ảo Android 15, dữ liệu mẫu</small></h3>
+      <div class="flow">
+        <figure><img src="../chung-ket/img/app-cuoc-goi-den.png" alt=""><figcaption><i>1</i><b>Số lạ gọi đến</b>Máy nhắc nhẹ và bắt đầu canh.</figcaption></figure>
+        <figure><img src="../chung-ket/img/app-dung-lai.png" alt=""><figcaption><i>2</i><b>Mở ngân hàng</b>Trên máy ảo, màn dừng hiện trong dưới 0,9 giây.</figcaption></figure>
+        <figure><img src="../chung-ket/img/app-da-bao.png" alt=""><figcaption><i>3</i><b>Báo người thân</b>Lần lượt, tối đa ba người.</figcaption></figure>
+        <figure><img src="../chung-ket/img/app-m3-0.png" alt=""><figcaption><i>4</i><b>Con trả lời</b>Lời dặn hiện ngay trên máy cha mẹ.</figcaption></figure>
+      </div>
+      <div class="lanes"><span class="l1">Trên điện thoại: luật cố định, không cần mạng, không dùng AI</span><span class="l2">Máy chủ: báo bằng câu soạn sẵn, AI lo phần sau</span><span class="l3">Con người quyết định</span></div>
+    </section>
+
+    <section>
+      <h3>Hệ sinh thái: một lõi, năm nhánh<small>mức sẵn sàng đến 30/12/2026</small></h3>
+      <div class="eco">
+        <div class="card"><img src="../web-demo/assets/photos/gia-dinh-hien-nha-buoi-toi-960.jpg" style="object-position:50% 50%" alt=""><b class="n">Gia đình</b><p>Canh cuộc gọi, hỏi tin nhắn, link, mã QR</p><span class="st ok">Đã chạy thử</span></div>
+        <div class="card"><img src="assets/ck/th-video.jpg" alt=""><b class="n">Gọi video</b><p>Xác minh khi “người nhà” gọi video xin tiền</p><span class="st proto">Bản mẫu</span></div>
+        <div class="card"><img src="assets/ck/th-thutuc.jpg" alt=""><b class="n">Thủ tục công</b><p>VNeID, thuế, bảo hiểm: làm đúng kênh, có đọc to</p><span class="st proto">Bản mẫu</span></div>
+        <div class="card"><img src="assets/ck/th-banlang.jpg" style="object-position:50% 65%" alt=""><b class="n">Bản làng</b><p>Cảnh báo bằng tiếng dân tộc, do người bản ngữ đọc</p><span class="st plan">Kế hoạch 2027</span></div>
+        <div class="card"><pre><b>pause_advice</b>
+số lạ đang gọi: có
+mở ngân hàng: có
+→ nên dừng lại</pre><b class="n">Connect</b><p>Gắn vào ứng dụng ngân hàng, ví qua API, MCP</p><span class="st proto">Bản mẫu</span></div>
+      </div>
+      <div class="core"><b>Lõi an toàn<br>dùng chung</b><span><b>Lính gác</b>dừng đúng lúc</span><span><b>Hỏi nhanh</b>kiểm tin, link, ảnh</span><span><b>Vòng tin cậy</b>báo người thân</span><span><b>Giờ vàng</b>khi lỡ mất tiền</span><span><b>Diễn tập</b>tập trước ở nhà</span></div>
+    </section>
+
+    <section class="biz">
+      <div>
+        <h3>Khác biệt</h3>
+        <table>
+          <tr><th style="width:318px">Giải pháp</th><th>Bật lúc nào</th><th style="width:262px">Người thân</th></tr>
+          <tr><td><b>Truecaller</b></td><td>Khi số gọi đến đã bị gắn nhãn</td><td>Ngắt cuộc gọi từ xa</td></tr>
+          <tr><td><b>nTrust, Chống Lừa Đảo</b></td><td>Khi người dùng tự nhớ mà tra</td><td>Không</td></tr>
+          <tr><td><b>Ngân hàng, SIMO</b></td><td>Khi tài khoản nhận đã bị báo</td><td>Không</td></tr>
+          <tr><td><b>FAI 2.0 của FPT</b></td><td>Sau khi cuộc gọi kết thúc</td><td>Không</td></tr>
+          <tr class="us"><td>SafePause</td><td>Tự bật khi đang nghe số lạ mà mở ngân hàng</td><td>Nhận tóm tắt, cùng quyết định</td></tr>
+        </table>
+        <p style="font-size:24px;line-height:1.32;margin-top:12px;color:var(--muted)">Tại Việt Nam, nhóm chưa thấy giải pháp nào vừa dừng đúng lúc sắp chuyển tiền vừa gọi người thân vào cuộc, bằng tiếng Việt (12/2026).</p>
+      </div>
+      <div>
+        <h3>Người yếu thế không phải trả tiền</h3>
+        <div class="price">
+          <div class="card"><b>49.000 đ</b>con cái trả mỗi tháng cho cả nhà</div>
+          <div class="card"><b>5.000 đ</b>ngân hàng, ví trả mỗi người dùng/tháng</div>
+          <div class="card"><b>40 triệu</b>nhà tài trợ trả cho mỗi trường, xã</div>
+        </div>
+        <div class="rev">
+          <svg viewBox="0 0 500 236" width="500" height="236" id="rev" font-family="BVP"></svg>
+          <div class="r"><p style="background:var(--yellow)"><b>1 nuôi 63</b>một gia đình trả phí nuôi 63 gia đình miễn phí</p><p style="background:var(--mint)"><b>Hòa vốn 2029</b>dự kiến; không có đối tác vẫn sống với đội 5–6 người</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="foot">
+      <div><h3>Nhóm Fprinciples</h3><div class="team" id="team"></div></div>
+      <div><h3>Bước tiếp theo</h3><div class="road"><p><b>01–02/2027</b> Đo máy thật, thử với 20–30 gia đình</p><p><b>Quý II/2027</b> Lên Google Play, chọn xã thí điểm</p><p><b>Từ quý III/2027</b> Thử Connect với một ví, ngân hàng số</p></div></div>
+    </section>
+  </main>
+
+  <footer class="sources"><b>Nguồn và giới hạn.</b> Thiệt hại năm 2025: VOV 24/04/2026. Trình báo 32,12%: VietnamNet 07/01/2026. Biết đọc, viết chữ phổ thông: Cục Thống kê, điều tra 53 dân tộc thiểu số năm 2024 (người Mông từ 15 tuổi: 65,7%). Thời gian hiện màn dừng: 18/18 lượt trên máy ảo; một máy Redmi, bản thử, 10/10 lượt dưới 3 giây; đều là cuộc gọi giả lập, app đang mở sẵn. Chưa có người dùng thật, chưa có đối tác. So sánh: nhóm rà soát nguồn công khai, tính đến 12/2026. Giá, doanh thu: ước tính của nhóm, kịch bản cơ sở. Tên người, số điện thoại trong ảnh màn hình là hư cấu. Ảnh: Nguyễn Hoàng Văn và các tác giả trên Pexels, Unsplash; bản làng Hà Giang: Vuong Tri Binh, Wikimedia Commons, CC BY-SA 4.0 (đã cắt, tăng sáng).</footer>
+</div>
+<script>
+const s = document.getElementById("rev"), add = (h) => s.insertAdjacentHTML("beforeend", h);
+const data = [["2027", [0.162, 0.175, 0.12], "0,46"], ["2028", [0.972, 1.95, 0.32], "3,24"], ["2029", [2.835, 6.15, 0.6], "9,59"]], col = ["#0A4F46", "#C4561D", "#F2B705"], k = 13.4;
+data.forEach(([y, v, t], i) => { let b = 178; const x = 40 + i * 150;
+  v.forEach((q, j) => { b -= q * k; add(`<rect x="${x}" y="${b}" width="100" height="${q * k}" fill="${col[j]}"/>`); });
+  add(`<text x="${x + 50}" y="${b - 8}" text-anchor="middle" font-size="30" font-weight="800" fill="#1A1626">${t}</text><text x="${x + 50}" y="205" text-anchor="middle" font-size="23" font-weight="700" fill="#1A1626">${y}</text>`); });
+add('<path d="M20 178H470" stroke="#1A1626" stroke-width="2"/><text x="0" y="22" font-size="22" font-weight="600" fill="#5A3E36">Doanh thu dự kiến, tỷ đồng</text>');
+[["Gia đình", 20], ["Connect", 160], ["Cộng đồng", 300]].forEach(([n, x], j) => add(`<rect x="${x}" y="216" width="18" height="18" fill="${col[j]}"/><text x="${x + 26}" y="233" font-size="21" fill="#1A1626">${n}</text>`));
+[["minh", "Ngô Bình Minh", "Sản phẩm, kinh doanh", "BM"], ["tien", "Ngô Lâm Tiến", "Máy chủ, AI, giao diện", "LT"], ["khanh", "Lê Xuân Khánh", "Ứng dụng Android", "XK"], ["hieu", "Ngô Đặng Trọng Hiếu", "Dữ liệu, nội dung", "TH"], ["luan", "Phùng Hữu Luân", "Kiểm thử, cộng đồng", "HL"]]
+  .forEach(([f, n, r, i]) => document.getElementById("team").insertAdjacentHTML("beforeend", `<div>${f ? `<img src="../assets/team/${f}-color.jpg" alt="${n}">` : `<i>${i}</i>`}<b>${n}</b><span>${r}</span></div>`));
+</script>
+</body>
+</html>

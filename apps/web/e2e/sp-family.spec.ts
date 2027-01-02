@@ -258,7 +258,7 @@ test("Mức can thiệp: mặc định không tự báo; chọn mức 1 thì r�
   await shot(page, info.project.name, "muc-can-thiep-01-cai-dat", false);
 
   await check();
-  await expect(page.getByText("SafePause đã tự báo cho 2 người trong Nhà mình theo mức bạn chọn trong Cài đặt.")).toBeVisible();
+  await expect(page.getByText("SafePause đã tự báo cho người thân trong Nhà mình theo mức bạn chọn trong Cài đặt.")).toBeVisible();
   expect(posts()).toEqual([expect.objectContaining({ kind: "check", check_id: RESULT.id, auto: "risk" })]);
   await shot(page, info.project.name, "muc-can-thiep-02-tu-bao");
 
@@ -271,4 +271,113 @@ test("Mức can thiệp: mặc định không tự báo; chọn mức 1 thì r�
   expect(posts()).toHaveLength(2);
   expect(posts()[1]).toEqual({ kind: "pause", auto: "risk" });
   await shot(page, info.project.name, "muc-can-thiep-03-dung", false);
+});
+
+test("Tự báo mà chưa tới người thân: nói thật, lượt chắc chắn chưa tới thì gửi lại, lượt không chắc thì không gửi hai lần", async ({ page }) => {
+  const seen = watch(page);
+  const me = { ...ME, consents: { ...ME.consents, alert_risk: true, alert_open: true } };
+  await mockApi(page, { result: RESULT, replies: [], me });
+  const posts = () => seen.filter((r) => r.method === "POST" && r.url.endsWith("/v2/alerts")).length;
+  let answer: { status: number; body: unknown } = { status: 429, body: { detail: "Bạn vừa gửi nhiều lần.", code: "rate_limited" } };
+  await page.route("**/v2/alerts", (route) => (route.request().method() === "POST" ? route.fulfill({ status: answer.status, contentType: "application/json", body: JSON.stringify(answer.body) }) : route.fallback()));
+  await page.goto("/app");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("sp:alert-level"))).toBe("2");
+
+  await page.goto("/dung"); // mức 2: báo lúc mở, máy chủ từ chối
+  await expect(page.getByText("Chưa báo được cho người thân. Bác tự gọi cho họ nhé.")).toBeVisible();
+  const opened = posts(); // bản dev (StrictMode) chạy effect hai lần nên không đếm cứng
+  answer = { status: 201, body: { id: "a1", share_url: "/x/ma-thu-nghiem", delivered: { push: 0 }, expires_at: new Date(Date.now() + 864e5).toISOString() } };
+  for (const name of ["Có", "Có", "Chưa gọi"]) await page.getByRole("button", { name, exact: true }).click();
+  await expect(page.getByText("Đã lưu lời nhắn, nhưng chưa máy nào của người thân kêu. Bác tự gọi cho họ nhé.")).toBeVisible();
+  await expect(page.getByText("SafePause đã báo cho người thân của bác.")).toHaveCount(0);
+  expect(posts()).toBe(opened + 1);
+
+  answer = { status: 500, body: {} };
+  await page.goto("/goi");
+  await expect(page.getByText("Chưa chắc đã báo được cho người thân. Bác tự gọi cho họ nhé.")).toBeVisible();
+  await page.getByRole("button", { name: "Có, hoặc không chắc" }).click();
+  await expect(page.getByRole("heading", { name: "Cúp máy trước đã" })).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(posts()).toBe(opened + 2);
+});
+
+/** Mức 2 (báo ngay lúc mở): `useEntry` đổi giá trị sau khi trang vừa mở, không được vì thế mà báo hai lần hay báo nhầm. */
+test("Mức 2 ở trợ lý cuộc gọi: vào từ nút nổi báo đúng một lần, mở tấm biển cho người đứng cạnh thì không báo", async ({ page }) => {
+  const seen = watch(page);
+  const me = { ...ME, consents: { ...ME.consents, alert_risk: true, alert_open: true } };
+  await mockApi(page, { result: RESULT, replies: [], me });
+  const posts = () => seen.filter((r) => r.method === "POST" && r.url.endsWith("/v2/alerts")).length;
+  await page.goto("/app");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("sp:alert-level"))).toBe("2");
+
+  await page.goto("/goi?cho=nguoi-nha");
+  await page.waitForTimeout(500);
+  expect(posts()).toBe(0);
+  await page.goto("/goi?tu=nut-noi");
+  await expect.poll(posts).toBe(1);
+  await page.waitForTimeout(500);
+  expect(posts()).toBe(1);
+});
+
+test("Kiểm tin tự báo mà không rõ đã tới chưa: không nói là chưa báo, không mời gửi lại", async ({ page }) => {
+  const seen = watch(page);
+  await mockApi(page, { result: RESULT, replies: [], me: { ...ME, consents: { ...ME.consents, alert_risk: true } } });
+  await page.route("**/v2/alerts", (route) => (route.request().method() === "POST" ? route.fulfill({ status: 500, contentType: "application/json", body: "{}" }) : route.fallback()));
+  await page.goto("/app");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("sp:alert-level"))).toBe("1");
+  await page.getByRole("textbox").fill("Công an yêu cầu chuyển tiền vào tài khoản an toàn ngay hôm nay");
+  await page.getByRole("button", { name: "Kiểm", exact: true }).click();
+  await expect(page.getByText("Chưa chắc đã báo được cho người thân. Bạn gọi cho họ nhé.")).toBeVisible();
+  expect(seen.filter((r) => r.method === "POST" && r.url.endsWith("/v2/alerts"))).toHaveLength(1);
+});
+
+test("Đổi mật khẩu: sai mật khẩu cũ thì báo ngay trong ô, đúng thì nói các máy khác đã thoát", async ({ page }, info) => {
+  const seen = watch(page);
+  const extra = { "POST /auth/password": { ok: true } };
+  await mockApi(page, { result: RESULT, replies: [], me: ME, extra });
+  const wrong = { status: 401, contentType: "application/json", body: JSON.stringify({ detail: "Mật khẩu hiện tại chưa đúng.", code: "bad_credentials" }) };
+  await page.route("**/v2/auth/password", (route) => route.fulfill(wrong), { times: 1 });
+  await page.goto("/app/cai-dat");
+  await page.getByRole("button", { name: "Đổi mật khẩu" }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByLabel("Mật khẩu hiện tại").fill("mat-khau-cu-123");
+  await sheet.getByLabel("Mật khẩu mới").fill("ngan");
+  await sheet.getByRole("button", { name: "Đổi mật khẩu" }).click(); // dưới 10 ký tự: trình duyệt chặn, không gửi
+  expect(seen.some((r) => r.url.endsWith("/v2/auth/password"))).toBe(false);
+  await sheet.getByLabel("Mật khẩu mới").fill("mat-khau-moi-456");
+  await sheet.getByRole("button", { name: "Đổi mật khẩu" }).click();
+  await expect(sheet.getByText("Mật khẩu hiện tại chưa đúng.")).toBeVisible();
+  await shot(page, info.project.name, "doi-mat-khau", false);
+  await sheet.getByRole("button", { name: "Đổi mật khẩu" }).click();
+  await expect(page.getByText("Đã đổi mật khẩu. Các máy khác đã bị đăng xuất.")).toBeVisible();
+  await expect(sheet).toHaveCount(0);
+  expect(JSON.parse(seen.findLast((r) => r.url.endsWith("/v2/auth/password"))!.body)).toEqual({ current: "mat-khau-cu-123", new: "mat-khau-moi-456" });
+});
+
+test("Thông báo: đúng người từng bật thì máy tự khai lại; đăng xuất thì máy chủ gỡ cùng lúc với phiên", async ({ page }) => {
+  const seen = watch(page);
+  await page.addInitScript(() => {
+    const json = { endpoint: "https://fcm.googleapis.com/fcm/send/thu", keys: { p256dh: "p", auth: "a" } };
+    let live = true;
+    const subscription = { endpoint: json.endpoint, toJSON: () => json, unsubscribe: async () => !(live = false) };
+    const registration = { pushManager: { getSubscription: async () => (live ? subscription : null) } };
+    Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { getRegistration: async () => registration, addEventListener() {}, register: async () => registration } });
+  });
+  const extra = { "POST /push/subscribe": { ok: true }, "POST /auth/logout": { ok: true } };
+  await mockApi(page, { result: RESULT, replies: [], me: { ...ME, consents: { ...ME.consents, push: true } }, extra });
+  const calls = (path: string) => seen.filter((r) => r.url.endsWith(`/v2${path}`));
+  await page.goto("/app/cai-dat"); // người này chưa từng bấm Bật ở máy này (máy dùng chung): không tự khai hộ
+  await expect(page.getByRole("button", { name: "Đăng xuất" })).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(calls("/push/subscribe")).toHaveLength(0);
+
+  await page.evaluate((id) => localStorage.setItem("sp:push-user", JSON.stringify(id)), ME.id);
+  await page.goto("/app");
+  await expect.poll(() => calls("/push/subscribe").length).toBeGreaterThan(0);
+  for (const call of calls("/push/subscribe")) expect([call.method, JSON.parse(call.body).resync]).toEqual(["POST", true]);
+  await page.goto("/app/cai-dat");
+  await page.getByRole("button", { name: "Đăng xuất" }).click();
+  await expect.poll(() => calls("/auth/logout").length).toBe(1);
+  expect(JSON.parse(calls("/auth/logout")[0].body)).toEqual({ endpoint: "https://fcm.googleapis.com/fcm/send/thu" });
+  expect(calls("/push/subscribe").some((call) => call.method === "DELETE")).toBe(false);
 });

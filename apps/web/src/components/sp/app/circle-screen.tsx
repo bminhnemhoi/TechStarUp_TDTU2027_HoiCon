@@ -5,6 +5,8 @@ import { observeAlertView } from "@/lib/sp/alert-view";
 import { errorText, sp, type Me, type Member } from "@/lib/sp/api";
 import type { Alert, AlertReply } from "@/lib/sp/app-types";
 import { maskText } from "@/lib/sp/device/mask";
+import { dropPush, syncPush } from "@/lib/sp/device/push";
+import { writeStore } from "@/lib/sp/device/store";
 import { Icon } from "../icons";
 import { Sheet, useToast } from "../overlay";
 import { useInstall } from "../pwa";
@@ -316,18 +318,19 @@ function PushSetup() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const key = useRef<string | null>(null);
+  const pushFor = me?.consents.push ? me.id : null;
   const needsInstall = platform === "ios" && !installed;
 
   useEffect(() => {
     void (async () => {
       if (!("PushManager" in window) || !("Notification" in window)) return setState("unsupported");
       if (Notification.permission === "denied") return setState("denied");
-      const registration = await navigator.serviceWorker.ready;
-      setState((await registration.pushManager.getSubscription()) ? "on" : "off");
+      // Chỉ nói "đang bật" khi máy chủ vừa nhận lại đăng ký này; không thì người thân báo mà máy im.
+      setState(pushFor && (await syncPush(pushFor).catch(() => false)) ? "on" : "off");
       // Lấy khóa trước: iOS chỉ cho xin quyền ngay trong cú chạm, không được chờ mạng ở giữa.
       key.current = (await sp.get<{ key: string }>("/push/key").catch(() => null))?.key ?? null;
     })();
-  }, []);
+  }, [pushFor]);
 
   async function enable() {
     setBusy(true);
@@ -337,8 +340,10 @@ function PushSetup() {
       if (permission !== "granted") return setState(permission === "denied" ? "denied" : "off");
       key.current ??= (await sp.get<{ key: string }>("/push/key")).key;
       const registration = await navigator.serviceWorker.ready;
+      await (await registration.pushManager.getSubscription())?.unsubscribe(); // đăng ký cũ gắn khóa máy chủ cũ thì subscribe báo lỗi
       const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key.current });
       await sp.post("/push/subscribe", subscription.toJSON());
+      if (me) writeStore("push-user", me.id);
       if (me && !me.consents.push) setMe(await sp.patch<Me>("/me", { consents: { push: true } }));
       setState("on");
     } catch (error) {
@@ -351,11 +356,7 @@ function PushSetup() {
     setBusy(true);
     setProblem(null);
     try {
-      const subscription = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
-      if (subscription) {
-        await sp.del("/push/subscribe", { endpoint: subscription.endpoint });
-        await subscription.unsubscribe();
-      }
+      await dropPush();
       setState("off");
     } catch (error) {
       setProblem(errorText(error));
@@ -393,7 +394,7 @@ function PushSetup() {
         </>
       ) : (
         <>
-          <p>Máy chỉ kêu khi người trong vòng nhờ bạn xem giúp, hoặc trả lời bạn. Không quảng cáo. Thông báo không chứa nội dung tin.</p>
+          <p>Máy kêu khi người trong vòng cần bạn hoặc trả lời bạn, và khi điện thoại đã ghép với vòng ngừng bảo vệ. Không quảng cáo. Thông báo không chứa nội dung tin.</p>
           <Button icon="bell" className="w-fit" busy={busy} busyText="Đang bật" onClick={enable}>
             Bật thông báo
           </Button>

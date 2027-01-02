@@ -61,6 +61,14 @@ export function ButtonLink({ href, variant = "primary", size = "md", icon, iconE
   );
 }
 
+/** Lối phụ trên màn cho người lớn tuổi, cao ≥ 64 px. Thẻ <a> thường: mở được từ bản lưu của service worker khi mất mạng. */
+export const LineLink = ({ href, icon, children }: { href: string; icon: IconName; children: ReactNode }) => (
+  <a href={href} className="flex min-h-16 w-fit items-center gap-2 py-1 font-semibold">
+    <Icon name={icon} className="flex-none" />
+    <span className="underline underline-offset-4">{children}</span>
+  </a>
+);
+
 // ---- Ô nhập ----
 type FieldBase = { label: ReactNode; hint?: ReactNode; error?: string | null };
 

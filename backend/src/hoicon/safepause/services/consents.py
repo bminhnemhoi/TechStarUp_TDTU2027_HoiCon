@@ -9,7 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from hoicon.safepause.models import SpAlert, SpConsent
 
-VERSION = "2026-12-21c"  # phiên bản văn bản ở trang /quyen-rieng-tu
+VERSION = "2027-01-02"  # phiên bản văn bản ở trang /quyen-rieng-tu
+# Hai mục này chỉ bật được trong app Android, người dùng đọc văn bản nằm trong app: `Store.LISTEN_TEXT_VERSION`.
+APP_TEXT = {"listen_calls": "2026-12-21c", "listen_all": "2026-12-21c"}
 # Mức can thiệp (spec 062): alert_risk tự báo vòng tin cậy khi có dấu hiệu lừa; alert_open báo khi vừa mở nút dừng;
 # alert_call báo khi nghe máy số lạ (app Android). listen_calls / listen_all: app Android nghe cuộc gọi số lạ / mọi
 # cuộc gọi trên máy, không ghi âm.
@@ -42,7 +44,8 @@ async def record(session: AsyncSession, user_id: uuid.UUID, choices: dict[str, b
     now = await current(session, user_id)
     for purpose, granted in choices.items():
         if now[purpose] != granted:
-            session.add(SpConsent(user_id=user_id, purpose=purpose, granted=granted, version=VERSION))
+            version = APP_TEXT.get(purpose, VERSION)
+            session.add(SpConsent(user_id=user_id, purpose=purpose, granted=granted, version=version))
     revoked = [mode for mode, purpose in AUTO_PURPOSE.items() if choices.get(purpose) is False]
     if revoked:
         await session.execute(

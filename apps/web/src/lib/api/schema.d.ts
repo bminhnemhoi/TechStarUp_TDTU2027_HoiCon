@@ -236,7 +236,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Logout */
+        /**
+         * Logout
+         * @description Máy đang thoát thôi kêu cho người cũ, kể cả khi phiên vừa hết hạn: chỉ chính máy đó biết `endpoint` của nó. Chỉ
+         *     gỡ đăng ký, không ghi rút đồng ý: thoát không phải là tắt.
+         */
         post: operations["logout_v2_auth_logout_post"];
         delete?: never;
         options?: never;
@@ -962,6 +966,32 @@ export interface paths {
         get: operations["list_audit_v2_admin_audit_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh
+         * @description Đổi refresh token lấy access token mới và gia hạn phiên báo người thân của máy (P2-25).
+         *
+         *     Không có bước này thì sau 30 ngày máy ba mẹ ngừng báo. `can_alert = false` để app nói thật là không còn báo được ai:
+         *     token thiết bị sống mà phiên báo đã chết thì app không được tiếp tục hiện "Đang bảo vệ". Refresh token không xoay
+         *     vòng: mạng chập chờn làm mất câu trả lời thì token mới cũng mất, ba mẹ phải ghép lại. Thu hồi vẫn có hiệu lực ngay
+         *     (`devices.revoked_at`, xóa gia đình). Không đếm lượt thử: token 256 bit ngẫu nhiên, mỗi lần chỉ tra một dòng theo
+         *     khóa chính.
+         */
+        post: operations["refresh_v1_auth_refresh_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3161,6 +3191,14 @@ export interface components {
             password: string;
         };
         /**
+         * LogoutIn
+         * @description `endpoint`: đăng ký thông báo của trình duyệt đang thoát, nếu có.
+         */
+        LogoutIn: {
+            /** Endpoint */
+            endpoint?: string | null;
+        };
+        /**
          * LookupIn
          * @description Một chủ thể tra cứu. Cấm mọi trường lạ (kể cả `number`/`phone`): số thô không được phép tới đây.
          */
@@ -3570,6 +3608,11 @@ export interface components {
             /** Endpoint */
             endpoint: string;
             keys: components["schemas"]["PushKeys"];
+            /**
+             * Resync
+             * @default false
+             */
+            resync: boolean;
         };
         /** PushKey */
         PushKey: {
@@ -3623,6 +3666,39 @@ export interface components {
         RecipientOrder: {
             /** Member Ids */
             member_ids: string[];
+        };
+        /**
+         * RefreshRequest
+         * @description Khớp `docs/schemas/auth_refresh.v1.json#/$defs/request`.
+         */
+        RefreshRequest: {
+            /**
+             * Device Id
+             * Format: uuid
+             */
+            device_id: string;
+            /** Refresh Token */
+            refresh_token: string;
+            /** Alert Session */
+            alert_session?: string | null;
+        };
+        /**
+         * RefreshResponse
+         * @description Khớp `docs/schemas/auth_refresh.v1.json#/$defs/response`.
+         */
+        RefreshResponse: {
+            /** Access Token */
+            access_token: string;
+            /**
+             * Token Type
+             * @default bearer
+             * @constant
+             */
+            token_type: "bearer";
+            /** Expires In */
+            expires_in: number;
+            /** Can Alert */
+            can_alert?: boolean | null;
         };
         /** RegisterIn */
         RegisterIn: {
@@ -4597,7 +4673,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LogoutIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {
@@ -4605,6 +4685,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -6041,6 +6130,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_v1_auth_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefreshResponse"];
                 };
             };
             /** @description Validation Error */

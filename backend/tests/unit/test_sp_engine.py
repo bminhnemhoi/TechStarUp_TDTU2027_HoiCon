@@ -6,6 +6,7 @@
 """
 
 import json
+import time
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -40,6 +41,20 @@ def outcome(text: str, trusted: bool) -> dict[str, Any]:
 @pytest.mark.parametrize("row", json.loads(VECTORS.read_text(encoding="utf-8")), ids=lambda row: row["text"][:30])
 def test_shared_rule_vectors(row: dict[str, Any]) -> None:
     assert outcome(row["text"], row["trusted"]) == row
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["…" * 4000, "…" * 2000 + "\ufdfa" * 2000, "," * 4000, "a " * 2000],
+    ids=["dots", "expanding", "commas", "letters"],
+)
+def test_punctuation_floods_do_not_stall_the_server(text: str) -> None:
+    """`scan()` chạy thẳng trong event loop của `/v2/checks` (không cần đăng nhập): một tin dò lùi lâu là cả
+    máy chủ đứng. NFKC nở "…" thành "..." và U+FDFA thành 18 ký tự, nên 4.000 ký tự gửi vào dài hơn nhiều."""
+    started = time.perf_counter()
+    found = scan(text)
+    assert time.perf_counter() - started < 1  # trước khi sửa: 5,1 và 17,8 giây; sau: dưới 0,1 giây
+    assert found.level == "unknown"
 
 
 def test_rule_file_refers_only_to_rules_that_exist() -> None:

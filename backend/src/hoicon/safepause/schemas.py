@@ -373,6 +373,13 @@ class PushIn(BaseModel):
 
     endpoint: Annotated[str, StringConstraints(max_length=1024)]
     keys: PushKeys
+    resync: bool = False  # máy tự khai lại, không phải người dùng vừa bấm Bật
+
+
+class LogoutIn(BaseModel):
+    """`endpoint`: đăng ký thông báo của trình duyệt đang thoát, nếu có."""
+
+    endpoint: Annotated[str, StringConstraints(max_length=1024)] | None = None
 
 
 class UnsubscribeIn(BaseModel):

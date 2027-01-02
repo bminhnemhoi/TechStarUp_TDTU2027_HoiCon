@@ -20,6 +20,7 @@ import vn.hoicon.sentinel.data.outbox.FlushOutcome
 import vn.hoicon.sentinel.data.outbox.OutboxRepository
 import vn.hoicon.sentinel.data.outbox.OutboxSender
 import vn.hoicon.sentinel.data.remote.PairingApiClient
+import vn.hoicon.sentinel.data.remote.freshSession
 import vn.hoicon.sentinel.data.remote.ThreatListApiClient
 import vn.hoicon.sentinel.data.threat.ThreatIndexes
 import vn.hoicon.sentinel.data.threat.ThreatSyncer
@@ -110,12 +111,14 @@ class SentinelServices private constructor(private val app: Context) {
     suspend fun flushOutbox(): FlushOutcome = flushLock.withLock {
         val tokens = TokenStorage.create(app)
         // Nothing leaves the phone unless the CURRENT disclosure is accepted and its ledger row is recorded.
+        val api = PairingApiClient(BuildConfig.API_BASE_URL)
         OutboxSender(
             outbox,
-            PairingApiClient(BuildConfig.API_BASE_URL),
+            api,
             onIncident = { ElderQuestionScheduler.pull(app, it) },
         ) {
-            if (mayShare()) tokens.load()?.accessToken else null
+            // Renewing may take seconds: ask again, a switch turned off meanwhile counts at once.
+            if (mayShare()) freshSession(tokens, api)?.accessToken?.takeIf { mayShare() } else null
         }.flush()
     }
 

@@ -73,6 +73,9 @@ openssl rand -hex 24               # mật khẩu Postgres
   ở nơi KHÁC với bản sao lưu dữ liệu (ví dụ trình quản lý mật khẩu của đội).
 - `HOICON_ENV`, `HOICON_ZALO_MODE`, `HOICON_RUN_WORKER`, `HOICON_WEB_BASE_URL`, `HOICON_DATABASE_URL` do compose **ép
   cố định**; có ghi trong tệp cũng bị bỏ qua. Nhờ đó không thể vô tình chạy prod ở chế độ dev.
+- Hai khóa thông báo đẩy `HOICON_VAPID_PUBLIC_KEY`, `HOICON_VAPID_PRIVATE_KEY` sinh cùng một lần bằng
+  `uv run --directory backend python -m hoicon.ops.vapid_keys` rồi giữ nguyên. Đổi khóa thì mọi máy của người thân phải
+  bấm Tắt rồi Bật lại thông báo; trước đó thẻ vẫn có thể ghi "Đang bật". Thiếu khóa thì máy chủ vẫn chạy mà không máy nào kêu, nên script từ chối triển khai.
 - Khóa sao lưu **không** được đưa vào container ứng dụng; chỉ `scripts/backup-vps.sh` đọc nó.
 
 ## 3. Triển khai
@@ -94,7 +97,8 @@ Thứ tự script làm, mỗi bước dừng ngay nếu lỗi:
    (nạp lại êm Caddyfile; thư mục `infra/caddy` được mount nguyên thư mục nên `git pull` có hiệu lực mà không cần tạo lại
    container; Caddyfile sai ⇒ lệnh lỗi, Caddy giữ cấu hình cũ và script dừng).
 7. **Chỉ coi là xong khi** `https://<tên miền>/readyz` trả đúng HTTP 200 *qua Caddy* (thử tối đa 24 lần × 5 giây vì chứng
-   chỉ lần đầu cần vài chục giây), `/login` (web) trả 200, và `/docs`, `/redoc`, `/openapi.json`, `/mcp/threat/` đều trả 404.
+   chỉ lần đầu cần vài chục giây), `/login` (web) và `/v2/drills` (dữ liệu SafePause trong ảnh backend) trả 200, và `/docs`, `/redoc`, `/openapi.json`, `/mcp/threat/` đều trả 404. Xong thì
+   gắn thẻ `latest` cho hai ảnh vừa kiểm, để các lệnh `hc run` gõ tay dùng đúng bản này.
 
 Thất bại ở bước nào thì script in 40 dòng nhật ký backend gần nhất (đã bỏ dòng healthcheck) cùng gợi ý quay lui, rồi thoát
 mã khác 0. Chạy lại script là an toàn (lũy đẳng).
@@ -112,6 +116,28 @@ curl -s -o /dev/null -w '%{http_code}\n' https://<tên-miền>/docs   # 404
 ```
 `/readyz` 503 cho biết lý do mà không lộ giá trị: `{"missing":["phone_pepper",...]}` (thiếu khóa),
 `{"misconfigured":["zalo_mode"]}` (prod mà Zalo đang mock) hoặc `{"db":"down"}`.
+
+### Sau khi lên lần đầu (SafePause)
+
+`/readyz` xanh chưa đủ để người dùng dùng được. Làm đủ bốn việc, `hc` là alias ở trên:
+
+1. **Sổ tên miền.** Bảng mới rỗng, nên kiểm link chưa tra được gì và chưa dò được trang nhái.
+   ```bash
+   hc exec backend python -m hoicon.ops.threat_domains official
+   curl -fL -o "$HOME/domains.txt" https://phish.co.za/latest/phishing-domains-ACTIVE.txt   # khoảng 11 MB, mỗi ngày một bản
+   hc run --rm --no-deps -v "$HOME/domains.txt:/tmp/domains.txt:ro" backend \
+     python -m hoicon.ops.threat_domains import --source phishing_database --file /tmp/domains.txt
+   ```
+   Nạp `official` trước. Địa chỉ tải lấy từ trang dự án <https://github.com/Phishing-Database/Phishing.Database> (kiểm
+   02/01/2027). Nguồn này hợp với ai và bỏ sót gì: `docs/research/R15-bao-ve-link-tu-dong.md`.
+2. **Quản trị.** Đăng ký một tài khoản trên web, rồi `hc exec backend python -m hoicon.ops.make_admin <email>`. Trang
+   `/admin` dùng để duyệt báo cáo sai.
+3. **App Android.** Tệp `.apk` không nằm trong git. Dựng trên máy có Android SDK, trỏ đúng tên miền và ký bằng khóa phát
+   hành (`bash scripts/build-safepause-apk.sh https://<tên-miền>`), chép `SafePause.apk` và `SafePause.cert.txt` vào
+   `apps/web/public/tai/` trên VPS, rồi chạy lại `deploy-vps.sh`. Chưa có tệp thì trang Cài đặt ghi "đang được chuẩn bị".
+   Bản ký bằng khóa thử ở gian trưng bày không nâng cấp lên bản phát hành được: phải gỡ rồi cài lại.
+4. **Thông báo đẩy.** Mở web bằng điện thoại của người thân, bật "Báo ngay trên máy này" ở mục Người thân, rồi gửi thử một
+   lời nhờ từ tài khoản khác. Máy phải kêu.
 
 ## 5. Đặt webhook Zalo
 
@@ -168,6 +194,8 @@ After=docker.service
 [Service]
 Type=oneshot
 User=<người-dùng>
+# systemd không đọc .profile: thiếu dòng này thì không thấy `uv` và bản sao lưu đêm hỏng ngay từ đầu.
+Environment=PATH=/home/<người-dùng>/.local/bin:/usr/local/bin:/usr/bin:/bin
 WorkingDirectory=/home/<người-dùng>/hoicon
 ExecStart=/usr/bin/bash scripts/backup-vps.sh
 
@@ -180,7 +208,14 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 ```
-`sudo systemctl enable --now hoicon-backup.timer`. 20:30 UTC là 03:30 giờ Việt Nam. Hằng tuần chạy
+`sudo systemctl enable --now hoicon-backup.timer`. 20:30 UTC là 03:30 giờ Việt Nam.
+
+**Bắt buộc chạy thử ngay một lần**, đừng chờ tới đêm mới biết hỏng:
+```bash
+sudo systemctl start hoicon-backup.service && journalctl -u hoicon-backup.service -n 20 --no-pager
+ls -l ~/hoicon-backups        # phải có tệp .dump.enc vừa sinh
+```
+Hằng tuần chạy
 `bash scripts/backup-vps.sh restore-check` (khôi phục thử vào DB tạm rồi xóa) và đọc kết quả.
 
 **Chưa có và cần quyết định:** bản sao lưu hiện chỉ nằm **trên chính VPS**; mất ổ hoặc mất VPS là mất cả dữ liệu lẫn sao
@@ -211,7 +246,8 @@ Job hạn lưu dữ liệu chạy mỗi ngày trong worker, không cần lịch 
 | `/readyz` 503 `db: down` | Postgres chưa healthy hoặc sai mật khẩu | `hc ps`, `hc logs postgres`; mật khẩu trong tệp biến phải trùng mật khẩu đã khởi tạo volume |
 | Caddy không cấp chứng chỉ | DNS chưa trỏ đúng, cổng 80/443 bị chặn | `hc logs caddy`; kiểm DNS và tường lửa. Let's Encrypt giới hạn số lần thử: sửa xong mới thử lại |
 | Đổi `POSTGRES_PASSWORD` mà backend không vào được DB | Mật khẩu chỉ có tác dụng lúc **tạo** volume | Đặt lại mật khẩu trong DB (`ALTER ROLE`) cho khớp, hoặc trả tệp biến về giá trị cũ |
-| Hết ổ đĩa | Ảnh cũ, nhật ký, bản sao lưu | `docker image prune` (giữ vài bản gần nhất để quay lui), kiểm `~/hoicon-backups` |
+| Hết ổ đĩa | Ảnh cũ, nhật ký, bản sao lưu | Liệt kê thẻ bằng lệnh ở mục Quay lui, `docker rmi` các thẻ cũ trừ 3 bản gần nhất, rồi `docker builder prune`. `docker image prune` không đủ vì mỗi bản đều có thẻ. Kiểm `~/hoicon-backups` |
+| App Android bấm đồng ý mà báo "Chưa gửi được xác nhận" mãi | Văn bản đồng ý còn là bản nháp trong `docs/legal/consent/manifest.json` nên máy chủ từ chối | Minh duyệt chữ, đổi trạng thái rồi dựng lại app và ảnh. Không tắt `HOICON_CONSENT_STRICT` khi có người dùng thật |
 
 ## 11. Đã kiểm gì và chưa kiểm gì
 

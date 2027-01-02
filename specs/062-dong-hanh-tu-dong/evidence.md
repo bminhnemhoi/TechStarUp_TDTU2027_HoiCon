@@ -56,7 +56,36 @@ sau mỗi lượt và gỡ hai gói thử. Bản cài chính 0.4.1 giữ nguyên
 Thời gian trên đo đường gửi và đọc lại qua USB, không bao gồm nhận dạng cuộc gọi thật hay thông báo đẩy
 qua Internet. Chưa thử thông báo trên màn khóa với quyền thật, chưa nối màn chọn thứ tự trên nhánh của Tiến.
 
+## P2-22 · Màn dừng trên Redmi ngày 30/12/2026
+
+Redmi Note 13 Pro, Android 16, SafePause 0.4.1 debug tại `51877ea`. Máy thật nhận tín hiệu thử từ
+`ScenarioReceiver` qua USB. Không có cuộc gọi SIM, không dùng micro hoặc đổi ứng dụng sàng lọc.
+Không ghép tài khoản và không gửi tin cho người thân.
+
+- **Sau khi buộc dừng SafePause** · Tín hiệu thử trả về `fgs_denied` rồi `window_failed`.
+  Mở Ngân hàng Mẫu không thấy màn dừng. Lượt này không đi qua `CallScreeningService` của hệ thống.
+  Chưa xác định hành vi khi có cuộc gọi thật vào lúc app ở nền.
+- **Khi mở sẵn SafePause** · Khởi động lại app trước mỗi lượt, để màn chào ở phía trước rồi phát
+  `PHONE` với `RINGING`, `flagged=true` và `CONNECTED`. Mở màn chuyển tiền của Ngân hàng Mẫu khi
+  tín hiệu vẫn ở trạng thái đã kết nối. Màn “Có thể là lừa đảo” hiện trong 3 giây ở cả 10 lượt.
+  Từ `app_foreground` đến `pause_shown` đo được 1.536, 1.286, 542, 697, 584, 1.108, 598, 890,
+  1.039 và 562 ms. Trung vị 793,5 ms, p95 1.536 ms. Không có mốc thông báo dự phòng.
+- **Hai ca không gắn cờ** · Sau cuộc gọi kết nối khoảng 3 giây rồi kết thúc, mở Ngân hàng Mẫu chỉ
+  hiện nhắc nhẹ sau 541 ms. Cuộc gọi nhỡ đóng cửa sổ theo dõi với lý do `missed`. Cả hai lượt đều
+  giữ Ngân hàng Mẫu ở phía trước.
+
+Đã thu hồi quyền thông báo, xem ứng dụng đang dùng và hiển thị trên ứng dụng khác, sau đó gỡ hai
+gói thử. A1 của spec 061 vẫn cần đo 10 lượt bằng cuộc gọi thật từ số ngoài danh bạ.
+
 ## Nguồn của PR #22
 
 - [AI-Number-Blocklist tại 6f4f4ab](https://github.com/Shalom-Karr/AI-Number-Blocklist/tree/6f4f4abaafe026e9b3b8909b2325041f4e8ddb39) không khai báo giấy phép tại mốc kiểm tra. Đếm trong bộ nhớ 44.191 số khác nhau đúng dạng E.164, 44.169 số mang mã +1 (khu vực NANP, bao gồm Mỹ và Canada), 0 số +84. Chỉ là tín hiệu cuộc gọi tự động, không kết luận lừa đảo. Chưa xác lập quyền sử dụng thương mại hay phân phối lại. Cấu hình `HOICON_AUTOMATED_CALLS_ENABLED=false` khi triển khai cho tới khi làm rõ quyền. Cấu hình mặc định hiện có vẫn bật nguồn.
 - [PhishTank](https://phishtank.org/developer_info.php) công bố tệp cập nhật hàng giờ, yêu cầu User-Agent nhận diện ứng dụng và giới hạn truy vấn. Mã hiện tại tải CSV mỗi 12 giờ, đối chiếu URL chính xác, không gửi URL người dùng lên PhishTank. [Trang điều khoản](https://phishtank.org/terms.php) đánh dấu phần điều khoản cũ là lưu trữ và trỏ sang [điều khoản Cisco](https://www.cisco.com/c/dam/en_us/about/doing_business/legal/Cisco_General_Terms.pdf). Cần xác minh quyền sử dụng thương mại và phân phối lại trước triển khai.
+
+## Báo người thân cho chắc · P2-26 · 02/01/2027
+
+| Phép thử | Kết quả |
+|---|---|
+| Web, `playwright.sp.config.ts` với `/v2` giả, hai kiểu máy (WebKit iPhone 11 Pro Max, Chromium Pixel 7) | 62/62 ca của `sp-family`, `sp-call`, `sp-app` đạt. Ca mới: máy chủ từ chối thì nói chưa báo được và gửi lại khi có dấu hiệu; không máy nào kêu thì không nói "đã báo"; lỗi 500 thì không gửi lần hai; đăng xuất gỡ đăng ký thông báo cùng lúc với phiên |
+| Máy chủ, `test_sp_family.py`, `test_phone_pairing.py` | Chạy ở CI với Postgres (máy dev không mở Docker). Ca mới: mất mạng không làm mất đăng ký còn tốt; người chưa bật thông báo không giữ lượt 120 giây; máy ghép mã ngừng bảo vệ thì vòng tin cậy được báo, rút đồng ý thì không |
+| Thông báo đẩy thật tới điện thoại của người thân | Chưa thử trong đợt này. Cần máy chủ có khóa VAPID và hai điện thoại |
