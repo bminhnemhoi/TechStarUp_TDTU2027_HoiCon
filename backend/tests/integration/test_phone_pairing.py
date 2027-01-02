@@ -9,6 +9,7 @@ from uuid import UUID
 
 import pytest
 from consent_support import SHA
+from consent_support import purge_family as drop_family
 from httpx import ASGITransport, AsyncClient, Response
 from jsonschema import Draft202012Validator
 from sp_support import ORIGIN, Browser, SpWorld
@@ -36,12 +37,13 @@ def fresh_limits() -> Iterator[None]:
 
 @pytest.fixture
 async def families(sp: SpWorld) -> AsyncIterator[set[str]]:
-    """Gia đình tạo ra trong test; dọn cả tài khoản của máy (CASCADE)."""
+    """Gia đình tạo ra trong test; dọn cả sổ đồng ý, job còn chờ và tài khoản của máy (CASCADE)."""
     made: set[str] = set()
     yield made
     async with get_sessionmaker().begin() as session:
-        ids = {UUID(i) for i in made}
-        await session.execute(delete(Family).where(Family.id.in_(ids)))
+        await session.execute(delete(Job).where(Job.payload["family_id"].astext.in_(made)))
+    for family in made:
+        await drop_family(UUID(family))
 
 
 async def redeem(code: str) -> Response:
