@@ -37,6 +37,8 @@ def good_config() -> dict[str, str]:
         "HOICON_DEVICE_JWT_SECRET": hex64(),
         "HOICON_ZALO_BOT_TOKEN": "test-bot-token-0000",
         "HOICON_ZALO_WEBHOOK_SECRET": "test-webhook-secret",
+        "HOICON_VAPID_PUBLIC_KEY": secrets.token_urlsafe(65),
+        "HOICON_VAPID_PRIVATE_KEY": secrets.token_urlsafe(32),
     }
 
 
@@ -87,6 +89,12 @@ class DeployCheck(unittest.TestCase):
         self.assert_rejected(
             result, values, "HOICON_DEVICE_JWT_SECRET", "HOICON_PHONE_PEPPER_1", "POSTGRES_PASSWORD", "HOICON_DOMAIN"
         )
+
+    def test_push_keys_are_required(self) -> None:  # P2-27: thiếu thì máy của người thân không bao giờ kêu
+        values = good_config()
+        del values["HOICON_VAPID_PUBLIC_KEY"]
+        values["HOICON_VAPID_PRIVATE_KEY"] = "ngan"
+        self.assert_rejected(self.run_check(values), values, "HOICON_VAPID_PUBLIC_KEY", "HOICON_VAPID_PRIVATE_KEY")
 
     def test_reused_key_value_is_rejected(self) -> None:
         values = good_config()
@@ -178,6 +186,12 @@ class ComposeInvariants(unittest.TestCase):
             )
         self.assertEqual(json.loads(out.stdout)["services"]["backend"]["environment"]["HOICON_CONSENT_STRICT"], "false")
 
+    def test_push_keys_and_public_address_reach_the_containers(self) -> None:  # P2-27
+        env = self.services["backend"]["environment"]
+        self.assertTrue(env["HOICON_VAPID_PUBLIC_KEY"] and env["HOICON_VAPID_PRIVATE_KEY"])
+        self.assertEqual(env["HOICON_VAPID_SUBJECT"], "https://hoicon.localhost")
+        self.assertEqual(self.services["web"]["build"]["args"]["SAFEPAUSE_SITE_URL"], "https://hoicon.localhost")
+
     def test_provider_keys_the_runtime_does_not_use_stay_out_of_the_container(self) -> None:
         env = self.services["backend"]["environment"]
         self.assertFalse([k for k in env if "GEMINI" in k])  # review 012 L-3: router thật chưa dùng
@@ -239,9 +253,26 @@ class BackendImageData(unittest.TestCase):
         self.assertNotIn("backend/eval/reports", self.dockerfile)
         self.assertNotIn("backend/eval/cassettes", self.dockerfile)
 
+    def test_safepause_data_is_copied_and_checked_after_deploy(self) -> None:  # P2-27
+        self.assertIn("COPY data/safepause /app/data/safepause", self.dockerfile)
+        self.assertTrue((ROOT / "data" / "safepause" / "rules.vn.json").is_file())
+        self.assertIn("${CHECK_URL}/v2/drills", SCRIPT.read_text(encoding="utf-8"))
+
     def test_coach_tips_are_copied_into_the_image(self) -> None:  # spec 032 FR-005
         self.assertIn("COPY data/coach /app/data/coach", self.dockerfile)
         self.assertTrue((ROOT / "data" / "coach" / "tips.vi.yaml").is_file())
+
+
+class OperatorScripts(unittest.TestCase):
+    """Những chỗ sai chỉ lộ ra đúng lúc cần: khôi phục dữ liệu, mở gian trưng bày (P2-27)."""
+
+    def test_backup_script_forwards_a_real_restore(self) -> None:
+        self.assertIn('run restore "${@:2}"', (ROOT / "scripts" / "backup.sh").read_text(encoding="utf-8"))
+
+    def test_only_the_booth_script_relaxes_consent(self) -> None:
+        booth = (ROOT / "scripts" / "public-safepause.sh").read_text(encoding="utf-8")
+        self.assertIn("HOICON_CONSENT_STRICT=false", booth)
+        self.assertNotIn("HOICON_CONSENT_STRICT=false", SCRIPT.read_text(encoding="utf-8"))
 
 
 class CaddyfileInvariants(unittest.TestCase):

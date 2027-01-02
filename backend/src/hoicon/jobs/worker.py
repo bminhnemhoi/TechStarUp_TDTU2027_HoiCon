@@ -143,6 +143,9 @@ async def _schedule_retention(
     return key, retry_at
 
 
+RETRY_S = 5.0
+
+
 async def run_worker(
     sessions: async_sessionmaker, handlers: dict[str, Handler], stop: asyncio.Event, poll_s: float = 0.5
 ) -> None:
@@ -152,7 +155,12 @@ async def run_worker(
     while not stop.is_set():
         if "retention" in handlers:
             scheduled, retry_at = await _schedule_retention(sessions, scheduled, retry_at)
-        if await run_once(sessions, handlers, worker_id):
-            continue  # còn việc: lấy tiếp ngay
+        wait_s = poll_s
+        try:
+            if await run_once(sessions, handlers, worker_id):
+                continue  # còn việc: lấy tiếp ngay
+        except Exception as exc:  # Postgres khởi động lại một lần không được làm worker chết hẳn
+            logger.warning("worker: lượt này hỏng, thử lại sau %.0f giây (%s)", RETRY_S, type(exc).__name__)
+            wait_s = RETRY_S
         with contextlib.suppress(TimeoutError):
-            await asyncio.wait_for(stop.wait(), poll_s)
+            await asyncio.wait_for(stop.wait(), wait_s)

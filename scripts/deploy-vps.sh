@@ -91,6 +91,8 @@ need HOICON_DEVICE_JWT_SECRET '^[A-Za-z0-9_-]{32,}$' "≥ 32 ký tự chữ/số
 # BSD regex limits a single repetition to 255. Keep the same 8–256 character range.
 need HOICON_ZALO_WEBHOOK_SECRET '^[A-Za-z0-9_-][A-Za-z0-9_-]{7,255}$' "8–256 ký tự chữ/số/_/-, đúng giá trị đã đặt khi setWebhook"
 need HOICON_ZALO_BOT_TOKEN '^[A-Za-z0-9_:.-]{8,}$' "token bot Zalo thật, chỉ chữ/số/_/-/:/. (docs/setup/ACCOUNTS.md)"
+need HOICON_VAPID_PUBLIC_KEY '^[A-Za-z0-9_-]{87}$' "khóa thông báo đẩy (sinh một lần: uv run --directory backend python -m hoicon.ops.vapid_keys)"
+need HOICON_VAPID_PRIVATE_KEY '^[A-Za-z0-9_-]{43}$' "khóa thông báo đẩy, cùng lần sinh với khóa công khai"
 
 # Pepper, khóa dữ liệu, khóa sao lưu: hex 64 ký tự, đúng `kid` đang dùng; compose luôn đòi khóa 1.
 pepper_kid=$(get HOICON_PHONE_PEPPER_KID); pepper_kid=${pepper_kid:-1}
@@ -230,6 +232,11 @@ echo "  /readyz: HTTP 200 ${body}"
 web_code=$("${CURL[@]}" -o /dev/null -w '%{http_code}' "${CHECK_URL}/login" || true)
 [ "$web_code" = 200 ] || die "trang web /login trả HTTP ${web_code} (mong 200) — kiểm container web và Caddy"
 echo "  web /login: HTTP 200"
+# Đường này đọc data/safepause trong ảnh backend: thiếu dữ liệu thì Kiểm tin và Diễn tập lỗi mà /readyz vẫn xanh.
+# Chỉ kiểm mã 200, không kiểm có bài: ở prod chỉ hiện bài đã duyệt.
+drills_code=$("${CURL[@]}" -o /dev/null -w '%{http_code}' "${CHECK_URL}/v2/drills" || true)
+[ "$drills_code" = 200 ] || die "/v2/drills trả HTTP ${drills_code} (mong 200): ảnh backend thiếu data/safepause?"
+echo "  /v2/drills: HTTP 200"
 # Các đường KHÔNG được phơi ra Internet (Caddyfile @hidden). Sửa Caddyfile về sau mà lỡ mở /mcp thì deploy phải đỏ (review 012 L-8).
 for hidden in /docs /redoc /openapi.json /mcp/threat/ /mcp/connect/; do
   hidden_code=$("${CURL[@]}" -o /dev/null -w '%{http_code}' "${CHECK_URL}${hidden}" || true)
@@ -240,4 +247,5 @@ done
 trap - ERR
 echo
 echo "XONG: bản ${HOICON_RELEASE} đang chạy tại ${CHECK_URL}."
-echo "Việc tiếp: đặt webhook Zalo tới ${CHECK_URL}/webhooks/zalo/<bot_id> và bật lịch sao lưu (VPS-DEPLOYMENT.md §7–8)."
+echo "Việc tiếp: đặt webhook Zalo tới ${CHECK_URL}/webhooks/zalo/<bot_id> và bật lịch sao lưu (VPS-DEPLOYMENT.md §5, §8)."
+echo "Lần đầu: nạp sổ tên miền, cấp quản trị, đưa app Android lên trang tải (VPS-DEPLOYMENT.md §4)."
