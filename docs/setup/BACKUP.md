@@ -76,18 +76,24 @@ bash scripts/backup-vps.sh restore --to hoicon_restored            # thêm --fil
 docker exec hoicon-db psql -U hoicon -d postgres \
   -c 'ALTER DATABASE hoicon RENAME TO hoicon_hong' -c 'ALTER DATABASE hoicon_restored RENAME TO hoicon'
 
+hc run --rm --no-deps backend alembic upgrade head                 # bản sao lưu có thể cũ hơn mã; đã ở head thì không đổi gì
 # Bước 3: từ đây `hoicon` là CSDL đã khôi phục. Bỏ qua phần nào mà lệnh restore không in mã.
 hc run --rm --no-deps backend python -m hoicon.ops.data request-delete --family <id> --now --confirm   # từng gia đình
 docker exec -i hoicon-db psql -U hoicon -d hoicon -v ON_ERROR_STOP=1 --single-transaction <<'SQL'
 CREATE TEMP TABLE gone AS SELECT id, email FROM sp_users WHERE id IN ('<id>', '<id>');
 DELETE FROM sp_leads WHERE email IN (SELECT email FROM gone);
+DELETE FROM families WHERE id IN (SELECT family_id FROM pairing_codes WHERE used_at IS NULL AND invited_by IN (SELECT id FROM gone));
 DELETE FROM sp_users WHERE id IN (SELECT id FROM gone);
+INSERT INTO sp_audit (id, actor_id, action, target) SELECT gen_random_uuid(), id, 'account.delete', 'user:' || id FROM gone;
 SQL
 
 hc start backend                                                   # dùng lại đúng container cũ, không dựng ảnh mới
 until curl -fsS https://<tên-miền>/readyz; do sleep 5; done
 ```
 Không dùng `hc up` ở đây: lệnh đó đọc `HOICON_RELEASE`, thiếu biến thì đi tìm ảnh `latest` thay cho bản đang chạy.
+Khôi phục để **quay lui về mã cũ** thì khác ba chỗ: bỏ dòng `alembic upgrade head`; thêm `HOICON_RELEASE=<bản cũ>` trước mỗi
+`docker compose … run` (tức `HOICON_RELEASE=<bản cũ> hc run …`); thay `hc start backend` bằng
+`HOICON_RELEASE=<bản cũ> hc up -d --wait --no-build`.
 Giữ `hoicon_hong` tới khi chắc chắn không cần nữa rồi mới `dropdb`. Chuỗi này **chưa chạy thử trên VPS**: diễn tập một lần
 trước ngày thí điểm và ghi thời gian vào đây.
 

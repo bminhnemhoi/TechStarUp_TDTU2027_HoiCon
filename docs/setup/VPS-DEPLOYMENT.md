@@ -74,8 +74,8 @@ openssl rand -hex 24               # mật khẩu Postgres
 - `HOICON_ENV`, `HOICON_ZALO_MODE`, `HOICON_RUN_WORKER`, `HOICON_WEB_BASE_URL`, `HOICON_DATABASE_URL` do compose **ép
   cố định**; có ghi trong tệp cũng bị bỏ qua. Nhờ đó không thể vô tình chạy prod ở chế độ dev.
 - Hai khóa thông báo đẩy `HOICON_VAPID_PUBLIC_KEY`, `HOICON_VAPID_PRIVATE_KEY` sinh cùng một lần bằng
-  `uv run --directory backend python -m hoicon.ops.vapid_keys` rồi giữ nguyên. Đổi khóa thì mọi máy của người thân phải bật
-  lại thông báo. Thiếu khóa thì máy chủ vẫn chạy mà không máy nào kêu, nên script từ chối triển khai.
+  `uv run --directory backend python -m hoicon.ops.vapid_keys` rồi giữ nguyên. Đổi khóa thì mọi máy của người thân phải
+  bấm Tắt rồi Bật lại thông báo; trước đó thẻ vẫn có thể ghi "Đang bật". Thiếu khóa thì máy chủ vẫn chạy mà không máy nào kêu, nên script từ chối triển khai.
 - Khóa sao lưu **không** được đưa vào container ứng dụng; chỉ `scripts/backup-vps.sh` đọc nó.
 
 ## 3. Triển khai
