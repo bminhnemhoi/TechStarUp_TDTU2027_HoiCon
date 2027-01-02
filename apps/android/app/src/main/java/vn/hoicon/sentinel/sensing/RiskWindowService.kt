@@ -118,7 +118,8 @@ class RiskWindowService : Service() {
         super.onDestroy()
     }
 
-    private fun flagged(): Boolean = CallSignalStore.load(this)?.flagged == true
+    /** For the words of the notification only: the number calling now, not the whole window. */
+    private fun flagged(): Boolean = CallSignalStore.load(this)?.latestFlagged == true
 
     private fun known(): Boolean = CallSignalStore.load(this)?.known == true
 
@@ -294,7 +295,7 @@ class RiskWindowService : Service() {
         // while it still pops up would make Android fold it away at once.
         if (guardSaysOver == inCall) {
             guardSaysOver = !inCall
-            Notifications.showGuard(this, if (inCall) CallPhase.CONNECTED else CallPhase.IDLE, signal.flagged, signal.known, quiet = true)
+            Notifications.showGuard(this, if (inCall) CallPhase.CONNECTED else CallPhase.IDLE, flagged(), signal.known, quiet = true)
         }
         sentinel.launch { if (inCall) sentinel.riskWindow.onCallActive() else sentinel.riskWindow.onCallEnded(signal, now) }
     }

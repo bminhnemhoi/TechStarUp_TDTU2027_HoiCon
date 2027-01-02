@@ -93,6 +93,7 @@ object Notifications {
             .setSmallIcon(if (flagged) R.drawable.ic_risk_warning else R.drawable.ic_stat_shield)
             .apply { if (flagged) setColor(HoiConTokens.Colors.RiskHighAccent.toArgb()) }
             .setContentTitle(context.getString(guardTitle(phase, flagged, known)))
+            .setShowWhen(false) // at 200% text the clock pushes the title off its line
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setSubText(context.getString(R.string.notif_ai_subtext))
