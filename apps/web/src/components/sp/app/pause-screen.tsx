@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { allows, autoAlert, type Sent } from "@/lib/sp/alerts";
 import { sp } from "@/lib/sp/api";
 import { canSpeak, speak } from "@/lib/sp/device/speech";
 import { readStore } from "@/lib/sp/device/store";
 import { COACHED_LINE, HANG_UP_LINE } from "@/lib/sp/shortcuts";
 import { PauseMark } from "../brand";
 import { Icon } from "../icons";
+import { useAutoAlert } from "./auto-alert";
 import { CallFamily, FamilyPassword } from "./family";
 
 // Đường dừng an toàn: không cần mạng, không cần AI, không cần tài khoản. Mọi chữ nằm sẵn trong trang.
@@ -31,8 +31,7 @@ export function PauseScreen() {
   const [speech, setSpeech] = useState(false);
   const [fromShortcut, setFromShortcut] = useState(false);
   const [locked, setLocked] = useState(false);
-  const [autoSent, setAutoSent] = useState<Sent | null>(null);
-  const autoTried = useRef(false);
+  const { send, note } = useAutoAlert();
   const event = useRef<Promise<string | null>>(Promise.resolve(null));
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -49,15 +48,12 @@ export function PauseScreen() {
     }
     if (!readStore("signed-in")) return;
     // Mức 2: báo người thân ngay khi mở. Bắn đi rồi thôi, màn dừng không bao giờ chờ mạng (luật 4).
-    if (allows("open")) {
-      autoTried.current = true; // đánh dấu ngay: vào từ phím tắt thì câu trả lời có dấu hiệu tới liền sau, không gửi hai lần
-      void autoAlert("open", { kind: "help", message: "Mình vừa mở Khoảng dừng của SafePause trước khi chuyển tiền." }).then((made) => made && setAutoSent(made));
-    }
+    send("open", { kind: "help", message: "Mình vừa mở Khoảng dừng của SafePause trước khi chuyển tiền." });
     event.current = sp.post<{ id: string }>("/pause/events", { source: shortcut ? "ios_automation" : "manual" }).then(
       ({ id }) => id,
       () => null,
     );
-  }, []);
+  }, [send]);
 
   const record = (outcome: Outcome) =>
     void event.current.then((id) => id && sp.patch(`/pause/events/${id}`, { outcome, answered: answers }).catch(() => {}));
@@ -67,12 +63,10 @@ export function PauseScreen() {
   const reasons = QUESTIONS.filter(({ id, risky }) => answers[id] === risky).map(({ why }) => why);
   const risky = reasons.length > 0;
 
-  // Mức 1: trả lời ra dấu hiệu lừa thì tự báo, một lần. Mức 2 đã báo lúc mở thì thôi.
+  // Mức 1: trả lời ra dấu hiệu lừa thì tự báo, một lần. Mức 2 đã báo được lúc mở thì thôi.
   useEffect(() => {
-    if (asking || !risky || autoTried.current) return;
-    autoTried.current = true;
-    void autoAlert("risk", { kind: "pause" }).then((made) => made && setAutoSent(made));
-  }, [asking, risky]);
+    if (!asking && risky) send("risk", { kind: "pause" });
+  }, [asking, risky, send]);
   const title = continued ? "Trước khi bấm chuyển" : asking ? question.text : risky ? "Dừng lại, đừng chuyển" : "Kiểm thêm một lần nữa";
   const say = risky && !asking && !continued ? `Đang nghe máy thì nói: “${HANG_UP_LINE}” Rồi cúp máy.` : "";
   const body = continued
@@ -120,11 +114,7 @@ export function PauseScreen() {
           </h1>
           {say && <p className="text-[1.5rem] leading-snug font-bold">{say}</p>}
           {body && <p>{body}</p>}
-          {autoSent && (
-            <p role="status" className="flex items-center gap-2 font-semibold">
-              <Icon name="bell" className="flex-none" /> SafePause đã báo cho người thân của bác.
-            </p>
-          )}
+          {note}
         </div>
 
         {continued ? null : asking ? (

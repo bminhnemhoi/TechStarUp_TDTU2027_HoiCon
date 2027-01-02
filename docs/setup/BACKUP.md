@@ -59,7 +59,25 @@ có bản (ngày/tuần tính theo giờ Việt Nam). Tệp tên lạ không bao
    chạy). Bản sao lưu cũ còn dữ liệu của họ ⇒ chạy lại cho từng gia đình, trên CSDL mới, **trước khi** chuyển ứng dụng sang:
    `python -m hoicon.ops.data request-delete --family <id> --now` (với `HOICON_DATABASE_URL` trỏ CSDL đã khôi phục). Lệnh
    chỉ in nhắc, không tự xóa. Nếu DB cũ đã mất hẳn thì không đọc được danh sách: lấy từ nhật ký vận hành/ticket yêu cầu xóa.
-4. Kiểm bằng `/readyz`, rồi chuyển ứng dụng sang CSDL mới. Xem thêm `docs/PRIVACY-DPIA.md` (mục Sao lưu).
+4. Chuyển ứng dụng sang CSDL mới rồi kiểm `/readyz`. Xem thêm `docs/PRIVACY-DPIA.md` (mục Sao lưu).
+
+### Chuỗi lệnh trên VPS
+
+`infra/compose.prod.yml` ghim tên CSDL là `hoicon`, nên đổi tên CSDL thay vì sửa compose. `backup-vps.sh` tự nạp khóa và địa
+chỉ Postgres. Dừng backend **trước**: không đổi tên được CSDL đang có kết nối, và dữ liệu ghi thêm trong lúc khôi phục sẽ mất.
+```bash
+alias hc='docker compose -f infra/compose.prod.yml --env-file infra/.env.prod'
+hc stop backend
+docker exec hoicon-db createdb -U hoicon hoicon_restored
+bash scripts/backup-vps.sh restore --to hoicon_restored            # thêm --file <tệp> nếu không dùng bản mới nhất
+# Làm bước 3 ở trên nếu lệnh in ra danh sách gia đình đã yêu cầu xóa.
+docker exec hoicon-db psql -U hoicon -d postgres \
+  -c 'ALTER DATABASE hoicon RENAME TO hoicon_hong' -c 'ALTER DATABASE hoicon_restored RENAME TO hoicon'
+hc up -d --wait backend
+curl -fsS https://<tên-miền>/readyz
+```
+Giữ `hoicon_hong` tới khi chắc chắn không cần nữa rồi mới `dropdb`. Chuỗi này **chưa chạy thử trên VPS**: diễn tập một lần
+trước ngày thí điểm và ghi thời gian vào đây.
 
 ## Chưa làm (012)
 Lịch chạy hằng ngày, lưu bản sao ngoài máy, cảnh báo khi sao lưu thất bại, đo khôi phục trên VPS, nhật ký kiểm toán truy

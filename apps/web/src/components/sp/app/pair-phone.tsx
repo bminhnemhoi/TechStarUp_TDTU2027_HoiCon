@@ -58,7 +58,11 @@ export function PairPhone({ onDone }: { onDone: () => void }) {
           <Icon name="check" size={28} className="flex-none" />
           Đã ghép máy của {joined}
         </p>
-        <p>Còn một việc: trên máy đó, bấm đồng ý rồi chọn “Khi nào báo người thân”. Chọn xong thì máy mới tự báo cho bạn.</p>
+        <p>Còn hai việc:</p>
+        <ol className="grid list-decimal gap-2 pl-6">
+          <li>Trên máy đó, bấm đồng ý rồi chọn “Khi nào báo người thân”. Chọn xong thì máy mới tự báo cho bạn.</li>
+          <li>Trên máy bạn đang cầm, bật “Báo ngay trên máy này” ở mục Người thân. Chưa bật thì lời báo tới mà máy không kêu.</li>
+        </ol>
         <Button size="lg" onClick={onDone}>
           Xong
         </Button>
@@ -93,6 +97,7 @@ export function PairPhone({ onDone }: { onDone: () => void }) {
   return (
     <div className="grid gap-4">
       <p>Trên máy của {name.trim()}, mở SafePause, bấm “Kết nối”, rồi quét hình này hoặc nhập 6 số.</p>
+      <p className="text-sp-sm text-sp-mute">Không thấy “Kết nối” là máy đó đang dùng bản khác. Bản có mục này do đội SafePause cài giúp.</p>
       <div className="mx-auto w-full max-w-52">
         <QrCode path={made.code} raw label="Mã QR để ghép máy" />
       </div>

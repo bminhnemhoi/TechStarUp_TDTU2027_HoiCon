@@ -77,6 +77,16 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     fun hasValidToken(): Boolean = load() != null
 
     /**
+     * A renewed access token, kept only for the pairing that asked for it: a pairing made meanwhile keeps its own.
+     * [lost]: the token works but the family can no longer be told, so E6 must still say so.
+     */
+    internal fun replaceAccess(old: String, renewed: String, lost: Boolean): Boolean =
+        read { getString(ACCESS_TOKEN, null) } == old && write {
+            putString(ACCESS_TOKEN, renewed)
+            putBoolean(NEEDS_REPAIR, lost)
+        }
+
+    /**
      * The person agreed to the on-phone protection only (the `core_protection` text), without connecting anyone. Kept apart from
      * [acceptedDisclosureVersion], which also covers sending things to the family: that is asked when someone is connected.
      */
@@ -188,9 +198,9 @@ class TokenStorage(private val prefs: SharedPreferences?) {
     }
 
     /**
-     * The server refused the device token (expired after 30 days, or the family revoked the device) and there is no
-     * refresh endpoint yet: events and heartbeats cannot reach the family. E6 says so instead of "Đang bảo vệ".
-     * Cleared by [save] (a new pairing) and [clear].
+     * The server refused the device token (the family revoked the device, or its data was deleted) or the family-alert session
+     * is dead: the family cannot be told. E6 says so instead of "Đang bảo vệ".
+     * Cleared by [save] (a new pairing), [clear], and [replaceAccess] once the server says the family can be told again.
      */
     var needsRepair: Boolean
         get() = read { getBoolean(NEEDS_REPAIR, false) } ?: false

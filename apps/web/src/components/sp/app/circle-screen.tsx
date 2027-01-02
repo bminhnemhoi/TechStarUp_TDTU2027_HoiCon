@@ -5,6 +5,7 @@ import { observeAlertView } from "@/lib/sp/alert-view";
 import { errorText, sp, type Me, type Member } from "@/lib/sp/api";
 import type { Alert, AlertReply } from "@/lib/sp/app-types";
 import { maskText } from "@/lib/sp/device/mask";
+import { dropPush, syncPush } from "@/lib/sp/device/push";
 import { Icon } from "../icons";
 import { Sheet, useToast } from "../overlay";
 import { useInstall } from "../pwa";
@@ -318,18 +319,19 @@ function PushSetup() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const key = useRef<string | null>(null);
+  const allowed = me?.consents.push ?? false;
   const needsInstall = platform === "ios" && !installed;
 
   useEffect(() => {
     void (async () => {
       if (!("PushManager" in window) || !("Notification" in window)) return setState("unsupported");
       if (Notification.permission === "denied") return setState("denied");
-      const registration = await navigator.serviceWorker.ready;
-      setState((await registration.pushManager.getSubscription()) ? "on" : "off");
+      // Chỉ nói "đang bật" khi máy chủ vừa nhận lại đăng ký này; không thì người thân báo mà máy im.
+      setState(allowed && (await syncPush().catch(() => false)) ? "on" : "off");
       // Lấy khóa trước: iOS chỉ cho xin quyền ngay trong cú chạm, không được chờ mạng ở giữa.
       key.current = (await sp.get<{ key: string }>("/push/key").catch(() => null))?.key ?? null;
     })();
-  }, []);
+  }, [allowed]);
 
   async function enable() {
     setBusy(true);
@@ -353,11 +355,7 @@ function PushSetup() {
     setBusy(true);
     setProblem(null);
     try {
-      const subscription = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
-      if (subscription) {
-        await sp.del("/push/subscribe", { endpoint: subscription.endpoint });
-        await subscription.unsubscribe();
-      }
+      await dropPush();
       setState("off");
     } catch (error) {
       setProblem(errorText(error));

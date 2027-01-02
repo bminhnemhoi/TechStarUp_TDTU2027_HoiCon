@@ -118,8 +118,13 @@ này. Bản gộp chỉ dùng cho kiểm thử đã được đồng ý, chưa p
 
 - Mỗi lời nhắn mới chọn tối đa ba thành viên đủ điều kiện trong vòng. Tài khoản được báo mới thấy tin qua hộp thư,
   bộ đếm và luồng sự kiện. Sau 120 giây chưa xem, máy chủ kiểm tra lại quyền nhận và sự đồng ý trước khi báo tiếp.
+  Người tới lượt chưa bật thông báo ở máy nào thì chuyển ngay, vì chờ cũng không ai hay (P2-26).
   Mở nội dung trên web bằng tài khoản đã nhận hoặc trả lời bằng tài khoản đó thì dừng. Liên kết chia sẻ không
   chứng minh tư cách thành viên. Không lưu thời điểm người dùng đọc hay thông tin thiết bị đọc.
+- Máy ghép bằng mã ngừng bảo vệ thì vòng tin cậy nhận một thông báo đẩy: chỉ có tên gọi của người cầm máy và việc máy
+  đang không bảo vệ. Chỉ gửi khi sự đồng ý chia sẻ còn hiệu lực lúc gửi; rút đồng ý thì việc đã xếp hàng cũng bỏ.
+- Đăng xuất trên web thì gỡ đăng ký thông báo của trình duyệt đó trước khi thoát, để máy dùng chung không kêu thay
+  người cũ.
 - Nếu người dùng bấm báo từ thẻ giọng nói trong lúc mất mạng, Android chờ tối đa hai phút trước lần gửi đầu.
   Tiến trình nền kiểm tra lại phiên và quyền. Không gửi lại một yêu cầu có thể đã đến máy chủ. Dữ liệu hẹn giờ gồm
   mã ngẫu nhiên gắn với phiên, thời điểm, cờ gửi tay hoặc mã lời nhắn. Không chứa token, lời nói, nội dung hay số gọi.
@@ -139,7 +144,7 @@ cài app), hiện thẻ nhắc người dùng dừng lại, và nếu họ chọ
 | Cụm khớp từ điển dấu hiệu (`Spotter.kt`, luật tất định, không LLM) | RAM trong cuộc gọi; hiện trên thẻ | Chỉ trong lời nhắn, khi người dùng chọn báo | Lời nhắn: link 24 giờ (`alerts.TTL`), bản ghi `sp_alerts` xóa 30 ngày sau khi hết hạn (`cleanup.py`) |
 | Số gọi tới (chỉ số **không** có trong danh bạ, do `CallScreeningService` đưa) | h1 + 3 số cuối trong RAM | 3 số cuối, trong lời nhắn | — |
 | h1 các số người dùng đánh dấu lừa đảo | `EncryptedSharedPreferences` (khóa trong Android Keystore) | Không | Tới khi gỡ app hoặc xóa dữ liệu app |
-| Token phiên app (`POST /v2/auth/app-token`) | Máy: `EncryptedSharedPreferences`; máy chủ: chỉ SHA-256 trong `sp_sessions` | Token đi qua header `Authorization: Bearer` | 30 ngày (`deps.COOKIE_TTL`), đăng xuất thu hồi ngay, job `retention` xóa dòng hết hạn |
+| Token phiên app (`POST /v2/auth/app-token`) | Máy: `EncryptedSharedPreferences`; máy chủ: chỉ SHA-256 trong `sp_sessions` | Token đi qua header `Authorization: Bearer` | 30 ngày (`deps.COOKIE_TTL`), đăng xuất thu hồi ngay; máy ghép bằng mã thì gia hạn khi app còn hoạt động (`POST /v1/auth/refresh`, P2-25), thu hồi hoặc xóa dữ liệu là hết hiệu lực ngay, job `retention` xóa dòng hết hạn |
 | Lựa chọn nghe và mức báo | Máy (`Store`); sổ đồng ý máy chủ khi đã đăng nhập | Lựa chọn (không có nội dung cuộc gọi) | Sổ chỉ ghi thêm |
 
 **Cơ sở xử lý.** Đồng ý của người cài app (≥ 18 tuổi), ghi vào sổ đồng ý chỉ ghi thêm, văn bản bản `2026-12-21c`:
@@ -166,7 +171,7 @@ người xung quanh **không** đồng ý với app: cơ sở xử lý giọng c
 | Giọng bên thứ ba bị xử lý mà họ không biết | Không lưu, không gửi, nhưng vẫn là xử lý dữ liệu cá nhân theo Luật 91/2025; cần luật sư xác định cơ sở và có cần thông báo cho người gọi không |
 | Cài từ tệp phải bật cài ứng dụng không rõ nguồn và "Cho phép chế độ cài đặt bị hạn chế" (Android 13+) — kẻ gian có thể bắt chước để dụ cài app độc | APK ký bằng khóa debug tới khi có khóa phát hành; chưa có cập nhật tự động; người dùng có thể quên tắt quyền cài app của trình duyệt |
 | Lời nhắn lộ 3 số cuối + cụm dấu hiệu | Ai cầm link đọc được trong 24 giờ |
-| Mất máy khi chưa đăng xuất | Phiên còn hiệu lực tới 30 ngày; đổi mật khẩu trên web thu hồi các phiên khác |
+| Mất máy khi chưa đăng xuất | Phiên được gia hạn khi app còn chạy, nên phải thu hồi: đăng nhập bằng email thì đổi mật khẩu trên web; máy ghép bằng mã thì con gỡ máy khỏi vòng tin cậy (lời nhắn không tới nữa) và đội chạy `ops.devices revoke` (cắt cả hai token). Chưa có nút thu hồi trên web |
 
 **Cần kiểm khi nối app với 3 mục đích mới:** app hiện chỉ lưu đồng ý nghe trên máy (`Store.listenConsent`,
 `LISTEN_TEXT_VERSION`) và gửi `alert_risk`/`alert_open`; ghi `listen_calls`/`listen_all`/`alert_call` vào sổ và cho mức 2 dùng
@@ -252,7 +257,7 @@ Thiết bị demo `sim:` của `/sim` bị dọn sau 24 giờ (không thuộc d�
 4. Máy giữ ảnh chụp danh sách cũ tới lần đồng bộ kế tiếp (bucket chỉ để lọc sơ bộ, kết luận cuối vẫn do máy chủ tra).
 
 ### Thu hồi thiết bị bị mất
-`python -m hoicon.ops.devices revoke --device <id>`: token cũ bị từ chối ngay ở yêu cầu kế tiếp, không chờ hết hạn.
+`python -m hoicon.ops.devices revoke --device <id>`: token cũ và phiên báo người thân của máy ghép bằng mã bị từ chối ngay ở yêu cầu kế tiếp, không chờ hết hạn.
 
 ### Tách role CSDL
 `infra/postgres/roles.sql`: role `hoicon_app` không sở hữu bảng, chỉ `SELECT`/`INSERT` trên `consents` và
