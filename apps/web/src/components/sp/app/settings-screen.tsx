@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { levelOf, type AlertLevel } from "@/lib/sp/alerts";
 import { errorText, sp, type Me } from "@/lib/sp/api";
-import { dropPush, syncPush } from "@/lib/sp/device/push";
+import { signOut } from "@/lib/sp/device/push";
 import { clearStore } from "@/lib/sp/device/store";
 import { Icon, type IconName } from "../icons";
 import { Sheet, useToast } from "../overlay";
@@ -191,12 +191,6 @@ function Account({ me }: { me: Me }) {
   const [deleting, setDeleting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
-  // Tắt đồng ý là máy chủ xóa đăng ký của mọi máy. Bật lại thì máy này phải khai lại, không thì bật mà không kêu.
-  const push = me.consents.push;
-  useEffect(() => {
-    if (push) void syncPush().catch(() => {});
-  }, [push]);
-
   async function run(what: NonNullable<typeof busy>, work: () => Promise<void>) {
     setBusy(what);
     setProblem(null);
@@ -225,7 +219,7 @@ function Account({ me }: { me: Me }) {
             change={(ai_processing) => ({ consents: { ai_processing } })}
           />
           <MeSwitch label="Lưu lịch sử kiểm" hint="Giữ chữ đã che và kết luận để bạn xem lại. Tắt thì xóa luôn những lượt đã lưu." confirmOff="Tắt lịch sử sẽ xóa luôn những lượt kiểm đã lưu, không lấy lại được. Bạn vẫn muốn tắt?" on={me.save_history} change={(history) => ({ save_history: history, consents: { history } })} />
-          <MeSwitch label="Gửi thông báo" hint="Báo khi người thân nhờ xem giúp hoặc trả lời. Bật trên từng máy ở mục Người thân." on={me.consents.push} change={(push) => ({ consents: { push } })} />
+          <MeSwitch label="Gửi thông báo" hint="Báo khi người thân cần bạn hoặc trả lời bạn, và khi điện thoại đã ghép ngừng bảo vệ. Bật trên từng máy ở mục Người thân." on={me.consents.push} change={(push) => ({ consents: { push } })} />
         </div>
       </Group>
 
@@ -266,7 +260,7 @@ function Account({ me }: { me: Me }) {
           >
             Tải dữ liệu của tôi
           </Button>
-          <Button variant="line" icon="logout" busy={busy === "logout"} busyText="Đang thoát" onClick={() => run("logout", async () => (await dropPush().catch(() => {}), await sp.post("/auth/logout"), leave(false)))}>
+          <Button variant="line" icon="logout" busy={busy === "logout"} busyText="Đang thoát" onClick={() => run("logout", async () => (await signOut(), leave(false)))}>
             Đăng xuất
           </Button>
         </div>

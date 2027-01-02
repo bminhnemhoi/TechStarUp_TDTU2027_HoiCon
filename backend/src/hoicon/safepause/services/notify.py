@@ -112,7 +112,13 @@ async def take_recipient(session: AsyncSession, alert: SpAlert) -> uuid.UUID | N
     if not remaining:
         return None
     alert.notified_members = [*alert.notified_members, remaining[0]]
-    return recipients[remaining[0]]
+    person = recipients[remaining[0]]
+    # Không máy nào để kêu, cũng không mở trang: lời nhắn vẫn nằm ở hộp thư của họ, lượt kêu sang người kế ngay. Chọn ở
+    # đây để câu trả lời cho người gửi đếm đúng máy đã kêu.
+    unreachable = push.configured() and not hub.count(person) and not await push.has_device(person, session)
+    if unreachable and alert.pending_members:
+        return await take_recipient(session, alert)
+    return person
 
 
 async def alert_created(alert: SpAlert, sender: SpUser | None, recipient: uuid.UUID | None) -> int:
@@ -142,8 +148,8 @@ async def alert_created(alert: SpAlert, sender: SpUser | None, recipient: uuid.U
 
 
 async def _skip_wait(alert_id: uuid.UUID) -> None:
-    """Người vừa tới lượt không có máy nào để kêu: người kế tiếp không phải chờ hết 2 phút. Lời nhắn vẫn ở hộp thư.
-    Chỉ khi chưa bật thông báo; gửi lỗi vì mạng thì vẫn chờ, kẻo mất mạng vài giây là báo trượt cả ba người."""
+    """Máy cuối cùng của người này vừa bị dịch vụ đẩy báo là đã gỡ: người kế tiếp không phải chờ hết 2 phút.
+    Gửi lỗi vì mạng thì vẫn chờ, kẻo mất mạng vài giây là báo trượt cả ba người."""
     async with get_sessionmaker().begin() as session:
         await session.execute(
             update(SpAlert)
@@ -179,7 +185,11 @@ async def protection_lost(family_id: uuid.UUID, kind: str, name: str, since: str
     async with get_sessionmaker()() as session:
         people = list(await session.scalars(_watchers(family_id)))
     reached = await push.send_to(
-        people, title=PUSH_TITLE, body=PROTECTION_BODY[kind].format(name=name, since=since), url="/app/vong-tin-cay"
+        people,
+        title=PUSH_TITLE,
+        body=PROTECTION_BODY[kind].format(name=name, since=since),
+        url="/app/vong-tin-cay",
+        tag=f"{kind}:{family_id}:{since}",  # job thử lại thì thay thông báo cũ, không kêu thêm cái nữa
     )
     if not reached and any([await push.has_device(person) for person in people]):
         raise RuntimeError("dịch vụ đẩy chưa nhận")  # job thử lại; chưa ai bật thông báo thì thử lại cũng vô ích

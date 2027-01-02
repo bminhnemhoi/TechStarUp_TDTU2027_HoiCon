@@ -269,6 +269,15 @@ class OperatorScripts(unittest.TestCase):
     def test_backup_script_forwards_a_real_restore(self) -> None:
         self.assertIn('run restore "${@:2}"', (ROOT / "scripts" / "backup.sh").read_text(encoding="utf-8"))
 
+    def test_documented_commands_find_an_image_after_deploy(self) -> None:
+        """`hc run` trong tài liệu không có HOICON_RELEASE: compose tìm ảnh `latest`, nên deploy phải gắn thẻ đó."""
+        self.assertIn("hoicon-backend:${HOICON_RELEASE:-latest}", COMPOSE.read_text(encoding="utf-8"))
+        script = SCRIPT.read_text(encoding="utf-8")
+        tag = script.index('docker tag "${image}:${HOICON_RELEASE}" "${image}:latest"')
+        self.assertLess(script.index("mong 404"), tag)  # chỉ sau khi bản mới qua mọi bước kiểm
+        restore = (ROOT / "docs" / "setup" / "BACKUP.md").read_text(encoding="utf-8").split("```bash")[-1].split("```")[0]
+        self.assertNotIn("hc up", restore)
+
     def test_only_the_booth_script_relaxes_consent(self) -> None:
         booth = (ROOT / "scripts" / "public-safepause.sh").read_text(encoding="utf-8")
         self.assertIn("HOICON_CONSENT_STRICT=false", booth)

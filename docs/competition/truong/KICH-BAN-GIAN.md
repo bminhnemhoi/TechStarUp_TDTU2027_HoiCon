@@ -86,11 +86,11 @@ Nếu khách hỏi "còn Android?": chuyển sang trạm 3.6.
 - Mỗi màn có nhãn MÔ PHỎNG hoặc CHẠY THẬT. Màn 6 (người thân trả lời) cần máy thứ hai và mạng.
 
 ### 3.6 Android "Lính gác" (chỉ khi có máy Android thật)
-- Tiến gọi từ số chưa lưu → Khánh nghe → mở "Ngân hàng Mẫu" → màn dừng toàn màn hình tự bật, có nút hỏi con cháu, giữ 3 giây mới đi tiếp. (Bản cài là bản thử 14/10, chữ trên màn có thể khác bản thiết kế mới; chạy thử trước giờ mở.)
+- Tiến gọi từ số chưa lưu → Khánh nghe → mở "Ngân hàng Mẫu" → màn dừng toàn màn hình tự bật, có nút hỏi con cháu, giữ 3 giây mới đi tiếp. Số lạ chưa gắn cờ thường chỉ ra **thẻ nhắc gọn** trên app ngân hàng. Muốn có màn toàn trang: vào Lịch sử đánh dấu số gọi là "Lừa đảo" trước, rồi gọi lại. Chạy thử đúng bản APK sẽ mang đi trước giờ mở.
 - Màn dừng chỉ dùng luật trên máy, không mạng, không AI. Không ghi âm, không đọc tin nhắn, không vẽ đè app ngân hàng.
 - **Mở "Ngân hàng Mẫu" thì màn dừng hiện nhưng máy KHÔNG tự báo người thân** (app mẫu bị loại khỏi phần tự báo). Muốn diễn phần báo thì bấm nút báo trên màn dừng, và nói rõ là bấm tay.
 - Nói rõ: "Bản thử, chưa lên Google Play. App không thấy cuộc gọi Zalo và số đã lưu trong danh bạ."
-- App Android **còn mang tên cũ HỏiCon** (tên mã của dự án trước khi đổi thành SafePause). Bị hỏi thì nói đúng như vậy.
+- Tên app trên máy là SafePause. HỏiCon là tên mã cũ, còn trong mã nguồn; bị hỏi thì nói đúng như vậy.
 - Không có máy Android: nói "đã chạy trên máy ảo" và **không nêu thời gian đo** trừ khi bị hỏi (xem mục 7).
 
 ### 3.7 Trang web, gói, tổ chức, quản trị (laptop)
@@ -147,7 +147,7 @@ Cách nói với khách: "Bốn tin trên là mẫu lừa đảo phổ biến. H
 
 | Hỏi | Trả lời |
 |---|---|
-| Có nghe lén cuộc gọi không? | Không. Không ghi âm, không đọc tin nhắn. Có tính năng thử nghiệm "Nghe cùng": bác tự bật, máy đổi lời thành chữ rồi quên ngay, chỉ giữ dấu hiệu. Bản Android riêng cho tính năng này có xin quyền micro và Trợ năng; bản có màn dừng khi mở ngân hàng thì không xin Trợ năng. |
+| Có nghe lén cuộc gọi không? | Không. Không ghi âm, không đọc tin nhắn. Có tính năng thử nghiệm "Nghe cùng": bác tự bật, máy đổi lời thành chữ rồi quên ngay, chỉ giữ dấu hiệu. Bản dựng cho gian có cả màn dừng và Nghe cùng, nên có khai báo micro và Trợ năng; chỉ chạy khi bác tự bật. Bản chuẩn bị cho Google Play không có Trợ năng. (Người trực: trong app có mục "Bảo vệ cuộc gọi" là bản dựng cho gian.) |
 | iPhone biết có cuộc gọi không? | Không. iPhone không cho app nào biết. Vì vậy có nút nổi một chạm và câu hỏi tự hiện khi mở app ngân hàng. |
 | Gọi qua Zalo thì sao? | iPhone: câu hỏi khi mở app ngân hàng vẫn hiện. Android: app không thấy cuộc gọi Zalo; bác dùng ô "Đang bị giục". Đó là chỗ hở, nhóm nói thẳng. |
 | Kẻ gian dặn "máy hỏi thì bấm Không"? | Câu hỏi cố định, chọn "Không" vẫn có lối quay lại, và không bao giờ hiện màu xanh "an toàn". |

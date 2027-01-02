@@ -236,7 +236,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Logout */
+        /**
+         * Logout
+         * @description Máy đang thoát thôi kêu thay người cũ. Chỉ gỡ đăng ký, không ghi rút đồng ý: đăng xuất không phải là tắt thông báo.
+         */
         post: operations["logout_v2_auth_logout_post"];
         delete?: never;
         options?: never;
@@ -3187,6 +3190,14 @@ export interface components {
             password: string;
         };
         /**
+         * LogoutIn
+         * @description `endpoint`: đăng ký thông báo của trình duyệt đang thoát, nếu có.
+         */
+        LogoutIn: {
+            /** Endpoint */
+            endpoint?: string | null;
+        };
+        /**
          * LookupIn
          * @description Một chủ thể tra cứu. Cấm mọi trường lạ (kể cả `number`/`phone`): số thô không được phép tới đây.
          */
@@ -3596,6 +3607,11 @@ export interface components {
             /** Endpoint */
             endpoint: string;
             keys: components["schemas"]["PushKeys"];
+            /**
+             * Resync
+             * @default false
+             */
+            resync: boolean;
         };
         /** PushKey */
         PushKey: {
@@ -4656,7 +4672,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LogoutIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {
@@ -4664,6 +4684,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

@@ -55,10 +55,13 @@ có bản (ngày/tuần tính theo giờ Việt Nam). Tệp tên lạ không bao
    Lệnh từ chối CSDL đang chạy của ứng dụng, CSDL hệ thống, CSDL kiểm tra và đích không rỗng (không bao giờ ghi đè).
    Chạy bằng `pg_restore --single-transaction`: **một khối hỏng (sai khóa, sửa byte, cắt cụt) ⇒ bỏ cả lượt, CSDL đích không
    đổi**. Xong thì kiểm `alembic_version`, số dòng từng bảng theo manifest và 4 trigger bất biến ở chế độ `ALWAYS`.
-3. Lệnh in danh sách gia đình có yêu cầu xóa dữ liệu **hoàn tất sau thời điểm sao lưu** (đọc `data_requests` của DB đang
-   chạy). Bản sao lưu cũ còn dữ liệu của họ ⇒ chạy lại cho từng gia đình, trên CSDL mới, **trước khi** chuyển ứng dụng sang:
-   `python -m hoicon.ops.data request-delete --family <id> --now` (với `HOICON_DATABASE_URL` trỏ CSDL đã khôi phục). Lệnh
-   chỉ in nhắc, không tự xóa. Nếu DB cũ đã mất hẳn thì không đọc được danh sách: lấy từ nhật ký vận hành/ticket yêu cầu xóa.
+3. Lệnh in hai danh sách mã, đọc từ DB đang chạy: gia đình có yêu cầu xóa dữ liệu **hoàn tất sau thời điểm sao lưu**
+   (`data_requests`) và tài khoản SafePause đã tự xóa sau thời điểm đó (`sp_audit`). Bản sao lưu cũ còn dữ liệu của họ ⇒ xóa
+   lại trên CSDL đã khôi phục, **trước khi** mở ứng dụng cho người dùng. Lệnh chỉ in nhắc, không tự xóa. Nếu DB cũ đã mất
+   hẳn thì không đọc được danh sách: lấy từ nhật ký vận hành/ticket yêu cầu xóa.
+   - Gia đình: `python -m hoicon.ops.data request-delete --family <id> --now --confirm`, với `HOICON_DATABASE_URL` trỏ CSDL
+     đã khôi phục. Lệnh in số dòng đã xóa: **mọi số đều 0 nghĩa là đang trỏ nhầm CSDL cũ**, dừng lại và kiểm.
+   - Tài khoản SafePause: lệnh `psql` ở chuỗi lệnh bên dưới.
 4. Chuyển ứng dụng sang CSDL mới rồi kiểm `/readyz`. Xem thêm `docs/PRIVACY-DPIA.md` (mục Sao lưu).
 
 ### Chuỗi lệnh trên VPS
@@ -70,12 +73,21 @@ alias hc='docker compose -f infra/compose.prod.yml --env-file infra/.env.prod'
 hc stop backend
 docker exec hoicon-db createdb -U hoicon hoicon_restored
 bash scripts/backup-vps.sh restore --to hoicon_restored            # thêm --file <tệp> nếu không dùng bản mới nhất
-# Làm bước 3 ở trên nếu lệnh in ra danh sách gia đình đã yêu cầu xóa.
 docker exec hoicon-db psql -U hoicon -d postgres \
   -c 'ALTER DATABASE hoicon RENAME TO hoicon_hong' -c 'ALTER DATABASE hoicon_restored RENAME TO hoicon'
-hc up -d --wait backend
-curl -fsS https://<tên-miền>/readyz
+
+# Bước 3: từ đây `hoicon` là CSDL đã khôi phục. Bỏ qua phần nào mà lệnh restore không in mã.
+hc run --rm --no-deps backend python -m hoicon.ops.data request-delete --family <id> --now --confirm   # từng gia đình
+docker exec -i hoicon-db psql -U hoicon -d hoicon -v ON_ERROR_STOP=1 --single-transaction <<'SQL'
+CREATE TEMP TABLE gone AS SELECT id, email FROM sp_users WHERE id IN ('<id>', '<id>');
+DELETE FROM sp_leads WHERE email IN (SELECT email FROM gone);
+DELETE FROM sp_users WHERE id IN (SELECT id FROM gone);
+SQL
+
+hc start backend                                                   # dùng lại đúng container cũ, không dựng ảnh mới
+until curl -fsS https://<tên-miền>/readyz; do sleep 5; done
 ```
+Không dùng `hc up` ở đây: lệnh đó đọc `HOICON_RELEASE`, thiếu biến thì đi tìm ảnh `latest` thay cho bản đang chạy.
 Giữ `hoicon_hong` tới khi chắc chắn không cần nữa rồi mới `dropdb`. Chuỗi này **chưa chạy thử trên VPS**: diễn tập một lần
 trước ngày thí điểm và ghi thời gian vào đây.
 

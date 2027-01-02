@@ -23,6 +23,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from sqlalchemy import delete, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from hoicon.config import get_settings
 from hoicon.db.session import get_sessionmaker
@@ -143,17 +144,26 @@ async def _send(http: httpx.AsyncClient, sub: SpPushSub, payload: bytes) -> int:
     return response.status_code
 
 
-async def has_device(user_id: uuid.UUID) -> bool:
-    """Người này còn máy nào bật thông báo không."""
+async def has_device(user_id: uuid.UUID, session: AsyncSession | None = None) -> bool:
+    """Người này còn máy nào bật thông báo không. Đang trong giao dịch thì truyền `session`, đừng mượn thêm kết nối."""
     query = select(SpPushSub.id).where(SpPushSub.user_id == user_id, SpPushSub.disabled_at.is_(None)).limit(1)
-    async with get_sessionmaker()() as session:
+    if session is not None:
         return await session.scalar(query) is not None
+    async with get_sessionmaker()() as own:
+        return await own.scalar(query) is not None
 
 
 async def send_to(
-    user_ids: Sequence[uuid.UUID], *, title: str, body: str, url: str, client: httpx.AsyncClient | None = None
+    user_ids: Sequence[uuid.UUID],
+    *,
+    title: str,
+    body: str,
+    url: str,
+    tag: str | None = None,
+    client: httpx.AsyncClient | None = None,
 ) -> int:
-    """Gửi tới mọi máy đã bật thông báo của những người này ⇒ số máy nhận được."""
+    """Gửi tới mọi máy đã bật thông báo của những người này ⇒ số máy nhận được. Cùng `tag` thì thông báo sau thay thông
+    báo trước mà không kêu lại: chỉ dùng cho tin gửi lại, đừng dùng cho lời nhờ."""
     if not user_ids or not configured():
         return 0
     async with get_sessionmaker()() as session:
@@ -164,7 +174,7 @@ async def send_to(
         )
     if not subs:
         return 0
-    payload = json.dumps({"title": title, "body": body, "url": url}, ensure_ascii=False).encode()
+    payload = json.dumps({"title": title, "body": body, "url": url, "tag": tag}, ensure_ascii=False).encode()
     http = client or httpx.AsyncClient(timeout=TIMEOUT_S, follow_redirects=False)
     try:
         codes = await asyncio.gather(*(_send(http, sub, payload) for sub in subs))

@@ -431,6 +431,7 @@ def run_restore(path: Path, target_db: str, settings: Settings | None = None) ->
     if version != manifest["alembic_version"] or wrong or missing:
         detail = [*(["số dòng khác manifest ở: " + ", ".join(wrong)] if wrong else []), *missing]
         raise BackupError("đã khôi phục nhưng không khớp manifest; " + "; ".join(detail or ["alembic_version khác"]))
+    backed_up_at = datetime.fromisoformat(manifest["created_at"])
     return {
         "file": path.name,
         "ok": True,
@@ -439,7 +440,8 @@ def run_restore(path: Path, target_db: str, settings: Settings | None = None) ->
         "tables": len(restored),
         "rows": sum(restored.values()),
         "triggers_always": sorted(REQUIRED_TRIGGERS),
-        "deletions_since_backup": deletions_since(settings, datetime.fromisoformat(manifest["created_at"])),
+        "deletions_since_backup": deletions_since(settings, backed_up_at),
+        "accounts_deleted_since_backup": accounts_deleted_since(settings, backed_up_at),
         "total_seconds": round(time.perf_counter() - started, 2),
     }
 
@@ -467,6 +469,17 @@ def deletions_since(settings: Settings, moment: datetime) -> list[str]:
     with psycopg.connect(_conninfo(settings)) as conn, conn.cursor() as cur:
         cur.execute(
             "select distinct family_id::text from data_requests where status = 'done' and completed_at > %s order by 1",
+            (moment,),
+        )
+        return [row[0] for row in cur.fetchall()]
+
+
+def accounts_deleted_since(settings: Settings, moment: datetime) -> list[str]:
+    """Id tài khoản SafePause tự xóa SAU `moment`: họ không có dòng `data_requests`, chỉ có dấu vết ở `sp_audit`."""
+    with psycopg.connect(_conninfo(settings)) as conn, conn.cursor() as cur:
+        cur.execute(
+            "select distinct substr(target, 6) from sp_audit where action = 'account.delete' and created_at > %s "
+            "order by 1",
             (moment,),
         )
         return [row[0] for row in cur.fetchall()]
@@ -615,13 +628,17 @@ def main(argv: list[str] | None = None) -> int:
             if late:
                 print(
                     f"CẢNH BÁO: {len(late)} gia đình yêu cầu xóa dữ liệu SAU thời điểm sao lưu; bản khôi phục làm sống "
-                    "lại dữ liệu của họ. Chạy lại `python -m hoicon.ops.data request-delete --family <id> --now` cho: "
-                    + ", ".join(late)
+                    "lại dữ liệu của họ. Trên CSDL đã khôi phục, chạy lại `python -m hoicon.ops.data request-delete "
+                    "--family <id> --now --confirm` cho: " + ", ".join(late)
                 )
-            else:
+            gone = report["accounts_deleted_since_backup"]
+            if gone:
                 print(
-                    "Không có yêu cầu xóa dữ liệu nào sau thời điểm sao lưu (theo bảng data_requests của DB đang chạy)."
+                    f"CẢNH BÁO: {len(gone)} tài khoản SafePause đã tự xóa SAU thời điểm sao lưu và đang sống lại "
+                    "trong bản khôi phục. Xóa lại theo docs/setup/BACKUP.md, id: " + ", ".join(gone)
                 )
+            if not late and not gone:
+                print("Không có yêu cầu xóa nào sau thời điểm sao lưu (theo data_requests, sp_audit của DB đang chạy).")
         else:
             keep, remove = run_rotate(backup_dir(settings, args.dir), dry_run=args.dry_run)
             print(f"Giữ {len(keep)} bản; {'sẽ xóa' if args.dry_run else 'đã xóa'} {len(remove)} bản")

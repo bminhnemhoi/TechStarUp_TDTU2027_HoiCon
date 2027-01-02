@@ -226,6 +226,8 @@ async def subscribe(body: PushIn, request: Request, user: CurrentUser) -> Ok:
         "disabled_at": None,
     }
     async with get_sessionmaker().begin() as session:
+        if body.resync and not (await consents.current(session, user.id))["push"]:
+            raise ApiError(409, "push_off", "Bạn đã tắt thông báo ở một máy khác.")  # khai lại không phải là đồng ý lại
         await session.execute(  # cùng một máy đổi tài khoản ⇒ thông báo theo người đang đăng nhập
             insert(SpPushSub)
             .values(id=new_id(), endpoint=body.endpoint, **values)

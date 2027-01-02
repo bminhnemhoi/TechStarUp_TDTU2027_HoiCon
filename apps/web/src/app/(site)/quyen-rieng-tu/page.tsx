@@ -15,12 +15,13 @@ const DATA: { what: string; why: string; keep: string }[] = [
   { what: "Tên miền của đường link", why: "Tra trong kho lừa đảo, danh sách trang chính thức và ngày đăng ký tên miền", keep: "Ngày đăng ký tên miền được nhớ 7 ngày, không gắn với bạn" },
   { what: "Email, tên hiển thị, mật khẩu đã băm", why: "Đăng nhập", keep: "Tới khi bạn xóa tài khoản" },
   { what: "Vòng tin cậy, câu trả lời của người nhà", why: "Gửi và nhận lời nhờ xem giúp", keep: "Tới khi bạn rời vòng hoặc xóa tài khoản. Link nhờ xem giúp hết hạn sau 24 giờ" },
-  { what: "Địa chỉ nhận thông báo của trình duyệt", why: "Báo cho bạn khi người nhà trả lời", keep: "Tới khi bạn tắt thông báo" },
+  { what: "Địa chỉ nhận thông báo của trình duyệt", why: "Báo cho bạn khi người nhà nhờ xem giúp, khi họ trả lời, hoặc khi máy của ba mẹ ngừng bảo vệ", keep: "Tới khi bạn tắt thông báo hoặc đăng xuất" },
   { what: "Mức báo người thân bạn chọn, và lời nhắn SafePause tự gửi theo mức đó", why: "Chỉ khi bạn chọn tự báo: gửi cho vòng tin cậy lời nhắn đã che số lúc có dấu hiệu lừa, lúc bạn bấm nút dừng, hoặc (app Android) lúc bạn nghe máy một số lạ", keep: "Lựa chọn: ghi vào sổ đồng ý tới khi xóa tài khoản. Lời nhắn: link hết hạn sau 24 giờ, bản ghi xóa sau 30 ngày kể từ lúc hết hạn" },
   { what: "App Android: âm thanh qua micro trong lúc gọi, khi bạn bật nghe cùng. Micro thu cả giọng bạn, người gọi và tiếng xung quanh", why: "Nhận ra các cụm hay gặp trong lừa đảo, như «chuyển tiền», ngay trên điện thoại", keep: "Không lưu. Âm thanh chỉ nằm trong bộ nhớ tạm của điện thoại lúc đang nghe rồi bị ghi đè. Không ghi âm, không lưu bản chép, không gửi đi" },
   { what: "App Android: lời nhắn gửi người thân, gồm các cụm dấu hiệu nghe được và 3 số cuối của số gọi tới. Ở mức báo cả khi nghe máy số lạ: thêm một câu báo bạn đang nghe số lạ, kèm 3 số cuối", why: "Báo vòng tin cậy theo mức bạn chọn, hoặc khi bạn bấm Báo người thân. Chỉ có cụm trong danh sách dấu hiệu, không có câu nói hay âm thanh", keep: "Link hết hạn sau 24 giờ, bản ghi xóa sau 30 ngày kể từ lúc hết hạn" },
   { what: "App Android: lựa chọn cho app nghe cuộc gọi số lạ, nghe cả cuộc gọi người trong danh bạ, Zalo, Messenger, và báo người thân khi bạn nghe máy số lạ", why: "Ghi lại bạn đã đồng ý điều gì, theo phiên bản nào của trang này", keep: "Ghi vào sổ đồng ý tới khi xóa tài khoản, mỗi lần bật hay tắt thêm một dòng. Chưa đăng nhập trong app thì lựa chọn nghe chỉ lưu trên điện thoại" },
-  { what: "App Android: phiên đăng nhập", why: "Để app gửi lời nhắn tới người thân bằng tài khoản của bạn", keep: "Máy chủ chỉ giữ bản băm của mã phiên, hết hạn sau 30 ngày rồi xóa; đăng xuất là hết hiệu lực ngay. Trên điện thoại, mã phiên nằm trong vùng lưu trữ mã hóa của app tới khi bạn đăng xuất" },
+  { what: "App Android: phiên đăng nhập", why: "Để app gửi lời nhắn tới người thân bằng tài khoản của bạn", keep: "Máy chủ chỉ giữ bản băm của mã phiên. Phiên tự gia hạn khi app còn hoạt động, hết hạn sau 30 ngày app không kết nối rồi xóa; đăng xuất là hết hiệu lực ngay. Mất máy: đăng nhập bằng email thì đổi mật khẩu trên web; ghép bằng mã thì gỡ máy khỏi vòng tin cậy và nhắn chúng tôi để thu hồi. Trên điện thoại, mã phiên nằm trong vùng lưu trữ mã hóa của app tới khi bạn đăng xuất" },
+  { what: "App Android đã ghép bằng mã: lần cuối máy báo về, và quyền nào đang tắt", why: "Báo vòng tin cậy khi máy ngừng bảo vệ", keep: "90 ngày" },
   { what: "App Android: số bạn đánh dấu lừa đảo", why: "Báo đỏ khi số đó gọi lại", keep: "Chỉ ở dạng băm, chỉ trên điện thoại, đã mã hóa, không gửi lên máy chủ. Gỡ app hoặc xóa dữ liệu app là mất" },
   { what: "Việc cần làm và đơn trình báo trong Giờ vàng", why: "Giúp bạn đi từng bước sau khi lỡ chuyển tiền", keep: "Tối đa 12 tháng, hoặc tới khi bạn xóa tài khoản" },
   { what: "Lần bạn mở Khoảng dừng khi đã đăng nhập: lúc nào, ba câu trả lời, và bạn dừng hay đi tiếp", why: "Đếm số lần dừng lại để biết SafePause có ích không", keep: "12 tháng" },
@@ -166,7 +167,7 @@ export default function PrivacyPage() {
     <div className="sp-wrap pt-8 pb-[var(--sp-section)] lg:pt-14">
       <h1 className="max-w-4xl font-serif text-sp-h1">Bảo vệ bạn, không theo dõi bạn</h1>
       <p className="mt-5 max-w-2xl text-sp-lead">SafePause chỉ xem tin khi bạn bấm gửi. Số điện thoại, số tài khoản và email được che ngay trên máy, trước khi bất cứ thứ gì rời đi.</p>
-      <p className="mt-3 text-sp-sm text-sp-mute">Phiên bản 2026-12-21c, ngày 21/12/2026</p>
+      <p className="mt-3 text-sp-sm text-sp-mute">Phiên bản 2027-01-02, ngày 02/01/2027</p>
       <div className="mt-10 grid gap-10 border-t border-sp-line pt-8 lg:mt-14 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16 lg:pt-12">
         <nav aria-label="Trong trang này" className="lg:sticky lg:top-6 lg:self-start">
           <ul className="grid">
