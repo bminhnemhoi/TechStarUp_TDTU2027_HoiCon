@@ -459,6 +459,7 @@ def test_restore_atomic_checks_triggers_and_lists_deletions_made_after_the_backu
     report = bk.run_restore(made["result"].path, empty_target, made["settings"])
     assert set(report["triggers_always"]) == set(bk.REQUIRED_TRIGGERS)
     assert isinstance(report["deletions_since_backup"], list)  # danh sách id gia đình (không PII)
+    assert isinstance(report["accounts_deleted_since_backup"], list)
 
 
 def test_deletions_after_the_backup_are_found_by_completion_time(made: dict[str, Any]) -> None:
@@ -483,3 +484,19 @@ def test_deletions_after_the_backup_are_found_by_completion_time(made: dict[str,
         with psycopg.connect(bk._conninfo(settings), autocommit=True) as conn:
             conn.execute("delete from data_requests where id = %s", (request,))
             conn.execute("delete from families where id = %s", (family,))
+
+
+def test_accounts_deleted_after_the_backup_are_found_in_the_audit_trail(made: dict[str, Any]) -> None:
+    """Người dùng SafePause tự xóa tài khoản không có dòng `data_requests`: chỉ sổ kiểm toán còn mã của họ."""
+    settings, user, row = made["settings"], new_id(), new_id()
+    with psycopg.connect(bk._conninfo(settings), autocommit=True) as conn:
+        conn.execute(
+            "insert into sp_audit (id, actor_id, action, target) values (%s, %s, 'account.delete', %s)",
+            (row, user, f"user:{user}"),
+        )
+    try:
+        assert str(user) in bk.accounts_deleted_since(settings, datetime(2020, 1, 1, tzinfo=UTC))
+        assert str(user) not in bk.accounts_deleted_since(settings, datetime.now(UTC) + timedelta(hours=1))
+    finally:
+        with psycopg.connect(bk._conninfo(settings), autocommit=True) as conn:
+            conn.execute("delete from sp_audit where id = %s", (row,))

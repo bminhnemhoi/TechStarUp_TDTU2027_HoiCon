@@ -244,6 +244,9 @@ for hidden in /docs /redoc /openapi.json /mcp/threat/ /mcp/connect/; do
   echo "  ${hidden}: HTTP 404 (đã đóng)"
 done
 
+# Lệnh `hc run`/`hc up` gõ tay trong tài liệu không có HOICON_RELEASE nên tìm ảnh `latest`: trỏ nó vào bản vừa kiểm xong.
+for image in hoicon-backend hoicon-web; do docker tag "${image}:${HOICON_RELEASE}" "${image}:latest"; done
+
 trap - ERR
 echo
 echo "XONG: bản ${HOICON_RELEASE} đang chạy tại ${CHECK_URL}."

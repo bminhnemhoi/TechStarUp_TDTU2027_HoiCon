@@ -97,7 +97,8 @@ Thứ tự script làm, mỗi bước dừng ngay nếu lỗi:
    (nạp lại êm Caddyfile; thư mục `infra/caddy` được mount nguyên thư mục nên `git pull` có hiệu lực mà không cần tạo lại
    container; Caddyfile sai ⇒ lệnh lỗi, Caddy giữ cấu hình cũ và script dừng).
 7. **Chỉ coi là xong khi** `https://<tên miền>/readyz` trả đúng HTTP 200 *qua Caddy* (thử tối đa 24 lần × 5 giây vì chứng
-   chỉ lần đầu cần vài chục giây), `/login` (web) và `/v2/drills` (dữ liệu SafePause trong ảnh backend) trả 200, và `/docs`, `/redoc`, `/openapi.json`, `/mcp/threat/` đều trả 404.
+   chỉ lần đầu cần vài chục giây), `/login` (web) và `/v2/drills` (dữ liệu SafePause trong ảnh backend) trả 200, và `/docs`, `/redoc`, `/openapi.json`, `/mcp/threat/` đều trả 404. Xong thì
+   gắn thẻ `latest` cho hai ảnh vừa kiểm, để các lệnh `hc run` gõ tay dùng đúng bản này.
 
 Thất bại ở bước nào thì script in 40 dòng nhật ký backend gần nhất (đã bỏ dòng healthcheck) cùng gợi ý quay lui, rồi thoát
 mã khác 0. Chạy lại script là an toàn (lũy đẳng).
@@ -123,10 +124,12 @@ curl -s -o /dev/null -w '%{http_code}\n' https://<tên-miền>/docs   # 404
 1. **Sổ tên miền.** Bảng mới rỗng, nên kiểm link chưa tra được gì và chưa dò được trang nhái.
    ```bash
    hc exec backend python -m hoicon.ops.threat_domains official
-   hc run --rm --no-deps -v "$PWD/domains.txt:/tmp/domains.txt:ro" backend \
+   curl -fL -o "$HOME/domains.txt" https://phish.co.za/latest/phishing-domains-ACTIVE.txt   # khoảng 11 MB, mỗi ngày một bản
+   hc run --rm --no-deps -v "$HOME/domains.txt:/tmp/domains.txt:ro" backend \
      python -m hoicon.ops.threat_domains import --source phishing_database --file /tmp/domains.txt
    ```
-   Nạp `official` trước. Nguồn và cách tải: `docs/setup/VN-SOURCES.md`, spec 060 mục 5.
+   Nạp `official` trước. Địa chỉ tải lấy từ trang dự án <https://github.com/Phishing-Database/Phishing.Database> (kiểm
+   02/01/2027). Nguồn này hợp với ai và bỏ sót gì: `docs/research/R15-bao-ve-link-tu-dong.md`.
 2. **Quản trị.** Đăng ký một tài khoản trên web, rồi `hc exec backend python -m hoicon.ops.make_admin <email>`. Trang
    `/admin` dùng để duyệt báo cáo sai.
 3. **App Android.** Tệp `.apk` không nằm trong git. Dựng trên máy có Android SDK, trỏ đúng tên miền và ký bằng khóa phát
