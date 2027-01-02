@@ -258,7 +258,7 @@ test("Mức can thiệp: mặc định không tự báo; chọn mức 1 thì r�
   await shot(page, info.project.name, "muc-can-thiep-01-cai-dat", false);
 
   await check();
-  await expect(page.getByText("SafePause đã tự báo cho 2 người trong Nhà mình theo mức bạn chọn trong Cài đặt.")).toBeVisible();
+  await expect(page.getByText("SafePause đã tự báo cho người thân trong Nhà mình theo mức bạn chọn trong Cài đặt.")).toBeVisible();
   expect(posts()).toEqual([expect.objectContaining({ kind: "check", check_id: RESULT.id, auto: "risk" })]);
   await shot(page, info.project.name, "muc-can-thiep-02-tu-bao");
 
@@ -271,4 +271,51 @@ test("Mức can thiệp: mặc định không tự báo; chọn mức 1 thì r�
   expect(posts()).toHaveLength(2);
   expect(posts()[1]).toEqual({ kind: "pause", auto: "risk" });
   await shot(page, info.project.name, "muc-can-thiep-03-dung", false);
+});
+
+test("Tự báo mà chưa tới người thân: nói thật, lượt chắc chắn chưa tới thì gửi lại, lượt không chắc thì không gửi hai lần", async ({ page }) => {
+  const seen = watch(page);
+  const me = { ...ME, consents: { ...ME.consents, alert_risk: true, alert_open: true } };
+  await mockApi(page, { result: RESULT, replies: [], me });
+  const posts = () => seen.filter((r) => r.method === "POST" && r.url.endsWith("/v2/alerts")).length;
+  let answer: { status: number; body: unknown } = { status: 429, body: { detail: "Bạn vừa gửi nhiều lần.", code: "rate_limited" } };
+  await page.route("**/v2/alerts", (route) => (route.request().method() === "POST" ? route.fulfill({ status: answer.status, contentType: "application/json", body: JSON.stringify(answer.body) }) : route.fallback()));
+  await page.goto("/app");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("sp:alert-level"))).toBe("2");
+
+  await page.goto("/dung"); // mức 2: báo lúc mở, máy chủ từ chối
+  await expect(page.getByText("Chưa báo được cho người thân. Bác tự gọi cho họ nhé.")).toBeVisible();
+  const opened = posts(); // bản dev (StrictMode) chạy effect hai lần nên không đếm cứng
+  answer = { status: 201, body: { id: "a1", share_url: "/x/ma-thu-nghiem", delivered: { push: 0 }, expires_at: new Date(Date.now() + 864e5).toISOString() } };
+  for (const name of ["Có", "Có", "Chưa gọi"]) await page.getByRole("button", { name, exact: true }).click();
+  await expect(page.getByText("Đã lưu lời nhắn, nhưng chưa máy nào của người thân kêu. Bác tự gọi cho họ nhé.")).toBeVisible();
+  await expect(page.getByText("SafePause đã báo cho người thân của bác.")).toHaveCount(0);
+  expect(posts()).toBe(opened + 1);
+
+  answer = { status: 500, body: {} };
+  await page.goto("/goi");
+  await expect(page.getByText("Chưa chắc đã báo được cho người thân. Bác tự gọi cho họ nhé.")).toBeVisible();
+  await page.getByRole("button", { name: "Có, hoặc không chắc" }).click();
+  await expect(page.getByRole("heading", { name: "Cúp máy trước đã" })).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(posts()).toBe(opened + 2);
+});
+
+test("Thông báo: đồng ý đang bật thì máy khai lại với máy chủ, đăng xuất thì gỡ trước khi thoát", async ({ page }) => {
+  const seen = watch(page);
+  await page.addInitScript(() => {
+    const json = { endpoint: "https://fcm.googleapis.com/fcm/send/thu", keys: { p256dh: "p", auth: "a" } };
+    let live = true;
+    const subscription = { endpoint: json.endpoint, toJSON: () => json, unsubscribe: async () => !(live = false) };
+    const registration = { pushManager: { getSubscription: async () => (live ? subscription : null) } };
+    Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { getRegistration: async () => registration, addEventListener() {}, register: async () => registration } });
+  });
+  const extra = { "POST /push/subscribe": { ok: true }, "DELETE /push/subscribe": {}, "POST /auth/logout": { ok: true } };
+  await mockApi(page, { result: RESULT, replies: [], me: { ...ME, consents: { ...ME.consents, push: true } }, extra });
+  await page.goto("/app/cai-dat");
+  const calls = () => seen.filter((r) => /\/v2\/(push\/subscribe|auth\/logout)$/.test(r.url)).map((r) => `${r.method} ${r.url.split("/v2")[1]}`);
+  await expect.poll(calls).toContain("POST /push/subscribe");
+  await page.getByRole("button", { name: "Đăng xuất" }).click();
+  await expect.poll(calls).toContain("POST /auth/logout");
+  expect(calls().slice(-2)).toEqual(["DELETE /push/subscribe", "POST /auth/logout"]);
 });

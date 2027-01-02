@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { autoAlert, allows, type Sent } from "@/lib/sp/alerts";
+import type { Sent } from "@/lib/sp/alerts";
 import { sp } from "@/lib/sp/api";
 import type { BankPhone, Caller } from "@/lib/sp/call-playbook";
 import { readStore } from "@/lib/sp/device/store";
@@ -11,6 +11,7 @@ import { Icon } from "../icons";
 import { useInstall } from "../pwa";
 import { LineLink } from "../ui";
 import { AskFamily } from "./ask-family";
+import { useAutoAlert } from "./auto-alert";
 import { BankCall } from "./bank-call";
 import { Choice, Frame, useStepHeading } from "./call-frame";
 import { CallFamily, FamilyPassword } from "./family";
@@ -58,19 +59,10 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
   const heading = useStepHeading(step);
 
   // Mức can thiệp (spec 062): tự báo người thân đúng một lần mỗi cuộc gọi, ngay lúc bác còn đang nghe máy.
-  const [autoSent, setAutoSent] = useState<Sent | null>(null);
-  const autoTried = useRef(false);
-  const tryAuto = (trigger: "risk" | "open") => {
-    if (isDrill || autoTried.current || !allows(trigger)) return;
-    autoTried.current = true;
-    const body =
-      trigger === "open"
-        ? { kind: "help" as const, message: "Mình vừa mở trợ lý cuộc gọi của SafePause trong lúc nghe một cuộc gọi lạ." }
-        : { kind: "pause" as const, message: "Mình đang nghe một cuộc gọi lạ có nhắc tới tiền, mã số, cài ứng dụng hoặc dặn giữ kín." };
-    void autoAlert(trigger, body).then(setAutoSent);
-  };
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ một lần lúc mở màn
-  useEffect(() => tryAuto("open"), []);
+  const { send, sent, note } = useAutoAlert();
+  useEffect(() => {
+    if (!isDrill) send("open", { kind: "help", message: "Mình vừa mở trợ lý cuộc gọi của SafePause trong lúc nghe một cuộc gọi lạ." });
+  }, [isDrill, send]);
 
   const answered = { goi: true, khong_cho_cup: held, ...(sign === null ? {} : { co_dau_hieu: sign }) };
   const record = (outcome: "stopped" | "called") =>
@@ -88,7 +80,7 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
     setStep("done");
   }
   const toHangUp = () => {
-    tryAuto("risk");
+    if (!isDrill) send("risk", { kind: "pause", message: "Mình đang nghe một cuộc gọi lạ có nhắc tới tiền, mã số, cài ứng dụng hoặc dặn giữ kín." });
     setSign(true);
     setStep("hang-up");
   };
@@ -112,7 +104,7 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
             onDrillNext={onDrillNext}
             hideAnswer={hideAnswer}
             onCall={() => record("called")}
-            sent={autoSent}
+            sent={sent}
           />
         </Main>
       </Frame>
@@ -145,11 +137,7 @@ function Steps({ callers, banks, start = "ask", isDrill, onDrillNext, hideAnswer
               <p>Không bấm được thì đưa máy cho người ngồi gần.</p>
             </>
           )}
-          {autoSent && (
-            <p role="status" className="flex items-center gap-2 font-semibold">
-              <Icon name="bell" className="flex-none" /> SafePause đã báo cho người thân của bác.
-            </p>
-          )}
+          {note}
         </div>
 
         <div className="grid gap-3">

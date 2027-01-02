@@ -118,8 +118,13 @@ này. Bản gộp chỉ dùng cho kiểm thử đã được đồng ý, chưa p
 
 - Mỗi lời nhắn mới chọn tối đa ba thành viên đủ điều kiện trong vòng. Tài khoản được báo mới thấy tin qua hộp thư,
   bộ đếm và luồng sự kiện. Sau 120 giây chưa xem, máy chủ kiểm tra lại quyền nhận và sự đồng ý trước khi báo tiếp.
+  Người tới lượt chưa bật thông báo ở máy nào thì chuyển ngay, vì chờ cũng không ai hay (P2-26).
   Mở nội dung trên web bằng tài khoản đã nhận hoặc trả lời bằng tài khoản đó thì dừng. Liên kết chia sẻ không
   chứng minh tư cách thành viên. Không lưu thời điểm người dùng đọc hay thông tin thiết bị đọc.
+- Máy ghép bằng mã ngừng bảo vệ thì vòng tin cậy nhận một thông báo đẩy: chỉ có tên gọi của người cầm máy và việc máy
+  đang không bảo vệ. Chỉ gửi khi sự đồng ý chia sẻ còn hiệu lực lúc gửi; rút đồng ý thì việc đã xếp hàng cũng bỏ.
+- Đăng xuất trên web thì gỡ đăng ký thông báo của trình duyệt đó trước khi thoát, để máy dùng chung không kêu thay
+  người cũ.
 - Nếu người dùng bấm báo từ thẻ giọng nói trong lúc mất mạng, Android chờ tối đa hai phút trước lần gửi đầu.
   Tiến trình nền kiểm tra lại phiên và quyền. Không gửi lại một yêu cầu có thể đã đến máy chủ. Dữ liệu hẹn giờ gồm
   mã ngẫu nhiên gắn với phiên, thời điểm, cờ gửi tay hoặc mã lời nhắn. Không chứa token, lời nói, nội dung hay số gọi.

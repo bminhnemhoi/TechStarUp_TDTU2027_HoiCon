@@ -2,12 +2,14 @@
 
 import json
 from collections.abc import AsyncIterator, Iterator
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from uuid import UUID
 
 import pytest
+from consent_support import SHA
+from consent_support import purge_family as drop_family
 from httpx import ASGITransport, AsyncClient, Response
 from jsonschema import Draft202012Validator
 from sp_support import ORIGIN, Browser, SpWorld
@@ -16,11 +18,12 @@ from sqlalchemy import delete, func, select, update
 from hoicon.api import auth
 from hoicon.api.main import app
 from hoicon.api.routers import pairing
-from hoicon.db.models import Consent, Family, PairingCode
+from hoicon.db.models import Consent, Device, DeviceHeartbeat, Family, Job, PairingCode
 from hoicon.db.session import get_sessionmaker
 from hoicon.ops import devices as ops_devices
 from hoicon.safepause.models import SpSession, SpUser
-from hoicon.safepause.services import accounts
+from hoicon.safepause.services import accounts, push
+from hoicon.services import coach_service, consent_gate
 from hoicon.services.purge_service import purge_family
 
 pytestmark = pytest.mark.integration
@@ -36,12 +39,13 @@ def fresh_limits() -> Iterator[None]:
 
 @pytest.fixture
 async def families(sp: SpWorld) -> AsyncIterator[set[str]]:
-    """Gia đình tạo ra trong test; dọn cả tài khoản của máy (CASCADE)."""
+    """Gia đình tạo ra trong test; dọn cả sổ đồng ý, job còn chờ và tài khoản của máy (CASCADE)."""
     made: set[str] = set()
     yield made
     async with get_sessionmaker().begin() as session:
-        ids = {UUID(i) for i in made}
-        await session.execute(delete(Family).where(Family.id.in_(ids)))
+        await session.execute(delete(Job).where(Job.payload["family_id"].astext.in_(made)))
+    for family in made:
+        await drop_family(UUID(family))
 
 
 async def redeem(code: str) -> Response:
@@ -228,6 +232,59 @@ async def test_guests_cannot_ask_for_a_code_and_a_full_circle_says_so(sp: SpWorl
         await paired(child, families, name)
     full = await child.post("/circle/phone-codes", {"name": "Ông"})
     assert (full.status_code, full.json()["code"]) == (409, "circle_full")
+
+
+async def test_the_child_is_told_when_the_phone_stops_protecting(
+    sp: SpWorld, families: set[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Gia đình ghép qua web không có Zalo: mất bảo vệ phải tới người con bằng thông báo đẩy, mỗi đợt một lần."""
+    sent: list[tuple[list[str], str]] = []
+
+    async def record(people: list[UUID], **message: Any) -> int:
+        sent.append(([str(person) for person in people], message["body"]))
+        return len(people)
+
+    monkeypatch.setattr(push, "send_to", record)
+    child = await sp.user("Con Mẫu")
+    data = await paired(child, families)
+    family, device, member = (UUID(data[key]) for key in ("family_id", "device_id", "member_id"))
+    now = datetime(2027, 1, 5, 3, tzinfo=UTC)  # 10:00 giờ Việt Nam
+    async with get_sessionmaker().begin() as session:
+        await session.execute(
+            update(Device).where(Device.id == device).values(last_heartbeat_at=now - timedelta(hours=25))
+        )
+        session.add(DeviceHeartbeat(device_id=device, slot=now - timedelta(hours=25), protected=True))
+        session.add(guardian_consent(family, member, granted=True))
+
+    async def watch() -> int:
+        consent_gate.reset_cache()
+        return await coach_service.run_protection_watch(get_sessionmaker(), now=now, enabled=True, family_id=family)
+
+    assert [await watch(), await watch()] == [1, 0]
+    async with get_sessionmaker()() as session:
+        job = await session.scalar(select(Job).where(Job.idempotency_key.startswith(f"protection:{device}:")))
+    assert job is not None and job.kind == "notify_circle"
+    assert await coach_service.send_to_circle(get_sessionmaker(), job.payload) == 1
+    (people, body) = sent.pop()
+    assert people == [child.me["id"]]
+    assert body.startswith("Điện thoại của Mẹ chưa báo về SafePause từ 09:00 ngày 4 tháng 1.")
+
+    async with get_sessionmaker().begin() as session:
+        session.add(guardian_consent(family, member, granted=False))
+    consent_gate.reset_cache()
+    assert await coach_service.send_to_circle(get_sessionmaker(), job.payload) == 0 and not sent
+
+
+def guardian_consent(family: UUID, member: UUID, *, granted: bool) -> Consent:
+    return Consent(
+        family_id=family,
+        member_id=member,
+        purpose="guardian_alerts",
+        granted=granted,
+        consent_version="v1.0",
+        text_sha256=SHA,
+        channel="app",
+    )
 
 
 async def test_a_phone_account_has_no_password_to_guess(sp: SpWorld, families: set[str]) -> None:

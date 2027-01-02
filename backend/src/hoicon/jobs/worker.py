@@ -82,6 +82,9 @@ def incident_handlers(runtime: IncidentRuntime, channel: ChannelDeps | None = No
         # Spec 032 FR-002: mỗi giờ, phát hiện thiết bị im lặng/mất quyền và báo người giám hộ (một tin mỗi đợt).
         await coach_service.run_protection_watch(get_sessionmaker())
 
+    async def notify_circle(payload: dict[str, Any]) -> None:
+        await coach_service.send_to_circle(get_sessionmaker(), payload)
+
     async def coach_weekly(payload: dict[str, Any]) -> None:
         # Spec 032 FR-004: bản tin tuần 19:00 Chủ nhật; chạy xong xếp luôn tuần kế tiếp (plan D4).
         await coach_service.run_coach_weekly(get_sessionmaker())
@@ -99,6 +102,7 @@ def incident_handlers(runtime: IncidentRuntime, channel: ChannelDeps | None = No
     return {
         "graph_resume": graph_resume,
         "notify_guardian": notify_guardian,
+        "notify_circle": notify_circle,
         "zalo_update": zalo_update,
         "push_fcm": push_fcm,
         "start_graph": start_graph,

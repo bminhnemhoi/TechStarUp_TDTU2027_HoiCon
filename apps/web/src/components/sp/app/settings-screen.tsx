@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { levelOf, type AlertLevel } from "@/lib/sp/alerts";
 import { errorText, sp, type Me } from "@/lib/sp/api";
+import { dropPush, syncPush } from "@/lib/sp/device/push";
 import { clearStore } from "@/lib/sp/device/store";
 import { Icon, type IconName } from "../icons";
 import { Sheet, useToast } from "../overlay";
@@ -188,6 +189,12 @@ function Account({ me }: { me: Me }) {
   const [deleting, setDeleting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
+  // Tắt đồng ý là máy chủ xóa đăng ký của mọi máy. Bật lại thì máy này phải khai lại, không thì bật mà không kêu.
+  const push = me.consents.push;
+  useEffect(() => {
+    if (push) void syncPush().catch(() => {});
+  }, [push]);
+
   async function run(what: NonNullable<typeof busy>, work: () => Promise<void>) {
     setBusy(what);
     setProblem(null);
@@ -257,7 +264,7 @@ function Account({ me }: { me: Me }) {
           >
             Tải dữ liệu của tôi
           </Button>
-          <Button variant="line" icon="logout" busy={busy === "logout"} busyText="Đang thoát" onClick={() => run("logout", async () => (await sp.post("/auth/logout"), leave(false)))}>
+          <Button variant="line" icon="logout" busy={busy === "logout"} busyText="Đang thoát" onClick={() => run("logout", async () => (await dropPush().catch(() => {}), await sp.post("/auth/logout"), leave(false)))}>
             Đăng xuất
           </Button>
         </div>

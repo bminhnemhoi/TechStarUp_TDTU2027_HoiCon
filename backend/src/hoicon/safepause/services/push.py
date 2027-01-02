@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 _HOSTS = ("fcm.googleapis.com", "updates.push.services.mozilla.com", "web.push.apple.com")
 _HOST_SUFFIXES = (".push.services.mozilla.com", ".push.apple.com", ".notify.windows.com")
 TTL_S = 24 * 3600
-TIMEOUT_S = 5.0
+TIMEOUT_S = 3.0  # cả lượt gửi, không phải từng pha: app Android chỉ chờ câu trả lời 6 giây
 MAX_FAILURES = 5
 RECORD_SIZE = 4096
 
@@ -123,23 +123,31 @@ def _authorization(endpoint: str) -> str:
 
 
 async def _send(http: httpx.AsyncClient, sub: SpPushSub, payload: bytes) -> int:
-    """⇒ mã HTTP; 0 = không tới được."""
+    """⇒ mã HTTP; 0 = không tới được, hoặc quá hạn nên không biết."""
     try:
-        response = await http.post(
-            sub.endpoint,
-            content=encrypt(payload, sub.p256dh, sub.auth),
-            headers={
-                "Authorization": _authorization(sub.endpoint),
-                "Content-Encoding": "aes128gcm",
-                "Content-Type": "application/octet-stream",
-                "TTL": str(TTL_S),
-                "Urgency": "high",
-            },
-        )
-    except httpx.HTTPError as exc:
+        async with asyncio.timeout(TIMEOUT_S):
+            response = await http.post(
+                sub.endpoint,
+                content=encrypt(payload, sub.p256dh, sub.auth),
+                headers={
+                    "Authorization": _authorization(sub.endpoint),
+                    "Content-Encoding": "aes128gcm",
+                    "Content-Type": "application/octet-stream",
+                    "TTL": str(TTL_S),
+                    "Urgency": "high",
+                },
+            )
+    except (httpx.HTTPError, TimeoutError) as exc:
         logger.warning("push: %s", type(exc).__name__)
         return 0
     return response.status_code
+
+
+async def has_device(user_id: uuid.UUID) -> bool:
+    """Người này còn máy nào bật thông báo không."""
+    query = select(SpPushSub.id).where(SpPushSub.user_id == user_id, SpPushSub.disabled_at.is_(None)).limit(1)
+    async with get_sessionmaker()() as session:
+        return await session.scalar(query) is not None
 
 
 async def send_to(
@@ -165,7 +173,9 @@ async def send_to(
             await http.aclose()
     gone = [sub.id for sub, code in zip(subs, codes, strict=True) if code in (404, 410)]
     sent = [sub.id for sub, code in zip(subs, codes, strict=True) if 200 <= code < 300]
-    failed = [sub.id for sub in subs if sub.id not in gone and sub.id not in sent]
+    # Chỉ đếm khi dịch vụ đẩy thật sự từ chối. Máy chủ mất mạng (mã 0) mà cũng đếm thì 5 lượt là mất đăng ký còn tốt.
+    unknown = [sub.id for sub, code in zip(subs, codes, strict=True) if code == 0]
+    failed = [sub.id for sub in subs if sub.id not in (*gone, *sent, *unknown)]
     async with get_sessionmaker().begin() as session:
         if gone:  # người dùng đã gỡ app hoặc tắt thông báo ở máy đó
             await session.execute(delete(SpPushSub).where(SpPushSub.id.in_(gone)))
