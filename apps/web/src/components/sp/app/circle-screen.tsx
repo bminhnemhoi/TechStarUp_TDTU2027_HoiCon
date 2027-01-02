@@ -340,6 +340,7 @@ function PushSetup() {
       if (permission !== "granted") return setState(permission === "denied" ? "denied" : "off");
       key.current ??= (await sp.get<{ key: string }>("/push/key")).key;
       const registration = await navigator.serviceWorker.ready;
+      await (await registration.pushManager.getSubscription())?.unsubscribe(); // đăng ký cũ gắn khóa máy chủ cũ thì subscribe báo lỗi
       const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key.current });
       await sp.post("/push/subscribe", subscription.toJSON());
       if (me) writeStore("push-user", me.id);

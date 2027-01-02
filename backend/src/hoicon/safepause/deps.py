@@ -142,7 +142,7 @@ async def get_actor(request: Request) -> Actor:
     device = request.cookies.get(DEVICE_COOKIE) if bearer is None else None
     device_hash = hash_token(device) if device and len(device) <= 100 else None
     token = bearer or request.cookies.get(SESSION_COOKIE)
-    if not token or len(token) > 100:
+    if not token or (bearer is None and len(token) > 100):
         return Actor(None, None, device_hash)
     async with get_sessionmaker()() as session:
         row = (
@@ -157,6 +157,9 @@ async def get_actor(request: Request) -> Actor:
                 )
             )
         ).one_or_none()
+    if row is None and bearer is not None:
+        # App tưởng mình còn đăng nhập: coi là khách thì lời nhắn báo người thân được nhận mà không tới ai.
+        raise ApiError(401, "unauthorized", "Phiên đăng nhập đã hết. Bạn đăng nhập lại nhé.")
     return Actor(row[0], row[1], device_hash) if row else Actor(None, None, device_hash)
 
 

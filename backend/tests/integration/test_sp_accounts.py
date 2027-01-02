@@ -94,13 +94,20 @@ async def test_phone_app_signs_in_with_a_bearer_token(sp: SpWorld) -> None:
     shown = (await app.http.get(f"/v2/alerts/{risk.json()['id']}", headers=bearer)).json()
     assert shown["level"] == "high"  # luật trên máy đã thấy nhiều dấu hiệu, không hiện "Chưa đủ để kết luận"
     async with get_sessionmaker()() as session:
-        rows = await session.scalars(
-            select(SpConsent.purpose).where(SpConsent.user_id == UUID(me["id"]), SpConsent.version == consents.VERSION)
+        rows = await session.execute(
+            select(SpConsent.purpose, SpConsent.version).where(SpConsent.user_id == UUID(me["id"]))
         )
-        assert {"listen_calls", "alert_risk", "alert_call"} <= set(rows)
+        versions = dict(rows.tuples().all())
+        assert versions["alert_risk"] == versions["alert_call"] == consents.VERSION
+        assert versions["listen_calls"] == "2026-12-21c"  # đúng văn bản app đã hiện (Store.LISTEN_TEXT_VERSION)
 
     assert (await app.http.post("/v2/auth/logout", headers=bearer)).status_code == 204
     assert (await app.http.get("/v2/me", headers=bearer)).status_code == 401
+    # phiên chết mà coi là khách thì app nói "đã gửi lời nhắn" trong khi không ai nhận
+    dead = await app.http.post("/v2/alerts", json={"kind": "pause", "message": "Thử"}, headers=bearer)
+    assert (dead.status_code, dead.json()["code"]) == (401, "unauthorized")
+    long = await app.http.post("/v2/alerts", json={"kind": "pause"}, headers={"authorization": "Bearer " + "x" * 101})
+    assert long.status_code == 401
     assert (await app.http.get("/v2/me", headers={"authorization": "Bearer khong-hop-le"})).status_code == 401
     assert (await web.get("/me")).status_code == 200  # phiên trình duyệt không bị ảnh hưởng
 

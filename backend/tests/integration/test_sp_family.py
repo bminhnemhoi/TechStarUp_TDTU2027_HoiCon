@@ -645,6 +645,13 @@ async def test_signing_out_silences_this_device_without_withdrawing_consent(
     assert (await son.post("/push/subscribe", mine | {"resync": True})).status_code == 200
     assert await push.has_device(UUID(son.me["id"]))
 
+    async with get_sessionmaker().begin() as session:  # phiên hết hạn rồi mới bấm Đăng xuất
+        await session.execute(
+            update(SpSession).where(SpSession.user_id == son.me["id"]).values(expires_at=datetime.now(UTC))
+        )
+    assert (await son.post("/auth/logout", {"endpoint": mine["endpoint"]})).status_code == 204
+    assert not await push.has_device(UUID(son.me["id"]))
+
 
 async def test_pause_events_are_only_statistics(sp: SpWorld) -> None:
     user = await sp.user()

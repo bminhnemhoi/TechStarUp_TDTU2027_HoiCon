@@ -67,7 +67,7 @@ class Store private constructor(private val prefs: SharedPreferences) {
 
     companion object {
         /** Đổi lời giải thích nghe cuộc gọi ⇒ tăng phiên bản để hỏi lại (luật 7). */
-        const val LISTEN_TEXT_VERSION = "2026-12-21c" // cùng phiên bản văn bản /quyen-rieng-tu
+        const val LISTEN_TEXT_VERSION = "2026-12-21c" // văn bản hiện trong app; đổi thì sửa cả APP_TEXT ở consents.py
 
         @Volatile private var instance: Store? = null
         fun of(context: Context): Store = instance ?: synchronized(this) {

@@ -238,7 +238,8 @@ export interface paths {
         put?: never;
         /**
          * Logout
-         * @description Máy đang thoát thôi kêu thay người cũ. Chỉ gỡ đăng ký, không ghi rút đồng ý: đăng xuất không phải là tắt thông báo.
+         * @description Máy đang thoát thôi kêu cho người cũ, kể cả khi phiên vừa hết hạn: chỉ chính máy đó biết `endpoint` của nó. Chỉ
+         *     gỡ đăng ký, không ghi rút đồng ý: thoát không phải là tắt.
          */
         post: operations["logout_v2_auth_logout_post"];
         delete?: never;

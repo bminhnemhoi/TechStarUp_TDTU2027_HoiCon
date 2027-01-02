@@ -98,7 +98,7 @@ Phiên: cookie `sp_session` (HttpOnly, SameSite=Lax, Secure ngoài dev, 30 ngày
 |---|---|
 | `POST /v2/auth/register` | `{email, password (≥ 10 ký tự), display_name, accept_terms: true, ai_processing: bool}` ⇒ 201 `Me` + cookie. Email đã có ⇒ 409 `email_taken` |
 | `POST /v2/auth/login` | `{email, password}` ⇒ `Me`. Sai ⇒ 401 `bad_credentials` (cùng thời gian, cùng câu cho email không tồn tại) |
-| `POST /v2/auth/logout` `{endpoint?}` · `POST /v2/auth/password` `{current, new}` | đổi mật khẩu thu hồi mọi phiên khác; `endpoint`: gỡ luôn đăng ký thông báo của máy đang thoát, không ghi rút đồng ý |
+| `POST /v2/auth/logout` `{endpoint?}` · `POST /v2/auth/password` `{current, new}` | đổi mật khẩu thu hồi mọi phiên khác; `endpoint`: gỡ luôn đăng ký thông báo của máy đang thoát (cả khi phiên vừa hết hạn), không ghi rút đồng ý |
 | `GET /v2/me` | `Me = {id, email, display_name, role, plan, large_text, save_history, consents: {ai_processing, history, push}, circle: {id, name, members}, unread_alerts}`; chưa đăng nhập ⇒ 401 |
 | `PATCH /v2/me` | `{display_name?, large_text?, save_history?, consents?}` |
 | `GET /v2/me/export` · `DELETE /v2/me` `{password}` | xuất JSON; xóa tài khoản |

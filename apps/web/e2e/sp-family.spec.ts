@@ -331,6 +331,29 @@ test("Kiểm tin tự báo mà không rõ đã tới chưa: không nói là chư
   expect(seen.filter((r) => r.method === "POST" && r.url.endsWith("/v2/alerts"))).toHaveLength(1);
 });
 
+test("Đổi mật khẩu: sai mật khẩu cũ thì báo ngay trong ô, đúng thì nói các máy khác đã thoát", async ({ page }, info) => {
+  const seen = watch(page);
+  const extra = { "POST /auth/password": { ok: true } };
+  await mockApi(page, { result: RESULT, replies: [], me: ME, extra });
+  const wrong = { status: 401, contentType: "application/json", body: JSON.stringify({ detail: "Mật khẩu hiện tại chưa đúng.", code: "bad_credentials" }) };
+  await page.route("**/v2/auth/password", (route) => route.fulfill(wrong), { times: 1 });
+  await page.goto("/app/cai-dat");
+  await page.getByRole("button", { name: "Đổi mật khẩu" }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByLabel("Mật khẩu hiện tại").fill("mat-khau-cu-123");
+  await sheet.getByLabel("Mật khẩu mới").fill("ngan");
+  await sheet.getByRole("button", { name: "Đổi mật khẩu" }).click(); // dưới 10 ký tự: trình duyệt chặn, không gửi
+  expect(seen.some((r) => r.url.endsWith("/v2/auth/password"))).toBe(false);
+  await sheet.getByLabel("Mật khẩu mới").fill("mat-khau-moi-456");
+  await sheet.getByRole("button", { name: "Đổi mật khẩu" }).click();
+  await expect(sheet.getByText("Mật khẩu hiện tại chưa đúng.")).toBeVisible();
+  await shot(page, info.project.name, "doi-mat-khau", false);
+  await sheet.getByRole("button", { name: "Đổi mật khẩu" }).click();
+  await expect(page.getByText("Đã đổi mật khẩu. Các máy khác đã bị đăng xuất.")).toBeVisible();
+  await expect(sheet).toHaveCount(0);
+  expect(JSON.parse(seen.findLast((r) => r.url.endsWith("/v2/auth/password"))!.body)).toEqual({ current: "mat-khau-cu-123", new: "mat-khau-moi-456" });
+});
+
 test("Thông báo: đúng người từng bật thì máy tự khai lại; đăng xuất thì máy chủ gỡ cùng lúc với phiên", async ({ page }) => {
   const seen = watch(page);
   await page.addInitScript(() => {
