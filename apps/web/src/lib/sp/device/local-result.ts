@@ -1,3 +1,4 @@
+import officials from "../../../../../../data/safepause/official_domains.vn.json";
 import type { Advice, CheckResult, Level } from "@/lib/sp/api";
 import type { Prepared } from "./mask";
 import { scan } from "./rules";
@@ -22,11 +23,22 @@ const NO_CODE: Advice = { text: "Không đọc mã OTP, mật khẩu cho bất k
 const HANG_UP: Advice = { text: "Nếu họ đang gọi, cứ cúp máy. Việc thật thì vẫn còn đó khi bạn gọi lại.", action: "none", href: null };
 const ASK: Advice = { text: "Hỏi một người thân trước khi làm tiếp.", action: "ask_circle", href: null };
 
-/** Kết luận tức thì chỉ bằng luật trên máy, cùng dạng với kết quả của máy chủ. */
-export function localResult(prepared: Prepared): CheckResult {
-  // Trên máy không có sổ trang chính thức. Coi mọi link là chưa rõ theo hướng thấp nhất, để kết quả máy chủ chỉ có thể
-  // bằng hoặc cao hơn: mức không bao giờ tụt trước mắt người dùng.
-  const { level, category, signals } = scan(prepared.text, prepared.links.length > 0);
+const OFFICIAL = officials.domains.map((item) => item.domain);
+
+/** Cùng nghĩa với `LinkReport.trusted` của máy chủ: trang trong sổ chính thức, tên miền con của nó, hoặc `.gov.vn`. */
+function official(link: string): boolean {
+  const host = new URL(link).hostname; // `extractLinks` chỉ trả về liên kết đã phân tích được
+  return host.endsWith(".gov.vn") || OFFICIAL.some((domain) => host === domain || host.endsWith(`.${domain}`));
+}
+
+/**
+ * Kết luận chỉ bằng luật trên máy, cùng dạng với kết quả của máy chủ.
+ * Đang chờ máy chủ: coi mọi link là link quen, để mức không bao giờ tụt trước mắt người dùng khi kết quả thật về.
+ * `offline` (không có máy chủ nào trả lời nữa): link ngoài sổ chính thức là link lạ.
+ */
+export function localResult(prepared: Prepared, offline = false): CheckResult {
+  const { links } = prepared;
+  const { level, category, signals } = scan(prepared.text, links.length > 0 && (!offline || links.every(official)));
   const serious = level === "critical" || level === "high";
   return {
     id: null,

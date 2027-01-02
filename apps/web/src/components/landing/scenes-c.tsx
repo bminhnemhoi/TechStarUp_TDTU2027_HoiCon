@@ -254,7 +254,7 @@ export function Dark() {
             </p>
             <p>
               tin lừa đảo thật được nhận ra trong bộ thử nội bộ.
-              <span className="sp-src">Bộ thử 87 tin thật của nhóm, tháng 12/2026. Đang thử nghiệm.</span>
+              <span className="sp-src">Luật cùng AI, 87 tin thật, đo ngày 21/12/2026. Báo nhầm 6/47 tin thường. Đang thử nghiệm.</span>
             </p>
           </div>
           <div className="sp-grid40" role="img" aria-label={`${CAUGHT} trên ${TOTAL} ô sáng: số tin lừa được nhận ra`}>
