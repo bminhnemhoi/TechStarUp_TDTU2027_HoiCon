@@ -60,3 +60,11 @@ qua Internet. Chưa thử thông báo trên màn khóa với quyền thật, ch�
 
 - [AI-Number-Blocklist tại 6f4f4ab](https://github.com/Shalom-Karr/AI-Number-Blocklist/tree/6f4f4abaafe026e9b3b8909b2325041f4e8ddb39) không khai báo giấy phép tại mốc kiểm tra. Đếm trong bộ nhớ 44.191 số khác nhau đúng dạng E.164, 44.169 số mang mã +1 (khu vực NANP, bao gồm Mỹ và Canada), 0 số +84. Chỉ là tín hiệu cuộc gọi tự động, không kết luận lừa đảo. Chưa xác lập quyền sử dụng thương mại hay phân phối lại. Cấu hình `HOICON_AUTOMATED_CALLS_ENABLED=false` khi triển khai cho tới khi làm rõ quyền. Cấu hình mặc định hiện có vẫn bật nguồn.
 - [PhishTank](https://phishtank.org/developer_info.php) công bố tệp cập nhật hàng giờ, yêu cầu User-Agent nhận diện ứng dụng và giới hạn truy vấn. Mã hiện tại tải CSV mỗi 12 giờ, đối chiếu URL chính xác, không gửi URL người dùng lên PhishTank. [Trang điều khoản](https://phishtank.org/terms.php) đánh dấu phần điều khoản cũ là lưu trữ và trỏ sang [điều khoản Cisco](https://www.cisco.com/c/dam/en_us/about/doing_business/legal/Cisco_General_Terms.pdf). Cần xác minh quyền sử dụng thương mại và phân phối lại trước triển khai.
+
+## Báo người thân cho chắc · P2-26 · 02/01/2027
+
+| Phép thử | Kết quả |
+|---|---|
+| Web, `playwright.sp.config.ts` với `/v2` giả, hai kiểu máy (WebKit iPhone 11 Pro Max, Chromium Pixel 7) | 62/62 ca của `sp-family`, `sp-call`, `sp-app` đạt. Ca mới: máy chủ từ chối thì nói chưa báo được và gửi lại khi có dấu hiệu; không máy nào kêu thì không nói "đã báo"; lỗi 500 thì không gửi lần hai; đăng xuất gỡ đăng ký thông báo trước khi thoát |
+| Máy chủ, `test_sp_family.py`, `test_phone_pairing.py` | Chạy ở CI với Postgres (máy dev không mở Docker). Ca mới: mất mạng không làm mất đăng ký còn tốt; người chưa bật thông báo không giữ lượt 120 giây; máy ghép mã ngừng bảo vệ thì vòng tin cậy được báo, rút đồng ý thì không |
+| Thông báo đẩy thật tới điện thoại của người thân | Chưa thử trong đợt này. Cần máy chủ có khóa VAPID và hai điện thoại |

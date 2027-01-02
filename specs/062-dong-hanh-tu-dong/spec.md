@@ -214,6 +214,11 @@ Giữ ba mức tự báo. Mỗi lần báo tạo một lời nhắn. Máy chủ 
 [thứ tự ưu tiên](../../docs/API.md) rồi thời điểm tham gia. Người đầu được báo ngay, người thứ hai sau ít nhất
 120 giây chưa xem, người thứ ba sau ít nhất 120 giây tiếp theo. Khi chạy lại máy chủ, xử lý từng lượt tới hạn.
 Gỡ người nhận, rút đồng ý hoặc hết hạn phải được tôn trọng cả khi cảnh báo đã tạo.
+Người tới lượt chưa bật thông báo ở máy nào và không đang mở trang thì chuyển lượt ngay (P2-26).
+
+Màn dừng chỉ nói "đã báo" khi ít nhất một máy của người thân đã nhận. Đã lưu mà chưa máy nào kêu, hoặc chưa gửi được,
+thì nói đúng như vậy và nhắc tự gọi. Lượt chắc chắn chưa tới máy chủ (mất mạng, bị từ chối) được gửi lại ở dấu hiệu
+kế tiếp; lượt không chắc thì không gửi lần hai.
 
 Web chỉ gửi xác nhận khi phần tóm tắt đã hiện trong cửa sổ đang hoạt động liên tục một giây. Thành viên
 đã nhận mở xem hoặc trả lời thì dừng chuyển tiếp. Khách qua đường dẫn không thể làm dừng luồng này.

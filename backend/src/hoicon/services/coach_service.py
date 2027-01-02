@@ -27,6 +27,7 @@ from hoicon.agents.runtime import safe_alias
 from hoicon.config import get_settings
 from hoicon.db.models import AgentRun, AgentStep, Device, DeviceHeartbeat, Drill, Family, Incident, Job, Member
 from hoicon.jobs.queue import enqueue
+from hoicon.safepause.services import notify
 from hoicon.services import consent_gate
 from hoicon.services.heartbeat_service import SLOT_SECONDS, family_coverage
 
@@ -198,7 +199,7 @@ async def run_protection_watch(
                 select(func.count())
                 .select_from(Job)
                 .where(
-                    Job.kind == "notify_guardian",
+                    Job.kind.in_(("notify_guardian", "notify_circle")),
                     Job.idempotency_key.startswith(f"protection:{lapse.device_id}:", autoescape=True),
                     Job.payload["queued_at"].astext
                     > (moment - MIN_GAP).isoformat(),  # đồng hồ của lượt chạy, không của DB
@@ -208,9 +209,22 @@ async def run_protection_watch(
                 continue
             guardian = await pick_guardian(session, lapse.family_id)
             protected = await session.get(Member, lapse.member_id)
-            if guardian is None or protected is None:
+            if protected is None:
                 continue
             alias = safe_alias(protected.alias)
+            if guardian is None:  # ghép qua web (P2-23): người thân nằm ở vòng tin cậy, nhận bằng thông báo đẩy
+                if await notify.has_watchers(session, lapse.family_id):
+                    circle = {
+                        "family_id": str(lapse.family_id),
+                        "protected_member_id": str(protected.id),
+                        "kind": lapse.kind,
+                        "name": alias,
+                        "since": _since_label(lapse.since),
+                        "queued_at": moment.isoformat(),
+                    }
+                    await enqueue(session, "notify_circle", circle, key=lapse.key)
+                    queued += 1
+                continue
             text = (
                 texts.guardian_protection_silent(alias, _since_label(lapse.since))
                 if lapse.kind == "silent"
@@ -240,6 +254,14 @@ async def run_protection_watch(
             )
         )
     return queued
+
+
+async def send_to_circle(sessions: async_sessionmaker, payload: dict[str, Any]) -> int:
+    """Handler của job `notify_circle` ⇒ số máy đã nhận. Kiểm đồng ý LÚC GỬI như `send_to_guardian` (spec 037)."""
+    async with sessions() as session:
+        if not (await consent_gate.state_for(session, UUID(payload["protected_member_id"]))).guardian_alerts:
+            return 0
+    return await notify.protection_lost(UUID(payload["family_id"]), payload["kind"], payload["name"], payload["since"])
 
 
 # --- Bản tin tuần --------------------------------------------------------------------------------------------

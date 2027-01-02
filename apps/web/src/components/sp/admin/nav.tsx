@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { errorText, sp } from "@/lib/sp/api";
+import { dropPush } from "@/lib/sp/device/push";
 import { Logo } from "../brand";
 import { useToast } from "../overlay";
 import { Button } from "../ui";
@@ -35,6 +36,7 @@ export function AdminNav({ name }: { name: string }) {
   async function signOut() {
     setBusy(true);
     try {
+      await dropPush().catch(() => {}); // máy dùng chung: thoát rồi thì không kêu thay người cũ nữa
       await sp.post("/auth/logout");
       router.push("/");
     } catch (error) {
