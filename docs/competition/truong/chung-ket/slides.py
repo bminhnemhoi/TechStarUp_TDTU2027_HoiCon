@@ -243,7 +243,7 @@ for i, (im, fc, name, pain) in enumerate(cards):
     x, y = 590 + (i % 2) * 642, 256 + (i // 2) * 292
     picture(s, im, x, y, 270, 270, radius=20, focus=fc, alt=name)
     text(s, x + 290, y + 10, 344, 250, [[(name, dict(font=HEAD, size=18, color=GREEN))], pain], size=19, anchor=MID, gap=6)
-steps = ["Mạo danh", "Thúc giục", "Bắt giữ bí mật", "Chuyển tiền"]
+steps = ["Mạo danh", "Thúc giục", "Dặn giữ bí mật", "Chuyển tiền"]
 text(s, 60, 852, 300, 140, ["Bốn bước", "thường gặp:"], size=20, bold=True, anchor=MID)
 for i, t in enumerate(steps):
     x = 340 + i * 386
@@ -253,7 +253,7 @@ for i, t in enumerate(steps):
 
 # 3 ─ Giải pháp ---------------------------------------------------------------------------------------------
 s = slide("Một nhịp dừng đúng lúc, một người thân bên cạnh",
-          "Ảnh chụp app trên máy ảo, 22/12/2026; tên và số hư cấu. Đo bằng cuộc gọi giả lập. Máy Redmi thật, bản thử: 10/10 lượt dưới 3 giây.")
+          "Giao diện app trên máy ảo; tên, số hư cấu. Đo bằng cuộc gọi giả lập, app mở sẵn. Máy Redmi thật, bản thử: 10/10 lượt dưới 3 giây.")
 shots = [("app-cuoc-goi-den.png", "1", "Số lạ gọi đến", "Máy nhắc nhẹ và bắt đầu canh"),
          ("app-dung-lai.png", "2", "Mở ngân hàng", "Màn dừng hiện ra, có nút Nghe"),
          ("app-da-bao.png", "3", "Báo người thân", "Lần lượt, tối đa ba người")]
@@ -302,7 +302,7 @@ for i, (a, b) in enumerate([("Lính gác", "dừng đúng lúc"), ("Hỏi nhanh"
 s = slide("Máy dừng trước, AI giúp sau, con người quyết", "Sơ đồ theo mã nguồn của nhóm. Báo người thân đã chạy qua web, bot Zalo đang giả lập. Năm tác tử AI mới chạy trên kịch bản mô phỏng.")
 box(s, 60, 250, 1800, 290, fill=PEACH, radius=30)
 text(s, 92, 260, 1700, 62, [[("Trên điện thoại", dict(font=HEAD, size=24, color=WARN)), ("   luật cố định, không cần mạng, không dùng AI", dict(size=20, color=MUTED))]], anchor=MID)
-row = [("1", "Số lạ gọi đến", "ngoài danh bạ"), ("2", "Mở ngân hàng", "đang gọi, hoặc trong 10 phút sau"), ("3", "Khoảng dừng", "hiện lời nhắc, có nút Nghe"), ("4", "Tự quyết định", "gọi con, hay đi tiếp")]
+row = [("1", "Số lạ gọi đến", "ngoài danh bạ"), ("2", "Mở ngân hàng", "đang nghe, hoặc vừa nghe xong"), ("3", "Khoảng dừng", "hiện lời nhắc, có nút Nghe"), ("4", "Tự quyết định", "gọi con, hay đi tiếp")]
 for i, (n, a, b) in enumerate(row):
     x = 92 + i * 440
     hot = i == 2
@@ -334,7 +334,7 @@ pair(60, "Người nhà gọi video xin tiền", MINT, [("goi-video-1.png", None
      [[("Ba bước", dict(font=HEAD, size=20, color=WARN))], "1. Dừng, chưa chuyển", "2. Hỏi mật khẩu gia đình", "3. Cúp máy, gọi lại số đã lưu"])
 box(s, 94, 878, 822, 112, fill=WHITE, radius=20, runs="Không hứa “bắt” được mặt giả, chỉ nói “đáng ngờ” hoặc “vẫn có thể là giả”.", size=18, bold=True, align=L, pad=24)
 pair(970, "Có người bảo làm thủ tục", CREAM, [("thu-tuc-list.png", None), ("thu-tuc-vneid.png", None)],
-     [[("Bảy nhóm việc", dict(font=HEAD, size=19, color=WARN))], "VNeID, thuế, bảo hiểm, tiền điện…", "Nói rõ cán bộ thật không làm gì", "Mở đúng kênh, có nguồn"])
+     [[("Bảy nhóm việc", dict(font=HEAD, size=19, color=WARN))], "VNeID, thuế, bảo hiểm, tiền điện…", "Nhắc lời dặn của cơ quan", "Mở đúng kênh, có nguồn"])
 box(s, 1004, 878, 822, 112, fill=WHITE, radius=20, runs="Có nút đọc to và nút hỏi người thân, cho người ít chữ, người lớn tuổi.", size=18, bold=True, align=L, pad=24)
 
 # 7 ─ Khác biệt ---------------------------------------------------------------------------------------------

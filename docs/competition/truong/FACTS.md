@@ -54,7 +54,7 @@
 
 | # | Câu chữ chuẩn | Bắt buộc kèm |
 |---|---|---|
-| 31 | Từ lúc mở ứng dụng ngân hàng tới lúc hiện màn dừng: **máy ảo 18/18 lượt dưới 0,9 giây**; **một máy Redmi Note 13 Pro (Android 16), bản thử, 10/10 lượt dưới 3 giây**, trung vị 0,8 giây, chậm nhất 1,5 giây (30–31/12/2026). | "**cuộc gọi giả lập, app đang mở sẵn**". Bị hỏi thì nói thêm: buộc dừng app thì màn dừng không hiện (1 lượt thử); chưa đo bằng cuộc gọi SIM thật. Số cũ p95 1,4–1,8 giây là lô máy ảo 15/10/2026 |
+| 31 | Từ lúc mở ứng dụng ngân hàng tới lúc hiện màn dừng: **máy ảo 18/18 lượt dưới 0,9 giây**; **một máy Redmi Note 13 Pro (Android 16), bản thử, 10/10 lượt dưới 3 giây**, trung vị 0,8 giây, chậm nhất 1,5 giây (30/12/2026, số gọi đã gắn cờ). Bản ghi: `docs/spikes/device-matrix.md`. | "**cuộc gọi giả lập, app đang mở sẵn**". Bị hỏi thì nói thêm: buộc dừng app rồi phát tín hiệu thử thì màn dừng không hiện (1 lượt, chưa đi qua bộ sàng lọc cuộc gọi của Android); chưa đo bằng cuộc gọi SIM thật. Số cũ p95 1,4–1,8 giây là lô máy ảo 15/10/2026 |
 | 32 | **26 đặc tả tính năng; 531/561 đầu việc kỹ thuật** đã hoàn thành; **khoảng 2.900 kiểm thử tự động** phía máy chủ; **CI 5 luồng**. | — |
 | 33 | Bộ đánh giá **110 kịch bản tiếng Việt (73 lừa đảo, 37 cuộc gọi hợp lệ để đo báo nhầm, còn là bản nháp) + 17 ca tấn công chèn lệnh** đã chạy. | "**ở chế độ mô phỏng, chưa chạy với mô hình ngôn ngữ thật**"; không nêu tỷ lệ phát hiện |
 | 34 | Danh mục **49 ứng dụng tài chính** (37 ngân hàng, 7 ví, 5 chứng khoán) và 1 ứng dụng mẫu để demo. Sửa 21/12: trước đây ghi nhầm "50 ứng dụng ngân hàng, ví", thuyết minh đã nộp vẫn còn câu cũ; sổ đồng ý chỉ ghi thêm; số điện thoại được băm trước khi rời máy; mã nguồn công khai trên GitHub. | — |
@@ -103,12 +103,12 @@ Phân khúc mở rộng (sinh viên, hộ kinh doanh, trường học, doanh ngh
 - Chỉ tiêu người dùng: 15.000 – 60.000 – 150.000 gia đình sử dụng; 600 – 3.000 – 7.500 gia đình trả phí; 1 – 2 – 3 đối tác. Kênh B2B2C chiếm 64% doanh thu 2029 **trong khi chưa có đối tác nào**.
 - Đơn vị kinh tế: gói gia đình thu bình quân 45.000 đồng/tháng, chi phí biến đổi 6.900 đồng, lợi nhuận góp 38.100 đồng (85%); B2B2C thu 5.000, chi 2.000, góp 3.000 đồng (60%).
 - Ba kịch bản 2029 (doanh thu / EBITDA, tỷ đồng): Thận trọng 4,05 / −0,76 (EBITDA dương ước 2030) · Cơ sở 9,59 / 1,32 · Tích cực 13,79 / 3,05.
-- Vốn: **32,65 triệu đồng** giai đoạn cuộc thi = vốn tự có của ba thành viên và giải thưởng (nếu có); vòng hạt giống **2 tỷ đồng dự kiến quý II/2027** (chưa có nhà đầu tư).
+- Vốn: **32,65 triệu đồng** giai đoạn cuộc thi = vốn tự có của các thành viên và giải thưởng (nếu có); vòng hạt giống **2 tỷ đồng dự kiến quý II/2027** (chưa có nhà đầu tư).
 - Tiền lệ B2B2C: xem mục H (BPI và RCBC với Whoscall, F-Secure, Aura, KnowBe4); Truecaller quý III/2026: 476,2 triệu người dùng hằng tháng (không tính iOS), doanh thu định kỳ chiếm 47% (báo cáo quý).
 
 ## E. Đội và mốc thời gian
 
-- Đội **3 người**, đều sinh viên năm ba Khoa Công nghệ thông tin, TDTU: Ngô Bình Minh (trưởng nhóm; sản phẩm, chiến lược, thuyết trình) · Ngô Lâm Tiến (kỹ sư AI và hệ thống) · Lê Xuân Khánh (kỹ sư Android). Không nói "5 thành viên".
+- Đội **5 người**, đều sinh viên năm ba Khoa Công nghệ thông tin, TDTU. Vai theo poster và hồ sơ đã nộp: Ngô Bình Minh (trưởng nhóm; sản phẩm, kinh doanh) · Ngô Lâm Tiến (máy chủ, AI, giao diện) · Lê Xuân Khánh (ứng dụng Android) · Ngô Đặng Trọng Hiếu (dữ liệu, nội dung) · Phùng Hữu Luân (kiểm thử, cộng đồng).
 - Cấp Trường: nộp hồ sơ 20/11/2026 · Sơ khảo 01–10/12/2026 · Bán kết 22–25/12/2026 · Chung kết 07/01/2027.
 - Cấp Khoa (song song): nộp MVP 10/01/2027 (đóng băng mã 06/01) · chung kết 27/02/2027.
 
@@ -161,10 +161,10 @@ Nghiên cứu dài hạn từ 2028 (mô hình ngôn ngữ trên máy, Cổng đ�
 
 **Đội tác tử "5 + 2 + 1":** 5 tuyến đầu **đã có** (Chấm rủi ro, Can thiệp, Xác minh, Hồ sơ vụ việc, Huấn luyện) · 2 hậu trường **lộ trình 2027** (Tình báo thủ đoạn, Kiểm định đối kháng; chỉ soạn bản nháp, người duyệt) · 1 Cổng đối tác **dài hạn**.
 
-**Chủ động không làm:** nghe hoặc ghi âm cuộc gọi (kể cả bằng AI) · đọc tin nhắn, dùng Accessibility · hứa "phát hiện deepfake" · bot "câu giờ" kẻ gian · tự khóa tài khoản thay ngân hàng.
+**Chủ động không làm:** ghi âm cuộc gọi · nghe khi người dùng chưa tự bật · đọc tin nhắn · dùng Accessibility trong bản Google Play · hứa "phát hiện deepfake" · bot "câu giờ" kẻ gian · tự khóa tài khoản thay ngân hàng.
 
 **Năm điểm khác biệt (mỗi điểm phải kèm điểm yếu):** bám chuỗi hành vi (báo nhầm chưa đo; chưa thấy cuộc gọi qua Zalo; mới đo bằng cuộc gọi giả lập) · không ghi âm, chỉ nghe khi người dùng tự bật (không tự phân biệt được cuộc gọi lạ hợp lệ) ·
-bản địa (bộ đánh giá mới chạy mô phỏng; Zalo giả lập) · vòng khép kín năm lớp (ba người, dễ dàn trải) · trung lập (chưa có pháp nhân, đối tác).
+bản địa (bộ đánh giá mới chạy mô phỏng; Zalo giả lập) · vòng khép kín năm lớp (đội năm người, dễ dàn trải) · trung lập (chưa có pháp nhân, đối tác).
 
 **Ba chặng:** 1. Bàn đạp (11/2026 – giữa 2027): **sinh viên TDTU là kênh phân phối, không phải người trả tiền**; miễn phí; chương trình cộng đồng có tài trợ ·
 2. Mở kênh (2027–2028): gói Trường học, doanh nghiệp, gói gia đình, đối tác đầu tiên · 3. Nền tảng (từ 2029): B2B2C, API, Đông Nam Á. Mỗi chặng có ngưỡng "đi tiếp hay dừng" (Bảng 9 của thuyết minh; ngưỡng do nhóm đề xuất).

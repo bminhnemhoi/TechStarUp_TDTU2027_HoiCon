@@ -26,6 +26,7 @@
 | 21/12/2026 | AVD hc-priority-36 (Android 16) | máy ảo | `fake_police` trước tối ưu | 3 | 3/3 | 4 529 | 5 598 | ✗ (1/3) | Các lượt 4 529, 2 320, 5 598 ms đều kích hoạt thông báo dự phòng. Cần đo lại sau khi dời phát tiếng ra sau khung hình đầu và giảm chu kỳ kiểm tra. |
 | 21/12/2026 | Redmi Note 13 Pro (Android 16) | máy thật | E7 nguy cơ cao và E8 diễn tập mở trực tiếp bằng kiểm thử Android | 2 | 2/2 | — | — | chưa đo | Đã xem cả hai màn. Chưa có cuộc gọi thật để tính A1. |
 | 21/12/2026 | Redmi Note 13 Pro (Android 16) | máy thật | A2, ô “Đang bị giục” trên APK 0.4.1 | 2 | 2/2 | — | — | ✓ | 580 ms và 220 ms từ lệnh bấm đến khi hiện cửa sổ. Mốc A2 là 1 giây. Không tính vào A1. |
+| 25/12/2026 | MuMu (Android 15) | máy ảo | màn nhắc khi mở ngân hàng, cuộc gọi giả lập | 18 | 18/18 | — | — | ✓ | Mọi lượt dưới 900 ms, theo báo cáo của Tiến ở [issue #25](https://github.com/bminhnemhoi/TechStarUp_TDTU2027_HoiCon/issues/25). Chưa có số từng lượt. Không suy cho máy thật. |
 | _BLOCKED 15/10/2026_ | Firebase Test Lab / máy mượn | **máy thật** | nguội + ấm | ≥ 10 | | | | | **BLOCKED: chưa có tài khoản Firebase (P0-08), `gcloud` chưa cài** — cần trước G1 (08/11) — `bash scripts/ftl-latency.sh --variant view|compose model=…,version=…` (bộ đo `:latency`, cuộc gọi mô phỏng, ADR-008) |
 
 ## Giọng nói tiếng Việt (spec 004, spike P1-S5) — 15/10/2026
